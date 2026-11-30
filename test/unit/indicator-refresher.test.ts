@@ -138,6 +138,17 @@ test("a tick with the same marker does nothing", async () => {
   expect(surface.messages).toEqual(["show fix the retry loop above"]);
 });
 
+test("a tick after a change of scope redraws", async () => {
+  const { sut, scope, indicatorRows, surface } = makeSUT();
+
+  await sut.start();
+  scope.scope = ELSEWHERE;
+  indicatorRows.rows = [{ kind: "draft", text: "from another folder" }];
+  await sut.tick();
+
+  expect(surface.messages).toEqual(["show fix the retry loop above", "show from another folder above"]);
+});
+
 class ChangeMarkerStub implements ChangeMarker {
   constructor(public value: number) {}
 

@@ -3,6 +3,7 @@ import type { CurrentScope } from "./current-scope.ts";
 import type { DraftReader } from "./draft-reader.ts";
 import type { IndicatorRows } from "./indicator-rows.ts";
 import type { IndicatorSurface } from "./indicator-surface.ts";
+import type { ScopeFilter } from "./scope.ts";
 import type { SessionKind } from "./session-kind.ts";
 import type { Settings } from "./settings.ts";
 import type { StoreObserver } from "./store-observer.ts";
@@ -13,6 +14,7 @@ const POLL_INTERVAL_MS = 250;
 
 export class IndicatorRefresher implements StoreObserver {
   private lastMarker: number | undefined;
+  private lastFilter: ScopeFilter | undefined;
 
   constructor(
     private readonly reader: DraftReader,
@@ -32,7 +34,9 @@ export class IndicatorRefresher implements StoreObserver {
   }
 
   async tick(): Promise<void> {
-    if (this.marker.changeMarker() !== this.lastMarker) await this.draw();
+    const filter = await this.scope.filter();
+    const moved = this.marker.changeMarker() !== this.lastMarker;
+    if (moved || JSON.stringify(filter) !== JSON.stringify(this.lastFilter)) await this.draw();
   }
 
   async changed(): Promise<void> {
@@ -42,6 +46,7 @@ export class IndicatorRefresher implements StoreObserver {
   private async draw(): Promise<void> {
     this.lastMarker = this.marker.changeMarker();
     const filter = await this.scope.filter();
+    this.lastFilter = filter;
     const drafts = this.reader.list(
       filter,
       this.settings.current().view === "list" ? this.settings.current().listSize : 1,
