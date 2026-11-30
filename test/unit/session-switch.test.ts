@@ -34,6 +34,15 @@ test("toggling again flips it back", () => {
   expect(sut.isOn()).toBe(false);
 });
 
+test("a reloaded setting does not undo a toggle", () => {
+  const { sut, settings } = makeSUT({ autoRestore: false });
+
+  sut.toggle();
+  settings.values = { autoRestore: false };
+
+  expect(sut.isOn()).toBe(true);
+});
+
 function makeSUT({ asked = true, autoRestore = false } = {}) {
   const settings = new SettingsStub(asked ? { autoRestore } : undefined);
   const sut = new SessionSwitch(settings);
