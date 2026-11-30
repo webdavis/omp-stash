@@ -86,6 +86,16 @@ test("a line wider than the width is cut with an ellipsis", () => {
   expect(omp.mount().paint(20)[0]).toBe("omp-stash · path · …");
 });
 
+test("the overlay closes when the model closes", () => {
+  const { sut, omp, model } = makeSUT();
+  model.answer = "closed";
+  void sut.show(model);
+
+  omp.mount().onKey({ id: "escape" });
+
+  expect(omp.messages).toContain("done");
+});
+
 class OmpSpy {
   readonly messages: string[] = [];
   private factory:
