@@ -39,6 +39,14 @@ test("a path that only begins with home's name is not shortened", () => {
   expect(label).toBe("/home/me2/scratch");
 });
 
+test("with no home every path stays whole", () => {
+  const { sut } = makeSUT({ home: "" });
+
+  const label = sut.of("/home/me/scratch");
+
+  expect(label).toBe("/home/me/scratch");
+});
+
 class EnvironmentStub implements Environment {
   constructor(private readonly variables: Record<string, string> | undefined) {}
 
