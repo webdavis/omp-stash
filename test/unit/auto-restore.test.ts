@@ -98,7 +98,21 @@ test("nothing stashed does nothing", async () => {
   expect(writer.messages).toEqual([]);
 });
 
-function makeSUT({ on = true, prompt: current = "", drafts = [NEWEST] as Draft[], interactiveMain = true } = {}) {
+test("text typed while the scope was worked out is not overwritten", async () => {
+  const { sut, restorer, writer } = makeSUT({ prompt: ["", "typed meanwhile"] });
+
+  await sut.afterMessage(FROM_USER);
+
+  expect(restorer.messages).toEqual([]);
+  expect(writer.messages).toEqual([]);
+});
+
+function makeSUT({
+  on = true,
+  prompt: current = "" as string | string[],
+  drafts = [NEWEST] as Draft[],
+  interactiveMain = true,
+} = {}) {
   const autoRestore = new SwitchStub(on);
   const prompt = new PromptSpy(current);
   const restorer = new RestorerSpy();

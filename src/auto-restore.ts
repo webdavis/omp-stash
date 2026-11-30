@@ -26,7 +26,9 @@ export class AutoRestore {
     if (message.fromAgent) return;
     if (!message.mainAgent) return;
     if (!isBlank(this.prompt.text())) return;
-    const [draft] = this.reader.list(await this.scope.filter(), 1);
+    const filter = await this.scope.filter();
+    if (!isBlank(this.prompt.text())) return;
+    const [draft] = this.reader.list(filter, 1);
     if (draft === undefined) return;
     this.restorer.intoBlankPrompt(draft.text);
     this.writer.remove([draft.id]);
