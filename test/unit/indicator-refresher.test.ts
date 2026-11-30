@@ -82,6 +82,14 @@ test("a preview view reads one draft", async () => {
   expect(reader.messages[0]).toBe("list path 1");
 });
 
+test("start with nothing stashed draws nothing", async () => {
+  const { sut, surface } = makeSUT({ drafts: [], rows: [] });
+
+  await sut.start();
+
+  expect(surface.messages).toEqual(["hide"]);
+});
+
 class ChangeMarkerStub implements ChangeMarker {
   constructor(public value: number) {}
 

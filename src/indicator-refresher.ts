@@ -38,6 +38,7 @@ export class IndicatorRefresher {
       },
       { view: settings.view, placement: settings.placement, listSize: settings.listSize },
     );
-    this.surface.show(rows, settings.placement);
+    if (rows.length === 0) this.surface.hide();
+    else this.surface.show(rows, settings.placement);
   }
 }
