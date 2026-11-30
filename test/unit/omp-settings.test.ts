@@ -84,6 +84,15 @@ test("a store that fails gives every default and says so", async () => {
   expect(notices.messages).toEqual(["settingsUnreadable"]);
 });
 
+test("settings the extension does not know are ignored", async () => {
+  const { sut, notices } = makeSUT({ colour: "red" });
+
+  await sut.load(CWD);
+
+  expect(sut.current()).toStrictEqual(DEFAULTS);
+  expect(notices.messages).toEqual([]);
+});
+
 class PluginSettingsStoreSpy implements PluginSettingsStore {
   readonly messages: string[] = [];
 
