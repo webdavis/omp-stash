@@ -100,6 +100,16 @@ test("a store change redraws", async () => {
   expect(surface.messages).toEqual(["show fix the retry loop above", "show newer thought above"]);
 });
 
+test("emptying the stack hides the indicator", async () => {
+  const { sut, indicatorRows, surface } = makeSUT();
+
+  await sut.start();
+  indicatorRows.rows = [];
+  await sut.changed();
+
+  expect(surface.messages).toEqual(["show fix the retry loop above", "hide"]);
+});
+
 class ChangeMarkerStub implements ChangeMarker {
   constructor(public value: number) {}
 
