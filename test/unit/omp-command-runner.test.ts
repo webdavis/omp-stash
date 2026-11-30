@@ -11,6 +11,14 @@ test("constructing it does not message its collaborators", () => {
   expect(omp.messages).toEqual([]);
 });
 
+test("passes the command, its arguments, the folder and the timeout to omp", async () => {
+  const { sut, omp } = makeSUT();
+
+  await sut.run("git", ["rev-parse", "--show-toplevel"], OPTIONS);
+
+  expect(omp.messages).toEqual(["exec git rev-parse --show-toplevel cwd /work timeout 1000"]);
+});
+
 class OmpExecSpy {
   readonly messages: string[] = [];
   result: ExecResult = { stdout: "", stderr: "", code: 0, killed: false };
