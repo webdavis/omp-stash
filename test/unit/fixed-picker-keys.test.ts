@@ -48,6 +48,15 @@ test("tab cycles the scope", () => {
   expect(command).toEqual({ do: "cycle-scope" });
 });
 
+test("enter inserts", () => {
+  const { sut } = makeSUT();
+  const key: PickerKey = { id: "enter" };
+
+  const command = sut.commandFor(key);
+
+  expect(command).toEqual({ do: "insert" });
+});
+
 function makeSUT() {
   const sut = new FixedPickerKeys();
   trackForMemoryLeaks(sut, "FixedPickerKeys");
