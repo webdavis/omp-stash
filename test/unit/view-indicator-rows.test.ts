@@ -10,6 +10,14 @@ test("constructing it does not ask its collaborators", () => {
   expect(() => makeSUT({ asked: false })).not.toThrow();
 });
 
+test("nothing stashed gives no rows", () => {
+  const { sut } = makeSUT();
+
+  const rows = sut.rowsFor(snapshotOf([]), { view: "list", placement: "above", listSize: 2 });
+
+  expect(rows).toEqual([]);
+});
+
 class AgeStub implements Age {
   constructor(private readonly allowed: boolean) {}
 
