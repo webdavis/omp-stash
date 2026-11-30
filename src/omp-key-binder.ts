@@ -12,7 +12,7 @@ export class OmpKeyBinder<Context> implements KeyBinder {
     this.register(key as KeyId, {
       handler: async (context) => {
         this.remember(context);
-        void action;
+        await action.run();
       },
     });
   }

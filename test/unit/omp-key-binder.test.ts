@@ -30,6 +30,16 @@ test("the handler remembers the context", async () => {
   expect(omp.messages).toContain("remember current");
 });
 
+test("the handler runs the action after remembering the context", async () => {
+  const { sut, omp, action } = makeSUT();
+  sut.bind("alt+s", action);
+
+  await omp.handlers[0]!({ name: "current" });
+
+  expect(omp.messages).toEqual(["registerShortcut alt+s", "remember current"]);
+  expect(action.messages).toEqual(["run"]);
+});
+
 class OmpSpy {
   readonly messages: string[] = [];
   handlers: ((context: FakeContext) => Promise<void> | void)[] = [];
