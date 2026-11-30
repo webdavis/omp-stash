@@ -1,3 +1,4 @@
+import { isBlank } from "./blank-text.ts";
 import type { PromptInsertion } from "./prompt-insertion.ts";
 import type { Prompt } from "./prompt.ts";
 
@@ -16,7 +17,8 @@ export class PromptRestorer {
   }
 
   prepend(text: string): void {
-    this.prompt.replace(`${text}\n${this.prompt.text()}`);
+    const current = this.prompt.text();
+    this.prompt.replace(isBlank(current) ? text : `${text}\n${current}`);
   }
 
   append(text: string): void {
