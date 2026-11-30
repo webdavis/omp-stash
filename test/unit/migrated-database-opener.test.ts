@@ -24,6 +24,15 @@ test("a current database is returned as it is", () => {
   expect(database.messages).toEqual([]);
 });
 
+test("a newer database is made read only", () => {
+  const { sut, database } = makeSUT("newer");
+
+  const opened = sut.open();
+
+  expect(opened).toBe(database);
+  expect(database.messages).toEqual(["PRAGMA query_only=1"]);
+});
+
 class SchemaStub implements Schema {
   readonly messages: string[] = [];
 
