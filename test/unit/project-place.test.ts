@@ -14,6 +14,14 @@ test("constructing it does not message its collaborators", () => {
   expect(detector.messages).toEqual([]);
 });
 
+test("the path is the workplace's path", async () => {
+  const { sut } = makeSUT();
+
+  const place = await sut.now();
+
+  expect(place.path).toBe(PATH);
+});
+
 function makeSUT({ asked = true, project = undefined as Project | undefined } = {}) {
   const workplace = new WorkplaceStub(asked ? { path: PATH } : undefined);
   const detector = new ProjectDetectorSpy({ [PATH]: project });
