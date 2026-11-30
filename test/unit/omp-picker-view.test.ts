@@ -96,6 +96,15 @@ test("the overlay closes when the model closes", () => {
   expect(omp.messages).toContain("done");
 });
 
+test("the overlay stays open while the model is open", () => {
+  const { sut, omp, model } = makeSUT();
+  void sut.show(model);
+
+  omp.mount().onKey({ id: "down" });
+
+  expect(omp.messages).not.toContain("done");
+});
+
 class OmpSpy {
   readonly messages: string[] = [];
   private factory:
