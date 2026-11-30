@@ -80,6 +80,15 @@ test("a subagent's message does not count", async () => {
   expect(writer.messages).toEqual([]);
 });
 
+test("no screen does nothing", async () => {
+  const { sut, restorer, writer } = makeSUT({ interactiveMain: false });
+
+  await sut.afterMessage(FROM_USER);
+
+  expect(restorer.messages).toEqual([]);
+  expect(writer.messages).toEqual([]);
+});
+
 class SwitchStub implements Switch {
   constructor(private readonly on: boolean) {}
 
