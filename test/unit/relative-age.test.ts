@@ -15,6 +15,14 @@ test("under a minute reads now", () => {
   expect(age).toBe("now");
 });
 
+test("an unknown time reads ?", () => {
+  const { sut } = makeSUT();
+
+  const age = sut.since(undefined);
+
+  expect(age).toBe("?");
+});
+
 const NOW = new Date("2026-01-10T12:00:00.000Z");
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
