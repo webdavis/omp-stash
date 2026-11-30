@@ -43,6 +43,14 @@ test("warnOfConflicts tells the user when omp already uses the pick key", () => 
   expect(notices.messages).toEqual(["keyTaken alt+shift+s app.model.cycle"]);
 });
 
+test("warnOfConflicts says nothing when omp uses neither key", () => {
+  const { sut, notices } = makeSUT({ holders: {} });
+
+  sut.warnOfConflicts();
+
+  expect(notices.messages).toEqual([]);
+});
+
 class KeyBinderSpy implements KeyBinder {
   readonly messages: string[] = [];
   readonly actions: KeyAction[] = [];
