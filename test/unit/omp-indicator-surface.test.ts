@@ -66,6 +66,16 @@ test("showing again draws the new rows", () => {
   expect(omp.drawn(80)).toEqual(["new"]);
 });
 
+test("showing again repaints through the host the widget received", () => {
+  const { sut, omp } = makeSUT();
+  sut.show(rows("old"), "below");
+  omp.drawn(80);
+
+  sut.show(rows("new"), "below");
+
+  expect(omp.messages).toEqual(["setWidget omp-stash belowEditor", "requestRender"]);
+});
+
 type Factory = (
   host: { requestRender(): void },
   theme: { fg(token: string, text: string): string },

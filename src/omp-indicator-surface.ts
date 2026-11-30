@@ -38,23 +38,31 @@ function cutToWidth(text: string, width: number): string {
 const WIDGET_PLACEMENT = { above: "aboveEditor", below: "belowEditor" } as const;
 
 export class OmpIndicatorSurface {
-  constructor(private readonly context: () => SurfaceContext) {}
-
   private rows: IndicatorRow[] = [];
+  private placement: Placement | undefined;
+  private host: Pick<ExtensionUiHost, "requestRender"> | undefined;
+
+  constructor(private readonly context: () => SurfaceContext) {}
 
   show(rows: IndicatorRow[], placement: Placement): void {
     this.rows = rows;
+    if (this.host) {
+      this.host.requestRender();
+      return;
+    }
+    this.placement = placement;
     this.context().ui.setWidget(
       WIDGET_KEY,
-      (_host, theme) => ({
-        render: (width) =>
-          this.rows.map((row) =>
-            placement === "above"
-              ? `${theme.fg(EDGE_COLOR, EDGE_MARK)} ${cutToWidth(row.text, width - EDGE_WIDTH)}`
-              : cutToWidth(row.text, width),
-          ),
-      }),
+      (host, theme) => {
+        this.host = host;
+        return { render: (width) => this.rows.map((row) => this.draw(row, placement, theme, width)) };
+      },
       { placement: WIDGET_PLACEMENT[placement] },
     );
+  }
+
+  private draw(row: IndicatorRow, placement: Placement, theme: Pick<ExtensionTheme, "fg">, width: number): string {
+    if (placement === "below") return cutToWidth(row.text, width);
+    return `${theme.fg(EDGE_COLOR, EDGE_MARK)} ${cutToWidth(row.text, width - EDGE_WIDTH)}`;
   }
 }
