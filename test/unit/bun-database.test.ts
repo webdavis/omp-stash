@@ -18,6 +18,16 @@ test("run executes a statement", () => {
   expect(handle.query("select value from numbers").all()).toEqual([{ value: 7 }]);
 });
 
+test("all returns rows", () => {
+  const { sut } = makeSUT();
+  sut.run("create table numbers (value integer)");
+  sut.run("insert into numbers (value) values (1), (2), (3)");
+
+  const rows = sut.all<{ value: number }>("select value from numbers where value > ? order by value", [1]);
+
+  expect(rows).toEqual([{ value: 2 }, { value: 3 }]);
+});
+
 class RecordingHandle extends Database {
   readonly statements: string[] = [];
 
