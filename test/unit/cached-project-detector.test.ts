@@ -16,6 +16,15 @@ test("constructing it does not message its collaborators", () => {
   expect(detector.messages).toEqual([]);
 });
 
+test("the first ask goes to the detector", async () => {
+  const { sut, detector } = makeSUT({ answers: { "/work/omp-stash": PROJECT } });
+
+  const project = await sut.detect("/work/omp-stash");
+
+  expect(project).toEqual(PROJECT);
+  expect(detector.messages).toEqual(["detect /work/omp-stash"]);
+});
+
 class ProjectDetectorSpy implements ProjectDetector {
   readonly messages: string[] = [];
 
