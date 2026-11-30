@@ -19,12 +19,18 @@ function oneOf(allowed: unknown[]) {
   return (value: unknown) => allowed.includes(value);
 }
 
-const VALID: Partial<Record<keyof StashSettings, (value: unknown) => boolean>> = {
+function nonEmptyString(value: unknown): boolean {
+  return typeof value === "string" && value !== "";
+}
+
+const VALID: Record<keyof StashSettings, (value: unknown) => boolean> = {
   placement: oneOf(["above", "below"]),
   view: oneOf(["list", "summary", "preview"]),
   scope: oneOf(["path", "project", "all"]),
   listSize: oneOf([1, 2, 3]),
   autoRestore: (value) => typeof value === "boolean",
+  stashKey: nonEmptyString,
+  pickKey: nonEmptyString,
 };
 
 export class OmpSettings implements Settings {
@@ -45,7 +51,7 @@ export class OmpSettings implements Settings {
     for (const name of NAMES) {
       const value = values[name];
       if (value === undefined) settings[name] = DEFAULTS[name];
-      else if (VALID[name]?.(value) ?? true) settings[name] = value;
+      else if (VALID[name](value)) settings[name] = value;
       else {
         settings[name] = DEFAULTS[name];
         this.notices.settingRejected(name, value, DEFAULTS[name]);

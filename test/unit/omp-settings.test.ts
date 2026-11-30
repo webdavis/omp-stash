@@ -66,6 +66,15 @@ test("a value of the wrong type uses the default and says so", async () => {
   expect(notices.messages).toEqual([`settingRejected autoRestore 1 ${JSON.stringify(DEFAULTS.autoRestore)}`]);
 });
 
+test("an empty key uses the default and says so", async () => {
+  const { sut, notices } = makeSUT({ stashKey: "" });
+
+  await sut.load(CWD);
+
+  expect(sut.current().stashKey).toBe(DEFAULTS.stashKey);
+  expect(notices.messages).toEqual([`settingRejected stashKey "" ${JSON.stringify(DEFAULTS.stashKey)}`]);
+});
+
 class PluginSettingsStoreSpy implements PluginSettingsStore {
   readonly messages: string[] = [];
 
