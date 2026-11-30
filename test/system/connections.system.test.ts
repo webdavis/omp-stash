@@ -36,3 +36,15 @@ test("the data version moves when another connection commits and not on the conn
   expect(afterOwn).toBe(before);
   expect(afterOther).not.toBe(afterOwn);
 });
+
+test("closing and reopening keeps the stack", () => {
+  const databasePath = scratchDatabasePath();
+  const first = openStack(databasePath);
+  first.store.add({ text: "one", origin: {} });
+  first.store.add({ text: "two", origin: {} });
+  first.database.close();
+
+  const second = openClosingAfterTest(databasePath);
+
+  expect(second.store.list(EVERYTHING).map((draft) => draft.text)).toEqual(["two", "one"]);
+});
