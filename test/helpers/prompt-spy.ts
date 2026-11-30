@@ -2,14 +2,16 @@ import type { Prompt } from "../../src/prompt.ts";
 
 export class PromptSpy implements Prompt {
   readonly messages: { replace: string }[] = [];
+  private asked = 0;
 
   constructor(
-    private readonly current: string,
+    private readonly reads: string | string[],
     private readonly journal: string[] = [],
   ) {}
 
   text(): string {
-    return this.current;
+    const texts = [this.reads].flat();
+    return texts[Math.min(this.asked++, texts.length - 1)];
   }
 
   replace(text: string): void {

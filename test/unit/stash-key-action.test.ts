@@ -81,6 +81,15 @@ test("restoring with nothing stashed says so and changes nothing", async () => {
   expect(writer.messages).toEqual([]);
 });
 
+test("text typed while the scope was worked out is not overwritten", async () => {
+  const { sut, restorer, writer } = makeSUT({ prompt: ["", "typed meanwhile"], drafts: [NEWEST] });
+
+  await sut.run();
+
+  expect(restorer.messages).toEqual([]);
+  expect(writer.messages).toEqual([]);
+});
+
 class OriginsStub implements Origins {
   async now(): Promise<Origin> {
     return ORIGIN;
@@ -142,7 +151,7 @@ class RestorerSpy implements Restorer {
 }
 
 function makeSUT({
-  prompt: current = "a thought",
+  prompt: current = "a thought" as string | string[],
   verdict = ADMITTED,
   added = { stashed: 1 } as AddResult,
   removed = { removed: 1 } as RemoveResult,
