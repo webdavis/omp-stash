@@ -41,6 +41,16 @@ test("a database from a newer version is reported newer and left alone", () => {
   expect(versionOf(handle)).toBe(2);
 });
 
+test("the steps run in one transaction", () => {
+  const { sut, runner } = makeSpiedSUT(0);
+
+  sut.ensure(runner);
+
+  const steps = runner.messages.filter((message) => message.includes(" run "));
+  expect(steps).toHaveLength(3);
+  expect(steps.every((message) => message.startsWith("inside"))).toBe(true);
+});
+
 class SqlRunnerSpy implements SqlRunner {
   readonly messages: string[] = [];
   private depth = 0;
