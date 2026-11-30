@@ -31,6 +31,7 @@ export class IndicatorRefresher implements StoreObserver {
 
   async start(): Promise<void> {
     this.stopTicker?.();
+    if (!this.kind.isInteractiveMain()) return;
     await this.draw();
     this.stopTicker = this.ticker.every(POLL_INTERVAL_MS, () => this.tick());
   }

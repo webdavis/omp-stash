@@ -169,6 +169,16 @@ test("starting again stops the previous ticker", async () => {
   expect(ticker.messages).toEqual(["every 250", "stop", "every 250"]);
 });
 
+test("start with no screen or in a subagent draws nothing", async () => {
+  const { sut, reader, surface, ticker } = makeSUT({ interactiveMain: false });
+
+  await sut.start();
+
+  expect(reader.messages).toEqual([]);
+  expect(surface.messages).toEqual([]);
+  expect(ticker.messages).toEqual([]);
+});
+
 class ChangeMarkerStub implements ChangeMarker {
   constructor(public value: number) {}
 
