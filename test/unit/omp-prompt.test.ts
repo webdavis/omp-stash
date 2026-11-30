@@ -8,6 +8,13 @@ test("constructing it does not message its collaborators", () => {
   expect(editor.messages).toEqual([]);
 });
 
+test("text reads the editor text", () => {
+  const { sut, editor } = makeSUT();
+  editor.editorText = "half a thought";
+
+  expect(sut.text()).toBe("half a thought");
+});
+
 class EditorSpy {
   readonly messages: string[] = [];
   editorText = "";

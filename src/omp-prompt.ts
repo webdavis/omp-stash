@@ -1,7 +1,14 @@
 import type { ExtensionUIContext } from "@oh-my-pi/pi-coding-agent";
+import type { Prompt } from "./prompt.ts";
 
 type PromptContext = { ui: Pick<ExtensionUIContext, "getEditorText" | "setEditorText" | "pasteToEditor"> };
 
-export class OmpPrompt {
+export class OmpPrompt implements Prompt {
   constructor(private readonly context: () => PromptContext) {}
+
+  text(): string {
+    return this.context().ui.getEditorText();
+  }
+
+  replace(_text: string): void {}
 }
