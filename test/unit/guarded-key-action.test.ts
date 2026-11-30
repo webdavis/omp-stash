@@ -18,6 +18,14 @@ test("it runs the action in an interactive main session", async () => {
   expect(action.messages).toEqual(["run"]);
 });
 
+test("it does nothing outside an interactive main session", async () => {
+  const { sut, action } = makeSUT({ interactiveMain: false });
+
+  await sut.run();
+
+  expect(action.messages).toEqual([]);
+});
+
 class KeyActionSpy implements KeyAction {
   readonly messages: string[] = [];
 

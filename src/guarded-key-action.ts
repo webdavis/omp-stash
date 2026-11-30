@@ -8,6 +8,6 @@ export class GuardedKeyAction implements KeyAction {
   ) {}
 
   async run(): Promise<void> {
-    await this.action.run();
+    if (this.kind.isInteractiveMain()) await this.action.run();
   }
 }
