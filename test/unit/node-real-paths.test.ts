@@ -8,6 +8,15 @@ test("constructing it does not message its collaborators", () => {
   expect(resolver.messages).toEqual([]);
 });
 
+test("gives the path the function resolves", () => {
+  const { sut, resolver } = makeSUT();
+
+  const path = sut.realPath("/link/work");
+
+  expect(path).toBe("/real/work");
+  expect(resolver.messages).toEqual(["realpath /link/work"]);
+});
+
 class ResolverSpy {
   readonly messages: string[] = [];
 
