@@ -42,7 +42,11 @@ export class StashKeyAction implements KeyAction {
       this.notices.refused(verdict.reason);
       return;
     }
-    this.writer.add({ text, origin });
+    const result = this.writer.add({ text, origin });
+    if ("failed" in result) {
+      this.notices.failed(result.failed);
+      return;
+    }
     this.prompt.replace("");
   }
 }

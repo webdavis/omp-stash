@@ -127,6 +127,15 @@ test("a prompt over the cap is refused, left alone and reported", async () => {
   expect(prompt.messages).toEqual([]);
 });
 
+test("a failed write leaves the prompt alone and says why", async () => {
+  const { sut, notices, prompt } = makeSUT({ added: { failed: "read-only" } });
+
+  await sut.run();
+
+  expect(notices.messages).toEqual(["failed read-only"]);
+  expect(prompt.messages).toEqual([]);
+});
+
 class OriginsStub implements Origins {
   async now(): Promise<Origin> {
     return ORIGIN;
