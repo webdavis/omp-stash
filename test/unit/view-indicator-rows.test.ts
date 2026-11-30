@@ -46,6 +46,14 @@ test("list shows no more drafts than the list size", () => {
   expect(rows.map(({ kind }) => kind)).toEqual(["header", "draft", "draft"]);
 });
 
+test("list size 3 with one draft shows a header and one row", () => {
+  const { sut } = makeSUT();
+
+  const rows = sut.rowsFor(snapshotOf([draft(1, "a")]), { view: "list", placement: "below", listSize: 3 });
+
+  expect(rows.map(({ kind }) => kind)).toEqual(["header", "draft"]);
+});
+
 class AgeStub implements Age {
   constructor(private readonly allowed: boolean) {}
 
