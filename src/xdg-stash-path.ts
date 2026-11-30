@@ -5,6 +5,7 @@ export class XdgStashPath implements StashPath {
   constructor(private readonly environment: Pick<Environment, "get">) {}
 
   get(): string {
-    return `${this.environment.get("XDG_DATA_HOME")}/omp-stash/stash.db`;
+    const dataHome = this.environment.get("XDG_DATA_HOME") ?? `${this.environment.get("HOME")}/.local/share`;
+    return `${dataHome}/omp-stash/stash.db`;
   }
 }
