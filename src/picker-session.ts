@@ -33,6 +33,7 @@ export class PickerSession {
     if (command.do !== "insert" && command.do !== "prepend" && command.do !== "append") return "open";
     this.restorer[command.do](draft.text);
     this.writer.remove([draft.id]);
+    this.commitDeletes();
     return "closed";
   }
 

@@ -114,6 +114,15 @@ test("undone deletes are not committed", () => {
   expect(writer.messages).toEqual([]);
 });
 
+test("restoring a draft also commits the pending deletes", () => {
+  const { sut, deletes, writer } = makeSUT();
+
+  deletes.delete({ id: 4, text: "other", origin: {} });
+  sut.press(press("enter"));
+
+  expect(writer.messages).toEqual(["remove 9", "remove 4"]);
+});
+
 class PickerListSpy implements PickerList {
   readonly messages: string[] = [];
 
