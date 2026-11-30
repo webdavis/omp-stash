@@ -3,13 +3,13 @@ import type { AcceptedMessage } from "../../src/accepted-message.ts";
 import { AutoRestore } from "../../src/auto-restore.ts";
 import type { Draft } from "../../src/draft.ts";
 import type { ScopeFilter } from "../../src/scope.ts";
-import type { Switch } from "../../src/switch.ts";
 import { CurrentScopeStub } from "../helpers/current-scope-stub.ts";
 import { DraftReaderStub } from "../helpers/draft-reader-stub.ts";
 import { DraftWriterSpy } from "../helpers/draft-writer-spy.ts";
 import { PromptSpy } from "../helpers/prompt-spy.ts";
 import { RestorerSpy } from "../helpers/restorer-spy.ts";
 import { SessionKindStub } from "../helpers/session-kind-stub.ts";
+import { SwitchStub } from "../helpers/switch-stub.ts";
 import { trackForMemoryLeaks } from "../helpers/track-for-memory-leaks.ts";
 
 const IN_SCOPE: ScopeFilter = { kind: "path", path: "/work/a" };
@@ -97,18 +97,6 @@ test("nothing stashed does nothing", async () => {
   expect(restorer.messages).toEqual([]);
   expect(writer.messages).toEqual([]);
 });
-
-class SwitchStub implements Switch {
-  constructor(private readonly on: boolean) {}
-
-  isOn(): boolean {
-    return this.on;
-  }
-
-  toggle(): boolean {
-    throw new Error("the switch was toggled");
-  }
-}
 
 function makeSUT({ on = true, prompt: current = "", drafts = [NEWEST] as Draft[], interactiveMain = true } = {}) {
   const autoRestore = new SwitchStub(on);
