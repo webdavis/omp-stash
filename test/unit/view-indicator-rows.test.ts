@@ -18,6 +18,22 @@ test("nothing stashed gives no rows", () => {
   expect(rows).toEqual([]);
 });
 
+test("list shows a header and the newest drafts", () => {
+  const { sut } = makeSUT();
+
+  const rows = sut.rowsFor(snapshotOf([draft(2, "second"), draft(1, "first")]), {
+    view: "list",
+    placement: "below",
+    listSize: 2,
+  });
+
+  expect(rows).toEqual([
+    { kind: "header", text: "stash 2 · alt+s stash · alt+shift+s pick" },
+    { kind: "draft", text: "1 4m second" },
+    { kind: "draft", text: "2 4m first" },
+  ]);
+});
+
 class AgeStub implements Age {
   constructor(private readonly allowed: boolean) {}
 

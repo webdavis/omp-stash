@@ -5,6 +5,8 @@ import type { IndicatorRows } from "./indicator-rows.ts";
 import type { IndicatorRow, IndicatorSnapshot } from "./indicator.ts";
 import type { Placement, View } from "./stash-settings.ts";
 
+const SEPARATOR = " · ";
+
 export class ViewIndicatorRows implements IndicatorRows {
   constructor(
     private readonly age: Age,
@@ -15,6 +17,14 @@ export class ViewIndicatorRows implements IndicatorRows {
     snapshot: IndicatorSnapshot,
     options: { view: View; placement: Placement; listSize: number },
   ): IndicatorRow[] {
-    return [];
+    if (snapshot.count === 0) return [];
+    const keys = `${snapshot.stashKey} stash${SEPARATOR}${snapshot.pickKey} pick`;
+    const header: IndicatorRow = { kind: "header", text: `stash ${snapshot.count}${SEPARATOR}${keys}` };
+    const drafts = snapshot.drafts.map((draft, index) => this.draftRow(draft, index));
+    return [header, ...drafts];
+  }
+
+  private draftRow(draft: Draft, index: number): IndicatorRow {
+    return { kind: "draft", text: `${index + 1} ${this.age.since(draft.stashedAt)} ${draft.text}` };
   }
 }
