@@ -23,6 +23,12 @@ test("the session is the session id", () => {
   expect(sut.sessionId()).toBe("abc-123");
 });
 
+test("the profile is the OMP_PROFILE variable", () => {
+  const { sut } = makeSUT({ environment: { OMP_PROFILE: "work" }, realPaths: "/real" });
+
+  expect(sut.profile()).toBe("work");
+});
+
 class OmpSpy {
   readonly messages: string[] = [];
 

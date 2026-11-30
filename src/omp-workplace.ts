@@ -3,11 +3,13 @@ import type { Workplace } from "./workplace.ts";
 import type { Environment } from "./environment.ts";
 import type { RealPaths } from "./real-paths.ts";
 
+const PROFILE_VARIABLE = "OMP_PROFILE";
+
 type WorkplaceContext = Pick<ExtensionContext, "cwd"> & {
   sessionManager: Pick<ExtensionContext["sessionManager"], "getSessionId">;
 };
 
-export class OmpWorkplace implements Pick<Workplace, "path" | "sessionId"> {
+export class OmpWorkplace implements Workplace {
   constructor(
     private readonly context: () => WorkplaceContext,
     private readonly environment: Environment,
@@ -20,5 +22,9 @@ export class OmpWorkplace implements Pick<Workplace, "path" | "sessionId"> {
 
   sessionId(): string {
     return this.context().sessionManager.getSessionId();
+  }
+
+  profile(): string | undefined {
+    return this.environment.get(PROFILE_VARIABLE);
   }
 }
