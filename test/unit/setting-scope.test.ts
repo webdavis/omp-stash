@@ -2,8 +2,8 @@ import { expect, test } from "bun:test";
 import type { CurrentPlace } from "../../src/current-place.ts";
 import { SettingScope } from "../../src/setting-scope.ts";
 import type { Place, Scope, ScopeFilter } from "../../src/scope.ts";
-import type { ScopeFilters } from "../../src/scope-filters.ts";
 import { SettingsStub } from "../helpers/settings-stub.ts";
+import { ScopeFiltersSpy } from "../helpers/scope-filters-spy.ts";
 import { trackForMemoryLeaks } from "../helpers/track-for-memory-leaks.ts";
 
 const FIRST: Place = { path: "/work/a", projectKey: "/work" };
@@ -50,15 +50,6 @@ class CurrentPlaceStub implements CurrentPlace {
   async now(): Promise<Place> {
     if (this.place === undefined) throw new Error("the place was asked");
     return this.place;
-  }
-}
-
-class ScopeFiltersSpy implements ScopeFilters {
-  readonly messages: string[] = [];
-
-  filterFor(scope: Scope, place: Place): ScopeFilter {
-    this.messages.push(`filterFor ${scope} ${place.path}`);
-    return { kind: "project", key: `${scope} ${place.path}` };
   }
 }
 
