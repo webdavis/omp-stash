@@ -48,6 +48,15 @@ test("a value outside an enum uses the default and says so", async () => {
   expect(notices.messages).toEqual([`settingRejected placement "sideways" ${JSON.stringify(DEFAULTS.placement)}`]);
 });
 
+test("a list size outside 1 to 3 uses the default and says so", async () => {
+  const { sut, notices } = makeSUT({ listSize: 4 });
+
+  await sut.load(CWD);
+
+  expect(sut.current().listSize).toBe(DEFAULTS.listSize);
+  expect(notices.messages).toEqual([`settingRejected listSize 4 ${JSON.stringify(DEFAULTS.listSize)}`]);
+});
+
 class PluginSettingsStoreSpy implements PluginSettingsStore {
   readonly messages: string[] = [];
 

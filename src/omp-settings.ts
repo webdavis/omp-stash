@@ -23,6 +23,7 @@ const VALID: Partial<Record<keyof StashSettings, (value: unknown) => boolean>> =
   placement: oneOf(["above", "below"]),
   view: oneOf(["list", "summary", "preview"]),
   scope: oneOf(["path", "project", "all"]),
+  listSize: oneOf([1, 2, 3]),
 };
 
 export class OmpSettings implements Settings {
