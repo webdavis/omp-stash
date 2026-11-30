@@ -162,6 +162,15 @@ test("an empty optional column reads as absent", () => {
   expect(draft?.origin).toEqual({});
 });
 
+test("a project with no stored name takes its folder's name", () => {
+  const { sut, handle } = makeSUT();
+  handle.run("INSERT INTO drafts (text, project_root) VALUES ('named', '/work/app')");
+
+  const [draft] = sut.list(EVERYTHING);
+
+  expect(draft?.origin.project).toEqual({ root: "/work/app", name: "app" });
+});
+
 const EVERYTHING = { kind: "all" } as const;
 
 class DatabaseSpy implements Database {

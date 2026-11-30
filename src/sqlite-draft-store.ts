@@ -69,7 +69,7 @@ function draftOf(row: Row): Draft {
   const project = root
     ? {
         root,
-        name: optional(row.project_name) ?? "",
+        name: optional(row.project_name) ?? root.slice(root.lastIndexOf("/") + 1),
         branch: optional(row.branch),
         repo: optional(row.repo),
         remote: optional(row.remote),
