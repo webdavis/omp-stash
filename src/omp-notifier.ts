@@ -46,4 +46,8 @@ export class OmpNotifier {
       "warning",
     );
   }
+
+  settingsUnreadable(): void {
+    this.context().ui.notify("omp-stash: couldn't read the settings, using the defaults", "warning");
+  }
 }

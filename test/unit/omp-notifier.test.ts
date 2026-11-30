@@ -100,6 +100,14 @@ test("a rejected setting is warned with its value and the one used", () => {
   expect(omp.messages).toEqual([`warning omp-stash: view "grid" is not allowed, using list`]);
 });
 
+test("unreadable settings are warned", () => {
+  const { sut, omp } = makeSUT();
+
+  sut.settingsUnreadable();
+
+  expect(omp.messages).toEqual([`warning omp-stash: couldn't read the settings, using the defaults`]);
+});
+
 class OmpSpy {
   readonly messages: string[] = [];
 
