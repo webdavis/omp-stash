@@ -13,7 +13,10 @@ export class CheckpointingDatabase implements Database {
   run(sql: string, params?: unknown[]): void {
     this.database.run(sql, params);
     this.writes += 1;
-    if (this.writes >= this.writesPerCheckpoint) this.database.run(CHECKPOINT);
+    if (this.writes >= this.writesPerCheckpoint) {
+      this.database.run(CHECKPOINT);
+      this.writes = 0;
+    }
   }
 
   all<Row>(sql: string, params?: unknown[]): Row[] {

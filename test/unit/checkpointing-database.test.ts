@@ -46,6 +46,14 @@ test("reads do not count", () => {
   expect(database.messages).not.toContain(CHECKPOINT);
 });
 
+test("the count starts again after a checkpoint", () => {
+  const { sut, database } = makeSUT(2);
+
+  for (const sql of ["a", "b", "c"]) sut.run(sql);
+
+  expect(database.messages).toEqual(["a", "b", CHECKPOINT, "c"]);
+});
+
 function makeSUT(writesPerCheckpoint: number) {
   const database = new DatabaseSpy({ answers: { "select rows": [{ value: 1 }] } });
   const sut = new CheckpointingDatabase(database, writesPerCheckpoint);
