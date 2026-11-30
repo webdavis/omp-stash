@@ -9,6 +9,7 @@ const COMMANDS: Record<string, PickerCommand> = {
   tab: { do: "cycle-scope" },
   enter: { do: "insert" },
   "ctrl+a": { do: "prepend" },
+  "ctrl+e": { do: "append" },
 };
 
 export class FixedPickerKeys implements PickerKeys {

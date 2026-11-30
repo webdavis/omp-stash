@@ -66,6 +66,15 @@ test("ctrl+a prepends", () => {
   expect(command).toEqual({ do: "prepend" });
 });
 
+test("ctrl+e appends", () => {
+  const { sut } = makeSUT();
+  const key: PickerKey = { id: "ctrl+e" };
+
+  const command = sut.commandFor(key);
+
+  expect(command).toEqual({ do: "append" });
+});
+
 function makeSUT() {
   const sut = new FixedPickerKeys();
   trackForMemoryLeaks(sut, "FixedPickerKeys");
