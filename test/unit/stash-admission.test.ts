@@ -7,6 +7,14 @@ test("constructing it does not ask the detector", () => {
   expect(() => makeSUT()).not.toThrow();
 });
 
+test("text with no chip and under the cap is admitted", () => {
+  const { sut } = makeSUT({ chip: false, cap: 10 });
+
+  const verdict = sut.check("short");
+
+  expect(verdict).toEqual({ admitted: true });
+});
+
 class ChipDetectorStub implements ChipDetector {
   constructor(private readonly answer: boolean | undefined) {}
 
