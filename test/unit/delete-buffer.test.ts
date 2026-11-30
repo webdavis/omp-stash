@@ -38,6 +38,14 @@ test("undo returns deletes newest first", () => {
   expect(undone).toEqual([draft(2), draft(1)]);
 });
 
+test("undo with nothing pending returns nothing", () => {
+  const { sut } = makeSUT();
+
+  const undone = sut.undo();
+
+  expect(undone).toBeUndefined();
+});
+
 function draft(id: number): Draft {
   return { id, text: `draft ${id}`, origin: {} };
 }
