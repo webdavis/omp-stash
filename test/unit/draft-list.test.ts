@@ -198,6 +198,15 @@ test("pending deletes are hidden", () => {
   expect(sut.snapshot().rows.map((row) => row.text)).toEqual(["write the readme"]);
 });
 
+test("an empty scope reports nothing stashed", () => {
+  const { sut } = makeSUT({ byScopeKey: {} });
+
+  const { rows, empty } = sut.snapshot();
+
+  expect(rows).toEqual([]);
+  expect(empty).toBe("nothing stashed");
+});
+
 class DraftRankerStub implements DraftRanker {
   rank(drafts: Draft[], query: string): Draft[] {
     return drafts.filter((draft) => draft.text.includes(query));

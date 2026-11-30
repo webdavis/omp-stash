@@ -57,6 +57,7 @@ export class DraftList {
     return {
       scope: this.scope,
       query: this.query,
+      empty: drafts.length === 0 ? "nothing stashed" : undefined,
       rows: drafts.map((draft, index) => ({
         text: draft.text,
         age: this.age.since(draft.stashedAt),
