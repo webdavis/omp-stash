@@ -57,6 +57,15 @@ test("a list size outside 1 to 3 uses the default and says so", async () => {
   expect(notices.messages).toEqual([`settingRejected listSize 4 ${JSON.stringify(DEFAULTS.listSize)}`]);
 });
 
+test("a value of the wrong type uses the default and says so", async () => {
+  const { sut, notices } = makeSUT({ autoRestore: 1 });
+
+  await sut.load(CWD);
+
+  expect(sut.current().autoRestore).toBe(DEFAULTS.autoRestore);
+  expect(notices.messages).toEqual([`settingRejected autoRestore 1 ${JSON.stringify(DEFAULTS.autoRestore)}`]);
+});
+
 class PluginSettingsStoreSpy implements PluginSettingsStore {
   readonly messages: string[] = [];
 

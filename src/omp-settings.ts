@@ -24,6 +24,7 @@ const VALID: Partial<Record<keyof StashSettings, (value: unknown) => boolean>> =
   view: oneOf(["list", "summary", "preview"]),
   scope: oneOf(["path", "project", "all"]),
   listSize: oneOf([1, 2, 3]),
+  autoRestore: (value) => typeof value === "boolean",
 };
 
 export class OmpSettings implements Settings {
