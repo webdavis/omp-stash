@@ -58,6 +58,14 @@ test("a rejected draft is warned on stash", () => {
   expect(omp.messages).toEqual([`warning omp-stash: couldn't stash: the database rejected the draft`]);
 });
 
+test("an unavailable database is warned on stash", () => {
+  const { sut, omp } = makeSUT();
+
+  sut.failed("unavailable");
+
+  expect(omp.messages).toEqual([`warning omp-stash: couldn't stash: the database is unavailable`]);
+});
+
 class OmpSpy {
   readonly messages: string[] = [];
 
