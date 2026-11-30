@@ -12,3 +12,7 @@ test("a letter makes a text not blank", () => {
 test("spaces, tabs and newlines are blank", () => {
   expect(isBlank(" \t\n\r ")).toBe(true);
 });
+
+test("non-breaking spaces are not blank, as in the database check", () => {
+  expect(isBlank("\u00a0")).toBe(false);
+});
