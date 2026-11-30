@@ -105,6 +105,18 @@ test("the overlay stays open while the model is open", () => {
   expect(omp.messages).not.toContain("done");
 });
 
+test("show resolves when the model closes", async () => {
+  const { sut, omp, model } = makeSUT();
+  model.answer = "closed";
+  const shown = sut.show(model);
+  const before = await Promise.race([shown.then(() => "resolved"), Promise.resolve("pending")]);
+
+  omp.mount().onKey({ id: "escape" });
+
+  expect(before).toBe("pending");
+  await expect(shown).resolves.toBeUndefined();
+});
+
 class OmpSpy {
   readonly messages: string[] = [];
   private factory:
