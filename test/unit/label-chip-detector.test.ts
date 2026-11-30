@@ -50,6 +50,14 @@ test("a glyph without a number is not a chip", () => {
   expect(result).toBe(false);
 });
 
+test("a number without a glyph is not a chip", () => {
+  const { sut } = makeSUT();
+
+  const result = sut.holdsChip("see #1");
+
+  expect(result).toBe(false);
+});
+
 function makeSUT() {
   const sut = new LabelChipDetector(["📄", "📷", "🎬"]);
   trackForMemoryLeaks(sut, "LabelChipDetector");
