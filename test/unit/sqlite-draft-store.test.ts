@@ -96,6 +96,17 @@ test("a draft with no path shows under all and not under path", () => {
   expect(underAll).toHaveLength(1);
 });
 
+test("list under project matches the project root", () => {
+  const { sut } = makeSUT();
+  const inApp = { root: "/work/app", name: "app" };
+  sut.add(draftOf("in app", { path: "/work/app/src", project: inApp }));
+  sut.add(draftOf("in lib", { path: "/work/lib", project: { root: "/work/lib", name: "lib" } }));
+
+  const texts = sut.list({ kind: "project", key: "/work/app" }).map((draft) => draft.text);
+
+  expect(texts).toEqual(["in app"]);
+});
+
 const EVERYTHING = { kind: "all" } as const;
 
 class DatabaseSpy implements Database {
