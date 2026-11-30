@@ -8,4 +8,8 @@ export class WarnOnceNotifier {
   nothingStashed(): void {
     this.notices.nothingStashed();
   }
+
+  refused(reason: "chip" | "too long"): void {
+    this.notices.refused(reason);
+  }
 }

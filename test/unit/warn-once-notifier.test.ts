@@ -22,6 +22,15 @@ test("nothing stashed passes every time", () => {
   expect(notices.messages).toEqual(["nothingStashed", "nothingStashed"]);
 });
 
+test("refusals pass every time", () => {
+  const { sut, notices } = makeSUT();
+
+  sut.refused("chip");
+  sut.refused("chip");
+
+  expect(notices.messages).toEqual(["refused chip", "refused chip"]);
+});
+
 class NoticesSpy implements StashNotices, SetupNotices, CommandNotices {
   readonly messages: string[] = [];
 
