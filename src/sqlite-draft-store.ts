@@ -48,7 +48,8 @@ export class SqliteDraftStore implements Pick<DraftWriter, "add">, Pick<DraftRea
   }
 
   list(filter: ScopeFilter): Draft[] {
-    return this.database.all<Row>(SELECT_DRAFTS + " ORDER BY id DESC").map(draftOf);
+    const { clause, params } = scopeClause(filter);
+    return this.database.all<Row>(`${SELECT_DRAFTS} ${clause} ORDER BY id DESC`, params).map(draftOf);
   }
 }
 
@@ -62,4 +63,9 @@ function draftOf(row: Row): Draft {
     stashedAt: new Date(row.stashed_at),
     origin: { path: row.path, project, session: row.session, profile: row.profile },
   };
+}
+
+function scopeClause(filter: ScopeFilter): { clause: string; params: string[] } {
+  if (filter.kind === "path") return { clause: "WHERE path = ?", params: [filter.path] };
+  return { clause: "", params: [] };
 }

@@ -64,6 +64,16 @@ test("list is newest first by id", () => {
   expect(texts).toEqual(["third", "second", "first"]);
 });
 
+test("list under path returns that path's drafts only", () => {
+  const { sut } = makeSUT();
+  sut.add(draftOf("here", { path: "/work/a" }));
+  sut.add(draftOf("there", { path: "/work/b" }));
+
+  const texts = sut.list({ kind: "path", path: "/work/a" }).map((draft) => draft.text);
+
+  expect(texts).toEqual(["here"]);
+});
+
 const EVERYTHING = { kind: "all" } as const;
 
 class DatabaseSpy implements Database {
