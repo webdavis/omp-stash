@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { SettingScope } from "../../src/setting-scope.ts";
+import { SettingCurrentScope } from "../../src/setting-current-scope.ts";
 import type { Place, Scope, ScopeFilter } from "../../src/scope.ts";
 import { SettingsStub } from "../helpers/settings-stub.ts";
 import { ScopeFiltersSpy } from "../helpers/scope-filters-spy.ts";
@@ -48,8 +48,8 @@ function makeSUT({ asked = true, scope = "path" as Scope } = {}) {
   const settings = new SettingsStub(asked ? { scope } : undefined);
   const places = new CurrentPlaceStub(asked ? FIRST : undefined);
   const filters = new ScopeFiltersSpy();
-  const sut = new SettingScope(settings, places, filters);
-  trackForMemoryLeaks(sut, "SettingScope");
+  const sut = new SettingCurrentScope(settings, places, filters);
+  trackForMemoryLeaks(sut, "SettingCurrentScope");
   trackForMemoryLeaks(settings, "SettingsStub");
   trackForMemoryLeaks(places, "CurrentPlaceStub");
   trackForMemoryLeaks(filters, "ScopeFiltersSpy");

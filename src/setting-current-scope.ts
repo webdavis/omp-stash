@@ -4,7 +4,7 @@ import type { ScopeFilters } from "./scope-filters.ts";
 import type { ScopeFilter } from "./scope.ts";
 import type { Settings } from "./settings.ts";
 
-export class SettingScope implements CurrentScope {
+export class SettingCurrentScope implements CurrentScope {
   constructor(
     private readonly settings: Settings,
     private readonly places: CurrentPlace,

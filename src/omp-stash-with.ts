@@ -39,7 +39,7 @@ import type { RealPaths } from "./real-paths.ts";
 import { RelativeAge } from "./relative-age.ts";
 import { ReopeningDatabase } from "./reopening-database.ts";
 import { SessionSwitch } from "./session-switch.ts";
-import { SettingScope } from "./setting-scope.ts";
+import { SettingCurrentScope } from "./setting-current-scope.ts";
 import type { SetupNotices } from "./setup-notices.ts";
 import { SqliteDraftStore } from "./sqlite-draft-store.ts";
 import { StashAdmission } from "./stash-admission.ts";
@@ -87,7 +87,7 @@ export async function ompStashWith(outside: Outside): Promise<void> {
   );
   const places = new ProjectCurrentPlace(workplace, new CachedProjectDetector(git, outside.clock, PROJECT_CACHE_MS));
   const filters = new PlaceScopeFilters();
-  const scope = new SettingScope(settings, places, filters);
+  const scope = new SettingCurrentScope(settings, places, filters);
   const origins = new DetectedOrigins(workplace, git);
 
   const database = new CheckpointingDatabase(
