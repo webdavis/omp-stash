@@ -107,6 +107,16 @@ test("text typed while the origin was worked out is stashed too", async () => {
   expect(writer.drafts).toEqual([{ text: "a thought and more", origin: ORIGIN }]);
 });
 
+test("a prompt holding a chip is refused, left alone and reported", async () => {
+  const { sut, notices, writer, prompt } = makeSUT({ verdict: { admitted: false, reason: "chip" } });
+
+  await sut.run();
+
+  expect(notices.messages).toEqual(["refused chip"]);
+  expect(writer.messages).toEqual([]);
+  expect(prompt.messages).toEqual([]);
+});
+
 class OriginsStub implements Origins {
   async now(): Promise<Origin> {
     return ORIGIN;

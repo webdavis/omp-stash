@@ -36,7 +36,13 @@ export class StashKeyAction implements KeyAction {
       return;
     }
     const origin = await this.origins.now();
-    this.writer.add({ text: this.prompt.text(), origin });
+    const text = this.prompt.text();
+    const verdict = this.admission.check(text);
+    if (!verdict.admitted) {
+      this.notices.refused(verdict.reason);
+      return;
+    }
+    this.writer.add({ text, origin });
     this.prompt.replace("");
   }
 }
