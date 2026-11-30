@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import type { ContextLabel } from "../../src/context-label.ts";
 import { DeleteBuffer } from "../../src/delete-buffer.ts";
-import { DraftList } from "../../src/draft-list.ts";
+import { DraftPickerList } from "../../src/draft-picker-list.ts";
 import type { DraftRanker } from "../../src/draft-ranker.ts";
 import type { Draft, Origin } from "../../src/draft.ts";
 import type { Place, Scope } from "../../src/scope.ts";
@@ -270,8 +270,8 @@ function makeSUT({ scope = "path" as Scope, byScopeKey = {} as Record<string, Dr
   const deletes = new DeleteBuffer();
   const age = new AgeStub(true);
   const labels = new ContextLabelStub();
-  const sut = new DraftList(reader, ranker, filters, deletes, age, labels, PLACE, scope);
-  trackForMemoryLeaks(sut, "DraftList");
+  const sut = new DraftPickerList(reader, ranker, filters, deletes, age, labels, PLACE, scope);
+  trackForMemoryLeaks(sut, "DraftPickerList");
   trackForMemoryLeaks(reader, "DraftReaderStub");
   trackForMemoryLeaks(ranker, "DraftRankerStub");
   trackForMemoryLeaks(filters, "ScopeFiltersSpy");

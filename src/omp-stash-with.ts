@@ -6,7 +6,7 @@ import { CurrentContext } from "./current-context.ts";
 import type { DatabaseOpener } from "./database-opener.ts";
 import { DeleteBuffer } from "./delete-buffer.ts";
 import { DetectedOrigins } from "./detected-origins.ts";
-import { DraftList } from "./draft-list.ts";
+import { DraftPickerList } from "./draft-picker-list.ts";
 import { DraftPickerSessions } from "./draft-picker-sessions.ts";
 import type { Environment } from "./environment.ts";
 import { FixedPickerKeys } from "./fixed-picker-keys.ts";
@@ -122,7 +122,7 @@ export async function ompStashWith(outside: Outside): Promise<void> {
   const sessions = new DraftPickerSessions(
     () => new DeleteBuffer(),
     (deletes, place, pickerScope) =>
-      new DraftList(reader, new SubsequenceDraftRanker(), filters, deletes, age, labels, place, pickerScope),
+      new DraftPickerList(reader, new SubsequenceDraftRanker(), filters, deletes, age, labels, place, pickerScope),
     new FixedPickerKeys(),
     restorer,
     writer,

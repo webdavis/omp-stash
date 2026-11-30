@@ -11,7 +11,7 @@ import type { ScopeFilters } from "./scope-filters.ts";
 
 const NEXT_SCOPE: Record<Scope, Scope> = { path: "project", project: "all", all: "path" };
 
-export class DraftList implements PickerList {
+export class DraftPickerList implements PickerList {
   private index = 0;
   private query = "";
   private loaded: Draft[] | undefined;
