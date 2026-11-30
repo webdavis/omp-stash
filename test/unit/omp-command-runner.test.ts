@@ -1,0 +1,32 @@
+import { expect, test } from "bun:test";
+import type { ExecOptions, ExecResult } from "@oh-my-pi/pi-coding-agent";
+import { OmpCommandRunner } from "../../src/omp-command-runner.ts";
+import { trackForMemoryLeaks } from "../helpers/track-for-memory-leaks.ts";
+
+const OPTIONS = { cwd: "/work", timeoutMs: 1000 };
+
+test("constructing it does not message its collaborators", () => {
+  const { omp } = makeSUT();
+
+  expect(omp.messages).toEqual([]);
+});
+
+class OmpExecSpy {
+  readonly messages: string[] = [];
+  result: ExecResult = { stdout: "", stderr: "", code: 0, killed: false };
+  failure: Error | undefined;
+
+  exec = async (command: string, args: string[], options?: ExecOptions): Promise<ExecResult> => {
+    this.messages.push(`exec ${command} ${args.join(" ")} cwd ${options?.cwd} timeout ${options?.timeout}`);
+    if (this.failure) throw this.failure;
+    return this.result;
+  };
+}
+
+function makeSUT() {
+  const omp = new OmpExecSpy();
+  const sut = new OmpCommandRunner(omp.exec);
+  trackForMemoryLeaks(sut, "OmpCommandRunner");
+  trackForMemoryLeaks(omp, "OmpExecSpy");
+  return { sut, omp };
+}
