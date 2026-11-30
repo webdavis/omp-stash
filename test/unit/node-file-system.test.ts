@@ -25,6 +25,13 @@ test("creates a file with the mode", () => {
   expect(files.messages).toEqual(["createFile /data/omp-stash/stash.db mode 384"]);
 });
 
+test("leaves an existing file untouched", () => {
+  const { sut, files } = makeSUT();
+  files.failure = Object.assign(new Error("file exists"), { code: "EEXIST" });
+
+  expect(() => sut.createFile("/data/omp-stash/stash.db", 0o600)).not.toThrow();
+});
+
 class FoldersSpy {
   readonly messages: string[] = [];
 

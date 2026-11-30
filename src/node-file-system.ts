@@ -1,5 +1,7 @@
 import type { FileSystem } from "./file-system.ts";
 
+const FILE_EXISTS = "EEXIST";
+
 export class NodeFileSystem implements FileSystem {
   constructor(
     private readonly folder: (path: string, options: { recursive: true; mode: number }) => unknown,
@@ -11,6 +13,10 @@ export class NodeFileSystem implements FileSystem {
   }
 
   createFile(path: string, mode: number): void {
-    this.file(path, mode);
+    try {
+      this.file(path, mode);
+    } catch (error) {
+      if (!(error instanceof Error && "code" in error && error.code === FILE_EXISTS)) throw error;
+    }
   }
 }
