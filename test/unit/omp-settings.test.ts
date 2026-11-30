@@ -93,6 +93,15 @@ test("settings the extension does not know are ignored", async () => {
   expect(notices.messages).toEqual([]);
 });
 
+test("a view outside its values uses the default and says so", async () => {
+  const { sut, notices } = makeSUT({ view: "grid" });
+
+  await sut.load(CWD);
+
+  expect(sut.current().view).toBe(DEFAULTS.view);
+  expect(notices.messages).toEqual([`settingRejected view "grid" ${JSON.stringify(DEFAULTS.view)}`]);
+});
+
 class PluginSettingsStoreSpy implements PluginSettingsStore {
   readonly messages: string[] = [];
 
