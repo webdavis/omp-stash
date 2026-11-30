@@ -141,6 +141,18 @@ test("count matches what list would return", () => {
   expect(count).toBe(2);
 });
 
+test("remove deletes the rows", () => {
+  const { sut } = makeSUT();
+  sut.add(draftOf("one"));
+  sut.add(draftOf("two"));
+  sut.add(draftOf("three"));
+
+  const result = sut.remove([1, 3]);
+
+  expect(result).toEqual({ removed: 2 });
+  expect(sut.list(EVERYTHING).map((draft) => draft.text)).toEqual(["two"]);
+});
+
 const EVERYTHING = { kind: "all" } as const;
 
 class DatabaseSpy implements Database {

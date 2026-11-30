@@ -3,7 +3,7 @@ import type { Draft, NewDraft } from "./draft.ts";
 import type { DraftReader } from "./draft-reader.ts";
 import type { DraftWriter } from "./draft-writer.ts";
 import type { ScopeFilter } from "./scope.ts";
-import type { AddResult } from "./store-result.ts";
+import type { AddResult, RemoveResult } from "./store-result.ts";
 
 const INSERT_DRAFT =
   "INSERT INTO drafts (text, path, project_root, project_name, branch, repo, remote, session, profile) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
@@ -25,7 +25,7 @@ type Row = {
   profile: string;
 };
 
-export class SqliteDraftStore implements Pick<DraftWriter, "add">, Pick<DraftReader, "list" | "count"> {
+export class SqliteDraftStore implements DraftWriter, Pick<DraftReader, "list" | "count"> {
   constructor(private readonly database: Database) {}
 
   add(draft: NewDraft): AddResult {
@@ -46,6 +46,15 @@ export class SqliteDraftStore implements Pick<DraftWriter, "add">, Pick<DraftRea
       return this.database.all<{ id: number }>("SELECT last_insert_rowid() AS id")[0].id;
     });
     return { stashed };
+  }
+
+  remove(ids: number[]): RemoveResult {
+    const placeholders = ids.map(() => "?").join(", ");
+    const removed = this.database.inTransaction(() => {
+      this.database.run(`DELETE FROM drafts WHERE id IN (${placeholders})`, ids);
+      return this.database.all<{ total: number }>("SELECT changes() AS total")[0].total;
+    });
+    return { removed };
   }
 
   count(filter: ScopeFilter): number {
