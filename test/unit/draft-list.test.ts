@@ -31,6 +31,14 @@ test("it starts with the scope's drafts, newest first", () => {
   expect(reader.filters).toEqual([{ kind: "project", key: "path /work/a" }]);
 });
 
+test("each row carries its text, age and context", () => {
+  const { sut } = makeSUT({ byScopeKey: { "path /work/a": [NEWER] } });
+
+  const { rows } = sut.snapshot();
+
+  expect(rows).toEqual([{ text: "fix the retry loop", age: "4m", context: "in /work/a", selected: false }]);
+});
+
 class DraftRankerStub implements DraftRanker {
   rank(drafts: Draft[], query: string): Draft[] {
     return drafts.filter((draft) => draft.text.includes(query));
