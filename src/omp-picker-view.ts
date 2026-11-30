@@ -1,5 +1,6 @@
-import type { PickerModel } from "./picker-model.ts";
 import type { ExtensionRender, ExtensionUiHost } from "@oh-my-pi/pi-coding-agent";
+import type { PickerModel } from "./picker-model.ts";
+import type { PickerSnapshot } from "./picker.ts";
 
 type PickerKeyEvent = { id: string; text?: string };
 type PickerCanvas = { paint(width: number): readonly string[]; onKey(key: PickerKeyEvent): boolean };
@@ -15,6 +16,15 @@ type PickerContext<Render> = {
 };
 
 const HEADING = "omp-stash";
+const SEPARATOR = " · ";
+
+function linesOf(snapshot: PickerSnapshot): string[] {
+  const filter = [HEADING, snapshot.scope, snapshot.query].join(SEPARATOR);
+  const rows = snapshot.rows.map(
+    (row) => ["›", row.text].join(" ") + [SEPARATOR, row.age, SEPARATOR, row.context].join(""),
+  );
+  return [filter, ...rows];
+}
 
 export class OmpPickerView<Render = ExtensionRender> {
   constructor(
@@ -26,10 +36,7 @@ export class OmpPickerView<Render = ExtensionRender> {
     return this.context().ui.custom(
       (_host, _theme, _keybindings, _done) =>
         this.canvas({
-          paint: () => {
-            const snapshot = model.snapshot();
-            return [`${HEADING} · ${snapshot.scope} · ${snapshot.query}`];
-          },
+          paint: () => linesOf(model.snapshot()),
           onKey: (key) => {
             model.press({ id: key.id, printable: key.text });
             return true;

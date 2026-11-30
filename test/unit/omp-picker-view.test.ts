@@ -38,6 +38,18 @@ test("the filter line shows the scope and the query", () => {
   expect(omp.mount().paint(80)[0]).toBe("omp-stash · project · todo");
 });
 
+test("a selected row is marked and shows its text, age and context", () => {
+  const { sut, omp, model } = makeSUT();
+  model.shown = {
+    scope: "path",
+    query: "",
+    rows: [{ text: "first line", age: "2h", context: "proj", selected: true }],
+  };
+  void sut.show(model);
+
+  expect(omp.mount().paint(80)[1]).toBe("› first line · 2h · proj");
+});
+
 class OmpSpy {
   readonly messages: string[] = [];
   private factory:
