@@ -206,6 +206,14 @@ test("add on a locked database is reported locked", () => {
   expect(result).toEqual({ failed: "locked" });
 });
 
+test("add on a read-only database is reported read-only", () => {
+  const { sut } = makeSpiedSUT({ code: "SQLITE_READONLY" });
+
+  const result = sut.add(draftOf("waiting"));
+
+  expect(result).toEqual({ failed: "read-only" });
+});
+
 const UNCHECKED_TABLE =
   "CREATE TABLE drafts (id INTEGER PRIMARY KEY AUTOINCREMENT, text, stashed_at, path, project_root, project_name, branch, repo, remote, session, profile)";
 const EVERYTHING = { kind: "all" } as const;

@@ -8,6 +8,7 @@ import type { AddResult, RemoveResult, StoreFailure } from "./store-result.ts";
 const INSERT_DRAFT =
   "INSERT INTO drafts (text, path, project_root, project_name, branch, repo, remote, session, profile) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
 const NO_LIMIT = -1;
+const READ_ONLY_CODE = "SQLITE_READONLY";
 const LOCKED_CODES = ["SQLITE_BUSY", "SQLITE_LOCKED"];
 const SELECT_DRAFTS =
   "SELECT id, text, stashed_at, path, project_root, project_name, branch, repo, remote, session, profile FROM drafts";
@@ -71,6 +72,7 @@ export class SqliteDraftStore implements DraftWriter, Pick<DraftReader, "list" |
 function failureOf(error: unknown): StoreFailure {
   const code = String((error as { code?: unknown }).code);
   if (LOCKED_CODES.some((prefix) => code.startsWith(prefix))) return "locked";
+  if (code.startsWith(READ_ONLY_CODE)) return "read-only";
   return "rejected";
 }
 
