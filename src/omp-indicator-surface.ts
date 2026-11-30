@@ -24,7 +24,12 @@ const WIDGET_PLACEMENT = { above: "aboveEditor", below: "belowEditor" } as const
 export class OmpIndicatorSurface {
   constructor(private readonly context: () => SurfaceContext) {}
 
-  show(_rows: IndicatorRow[], placement: Placement): void {
-    this.context().ui.setWidget(WIDGET_KEY, () => ({ render: () => [] }), { placement: WIDGET_PLACEMENT[placement] });
+  private rows: IndicatorRow[] = [];
+
+  show(rows: IndicatorRow[], placement: Placement): void {
+    this.rows = rows;
+    this.context().ui.setWidget(WIDGET_KEY, () => ({ render: () => this.rows.map((row) => row.text) }), {
+      placement: WIDGET_PLACEMENT[placement],
+    });
   }
 }

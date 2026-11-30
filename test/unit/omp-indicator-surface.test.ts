@@ -25,6 +25,14 @@ test("show sets a widget below the editor", () => {
   expect(omp.messages).toEqual(["setWidget omp-stash belowEditor"]);
 });
 
+test("rows below the editor are plain text", () => {
+  const { sut, omp } = makeSUT();
+
+  sut.show(rows("one", "two"), "below");
+
+  expect(omp.drawn(80)).toEqual(["one", "two"]);
+});
+
 type Factory = (
   host: { requestRender(): void },
   theme: { fg(token: string, text: string): string },
