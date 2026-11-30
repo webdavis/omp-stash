@@ -84,6 +84,15 @@ test("ctrl+x deletes", () => {
   expect(command).toEqual({ do: "delete" });
 });
 
+test("ctrl+z undoes", () => {
+  const { sut } = makeSUT();
+  const key: PickerKey = { id: "ctrl+z" };
+
+  const command = sut.commandFor(key);
+
+  expect(command).toEqual({ do: "undo" });
+});
+
 function makeSUT() {
   const sut = new FixedPickerKeys();
   trackForMemoryLeaks(sut, "FixedPickerKeys");

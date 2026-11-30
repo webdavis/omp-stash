@@ -11,6 +11,7 @@ const COMMANDS: Record<string, PickerCommand> = {
   "ctrl+a": { do: "prepend" },
   "ctrl+e": { do: "append" },
   "ctrl+x": { do: "delete" },
+  "ctrl+z": { do: "undo" },
 };
 
 export class FixedPickerKeys implements PickerKeys {
