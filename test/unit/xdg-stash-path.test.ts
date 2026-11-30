@@ -23,6 +23,14 @@ test("falls back to the home folder when it is unset", () => {
   expect(path).toBe("/home/me/.local/share/omp-stash/stash.db");
 });
 
+test("falls back when it is empty", () => {
+  const { sut } = makeSUT({ XDG_DATA_HOME: "", HOME: "/home/me" });
+
+  const path = sut.get();
+
+  expect(path).toBe("/home/me/.local/share/omp-stash/stash.db");
+});
+
 function makeSUT(variables: Record<string, string> | undefined) {
   const environment = new EnvironmentStub(variables);
   const sut = new XdgStashPath(environment);
