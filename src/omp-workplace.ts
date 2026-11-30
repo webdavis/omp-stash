@@ -25,6 +25,6 @@ export class OmpWorkplace implements Workplace {
   }
 
   profile(): string | undefined {
-    return this.environment.get(PROFILE_VARIABLE);
+    return this.environment.get(PROFILE_VARIABLE) || undefined;
   }
 }

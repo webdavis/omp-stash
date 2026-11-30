@@ -35,6 +35,12 @@ test("an unset profile is absent", () => {
   expect(sut.profile()).toBeUndefined();
 });
 
+test("an empty profile is absent", () => {
+  const { sut } = makeSUT({ environment: { OMP_PROFILE: "" }, realPaths: "/real" });
+
+  expect(sut.profile()).toBeUndefined();
+});
+
 class OmpSpy {
   readonly messages: string[] = [];
 
