@@ -33,8 +33,8 @@ export class IndicatorRefresher {
         stashKey: settings.stashKey,
         pickKey: settings.pickKey,
       },
-      { view: "list", placement: "above", listSize: 2 },
+      { view: settings.view, placement: settings.placement, listSize: settings.listSize },
     );
-    this.surface.show(rows, "above");
+    this.surface.show(rows, settings.placement);
   }
 }

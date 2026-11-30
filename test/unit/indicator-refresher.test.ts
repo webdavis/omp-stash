@@ -49,6 +49,15 @@ test("the snapshot holds the drafts, the count, auto-restore and both keys", asy
   ]);
 });
 
+test("the rows follow the view, placement and list size settings", async () => {
+  const { sut, indicatorRows, surface } = makeSUT({ settings: { view: "preview", placement: "below", listSize: 3 } });
+
+  await sut.start();
+
+  expect(indicatorRows.options).toEqual([{ view: "preview", placement: "below", listSize: 3 }]);
+  expect(surface.messages).toEqual(["show fix the retry loop below"]);
+});
+
 class ChangeMarkerStub implements ChangeMarker {
   constructor(public value: number) {}
 
