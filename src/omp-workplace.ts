@@ -7,7 +7,7 @@ type WorkplaceContext = Pick<ExtensionContext, "cwd"> & {
   sessionManager: Pick<ExtensionContext["sessionManager"], "getSessionId">;
 };
 
-export class OmpWorkplace implements Pick<Workplace, "path"> {
+export class OmpWorkplace implements Pick<Workplace, "path" | "sessionId"> {
   constructor(
     private readonly context: () => WorkplaceContext,
     private readonly environment: Environment,
@@ -16,5 +16,9 @@ export class OmpWorkplace implements Pick<Workplace, "path"> {
 
   path(): string {
     return this.realPaths.realPath(this.context().cwd);
+  }
+
+  sessionId(): string {
+    return this.context().sessionManager.getSessionId();
   }
 }

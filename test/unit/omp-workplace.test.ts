@@ -17,6 +17,11 @@ test("the path is the real path of the working folder", () => {
   expect(sut.path()).toBe("/real/work");
   expect(realPaths.messages).toEqual(["realPath /link/work"]);
 });
+test("the session is the session id", () => {
+  const { sut } = makeSUT({ environment: {}, realPaths: "/real", session: "abc-123" });
+
+  expect(sut.sessionId()).toBe("abc-123");
+});
 
 class OmpSpy {
   readonly messages: string[] = [];
