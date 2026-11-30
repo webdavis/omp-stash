@@ -37,6 +37,13 @@ test("a key another extension binds is held by that extension's path", () => {
   expect(sut.holderOf("alt+s")).toBe("/ext/other/index.ts");
 });
 
+test("a key has no holder when omp throws while extensions load", () => {
+  const { sut, omp } = makeSUT();
+  omp.failure = new Error("extensions are loading");
+
+  expect(sut.holderOf("alt+s")).toBeUndefined();
+});
+
 class OmpSpy {
   readonly messages: string[] = [];
   conflict: ShortcutConflict | undefined;
