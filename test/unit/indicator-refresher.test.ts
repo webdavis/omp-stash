@@ -187,6 +187,24 @@ test("a store change with no screen draws nothing", async () => {
   expect(surface.messages).toEqual([]);
 });
 
+test("overlapping draws leave only the latest rows", async () => {
+  let releaseFirst: (filter: ScopeFilter) => void = () => {};
+  let releaseSecond: (filter: ScopeFilter) => void = () => {};
+  const first = new Promise<ScopeFilter>((resolve) => (releaseFirst = resolve));
+  const second = new Promise<ScopeFilter>((resolve) => (releaseSecond = resolve));
+  const { sut, reader, surface } = makeSUT({ gates: [first, second] });
+
+  const earlier = sut.changed();
+  const later = sut.changed();
+  releaseSecond(ELSEWHERE);
+  await later;
+  releaseFirst(IN_SCOPE);
+  await earlier;
+
+  expect(surface.messages).toEqual(["show fix the retry loop above"]);
+  expect(reader.filters).toEqual([ELSEWHERE, ELSEWHERE]);
+});
+
 class ChangeMarkerStub implements ChangeMarker {
   constructor(public value: number) {}
 
@@ -200,6 +218,19 @@ class ScopeStub implements CurrentScope {
 
   async filter(): Promise<ScopeFilter> {
     return this.scope;
+  }
+}
+
+class GatedScope extends ScopeStub {
+  constructor(
+    scope: ScopeFilter,
+    private readonly gates: Promise<ScopeFilter>[],
+  ) {
+    super(scope);
+  }
+
+  override async filter(): Promise<ScopeFilter> {
+    return this.gates.shift() ?? super.filter();
   }
 }
 
@@ -252,10 +283,11 @@ function makeSUT({
   settings: overrides = {} as Partial<StashSettings>,
   autoRestore = false,
   interactiveMain = true,
+  gates = [] as Promise<ScopeFilter>[],
 } = {}) {
   const reader = new DraftReaderStub(drafts);
   const marker = new ChangeMarkerStub(1);
-  const scope = new ScopeStub(IN_SCOPE);
+  const scope = new GatedScope(IN_SCOPE, gates);
   const settings = new SettingsStub(overrides);
   const autoRestoreSwitch = new SwitchStub(autoRestore);
   const indicatorRows = new IndicatorRowsSpy(rows);

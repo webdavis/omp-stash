@@ -15,6 +15,7 @@ const POLL_INTERVAL_MS = 250;
 export class IndicatorRefresher implements StoreObserver {
   private lastMarker: number | undefined;
   private lastFilter: ScopeFilter | undefined;
+  private latestDraw = 0;
   private stopTicker: (() => void) | undefined;
 
   constructor(
@@ -48,8 +49,11 @@ export class IndicatorRefresher implements StoreObserver {
 
   private async draw(): Promise<void> {
     if (!this.kind.isInteractiveMain()) return;
-    this.lastMarker = this.marker.changeMarker();
+    const draw = ++this.latestDraw;
+    const marker = this.marker.changeMarker();
     const filter = await this.scope.filter();
+    if (draw !== this.latestDraw) return;
+    this.lastMarker = marker;
     this.lastFilter = filter;
     const drafts = this.reader.list(
       filter,
