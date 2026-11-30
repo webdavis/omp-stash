@@ -9,7 +9,7 @@ export class OmpCommandRunner implements CommandRunner {
     args: string[],
     options: { cwd: string; timeoutMs: number },
   ): Promise<{ ok: boolean; stdout: string }> {
-    await this.exec(command, args, { cwd: options.cwd, timeout: options.timeoutMs });
-    return { ok: true, stdout: "" };
+    const result = await this.exec(command, args, { cwd: options.cwd, timeout: options.timeoutMs });
+    return { ok: true, stdout: result.stdout };
   }
 }
