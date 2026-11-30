@@ -190,6 +190,14 @@ test("the selection returns to the first row when the scope changes", () => {
   expect(sut.snapshot().rows.map((row) => row.selected)).toEqual([true, false, false]);
 });
 
+test("pending deletes are hidden", () => {
+  const { sut, deletes } = makeSUT({ byScopeKey: { "path /work/a": [NEWER, OLDER] } });
+
+  deletes.delete(NEWER);
+
+  expect(sut.snapshot().rows.map((row) => row.text)).toEqual(["write the readme"]);
+});
+
 class DraftRankerStub implements DraftRanker {
   rank(drafts: Draft[], query: string): Draft[] {
     return drafts.filter((draft) => draft.text.includes(query));

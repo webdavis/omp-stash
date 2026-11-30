@@ -45,7 +45,11 @@ export class DraftList {
   }
 
   private rows(): Draft[] {
-    return this.ranker.rank(this.reader.list(this.filters.filterFor(this.scope, this.place)), this.query);
+    const drafts = this.reader.list(this.filters.filterFor(this.scope, this.place));
+    return this.ranker.rank(
+      drafts.filter((draft) => !this.deletes.has(draft.id)),
+      this.query,
+    );
   }
 
   snapshot(): PickerSnapshot {
