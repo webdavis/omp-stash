@@ -157,6 +157,23 @@ test("cycling the scope from project reloads every draft", () => {
   expect(rows).toHaveLength(3);
 });
 
+test("cycling the scope from all goes back to path", () => {
+  const { sut } = makeSUT({
+    scope: "all",
+    byScopeKey: {
+      "path /work/a": [NEWER],
+      "project /work/a": [NEWER, OLDER],
+      "all /work/a": [NEWER, OLDER, ELSEWHERE],
+    },
+  });
+
+  sut.cycleScope();
+
+  const { scope, rows } = sut.snapshot();
+  expect(scope).toBe("path");
+  expect(rows).toHaveLength(1);
+});
+
 class DraftRankerStub implements DraftRanker {
   rank(drafts: Draft[], query: string): Draft[] {
     return drafts.filter((draft) => draft.text.includes(query));
