@@ -24,6 +24,12 @@ test("constructing it does not message its collaborators", () => {
   expect(notices.messages).toEqual([]);
 });
 
+test("before a load the defaults apply", () => {
+  const { sut } = makeSUT();
+
+  expect(sut.current()).toEqual(DEFAULTS);
+});
+
 class PluginSettingsStoreSpy implements PluginSettingsStore {
   readonly messages: string[] = [];
 
