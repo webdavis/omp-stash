@@ -50,6 +50,14 @@ test("a read-only database is warned on stash", () => {
   expect(omp.messages).toEqual([`warning omp-stash: couldn't stash: the database is read only`]);
 });
 
+test("a rejected draft is warned on stash", () => {
+  const { sut, omp } = makeSUT();
+
+  sut.failed("rejected");
+
+  expect(omp.messages).toEqual([`warning omp-stash: couldn't stash: the database rejected the draft`]);
+});
+
 class OmpSpy {
   readonly messages: string[] = [];
 
