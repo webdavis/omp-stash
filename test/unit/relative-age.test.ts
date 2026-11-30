@@ -39,6 +39,14 @@ test("hours read as hours", () => {
   expect(age).toBe("3h");
 });
 
+test("days read as days", () => {
+  const { sut } = makeSUT();
+
+  const age = sut.since(ago(2 * DAY + 5 * HOUR));
+
+  expect(age).toBe("2d");
+});
+
 const NOW = new Date("2026-01-10T12:00:00.000Z");
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
