@@ -1,9 +1,10 @@
 import type { CommandNotices } from "./command-notices.ts";
+import type { Scope } from "./scope.ts";
 import type { SetupNotices } from "./setup-notices.ts";
 import type { StashNotices } from "./stash-notices.ts";
 import type { StoreFailure } from "./store-result.ts";
 
-export class WarnOnceNotifier {
+export class WarnOnceNotifier implements StashNotices, SetupNotices, CommandNotices {
   private readonly told = new Set<string>();
 
   constructor(private readonly notices: StashNotices & SetupNotices & CommandNotices) {}
@@ -38,6 +39,18 @@ export class WarnOnceNotifier {
 
   keyTaken(key: string, holder: string): void {
     this.once("keyTaken", () => this.notices.keyTaken(key, holder));
+  }
+
+  autoRestore(on: boolean): void {
+    this.notices.autoRestore(on);
+  }
+
+  summary(summary: { count: number; scope: Scope; autoRestore: boolean; databasePath: string }): void {
+    this.notices.summary(summary);
+  }
+
+  usage(): void {
+    this.notices.usage();
   }
 
   private once(key: string, tell: () => void): void {

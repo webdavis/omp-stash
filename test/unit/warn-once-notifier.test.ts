@@ -96,6 +96,26 @@ test("a taken key passes once", () => {
   expect(notices.messages).toEqual(["keyTaken alt+s"]);
 });
 
+test("command notices pass every time", () => {
+  const { sut, notices } = makeSUT();
+
+  sut.autoRestore(true);
+  sut.autoRestore(true);
+  sut.usage();
+  sut.usage();
+  sut.summary({ count: 1, scope: "path", autoRestore: true, databasePath: "/db" });
+  sut.summary({ count: 1, scope: "path", autoRestore: true, databasePath: "/db" });
+
+  expect(notices.messages).toEqual([
+    "autoRestore true",
+    "autoRestore true",
+    "usage",
+    "usage",
+    "summary 1",
+    "summary 1",
+  ]);
+});
+
 class NoticesSpy implements StashNotices, SetupNotices, CommandNotices {
   readonly messages: string[] = [];
 
