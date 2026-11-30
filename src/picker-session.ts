@@ -16,7 +16,7 @@ export class PickerSession {
 
   press(key: PickerKey): "open" | "closed" {
     const command = this.keys.commandFor(key);
-    if (command.do !== "insert" && command.do !== "prepend") return "open";
+    if (command.do !== "insert" && command.do !== "prepend" && command.do !== "append") return "open";
     const draft = this.list.selected();
     if (draft !== undefined) {
       this.restorer[command.do](draft.text);
