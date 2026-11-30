@@ -6,4 +6,8 @@ export class PromptRestorer {
     private readonly prompt: Prompt,
     private readonly insertion: PromptInsertion,
   ) {}
+
+  intoBlankPrompt(text: string): void {
+    this.prompt.replace(text);
+  }
 }

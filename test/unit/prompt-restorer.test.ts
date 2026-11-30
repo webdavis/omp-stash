@@ -11,6 +11,14 @@ test("constructing it does not message its collaborators", () => {
   expect(insertion.messages).toEqual([]);
 });
 
+test("restoring into a blank prompt replaces it", () => {
+  const { sut, prompt } = makeSUT({ prompt: "" });
+
+  sut.intoBlankPrompt("draft");
+
+  expect(prompt.messages).toEqual([{ replace: "draft" }]);
+});
+
 class PromptSpy implements Prompt {
   readonly messages: { replace: string }[] = [];
 
