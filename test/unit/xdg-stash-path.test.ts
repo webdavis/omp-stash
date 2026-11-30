@@ -31,6 +31,14 @@ test("falls back when it is empty", () => {
   expect(path).toBe("/home/me/.local/share/omp-stash/stash.db");
 });
 
+test("falls back when it is a relative path", () => {
+  const { sut } = makeSUT({ XDG_DATA_HOME: "data", HOME: "/home/me" });
+
+  const path = sut.get();
+
+  expect(path).toBe("/home/me/.local/share/omp-stash/stash.db");
+});
+
 function makeSUT(variables: Record<string, string> | undefined) {
   const environment = new EnvironmentStub(variables);
   const sut = new XdgStashPath(environment);
