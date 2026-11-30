@@ -1,8 +1,11 @@
 import type { CommandNotices } from "./command-notices.ts";
 import type { SetupNotices } from "./setup-notices.ts";
 import type { StashNotices } from "./stash-notices.ts";
+import type { StoreFailure } from "./store-result.ts";
 
 export class WarnOnceNotifier {
+  private readonly told = new Set<string>();
+
   constructor(private readonly notices: StashNotices & SetupNotices & CommandNotices) {}
 
   nothingStashed(): void {
@@ -11,5 +14,15 @@ export class WarnOnceNotifier {
 
   refused(reason: "chip" | "too long"): void {
     this.notices.refused(reason);
+  }
+
+  failed(reason: StoreFailure): void {
+    this.once(`failed ${reason}`, () => this.notices.failed(reason));
+  }
+
+  private once(key: string, tell: () => void): void {
+    if (this.told.has(key)) return;
+    this.told.add(key);
+    tell();
   }
 }

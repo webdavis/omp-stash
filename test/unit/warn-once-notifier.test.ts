@@ -31,6 +31,15 @@ test("refusals pass every time", () => {
   expect(notices.messages).toEqual(["refused chip", "refused chip"]);
 });
 
+test("a failure passes once per reason", () => {
+  const { sut, notices } = makeSUT();
+
+  sut.failed("locked");
+  sut.failed("locked");
+
+  expect(notices.messages).toEqual(["failed locked"]);
+});
+
 class NoticesSpy implements StashNotices, SetupNotices, CommandNotices {
   readonly messages: string[] = [];
 
