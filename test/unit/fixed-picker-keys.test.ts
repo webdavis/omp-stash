@@ -102,6 +102,15 @@ test("escape closes", () => {
   expect(command).toEqual({ do: "close" });
 });
 
+test("ctrl+c closes", () => {
+  const { sut } = makeSUT();
+  const key: PickerKey = { id: "ctrl+c" };
+
+  const command = sut.commandFor(key);
+
+  expect(command).toEqual({ do: "close" });
+});
+
 function makeSUT() {
   const sut = new FixedPickerKeys();
   trackForMemoryLeaks(sut, "FixedPickerKeys");

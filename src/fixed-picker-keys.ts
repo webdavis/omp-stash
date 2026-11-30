@@ -13,6 +13,7 @@ const COMMANDS: Record<string, PickerCommand> = {
   "ctrl+x": { do: "delete" },
   "ctrl+z": { do: "undo" },
   escape: { do: "close" },
+  "ctrl+c": { do: "close" },
 };
 
 export class FixedPickerKeys implements PickerKeys {
