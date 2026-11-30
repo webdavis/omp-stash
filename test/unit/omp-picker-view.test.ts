@@ -30,6 +30,14 @@ test("a key reaches the model as its id and printable text", () => {
   expect(model.messages).toEqual(["press a a"]);
 });
 
+test("the filter line shows the scope and the query", () => {
+  const { sut, omp, model } = makeSUT();
+  model.shown = { scope: "project", query: "todo", rows: [] };
+  void sut.show(model);
+
+  expect(omp.mount().paint(80)[0]).toBe("omp-stash · project · todo");
+});
+
 class OmpSpy {
   readonly messages: string[] = [];
   private factory:

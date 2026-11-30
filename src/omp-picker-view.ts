@@ -14,6 +14,8 @@ type PickerContext<Render> = {
   ui: { custom(factory: PickerFactory<Render>, options: { overlay: true }): Promise<void> };
 };
 
+const HEADING = "omp-stash";
+
 export class OmpPickerView<Render = ExtensionRender> {
   constructor(
     private readonly context: () => PickerContext<Render>,
@@ -24,7 +26,10 @@ export class OmpPickerView<Render = ExtensionRender> {
     return this.context().ui.custom(
       (_host, _theme, _keybindings, _done) =>
         this.canvas({
-          paint: () => [],
+          paint: () => {
+            const snapshot = model.snapshot();
+            return [`${HEADING} · ${snapshot.scope} · ${snapshot.query}`];
+          },
           onKey: (key) => {
             model.press({ id: key.id, printable: key.text });
             return true;
