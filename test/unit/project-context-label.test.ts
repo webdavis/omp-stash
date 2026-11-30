@@ -35,6 +35,15 @@ test("no project reads the shortened path", () => {
   expect(label).toBe("short:/w/scratch");
 });
 
+test("no project and no path reads nothing", () => {
+  const { sut } = makeSUT();
+  const origin: Origin = {};
+
+  const label = sut.of(origin);
+
+  expect(label).toBe("");
+});
+
 class PathLabelStub implements PathLabel {
   constructor(private readonly allowed: boolean) {}
 
