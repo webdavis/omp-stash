@@ -21,6 +21,15 @@ test("every starts an interval of that length that runs the work", () => {
   expect(runs).toEqual(["run"]);
 });
 
+test("the stop clears the interval", () => {
+  const { sut, omp } = makeSUT();
+  const stop = sut.every(1000, () => {});
+
+  stop();
+
+  expect(omp.messages).toEqual(["setInterval 1000", "clearTimer the timer"]);
+});
+
 class OmpSpy {
   readonly messages: string[] = [];
   readonly timer = {} as Timer;

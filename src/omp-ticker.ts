@@ -7,7 +7,8 @@ export class OmpTicker implements Ticker {
   constructor(private readonly context: () => TickerContext) {}
 
   every(milliseconds: number, run: () => void): () => void {
-    this.context().setInterval(run, milliseconds);
-    return () => {};
+    const context = this.context();
+    const timer = context.setInterval(run, milliseconds);
+    return () => context.clearTimer(timer);
   }
 }
