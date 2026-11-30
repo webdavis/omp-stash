@@ -23,5 +23,6 @@ export class StashKeyAction implements KeyAction {
   async run(): Promise<void> {
     const origin = await this.origins.now();
     this.writer.add({ text: this.prompt.text(), origin });
+    this.prompt.replace("");
   }
 }

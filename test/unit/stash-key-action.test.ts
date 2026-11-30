@@ -37,6 +37,14 @@ test("text in the prompt is stashed with its origin", async () => {
   expect(writer.drafts).toEqual([{ text: "a thought", origin: ORIGIN }]);
 });
 
+test("the prompt is emptied after the draft is stored", async () => {
+  const { sut, journal } = makeSUT({ prompt: "a thought" });
+
+  await sut.run();
+
+  expect(journal).toEqual(["add a thought", 'replace ""']);
+});
+
 class OriginsStub implements Origins {
   async now(): Promise<Origin> {
     return ORIGIN;
@@ -99,11 +107,12 @@ function makeSUT({
   removed = { removed: 1 } as RemoveResult,
   drafts = [] as Draft[],
 } = {}) {
-  const prompt = new PromptSpy(current);
+  const journal: string[] = [];
+  const prompt = new PromptSpy(current, journal);
   const origins = new OriginsStub();
   const admission = new AdmissionStub(verdict);
   const reader = new DraftReaderStub(drafts);
-  const writer = new DraftWriterSpy(added, removed);
+  const writer = new DraftWriterSpy(added, removed, journal);
   const scope = new CurrentScopeStub();
   const restorer = new RestorerSpy();
   const notices = new StashNoticesSpy();
@@ -117,5 +126,5 @@ function makeSUT({
   trackForMemoryLeaks(scope, "CurrentScopeStub");
   trackForMemoryLeaks(restorer, "RestorerSpy");
   trackForMemoryLeaks(notices, "StashNoticesSpy");
-  return { sut, prompt, reader, writer, restorer, notices };
+  return { sut, journal, prompt, reader, writer, restorer, notices };
 }
