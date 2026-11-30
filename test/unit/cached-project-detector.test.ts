@@ -1,8 +1,8 @@
 import { expect, test } from "bun:test";
 import { CachedProjectDetector } from "../../src/cached-project-detector.ts";
 import type { Project } from "../../src/draft.ts";
-import type { ProjectDetector } from "../../src/project-detector.ts";
 import { ClockStub } from "../helpers/clock-stub.ts";
+import { ProjectDetectorSpy } from "../helpers/project-detector-spy.ts";
 import { trackForMemoryLeaks } from "../helpers/track-for-memory-leaks.ts";
 
 const START = new Date("2026-01-10T12:00:00.000Z");
@@ -64,17 +64,6 @@ test("a missing project is remembered too", async () => {
   expect(project).toBeUndefined();
   expect(detector.messages).toEqual(["detect /tmp/nowhere"]);
 });
-
-class ProjectDetectorSpy implements ProjectDetector {
-  readonly messages: string[] = [];
-
-  constructor(private readonly answers: Record<string, Project | undefined>) {}
-
-  async detect(path: string): Promise<Project | undefined> {
-    this.messages.push(`detect ${path}`);
-    return this.answers[path];
-  }
-}
 
 function makeSUT({ answers = {} as Record<string, Project | undefined>, asked = true } = {}) {
   const detector = new ProjectDetectorSpy(answers);
