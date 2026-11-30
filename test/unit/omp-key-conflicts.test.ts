@@ -9,6 +9,13 @@ test("constructing it does not message its collaborators", () => {
   expect(omp.messages).toEqual([]);
 });
 
+test("a free key has no holder", () => {
+  const { sut, omp } = makeSUT();
+
+  expect(sut.holderOf("alt+s")).toBeUndefined();
+  expect(omp.messages).toEqual(["getShortcutConflict alt+s"]);
+});
+
 class OmpSpy {
   readonly messages: string[] = [];
   conflict: ShortcutConflict | undefined;
