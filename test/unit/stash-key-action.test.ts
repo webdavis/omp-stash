@@ -99,6 +99,14 @@ test("a failed remove leaves the draft in the prompt and says so", async () => {
   expect(notices.messages).toEqual(["notRemoved locked"]);
 });
 
+test("text typed while the origin was worked out is stashed too", async () => {
+  const { sut, writer } = makeSUT({ prompt: ["a thought", "a thought and more"] });
+
+  await sut.run();
+
+  expect(writer.drafts).toEqual([{ text: "a thought and more", origin: ORIGIN }]);
+});
+
 class OriginsStub implements Origins {
   async now(): Promise<Origin> {
     return ORIGIN;
