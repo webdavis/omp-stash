@@ -227,6 +227,14 @@ test("it reads each scope from the store once", () => {
   expect(reader.messages).toEqual(["list project undefined"]);
 });
 
+test("the selected draft is the one on the selected row", () => {
+  const { sut } = makeSUT({ byScopeKey: { "path /work/a": [NEWER, OLDER] } });
+
+  sut.move(1);
+
+  expect(sut.selected()).toEqual(OLDER);
+});
+
 class DraftRankerStub implements DraftRanker {
   rank(drafts: Draft[], query: string): Draft[] {
     return drafts.filter((draft) => draft.text.includes(query));

@@ -55,6 +55,10 @@ export class DraftList {
     return this.ranker.rank(this.shown(), this.query);
   }
 
+  selected(): Draft | undefined {
+    return this.rows()[this.index];
+  }
+
   snapshot(): PickerSnapshot {
     const drafts = this.rows();
     const empty = this.shown().length === 0 ? "nothing stashed" : "no match";
