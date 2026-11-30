@@ -64,6 +64,16 @@ test("ctrl+e appends the selected draft and removes its row", () => {
   expect(writer.messages).toEqual(["remove 9"]);
 });
 
+test("enter with no rows does nothing", () => {
+  const { sut, restorer, writer } = makeSUT({ withRows: false });
+
+  const state = sut.press(press("enter"));
+
+  expect(restorer.messages).toEqual([]);
+  expect(writer.messages).toEqual([]);
+  expect(state).toBe("open");
+});
+
 class PickerListSpy implements PickerList {
   readonly messages: string[] = [];
 
@@ -100,8 +110,8 @@ class PickerKeysStub implements PickerKeys {
   }
 }
 
-function makeSUT({ selected = SELECTED as Draft | undefined } = {}) {
-  const list = new PickerListSpy(selected);
+function makeSUT({ withRows = true } = {}) {
+  const list = new PickerListSpy(withRows ? SELECTED : undefined);
   const deletes = new DeleteBuffer();
   const keys = new PickerKeysStub();
   const restorer = new RestorerSpy();

@@ -18,10 +18,9 @@ export class PickerSession {
     const command = this.keys.commandFor(key);
     if (command.do !== "insert" && command.do !== "prepend" && command.do !== "append") return "open";
     const draft = this.list.selected();
-    if (draft !== undefined) {
-      this.restorer[command.do](draft.text);
-      this.writer.remove([draft.id]);
-    }
+    if (draft === undefined) return "open";
+    this.restorer[command.do](draft.text);
+    this.writer.remove([draft.id]);
     return "closed";
   }
 }
