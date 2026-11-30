@@ -19,6 +19,7 @@ export class AutoRestore {
   ) {}
 
   async afterMessage(message: AcceptedMessage): Promise<void> {
+    if (!this.autoRestore.isOn()) return;
     const [draft] = this.reader.list(await this.scope.filter(), 1);
     this.restorer.intoBlankPrompt(draft.text);
     this.writer.remove([draft.id]);

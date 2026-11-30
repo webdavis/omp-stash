@@ -35,6 +35,15 @@ test("on, the newest draft in scope returns after an accepted prompt", async () 
   expect(writer.messages).toEqual(["remove 9"]);
 });
 
+test("off, nothing returns after an accepted prompt", async () => {
+  const { sut, restorer, writer } = makeSUT({ on: false });
+
+  await sut.afterMessage(FROM_USER);
+
+  expect(restorer.messages).toEqual([]);
+  expect(writer.messages).toEqual([]);
+});
+
 class SwitchStub implements Switch {
   constructor(private readonly on: boolean) {}
 
