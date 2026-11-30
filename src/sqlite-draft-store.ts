@@ -60,6 +60,12 @@ export class SqliteDraftStore implements DraftWriter, Pick<DraftReader, "list" |
   }
 }
 
+function timeOf(value: unknown): Date | undefined {
+  if (typeof value !== "string") return undefined;
+  const time = new Date(value);
+  return Number.isNaN(time.getTime()) ? undefined : time;
+}
+
 function optional(value: unknown): string | undefined {
   return typeof value === "string" && value !== "" ? value : undefined;
 }
@@ -79,7 +85,7 @@ function draftOf(row: Row): Draft | undefined {
   return {
     id: row.id,
     text: row.text,
-    stashedAt: new Date(row.stashed_at as string),
+    stashedAt: timeOf(row.stashed_at),
     origin: {
       path: optional(row.path),
       project,

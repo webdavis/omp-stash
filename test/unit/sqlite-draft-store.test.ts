@@ -181,6 +181,15 @@ test("a row the store cannot read is skipped and the others show", () => {
   expect(texts).toEqual(["readable"]);
 });
 
+test("a time the store cannot read still shows the draft", () => {
+  const { sut, handle } = makeSUT({ unchecked: true });
+  handle.run("INSERT INTO drafts (text, stashed_at) VALUES ('timeless', 'not a time')");
+
+  const [draft] = sut.list(EVERYTHING);
+
+  expect(draft).toMatchObject({ text: "timeless", stashedAt: undefined });
+});
+
 const UNCHECKED_TABLE =
   "CREATE TABLE drafts (id INTEGER PRIMARY KEY AUTOINCREMENT, text, stashed_at, path, project_root, project_name, branch, repo, remote, session, profile)";
 const EVERYTHING = { kind: "all" } as const;
