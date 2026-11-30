@@ -230,6 +230,14 @@ test("remove on a locked database is reported locked", () => {
   expect(result).toEqual({ failed: "locked" });
 });
 
+test("the change marker is the database's data version", () => {
+  const { sut } = makeSpiedSUT();
+
+  const marker = sut.changeMarker();
+
+  expect(marker).toBe(42);
+});
+
 const UNCHECKED_TABLE =
   "CREATE TABLE drafts (id INTEGER PRIMARY KEY AUTOINCREMENT, text, stashed_at, path, project_root, project_name, branch, repo, remote, session, profile)";
 const EVERYTHING = { kind: "all" } as const;

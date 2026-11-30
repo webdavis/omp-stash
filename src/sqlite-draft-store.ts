@@ -1,3 +1,4 @@
+import type { ChangeMarker } from "./change-marker.ts";
 import type { Database } from "./database.ts";
 import type { Draft, NewDraft } from "./draft.ts";
 import type { DraftReader } from "./draft-reader.ts";
@@ -16,8 +17,12 @@ const SELECT_DRAFTS =
 
 type Row = Record<string, unknown>;
 
-export class SqliteDraftStore implements DraftWriter, Pick<DraftReader, "list" | "count"> {
+export class SqliteDraftStore implements DraftWriter, DraftReader, ChangeMarker {
   constructor(private readonly database: Database) {}
+
+  changeMarker(): number {
+    return this.database.dataVersion();
+  }
 
   add(draft: NewDraft): AddResult {
     try {
