@@ -11,6 +11,13 @@ test("constructing it does not message its collaborators", () => {
   expect(realPaths.messages).toEqual([]);
 });
 
+test("the path is the real path of the working folder", () => {
+  const { sut, realPaths } = makeSUT({ environment: {}, realPaths: "/real/work", folder: "/link/work" });
+
+  expect(sut.path()).toBe("/real/work");
+  expect(realPaths.messages).toEqual(["realPath /link/work"]);
+});
+
 class OmpSpy {
   readonly messages: string[] = [];
 
