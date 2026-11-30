@@ -19,6 +19,17 @@ test("an empty database gets the table, the index and version 1", () => {
   expect(versionOf(handle)).toBe(1);
 });
 
+test("a database already at version 1 is left alone", () => {
+  const { sut, handle, database } = makeSUT();
+  handle.run("create table drafts (text text)");
+  handle.run("PRAGMA user_version = 1");
+
+  const result = sut.ensure(database);
+
+  expect(result).toBe("current");
+  expect(namesOf(handle, "index")).toEqual([]);
+});
+
 class SqlRunnerSpy implements SqlRunner {
   readonly messages: string[] = [];
   private depth = 0;
