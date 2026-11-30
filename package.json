@@ -22,6 +22,65 @@
   "files": [
     "src"
   ],
+  "omp": {
+    "extensions": [
+      "./src/omp-stash.ts"
+    ],
+    "settings": {
+      "placement": {
+        "type": "enum",
+        "values": [
+          "above",
+          "below"
+        ],
+        "default": "above",
+        "description": "Where the indicator sits: above or below the prompt. It applies once you restart omp."
+      },
+      "view": {
+        "type": "enum",
+        "values": [
+          "list",
+          "summary",
+          "preview"
+        ],
+        "default": "list",
+        "description": "What the indicator shows: a list of drafts, one summary row, or the summary with the newest draft's first words. It applies once you restart omp."
+      },
+      "listSize": {
+        "type": "number",
+        "default": 2,
+        "min": 1,
+        "max": 3,
+        "step": 1,
+        "description": "How many drafts the list view shows. It applies once you restart omp."
+      },
+      "stashKey": {
+        "type": "string",
+        "default": "alt+s",
+        "description": "The key that stashes the prompt, or brings the newest draft back when the prompt is empty. It applies once you restart omp."
+      },
+      "pickKey": {
+        "type": "string",
+        "default": "alt+shift+s",
+        "description": "The key that opens the picker. It applies once you restart omp."
+      },
+      "autoRestore": {
+        "type": "boolean",
+        "default": false,
+        "description": "Bring the newest draft back after the next prompt is sent. /stash auto toggles it for the current session. It applies once you restart omp."
+      },
+      "scope": {
+        "type": "enum",
+        "values": [
+          "path",
+          "project",
+          "all"
+        ],
+        "default": "path",
+        "description": "Which drafts the indicator and the picker start on: those stashed from this folder, from this project, or all. It applies once you restart omp."
+      }
+    }
+  },
   "scripts": {
     "typechecker": "tsc --noEmit",
     "format": "prettier --write .",
