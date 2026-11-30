@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import { BunDatabaseOpener } from "../../src/bun-database-opener.ts";
 import type { StashFile } from "../../src/stash-file.ts";
-import type { StashPath } from "../../src/stash-path.ts";
+import { StashPathStub } from "../helpers/stash-path-stub.ts";
 import { trackForMemoryLeaks } from "../helpers/track-for-memory-leaks.ts";
 
 const UNOPENABLE_PATH = "/nonexistent-omp-stash-folder/stash.db";
@@ -26,14 +26,6 @@ test("opens the path it was given", () => {
 
   expect(attempt).toThrow(expect.objectContaining({ code: "SQLITE_CANTOPEN" }));
 });
-
-class StashPathStub implements StashPath {
-  constructor(private readonly path: string) {}
-
-  get(): string {
-    return this.path;
-  }
-}
 
 class StashFileSpy implements StashFile {
   readonly messages: string[] = [];
