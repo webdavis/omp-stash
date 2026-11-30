@@ -94,6 +94,16 @@ test("undo brings the last delete back", () => {
   expect(state).toBe("open");
 });
 
+test("closing commits the pending deletes in one removal", () => {
+  const { sut, writer } = makeSUT();
+
+  sut.press(press("ctrl+x"));
+  const state = sut.press(press("escape"));
+
+  expect(writer.messages).toEqual(["remove 9"]);
+  expect(state).toBe("closed");
+});
+
 class PickerListSpy implements PickerList {
   readonly messages: string[] = [];
 
