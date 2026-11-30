@@ -50,6 +50,13 @@ test("after a vnode error it closes, reopens and repeats the call once", () => {
   expect(fresh.messages).toEqual(["insert"]);
 });
 
+test("a second failure is thrown", () => {
+  const { sut, opener } = makeSUT(new DatabaseSpy({ failure: VNODE }), new DatabaseSpy({ failure: VNODE }));
+
+  expect(() => sut.run("insert")).toThrow("database failed");
+  expect(opener.opened).toBe(2);
+});
+
 function makeSUT(...databases: DatabaseSpy[]) {
   const opener = new DatabaseOpenerStub(...databases);
   const sut = new ReopeningDatabase(opener);
