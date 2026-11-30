@@ -93,6 +93,15 @@ test("ctrl+z undoes", () => {
   expect(command).toEqual({ do: "undo" });
 });
 
+test("escape closes", () => {
+  const { sut } = makeSUT();
+  const key: PickerKey = { id: "escape" };
+
+  const command = sut.commandFor(key);
+
+  expect(command).toEqual({ do: "close" });
+});
+
 function makeSUT() {
   const sut = new FixedPickerKeys();
   trackForMemoryLeaks(sut, "FixedPickerKeys");
