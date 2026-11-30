@@ -7,6 +7,8 @@ import type { Placement, View } from "./stash-settings.ts";
 
 const SEPARATOR = " · ";
 
+const BLANK_ROW: IndicatorRow = { kind: "blank", text: "" };
+
 export class ViewIndicatorRows implements IndicatorRows {
   constructor(
     private readonly age: Age,
@@ -22,7 +24,8 @@ export class ViewIndicatorRows implements IndicatorRows {
     const header: IndicatorRow = { kind: "header", text: `stash ${snapshot.count}${SEPARATOR}${keys}` };
     const shown = snapshot.drafts.slice(0, options.listSize);
     const drafts = shown.map((draft, index) => this.draftRow(draft, index));
-    return [header, ...drafts];
+    const rows = [header, ...drafts];
+    return options.placement === "above" ? [...rows, BLANK_ROW] : rows;
   }
 
   private draftRow(draft: Draft, index: number): IndicatorRow {

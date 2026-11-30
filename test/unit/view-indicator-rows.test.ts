@@ -66,6 +66,14 @@ test("list shows a draft's first line only", () => {
   expect(rows[1]).toEqual({ kind: "draft", text: "1 4m first line" });
 });
 
+test("above the prompt a blank row follows the last row", () => {
+  const { sut } = makeSUT();
+
+  const rows = sut.rowsFor(snapshotOf([draft(1, "a")]), { view: "list", placement: "above", listSize: 2 });
+
+  expect(rows.map(({ kind }) => kind)).toEqual(["header", "draft", "blank"]);
+});
+
 class AgeStub implements Age {
   constructor(private readonly allowed: boolean) {}
 
