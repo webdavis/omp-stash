@@ -4,7 +4,7 @@ import type { DraftReader } from "./draft-reader.ts";
 import type { ScopeFilter } from "./scope.ts";
 import type { StashNotices } from "./stash-notices.ts";
 
-export class GuardedDraftReader implements Pick<DraftReader, "list"> {
+export class GuardedDraftReader implements DraftReader {
   constructor(
     private readonly reader: Pick<DraftReader, "list" | "count">,
     private readonly marker: ChangeMarker,
@@ -17,6 +17,15 @@ export class GuardedDraftReader implements Pick<DraftReader, "list"> {
     } catch {
       this.notices.failed("unavailable");
       return [];
+    }
+  }
+
+  count(filter: ScopeFilter): number {
+    try {
+      return this.reader.count(filter);
+    } catch {
+      this.notices.failed("unavailable");
+      return 0;
     }
   }
 }
