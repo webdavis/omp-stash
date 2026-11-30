@@ -1,0 +1,70 @@
+import { expect, test } from "bun:test";
+import type { CommandNotices } from "../../src/command-notices.ts";
+import type { SetupNotices } from "../../src/setup-notices.ts";
+import type { StashNotices } from "../../src/stash-notices.ts";
+import type { Scope } from "../../src/scope.ts";
+import type { StoreFailure } from "../../src/store-result.ts";
+import { WarnOnceNotifier } from "../../src/warn-once-notifier.ts";
+import { trackForMemoryLeaks } from "../helpers/track-for-memory-leaks.ts";
+
+test("constructing it does not message its collaborators", () => {
+  const { notices } = makeSUT();
+
+  expect(notices.messages).toEqual([]);
+});
+
+class NoticesSpy implements StashNotices, SetupNotices, CommandNotices {
+  readonly messages: string[] = [];
+
+  nothingStashed(): void {
+    this.messages.push("nothingStashed");
+  }
+
+  refused(reason: "chip" | "too long"): void {
+    this.messages.push(`refused ${reason}`);
+  }
+
+  failed(reason: StoreFailure): void {
+    this.messages.push(`failed ${reason}`);
+  }
+
+  notRemoved(reason: StoreFailure): void {
+    this.messages.push(`notRemoved ${reason}`);
+  }
+
+  settingRejected(name: string): void {
+    this.messages.push(`settingRejected ${name}`);
+  }
+
+  settingsUnreadable(): void {
+    this.messages.push("settingsUnreadable");
+  }
+
+  databaseNewer(): void {
+    this.messages.push("databaseNewer");
+  }
+
+  keyTaken(key: string): void {
+    this.messages.push(`keyTaken ${key}`);
+  }
+
+  autoRestore(on: boolean): void {
+    this.messages.push(`autoRestore ${on}`);
+  }
+
+  summary(summary: { count: number; scope: Scope; autoRestore: boolean; databasePath: string }): void {
+    this.messages.push(`summary ${summary.count}`);
+  }
+
+  usage(): void {
+    this.messages.push("usage");
+  }
+}
+
+function makeSUT() {
+  const notices = new NoticesSpy();
+  const sut = new WarnOnceNotifier(notices);
+  trackForMemoryLeaks(sut, "WarnOnceNotifier");
+  trackForMemoryLeaks(notices, "NoticesSpy");
+  return { sut, notices };
+}

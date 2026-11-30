@@ -1,0 +1,7 @@
+import type { CommandNotices } from "./command-notices.ts";
+import type { SetupNotices } from "./setup-notices.ts";
+import type { StashNotices } from "./stash-notices.ts";
+
+export class WarnOnceNotifier {
+  constructor(private readonly notices: StashNotices & SetupNotices & CommandNotices) {}
+}
