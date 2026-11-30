@@ -8,6 +8,14 @@ test("constructing it does not message its collaborators", () => {
   expect(omp.messages).toEqual([]);
 });
 
+test("nothing stashed is told as info", () => {
+  const { sut, omp } = makeSUT();
+
+  sut.nothingStashed();
+
+  expect(omp.messages).toEqual([`info omp-stash: nothing stashed`]);
+});
+
 class OmpSpy {
   readonly messages: string[] = [];
 
