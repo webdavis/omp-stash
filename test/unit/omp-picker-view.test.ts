@@ -1,0 +1,68 @@
+import { expect, test } from "bun:test";
+import type { PickerModel } from "../../src/picker-model.ts";
+import type { PickerKey, PickerSnapshot } from "../../src/picker.ts";
+import { OmpPickerView } from "../../src/omp-picker-view.ts";
+import { trackForMemoryLeaks } from "../helpers/track-for-memory-leaks.ts";
+
+type Canvas = { paint(width: number): readonly string[]; onKey(key: { id: string; text?: string }): boolean };
+
+test("constructing it does not message its collaborators", () => {
+  const { omp, model } = makeSUT();
+
+  expect(omp.messages).toEqual([]);
+  expect(model.messages).toEqual([]);
+});
+
+class OmpSpy {
+  readonly messages: string[] = [];
+  private factory:
+    | ((host: { requestRender(): void }, theme: unknown, keybindings: unknown, done: (result: void) => void) => Canvas)
+    | undefined;
+
+  context = () => ({
+    ui: {
+      custom: (factory: NonNullable<OmpSpy["factory"]>, options?: { overlay?: boolean }): Promise<void> => {
+        this.messages.push(`custom overlay ${options?.overlay}`);
+        this.factory = factory;
+        return new Promise((resolve) => (this.closeOverlay = resolve));
+      },
+    },
+  });
+
+  private closeOverlay: () => void = () => {};
+
+  canvas = (props: Canvas): Canvas => props;
+
+  mount(): Canvas {
+    const host = { requestRender: () => this.messages.push("requestRender") };
+    return this.factory!(host, undefined, undefined, () => {
+      this.messages.push("done");
+      this.closeOverlay();
+    });
+  }
+}
+
+class PickerModelStub implements PickerModel {
+  readonly messages: string[] = [];
+  answer: "open" | "closed" = "open";
+  shown: PickerSnapshot = { scope: "path", query: "", rows: [] };
+
+  snapshot(): PickerSnapshot {
+    return this.shown;
+  }
+
+  press(key: PickerKey): "open" | "closed" {
+    this.messages.push(`press ${key.id} ${key.printable}`);
+    return this.answer;
+  }
+}
+
+function makeSUT() {
+  const omp = new OmpSpy();
+  const model = new PickerModelStub();
+  const sut = new OmpPickerView(omp.context, omp.canvas);
+  trackForMemoryLeaks(sut, "OmpPickerView");
+  trackForMemoryLeaks(omp, "OmpSpy");
+  trackForMemoryLeaks(model, "PickerModelStub");
+  return { sut, omp, model };
+}
