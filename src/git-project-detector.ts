@@ -16,6 +16,7 @@ export class GitProjectDetector implements ProjectDetector {
 
   async detect(path: string): Promise<Project | undefined> {
     const root = await this.git(path, TOPLEVEL_ARGS);
+    if (!root) return undefined;
     const branch = await this.git(path, BRANCH_ARGS);
     const repo = await this.git(path, COMMON_ARGS);
     const remote = await this.git(path, REMOTE_ARGS);

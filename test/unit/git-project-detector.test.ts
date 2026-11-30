@@ -120,6 +120,14 @@ test("an scp-style remote stays whole", async () => {
   expect(project?.remote).toBe("git@github.com:webdavis/omp-stash.git");
 });
 
+test("a failed top-folder call gives no project", async () => {
+  const { sut } = makeSUT({ [TOPLEVEL]: failed("/stale") });
+
+  const project = await sut.detect(ROOT);
+
+  expect(project).toBeUndefined();
+});
+
 class CommandRunnerSpy implements CommandRunner {
   readonly messages: string[] = [];
 
