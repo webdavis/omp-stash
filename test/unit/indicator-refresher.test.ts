@@ -90,6 +90,16 @@ test("start with nothing stashed draws nothing", async () => {
   expect(surface.messages).toEqual(["hide"]);
 });
 
+test("a store change redraws", async () => {
+  const { sut, indicatorRows, surface } = makeSUT();
+
+  await sut.start();
+  indicatorRows.rows = [{ kind: "draft", text: "newer thought" }];
+  await sut.changed();
+
+  expect(surface.messages).toEqual(["show fix the retry loop above", "show newer thought above"]);
+});
+
 class ChangeMarkerStub implements ChangeMarker {
   constructor(public value: number) {}
 

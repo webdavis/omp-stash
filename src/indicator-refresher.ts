@@ -5,10 +5,11 @@ import type { IndicatorRows } from "./indicator-rows.ts";
 import type { IndicatorSurface } from "./indicator-surface.ts";
 import type { SessionKind } from "./session-kind.ts";
 import type { Settings } from "./settings.ts";
+import type { StoreObserver } from "./store-observer.ts";
 import type { Switch } from "./switch.ts";
 import type { Ticker } from "./ticker.ts";
 
-export class IndicatorRefresher {
+export class IndicatorRefresher implements StoreObserver {
   constructor(
     private readonly reader: DraftReader,
     private readonly marker: ChangeMarker,
@@ -22,6 +23,14 @@ export class IndicatorRefresher {
   ) {}
 
   async start(): Promise<void> {
+    await this.draw();
+  }
+
+  async changed(): Promise<void> {
+    await this.draw();
+  }
+
+  private async draw(): Promise<void> {
     const filter = await this.scope.filter();
     const drafts = this.reader.list(
       filter,
