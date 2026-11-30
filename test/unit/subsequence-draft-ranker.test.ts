@@ -30,6 +30,15 @@ test("a query matches its letters in order", () => {
   expect(ranked.map(({ id }) => id)).toEqual([2]);
 });
 
+test("case is ignored", () => {
+  const { sut } = makeSUT();
+  const drafts = [draft(1, "Fix Bug")];
+
+  const ranked = sut.rank(drafts, "fB");
+
+  expect(ranked.map(({ id }) => id)).toEqual([1]);
+});
+
 function draft(id: number, text: string): Draft {
   return { id, text, origin: {} };
 }
