@@ -58,6 +58,14 @@ test("a detached head gives no branch", async () => {
   expect(project).toEqual({ root: ROOT, name: "omp-stash" });
 });
 
+test("the repository identity is part of the project", async () => {
+  const { sut } = makeSUT({ [TOPLEVEL]: said(ROOT), [COMMON]: said(`${ROOT}/.git\n`) });
+
+  const project = await sut.detect(ROOT);
+
+  expect(project).toEqual({ root: ROOT, name: "omp-stash", repo: `${ROOT}/.git` });
+});
+
 class CommandRunnerSpy implements CommandRunner {
   readonly messages: string[] = [];
 
