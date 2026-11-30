@@ -1,6 +1,7 @@
 import type { ExtensionRender, ExtensionUiHost } from "@oh-my-pi/pi-coding-agent";
 import { cutToWidth } from "./cut-to-width.ts";
 import type { PickerModel } from "./picker-model.ts";
+import type { PickerView } from "./picker-view.ts";
 import type { PickerSnapshot } from "./picker.ts";
 
 type PickerKeyEvent = { id: string; text?: string };
@@ -27,15 +28,14 @@ function firstLineOf(text: string): string {
 
 function linesOf(snapshot: PickerSnapshot): string[] {
   const filter = [HEADING, snapshot.scope, snapshot.query].join(SEPARATOR);
-  const rows = snapshot.rows.map(
-    (row) =>
-      [row.selected ? SELECTED_MARKER : IDLE_MARKER, firstLineOf(row.text)].join(" ") +
-      [SEPARATOR, row.age, SEPARATOR, row.context].join(""),
-  );
+  const rows = snapshot.rows.map((row) => {
+    const marker = row.selected ? SELECTED_MARKER : IDLE_MARKER;
+    return `${marker} ${firstLineOf(row.text)}${SEPARATOR}${row.age}${SEPARATOR}${row.context}`;
+  });
   return [filter, ...(snapshot.empty ? [snapshot.empty] : rows)];
 }
 
-export class OmpPickerView<Render = ExtensionRender> {
+export class OmpPickerView<Render = ExtensionRender> implements PickerView {
   constructor(
     private readonly context: () => PickerContext<Render>,
     private readonly canvas: (props: PickerCanvas) => Render,
