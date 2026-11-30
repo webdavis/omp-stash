@@ -5,7 +5,7 @@ import type { PickerView } from "./picker-view.ts";
 import type { PickerSnapshot } from "./picker.ts";
 
 type PickerKeyEvent = { id: string; text?: string };
-type PickerCanvas = { paint(width: number): readonly string[]; onKey(key: PickerKeyEvent): boolean };
+export type PickerCanvas = { paint(width: number): readonly string[]; onKey(key: PickerKeyEvent): boolean };
 type PickerFactory<Render> = (
   host: Pick<ExtensionUiHost, "requestRender">,
   theme: unknown,
