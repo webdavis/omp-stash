@@ -111,6 +111,15 @@ test("ctrl+c closes", () => {
   expect(command).toEqual({ do: "close" });
 });
 
+test("backspace edits the query", () => {
+  const { sut } = makeSUT();
+  const key: PickerKey = { id: "backspace" };
+
+  const command = sut.commandFor(key);
+
+  expect(command).toEqual({ do: "backspace" });
+});
+
 function makeSUT() {
   const sut = new FixedPickerKeys();
   trackForMemoryLeaks(sut, "FixedPickerKeys");
