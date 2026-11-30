@@ -20,12 +20,17 @@ export class OmpPickerView<Render = ExtensionRender> {
     private readonly canvas: (props: PickerCanvas) => Render,
   ) {}
 
-  show(_model: PickerModel): Promise<void> {
+  show(model: PickerModel): Promise<void> {
     return this.context().ui.custom(
-      (_host, _theme, _keybindings, _done) => this.canvas({ paint: () => [], onKey: () => true }),
-      {
-        overlay: true,
-      },
+      (_host, _theme, _keybindings, _done) =>
+        this.canvas({
+          paint: () => [],
+          onKey: (key) => {
+            model.press({ id: key.id, printable: key.text });
+            return true;
+          },
+        }),
+      { overlay: true },
     );
   }
 }

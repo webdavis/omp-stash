@@ -21,6 +21,15 @@ test("show opens an overlay", () => {
   expect(omp.messages).toEqual(["custom overlay true"]);
 });
 
+test("a key reaches the model as its id and printable text", () => {
+  const { sut, omp, model } = makeSUT();
+  void sut.show(model);
+
+  omp.mount().onKey({ id: "a", text: "a" });
+
+  expect(model.messages).toEqual(["press a a"]);
+});
+
 class OmpSpy {
   readonly messages: string[] = [];
   private factory:
