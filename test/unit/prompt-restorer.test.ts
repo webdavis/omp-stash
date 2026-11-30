@@ -35,6 +35,14 @@ test("prepend puts the draft before the text with one newline", () => {
   expect(prompt.messages).toEqual([{ replace: "draft\ntyped" }]);
 });
 
+test("append puts the draft after the text with one newline", () => {
+  const { sut, prompt } = makeSUT({ prompt: "typed" });
+
+  sut.append("draft");
+
+  expect(prompt.messages).toEqual([{ replace: "typed\ndraft" }]);
+});
+
 class PromptSpy implements Prompt {
   readonly messages: { replace: string }[] = [];
 

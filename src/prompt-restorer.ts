@@ -18,4 +18,8 @@ export class PromptRestorer {
   prepend(text: string): void {
     this.prompt.replace(`${text}\n${this.prompt.text()}`);
   }
+
+  append(text: string): void {
+    this.prompt.replace(`${this.prompt.text()}\n${text}`);
+  }
 }
