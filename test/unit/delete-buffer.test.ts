@@ -46,6 +46,17 @@ test("undo with nothing pending returns nothing", () => {
   expect(undone).toBeUndefined();
 });
 
+test("the pending ids leave out undone deletes", () => {
+  const { sut } = makeSUT();
+  sut.delete(draft(1));
+  sut.delete(draft(2));
+  sut.undo();
+
+  const ids = sut.ids();
+
+  expect(ids).toEqual([1]);
+});
+
 function draft(id: number): Draft {
   return { id, text: `draft ${id}`, origin: {} };
 }

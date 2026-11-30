@@ -1,10 +1,11 @@
 import type { Draft } from "./draft.ts";
+import type { PendingDeletes } from "./pending-deletes.ts";
 
-export class DeleteBuffer {
+export class DeleteBuffer implements PendingDeletes {
   private readonly pending: Draft[] = [];
 
   ids(): number[] {
-    return [];
+    return this.pending.map((draft) => draft.id);
   }
 
   delete(draft: Draft): void {
