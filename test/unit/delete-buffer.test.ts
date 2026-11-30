@@ -19,6 +19,15 @@ test("a deleted draft is pending", () => {
   expect(sut.has(1)).toBe(true);
 });
 
+test("undo returns the last delete", () => {
+  const { sut } = makeSUT();
+  sut.delete(draft(1));
+
+  const undone = sut.undo();
+
+  expect(undone).toEqual(draft(1));
+});
+
 function draft(id: number): Draft {
   return { id, text: `draft ${id}`, origin: {} };
 }
