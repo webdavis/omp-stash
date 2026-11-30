@@ -51,6 +51,14 @@ test("warnOfConflicts says nothing when omp uses neither key", () => {
   expect(notices.messages).toEqual([]);
 });
 
+test("register still binds a key omp already uses", () => {
+  const { sut, binder } = makeSUT({ holders: { "alt+s": "app.agent.hub", "alt+shift+s": "app.model.cycle" } });
+
+  sut.register();
+
+  expect(binder.messages).toEqual(["bind alt+s", "bind alt+shift+s"]);
+});
+
 class KeyBinderSpy implements KeyBinder {
   readonly messages: string[] = [];
   readonly actions: KeyAction[] = [];
