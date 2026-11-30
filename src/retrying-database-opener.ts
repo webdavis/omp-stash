@@ -9,6 +9,11 @@ export class RetryingDatabaseOpener implements DatabaseOpener {
   ) {}
 
   open(): Database {
-    return this.opener.open();
+    try {
+      return this.opener.open();
+    } catch {
+      this.sleeper.sleep(100);
+      return this.opener.open();
+    }
   }
 }
