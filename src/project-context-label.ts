@@ -1,5 +1,13 @@
+import type { ContextLabel } from "./context-label.ts";
+import type { Origin } from "./draft.ts";
 import type { PathLabel } from "./path-label.ts";
 
-export class ProjectContextLabel {
+export class ProjectContextLabel implements ContextLabel {
   constructor(private readonly paths: PathLabel) {}
+
+  of(origin: Origin): string {
+    const project = origin.project;
+    if (project) return `${project.name} · ${project.branch}`;
+    return "";
+  }
 }
