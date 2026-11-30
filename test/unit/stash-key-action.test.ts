@@ -55,6 +55,14 @@ test("a blank prompt restores the newest draft in scope", async () => {
   expect(writer.messages).toEqual(["remove 9"]);
 });
 
+test("restoring sets the prompt before it removes the row", async () => {
+  const { sut, journal } = makeSUT({ prompt: "", drafts: [NEWEST] });
+
+  await sut.run();
+
+  expect(journal).toEqual(["intoBlankPrompt older thought", "remove 9"]);
+});
+
 class OriginsStub implements Origins {
   async now(): Promise<Origin> {
     return ORIGIN;
@@ -93,8 +101,11 @@ class DraftReaderStub implements DraftReader {
 class RestorerSpy implements Restorer {
   readonly messages: string[] = [];
 
+  constructor(private readonly journal: string[]) {}
+
   intoBlankPrompt(text: string): void {
     this.messages.push(`intoBlankPrompt ${text}`);
+    this.journal.push(`intoBlankPrompt ${text}`);
   }
 
   insert(): void {
@@ -124,7 +135,7 @@ function makeSUT({
   const reader = new DraftReaderStub(drafts);
   const writer = new DraftWriterSpy(added, removed, journal);
   const scope = new CurrentScopeStub();
-  const restorer = new RestorerSpy();
+  const restorer = new RestorerSpy(journal);
   const notices = new StashNoticesSpy();
   const sut = new StashKeyAction(prompt, origins, admission, reader, writer, scope, restorer, notices);
   trackForMemoryLeaks(sut, "StashKeyAction");
