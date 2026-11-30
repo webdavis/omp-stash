@@ -7,7 +7,7 @@ export class ProjectContextLabel implements ContextLabel {
 
   of(origin: Origin): string {
     const project = origin.project;
-    if (project) return `${project.name} · ${project.branch}`;
+    if (project) return project.branch ? `${project.name} · ${project.branch}` : project.name;
     return "";
   }
 }

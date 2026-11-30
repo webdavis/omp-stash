@@ -17,6 +17,15 @@ test("a project with a branch reads its name and branch", () => {
   expect(label).toBe("omp-stash · feat/picker");
 });
 
+test("a project without a branch reads its name", () => {
+  const { sut } = makeSUT();
+  const origin: Origin = { project: { root: "/w/omp-stash", name: "omp-stash" } };
+
+  const label = sut.of(origin);
+
+  expect(label).toBe("omp-stash");
+});
+
 class PathLabelStub implements PathLabel {
   constructor(private readonly allowed: boolean) {}
 
