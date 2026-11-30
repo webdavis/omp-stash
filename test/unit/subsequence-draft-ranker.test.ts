@@ -48,6 +48,15 @@ test("every word of the query must match", () => {
   expect(ranked.map(({ id }) => id)).toEqual([1]);
 });
 
+test("a tighter match ranks first", () => {
+  const { sut } = makeSUT();
+  const drafts = [draft(1, "a-x-b"), draft(2, "ab")];
+
+  const ranked = sut.rank(drafts, "ab");
+
+  expect(ranked.map(({ id }) => id)).toEqual([2, 1]);
+});
+
 function draft(id: number, text: string): Draft {
   return { id, text, origin: {} };
 }
