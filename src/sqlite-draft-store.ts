@@ -17,9 +17,17 @@ export class SqliteDraftStore implements DraftWriter, Pick<DraftReader, "list" |
   constructor(private readonly database: Database) {}
 
   add(draft: NewDraft): AddResult {
+    try {
+      return { stashed: this.insert(draft) };
+    } catch {
+      return { failed: "rejected" };
+    }
+  }
+
+  private insert(draft: NewDraft): number {
     const { origin } = draft;
     const project = origin.project;
-    const stashed = this.database.inTransaction(() => {
+    return this.database.inTransaction(() => {
       this.database.run(INSERT_DRAFT, [
         draft.text,
         origin.path ?? null,
@@ -33,7 +41,6 @@ export class SqliteDraftStore implements DraftWriter, Pick<DraftReader, "list" |
       ]);
       return this.database.all<{ id: number }>("SELECT last_insert_rowid() AS id")[0].id;
     });
-    return { stashed };
   }
 
   remove(ids: number[]): RemoveResult {

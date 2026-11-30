@@ -190,6 +190,14 @@ test("a time the store cannot read still shows the draft", () => {
   expect(draft).toMatchObject({ text: "timeless", stashedAt: undefined });
 });
 
+test("add over the cap is reported rejected", () => {
+  const { sut } = makeSUT();
+
+  const result = sut.add(draftOf("x".repeat(1_000_001)));
+
+  expect(result).toEqual({ failed: "rejected" });
+});
+
 const UNCHECKED_TABLE =
   "CREATE TABLE drafts (id INTEGER PRIMARY KEY AUTOINCREMENT, text, stashed_at, path, project_root, project_name, branch, repo, remote, session, profile)";
 const EVERYTHING = { kind: "all" } as const;
