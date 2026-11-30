@@ -74,6 +74,14 @@ test("above the prompt a blank row follows the last row", () => {
   expect(rows.map(({ kind }) => kind)).toEqual(["header", "draft", "blank"]);
 });
 
+test("below the prompt there is no blank row", () => {
+  const { sut } = makeSUT();
+
+  const rows = sut.rowsFor(snapshotOf([draft(1, "a")]), { view: "list", placement: "below", listSize: 2 });
+
+  expect(rows.map(({ kind }) => kind)).toEqual(["header", "draft"]);
+});
+
 class AgeStub implements Age {
   constructor(private readonly allowed: boolean) {}
 
