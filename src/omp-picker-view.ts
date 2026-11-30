@@ -1,4 +1,5 @@
 import type { ExtensionRender, ExtensionUiHost } from "@oh-my-pi/pi-coding-agent";
+import { cutToWidth } from "./cut-to-width.ts";
 import type { PickerModel } from "./picker-model.ts";
 import type { PickerSnapshot } from "./picker.ts";
 
@@ -44,7 +45,7 @@ export class OmpPickerView<Render = ExtensionRender> {
     return this.context().ui.custom(
       (_host, _theme, _keybindings, _done) =>
         this.canvas({
-          paint: () => linesOf(model.snapshot()),
+          paint: (width) => linesOf(model.snapshot()).map((line) => cutToWidth(line, width)),
           onKey: (key) => {
             model.press({ id: key.id, printable: key.text });
             return true;

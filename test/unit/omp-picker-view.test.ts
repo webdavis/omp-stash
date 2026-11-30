@@ -78,6 +78,14 @@ test("an empty picker shows why it is empty", () => {
   expect(omp.mount().paint(80)).toEqual(["omp-stash · path · ", "nothing stashed"]);
 });
 
+test("a line wider than the width is cut with an ellipsis", () => {
+  const { sut, omp, model } = makeSUT();
+  model.shown = { scope: "path", query: "abcdefghijklmnop", rows: [] };
+  void sut.show(model);
+
+  expect(omp.mount().paint(20)[0]).toBe("omp-stash · path · …");
+});
+
 class OmpSpy {
   readonly messages: string[] = [];
   private factory:
