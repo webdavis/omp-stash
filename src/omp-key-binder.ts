@@ -8,7 +8,12 @@ export class OmpKeyBinder<Context> implements KeyBinder {
     private readonly remember: (context: Context) => void,
   ) {}
 
-  bind(key: string, _action: KeyAction): void {
-    this.register(key as KeyId, { handler: () => {} });
+  bind(key: string, action: KeyAction): void {
+    this.register(key as KeyId, {
+      handler: async (context) => {
+        this.remember(context);
+        void action;
+      },
+    });
   }
 }

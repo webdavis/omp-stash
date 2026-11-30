@@ -21,6 +21,15 @@ test("binds the key with registerShortcut", () => {
   expect(omp.messages).toEqual(["registerShortcut alt+s"]);
 });
 
+test("the handler remembers the context", async () => {
+  const { sut, omp, action } = makeSUT();
+  sut.bind("alt+s", action);
+
+  await omp.handlers[0]!({ name: "current" });
+
+  expect(omp.messages).toContain("remember current");
+});
+
 class OmpSpy {
   readonly messages: string[] = [];
   handlers: ((context: FakeContext) => Promise<void> | void)[] = [];
