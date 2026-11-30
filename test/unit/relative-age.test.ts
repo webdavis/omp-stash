@@ -47,6 +47,14 @@ test("days read as days", () => {
   expect(age).toBe("2d");
 });
 
+test("a time in the future reads now", () => {
+  const { sut } = makeSUT();
+
+  const age = sut.since(ago(-5 * MINUTE));
+
+  expect(age).toBe("now");
+});
+
 const NOW = new Date("2026-01-10T12:00:00.000Z");
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
