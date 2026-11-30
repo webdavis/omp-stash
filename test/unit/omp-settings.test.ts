@@ -1,0 +1,47 @@
+import { expect, test } from "bun:test";
+import { OmpSettings } from "../../src/omp-settings.ts";
+import type { PluginSettingsStore } from "../../src/plugin-settings-store.ts";
+import type { StashSettings } from "../../src/stash-settings.ts";
+import { SetupNoticesSpy } from "../helpers/setup-notices-spy.ts";
+import { trackForMemoryLeaks } from "../helpers/track-for-memory-leaks.ts";
+
+const PLUGIN = "@webdavis/omp-stash";
+const CWD = "/work/omp-stash";
+const DEFAULTS: StashSettings = {
+  placement: "above",
+  view: "list",
+  listSize: 2,
+  stashKey: "alt+s",
+  pickKey: "alt+shift+s",
+  autoRestore: false,
+  scope: "path",
+};
+
+test("constructing it does not message its collaborators", () => {
+  const { store, notices } = makeSUT();
+
+  expect(store.messages).toEqual([]);
+  expect(notices.messages).toEqual([]);
+});
+
+class PluginSettingsStoreSpy implements PluginSettingsStore {
+  readonly messages: string[] = [];
+
+  constructor(private readonly answer: Record<string, unknown> | Error) {}
+
+  async read(plugin: string, cwd: string): Promise<Record<string, unknown>> {
+    this.messages.push(`read ${plugin} ${cwd}`);
+    if (this.answer instanceof Error) throw this.answer;
+    return this.answer;
+  }
+}
+
+function makeSUT(answer: Record<string, unknown> | Error = {}) {
+  const store = new PluginSettingsStoreSpy(answer);
+  const notices = new SetupNoticesSpy();
+  const sut = new OmpSettings(store, notices);
+  trackForMemoryLeaks(sut, "OmpSettings");
+  trackForMemoryLeaks(store, "PluginSettingsStoreSpy");
+  trackForMemoryLeaks(notices, "SetupNoticesSpy");
+  return { sut, store, notices };
+}
