@@ -24,6 +24,15 @@ test("a successful add tells the observer", () => {
   expect(observer.messages).toEqual(["changed"]);
 });
 
+test("a failed add does not tell the observer", () => {
+  const { sut, observer } = makeSUT({ failing: true });
+
+  const result = sut.add(DRAFT);
+
+  expect(result).toEqual({ failed: "locked" });
+  expect(observer.messages).toEqual([]);
+});
+
 class DraftWriterSpy implements DraftWriter {
   readonly messages: string[] = [];
 

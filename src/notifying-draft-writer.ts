@@ -11,7 +11,7 @@ export class NotifyingDraftWriter implements Pick<DraftWriter, "add"> {
 
   add(draft: NewDraft): AddResult {
     const result = this.writer.add(draft);
-    this.observer.changed();
+    if ("stashed" in result) this.observer.changed();
     return result;
   }
 }
