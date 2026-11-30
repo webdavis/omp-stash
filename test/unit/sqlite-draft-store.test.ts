@@ -1,0 +1,86 @@
+import { Database as BunHandle } from "bun:sqlite";
+import { expect, test } from "bun:test";
+import { BunDatabase } from "../../src/bun-database.ts";
+import type { Database } from "../../src/database.ts";
+import type { NewDraft, Origin } from "../../src/draft.ts";
+import { SqliteDraftStore } from "../../src/sqlite-draft-store.ts";
+import { UserVersionSchema } from "../../src/user-version-schema.ts";
+import { trackForMemoryLeaks } from "../helpers/track-for-memory-leaks.ts";
+
+test("constructing it does not message the database", () => {
+  const { database } = makeSpiedSUT();
+
+  expect(database.messages).toEqual([]);
+});
+
+test("add returns the new id", () => {
+  const { sut } = makeSUT();
+
+  const first = sut.add(draftOf("one"));
+  const second = sut.add(draftOf("two"));
+
+  expect(first).toEqual({ stashed: 1 });
+  expect(second).toEqual({ stashed: 2 });
+});
+
+const EVERYTHING = { kind: "all" } as const;
+
+class DatabaseSpy implements Database {
+  readonly messages: string[] = [];
+
+  constructor(private readonly failure: { code: string } | undefined) {}
+
+  run(sql: string): void {
+    this.messages.push(sql);
+    this.failIfAsked();
+  }
+
+  all<Row>(sql: string): Row[] {
+    this.messages.push(sql);
+    this.failIfAsked();
+    return [{ id: 1 }] as Row[];
+  }
+
+  inTransaction<Result>(work: () => Result): Result {
+    return work();
+  }
+
+  dataVersion(): number {
+    this.messages.push("dataVersion");
+    this.failIfAsked();
+    return 42;
+  }
+
+  close(): void {
+    this.messages.push("close");
+  }
+
+  private failIfAsked(): void {
+    if (this.failure) throw Object.assign(new Error("database failed"), { code: this.failure.code });
+  }
+}
+
+function makeSUT() {
+  const handle = new BunHandle(":memory:");
+  const database = new BunDatabase(handle);
+  const schema = new UserVersionSchema();
+  schema.ensure(database);
+  const sut = new SqliteDraftStore(database);
+  trackForMemoryLeaks(sut, "SqliteDraftStore");
+  trackForMemoryLeaks(handle, "BunHandle");
+  trackForMemoryLeaks(database, "BunDatabase");
+  trackForMemoryLeaks(schema, "UserVersionSchema");
+  return { sut, handle, database };
+}
+
+function makeSpiedSUT(failure?: { code: string }) {
+  const database = new DatabaseSpy(failure);
+  const sut = new SqliteDraftStore(database);
+  trackForMemoryLeaks(sut, "SqliteDraftStore");
+  trackForMemoryLeaks(database, "DatabaseSpy");
+  return { sut, database };
+}
+
+function draftOf(text: string, origin: Origin = {}): NewDraft {
+  return { text, origin };
+}
