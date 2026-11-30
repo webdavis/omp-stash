@@ -74,6 +74,17 @@ test("list under path returns that path's drafts only", () => {
   expect(texts).toEqual(["here"]);
 });
 
+test("list under all returns every draft", () => {
+  const { sut } = makeSUT();
+  sut.add(draftOf("here", { path: "/work/a" }));
+  sut.add(draftOf("there", { path: "/work/b" }));
+  sut.add(draftOf("nowhere"));
+
+  const texts = sut.list(EVERYTHING).map((draft) => draft.text);
+
+  expect(texts).toEqual(["nowhere", "there", "here"]);
+});
+
 const EVERYTHING = { kind: "all" } as const;
 
 class DatabaseSpy implements Database {
