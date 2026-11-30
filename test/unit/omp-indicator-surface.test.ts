@@ -57,6 +57,15 @@ test("a row above the editor is cut to leave room for the edge", () => {
   expect(omp.drawn(12)).toEqual(["<warning>▌</warning> abcdefghi…"]);
 });
 
+test("showing again draws the new rows", () => {
+  const { sut, omp } = makeSUT();
+  sut.show(rows("old"), "below");
+
+  sut.show(rows("new"), "below");
+
+  expect(omp.drawn(80)).toEqual(["new"]);
+});
+
 type Factory = (
   host: { requestRender(): void },
   theme: { fg(token: string, text: string): string },
