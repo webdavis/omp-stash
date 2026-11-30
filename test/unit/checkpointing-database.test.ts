@@ -35,6 +35,17 @@ test("a checkpoint runs after N writes", () => {
   expect(database.messages).toEqual(["first", "second", CHECKPOINT]);
 });
 
+test("reads do not count", () => {
+  const { sut, database } = makeSUT(2);
+
+  sut.all("select rows");
+  sut.all("select rows");
+  sut.dataVersion();
+  sut.run("only write");
+
+  expect(database.messages).not.toContain(CHECKPOINT);
+});
+
 function makeSUT(writesPerCheckpoint: number) {
   const database = new DatabaseSpy({ answers: { "select rows": [{ value: 1 }] } });
   const sut = new CheckpointingDatabase(database, writesPerCheckpoint);
