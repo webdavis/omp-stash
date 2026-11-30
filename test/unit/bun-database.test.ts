@@ -28,6 +28,20 @@ test("all returns rows", () => {
   expect(rows).toEqual([{ value: 2 }, { value: 3 }]);
 });
 
+test("inTransaction commits when the work returns", () => {
+  const { sut, handle } = makeSUT();
+  sut.run("create table numbers (value integer)");
+
+  const result = sut.inTransaction(() => {
+    sut.run("insert into numbers (value) values (5)");
+    return "done";
+  });
+
+  expect(result).toBe("done");
+  expect(handle.inTransaction).toBe(false);
+  expect(handle.query("select value from numbers").all()).toEqual([{ value: 5 }]);
+});
+
 class RecordingHandle extends Database {
   readonly statements: string[] = [];
 
