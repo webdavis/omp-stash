@@ -1,14 +1,12 @@
 import { expect, test } from "bun:test";
 import { DetectedOrigins } from "../../src/detected-origins.ts";
 import type { Project } from "../../src/draft.ts";
-import type { Workplace } from "../../src/workplace.ts";
+import { WorkplaceStub, type WorkplaceFields } from "../helpers/workplace-stub.ts";
 import { ProjectDetectorSpy } from "../helpers/project-detector-spy.ts";
 import { trackForMemoryLeaks } from "../helpers/track-for-memory-leaks.ts";
 
 const PATH = "/work/omp-stash/src";
 const PROJECT: Project = { root: "/work/omp-stash", name: "omp-stash" };
-
-type Fields = { path: string; session?: string; profile?: string };
 
 test("constructing it does not message its collaborators", () => {
   const { detector } = makeSUT({ fields: undefined });
@@ -48,28 +46,10 @@ test("a missing profile is left out", async () => {
   expect(origin).toStrictEqual({ path: PATH, project: PROJECT, session: "s1" });
 });
 
-class WorkplaceStub implements Workplace {
-  constructor(private readonly fields: Fields | undefined) {}
-
-  path(): string {
-    return this.asked().path;
-  }
-
-  sessionId(): string | undefined {
-    return this.asked().session;
-  }
-
-  profile(): string | undefined {
-    return this.asked().profile;
-  }
-
-  private asked(): Fields {
-    if (this.fields === undefined) throw new Error("the workplace was asked");
-    return this.fields;
-  }
-}
-
-function makeSUT({ fields = { path: PATH } as Fields | undefined, project = undefined as Project | undefined } = {}) {
+function makeSUT({
+  fields = { path: PATH } as WorkplaceFields | undefined,
+  project = undefined as Project | undefined,
+} = {}) {
   const workplace = new WorkplaceStub(fields);
   const detector = new ProjectDetectorSpy({ [PATH]: project });
   const sut = new DetectedOrigins(workplace, detector);
