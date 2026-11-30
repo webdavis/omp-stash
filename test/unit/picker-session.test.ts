@@ -146,6 +146,14 @@ test("a move command moves the list's selection", () => {
   expect(state).toBe("open");
 });
 
+test("a type command types into the list's query", () => {
+  const { sut, list } = makeSUT();
+
+  sut.press(press("x"));
+
+  expect(list.messages).toEqual(["type x"]);
+});
+
 class PickerListSpy implements PickerList {
   readonly messages: string[] = [];
 

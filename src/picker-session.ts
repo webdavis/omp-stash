@@ -24,6 +24,10 @@ export class PickerSession {
       this.list.move(command.by);
       return "open";
     }
+    if (command.do === "type") {
+      this.list.type(command.text);
+      return "open";
+    }
     if (command.do === "undo") {
       this.deletes.undo();
       return "open";
