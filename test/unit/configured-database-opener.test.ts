@@ -67,6 +67,14 @@ test("closes the handle when a setting fails", () => {
   expect(database.messages).toContain("close");
 });
 
+test("returns the database it opened", () => {
+  const { sut, database } = makeSUT();
+
+  const opened = sut.open();
+
+  expect(opened).toBe(database);
+});
+
 class DatabaseOpenerStub implements DatabaseOpener {
   opened = 0;
 
