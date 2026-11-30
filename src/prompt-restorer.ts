@@ -10,4 +10,8 @@ export class PromptRestorer {
   intoBlankPrompt(text: string): void {
     this.prompt.replace(text);
   }
+
+  insert(text: string): void {
+    this.insertion.insertAtCursor(text);
+  }
 }

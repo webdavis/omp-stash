@@ -19,6 +19,14 @@ test("restoring into a blank prompt replaces it", () => {
   expect(prompt.messages).toEqual([{ replace: "draft" }]);
 });
 
+test("insert goes in at the cursor", () => {
+  const { sut, insertion } = makeSUT({ prompt: "typed" });
+
+  sut.insert("draft");
+
+  expect(insertion.messages).toEqual([{ insertAtCursor: "draft" }]);
+});
+
 class PromptSpy implements Prompt {
   readonly messages: { replace: string }[] = [];
 
