@@ -128,6 +128,19 @@ test("a failed top-folder call gives no project", async () => {
   expect(project).toBeUndefined();
 });
 
+test("each git call carries the timeout and runs in the folder", async () => {
+  const { sut, runner } = makeSUT({ [TOPLEVEL]: said(ROOT) });
+
+  await sut.detect(`${ROOT}/src`);
+
+  expect(runner.messages).toEqual([
+    `git ${TOPLEVEL} in ${ROOT}/src within ${TIMEOUT_MS}`,
+    `git ${BRANCH} in ${ROOT}/src within ${TIMEOUT_MS}`,
+    `git ${COMMON} in ${ROOT}/src within ${TIMEOUT_MS}`,
+    `git ${REMOTE} in ${ROOT}/src within ${TIMEOUT_MS}`,
+  ]);
+});
+
 class CommandRunnerSpy implements CommandRunner {
   readonly messages: string[] = [];
 
