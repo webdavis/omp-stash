@@ -9,6 +9,7 @@ export class OmpKeyConflicts implements KeyConflicts {
   holderOf(key: string): string | undefined {
     const conflict = this.omp.getShortcutConflict(key as KeyId);
     if (conflict?.kind === "keybinding") return `${OMP} ${conflict.keybindings.join(", ")}`;
+    if (conflict?.kind === "extension") return conflict.extensionPath;
     return conflict && OMP;
   }
 }

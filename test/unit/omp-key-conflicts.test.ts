@@ -30,6 +30,13 @@ test("a key bound to omp actions is held by omp and those actions", () => {
   expect(sut.holderOf("ctrl+p")).toBe("omp app.model.cycleForward, app.model.select");
 });
 
+test("a key another extension binds is held by that extension's path", () => {
+  const { sut, omp } = makeSUT();
+  omp.conflict = { kind: "extension", extensionPath: "/ext/other/index.ts" };
+
+  expect(sut.holderOf("alt+s")).toBe("/ext/other/index.ts");
+});
+
 class OmpSpy {
   readonly messages: string[] = [];
   conflict: ShortcutConflict | undefined;
