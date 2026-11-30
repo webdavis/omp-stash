@@ -32,6 +32,13 @@ test("leaves an existing file untouched", () => {
   expect(() => sut.createFile("/data/omp-stash/stash.db", 0o600)).not.toThrow();
 });
 
+test("fails when the file cannot be created for another reason", () => {
+  const { sut, files } = makeSUT();
+  files.failure = Object.assign(new Error("permission denied"), { code: "EACCES" });
+
+  expect(() => sut.createFile("/data/omp-stash/stash.db", 0o600)).toThrow("permission denied");
+});
+
 class FoldersSpy {
   readonly messages: string[] = [];
 
