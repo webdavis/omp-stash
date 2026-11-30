@@ -70,6 +70,14 @@ test("a row shows only the first line of its text", () => {
   expect(omp.mount().paint(80)[1]).toBe("  first · 1d · x");
 });
 
+test("an empty picker shows why it is empty", () => {
+  const { sut, omp, model } = makeSUT();
+  model.shown = { scope: "path", query: "", rows: [], empty: "nothing stashed" };
+  void sut.show(model);
+
+  expect(omp.mount().paint(80)).toEqual(["omp-stash · path · ", "nothing stashed"]);
+});
+
 class OmpSpy {
   readonly messages: string[] = [];
   private factory:

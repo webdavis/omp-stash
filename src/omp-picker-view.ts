@@ -31,7 +31,7 @@ function linesOf(snapshot: PickerSnapshot): string[] {
       [row.selected ? SELECTED_MARKER : IDLE_MARKER, firstLineOf(row.text)].join(" ") +
       [SEPARATOR, row.age, SEPARATOR, row.context].join(""),
   );
-  return [filter, ...rows];
+  return [filter, ...(snapshot.empty ? [snapshot.empty] : rows)];
 }
 
 export class OmpPickerView<Render = ExtensionRender> {
