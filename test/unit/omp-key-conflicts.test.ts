@@ -16,6 +16,13 @@ test("a free key has no holder", () => {
   expect(omp.messages).toEqual(["getShortcutConflict alt+s"]);
 });
 
+test("a key omp reserves is held by omp", () => {
+  const { sut, omp } = makeSUT();
+  omp.conflict = { kind: "reserved" };
+
+  expect(sut.holderOf("ctrl+c")).toBe("omp");
+});
+
 class OmpSpy {
   readonly messages: string[] = [];
   conflict: ShortcutConflict | undefined;
