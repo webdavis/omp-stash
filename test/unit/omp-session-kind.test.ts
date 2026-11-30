@@ -8,6 +8,12 @@ test("constructing it does not message its collaborators", () => {
   expect(omp.messages).toEqual([]);
 });
 
+test("a main agent with a screen is interactive", () => {
+  const { sut } = makeSUT({ kind: "main", hasUI: true });
+
+  expect(sut.isInteractiveMain()).toBe(true);
+});
+
 class OmpSpy {
   readonly messages: string[] = [];
 
