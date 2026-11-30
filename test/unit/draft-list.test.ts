@@ -124,6 +124,22 @@ test("the selection returns to the first row when backspace shortens the query",
   expect(sut.snapshot().rows.map((row) => row.selected)).toEqual([true, false]);
 });
 
+test("cycling the scope from path reloads the project's rows", () => {
+  const { sut } = makeSUT({
+    byScopeKey: {
+      "path /work/a": [NEWER],
+      "project /work/a": [NEWER, OLDER],
+      "all /work/a": [NEWER, OLDER, ELSEWHERE],
+    },
+  });
+
+  sut.cycleScope();
+
+  const { scope, rows } = sut.snapshot();
+  expect(scope).toBe("project");
+  expect(rows).toHaveLength(2);
+});
+
 class DraftRankerStub implements DraftRanker {
   rank(drafts: Draft[], query: string): Draft[] {
     return drafts.filter((draft) => draft.text.includes(query));

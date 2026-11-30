@@ -8,6 +8,8 @@ import type { PickerSnapshot } from "./picker.ts";
 import type { Place, Scope } from "./scope.ts";
 import type { ScopeFilters } from "./scope-filters.ts";
 
+const NEXT_SCOPE: Record<Scope, Scope> = { path: "project", project: "all", all: "path" };
+
 export class DraftList {
   private index = 0;
   private query = "";
@@ -20,7 +22,7 @@ export class DraftList {
     private readonly age: Age,
     private readonly labels: ContextLabel,
     private readonly place: Place,
-    private readonly scope: Scope,
+    private scope: Scope,
   ) {}
 
   type(text: string): void {
@@ -31,6 +33,10 @@ export class DraftList {
   backspace(): void {
     this.query = this.query.slice(0, -1);
     this.index = 0;
+  }
+
+  cycleScope(): void {
+    this.scope = NEXT_SCOPE[this.scope];
   }
 
   move(by: -1 | 1): void {
