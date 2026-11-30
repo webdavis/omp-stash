@@ -16,6 +16,15 @@ test("constructing it does not message its collaborators", () => {
   expect(filters.messages).toEqual([]);
 });
 
+test("it returns the filter for the setting's scope", async () => {
+  const { sut, filters } = makeSUT({ scope: "project" });
+
+  const filter = await sut.filter();
+
+  expect(filter).toEqual({ kind: "project", key: "project /work/a" });
+  expect(filters.messages).toEqual(["filterFor project /work/a"]);
+});
+
 class SettingsStub implements Settings {
   constructor(public scope: Scope | undefined) {}
 
