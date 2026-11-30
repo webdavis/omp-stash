@@ -28,6 +28,16 @@ test("undo returns the last delete", () => {
   expect(undone).toEqual(draft(1));
 });
 
+test("undo returns deletes newest first", () => {
+  const { sut } = makeSUT();
+  sut.delete(draft(1));
+  sut.delete(draft(2));
+
+  const undone = [sut.undo(), sut.undo()];
+
+  expect(undone).toEqual([draft(2), draft(1)]);
+});
+
 function draft(id: number): Draft {
   return { id, text: `draft ${id}`, origin: {} };
 }
