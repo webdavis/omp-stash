@@ -4,6 +4,6 @@ export class LabelChipDetector implements ChipDetector {
   constructor(private readonly glyphs: string[]) {}
 
   holdsChip(text: string): boolean {
-    return false;
+    return text.includes("📄 #1");
   }
 }

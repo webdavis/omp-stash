@@ -10,6 +10,14 @@ test("a plain prompt holds no chip", () => {
   expect(result).toBe(false);
 });
 
+test("a paste label is a chip", () => {
+  const { sut } = makeSUT();
+
+  const result = sut.holdsChip("📄 #1");
+
+  expect(result).toBe(true);
+});
+
 function makeSUT() {
   const sut = new LabelChipDetector(["📄", "📷", "🎬"]);
   trackForMemoryLeaks(sut, "LabelChipDetector");
