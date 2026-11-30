@@ -11,6 +11,15 @@ test("get returns the latest context remembered", () => {
   expect(sut.get()).toEqual({ name: "first" });
 });
 
+test("remember replaces the context", () => {
+  const { sut } = makeSUT();
+  sut.remember({ name: "first" });
+
+  sut.remember({ name: "second" });
+
+  expect(sut.get()).toEqual({ name: "second" });
+});
+
 function makeSUT() {
   const sut = new CurrentContext<FakeContext>();
   trackForMemoryLeaks(sut, "CurrentContext");
