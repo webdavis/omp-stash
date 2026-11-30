@@ -2,7 +2,6 @@ import { expect, test } from "bun:test";
 import type { Admission } from "../../src/admission.ts";
 import type { CurrentScope } from "../../src/current-scope.ts";
 import type { Draft, Origin } from "../../src/draft.ts";
-import type { DraftReader } from "../../src/draft-reader.ts";
 import type { Origins } from "../../src/origins.ts";
 import type { Restorer } from "../../src/restorer.ts";
 import type { ScopeFilter } from "../../src/scope.ts";
@@ -12,6 +11,7 @@ import type { Verdict } from "../../src/verdict.ts";
 import { DraftWriterSpy } from "../helpers/draft-writer-spy.ts";
 import { PromptSpy } from "../helpers/prompt-spy.ts";
 import { StashNoticesSpy } from "../helpers/stash-notices-spy.ts";
+import { DraftReaderStub } from "../helpers/draft-reader-stub.ts";
 import { trackForMemoryLeaks } from "../helpers/track-for-memory-leaks.ts";
 
 const ORIGIN: Origin = { path: "/work/a", session: "s1" };
@@ -153,23 +153,6 @@ class AdmissionStub implements Admission {
 class CurrentScopeStub implements CurrentScope {
   async filter(): Promise<ScopeFilter> {
     return IN_SCOPE;
-  }
-}
-
-class DraftReaderStub implements DraftReader {
-  readonly messages: string[] = [];
-  readonly filters: ScopeFilter[] = [];
-
-  constructor(private readonly drafts: Draft[]) {}
-
-  list(filter: ScopeFilter, limit?: number): Draft[] {
-    this.messages.push(`list ${filter.kind} ${limit}`);
-    this.filters.push(filter);
-    return this.drafts;
-  }
-
-  count(): number {
-    throw new Error("the count was asked");
   }
 }
 

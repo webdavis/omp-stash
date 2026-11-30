@@ -1,0 +1,20 @@
+import type { Draft } from "../../src/draft.ts";
+import type { DraftReader } from "../../src/draft-reader.ts";
+import type { ScopeFilter } from "../../src/scope.ts";
+
+export class DraftReaderStub implements DraftReader {
+  readonly messages: string[] = [];
+  readonly filters: ScopeFilter[] = [];
+
+  constructor(private readonly drafts: Draft[]) {}
+
+  list(filter: ScopeFilter, limit?: number): Draft[] {
+    this.messages.push(`list ${filter.kind} ${limit}`);
+    this.filters.push(filter);
+    return this.drafts;
+  }
+
+  count(): number {
+    throw new Error("the count was asked");
+  }
+}
