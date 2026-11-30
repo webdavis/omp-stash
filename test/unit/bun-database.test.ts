@@ -42,6 +42,21 @@ test("inTransaction commits when the work returns", () => {
   expect(handle.query("select value from numbers").all()).toEqual([{ value: 5 }]);
 });
 
+test("inTransaction rolls back when the work throws", () => {
+  const { sut, handle } = makeSUT();
+  sut.run("create table numbers (value integer)");
+
+  const attempt = () =>
+    sut.inTransaction(() => {
+      sut.run("insert into numbers (value) values (5)");
+      throw new Error("work failed");
+    });
+
+  expect(attempt).toThrow("work failed");
+  expect(handle.inTransaction).toBe(false);
+  expect(handle.query("select value from numbers").all()).toEqual([]);
+});
+
 class RecordingHandle extends Database {
   readonly statements: string[] = [];
 
