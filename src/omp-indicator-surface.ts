@@ -61,6 +61,10 @@ export class OmpIndicatorSurface {
     );
   }
 
+  hide(): void {
+    this.context().ui.setWidget(WIDGET_KEY, undefined);
+  }
+
   private draw(row: IndicatorRow, placement: Placement, theme: Pick<ExtensionTheme, "fg">, width: number): string {
     if (placement === "below") return cutToWidth(row.text, width);
     return `${theme.fg(EDGE_COLOR, EDGE_MARK)} ${cutToWidth(row.text, width - EDGE_WIDTH)}`;

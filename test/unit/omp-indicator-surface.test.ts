@@ -86,6 +86,15 @@ test("showing in another placement sets the widget there", () => {
   expect(omp.messages).toEqual(["setWidget omp-stash aboveEditor", "setWidget omp-stash belowEditor"]);
 });
 
+test("hide removes the widget", () => {
+  const { sut, omp } = makeSUT();
+  sut.show(rows("a"), "above");
+
+  sut.hide();
+
+  expect(omp.messages).toEqual(["setWidget omp-stash aboveEditor", "setWidget omp-stash removed"]);
+});
+
 type Factory = (
   host: { requestRender(): void },
   theme: { fg(token: string, text: string): string },
