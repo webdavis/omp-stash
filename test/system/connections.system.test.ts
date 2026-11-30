@@ -48,3 +48,18 @@ test("closing and reopening keeps the stack", () => {
 
   expect(second.store.list(EVERYTHING).map((draft) => draft.text)).toEqual(["two", "one"]);
 });
+
+test.skipIf(process.platform !== "darwin")(
+  "deleting the file under an open connection leaves the next call opening a new, empty database",
+  () => {
+    const databasePath = scratchDatabasePath();
+    const { store } = openClosingAfterTest(databasePath);
+    store.add({ text: "doomed", origin: {} });
+    for (const suffix of ["", "-wal", "-shm"]) if (existsSync(databasePath + suffix)) unlinkSync(databasePath + suffix);
+
+    const drafts = store.list(EVERYTHING);
+
+    expect(drafts).toEqual([]);
+    expect(existsSync(databasePath)).toBe(true);
+  },
+);
