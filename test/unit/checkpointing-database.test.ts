@@ -1,0 +1,35 @@
+import { expect, test } from "bun:test";
+import { CheckpointingDatabase } from "../../src/checkpointing-database.ts";
+import { DatabaseSpy } from "../helpers/database-spy.ts";
+import { trackForMemoryLeaks } from "../helpers/track-for-memory-leaks.ts";
+
+const CHECKPOINT = "PRAGMA wal_checkpoint(PASSIVE)";
+
+test("constructing it does not message the database", () => {
+  const { database } = makeSUT(2);
+
+  expect(database.messages).toEqual([]);
+});
+
+test("calls pass through", () => {
+  const { sut, database } = makeSUT(100);
+
+  sut.run("insert");
+  const rows = sut.all("select rows");
+  const result = sut.inTransaction(() => "worked");
+  const version = sut.dataVersion();
+  sut.close();
+
+  expect(rows).toEqual([{ value: 1 }]);
+  expect(result).toBe("worked");
+  expect(version).toBe(42);
+  expect(database.messages).toEqual(["insert", "select rows", "dataVersion", "close"]);
+});
+
+function makeSUT(writesPerCheckpoint: number) {
+  const database = new DatabaseSpy({ answers: { "select rows": [{ value: 1 }] } });
+  const sut = new CheckpointingDatabase(database, writesPerCheckpoint);
+  trackForMemoryLeaks(sut, "CheckpointingDatabase");
+  trackForMemoryLeaks(database, "DatabaseSpy");
+  return { sut, database };
+}
