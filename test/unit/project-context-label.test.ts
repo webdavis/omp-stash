@@ -26,6 +26,15 @@ test("a project without a branch reads its name", () => {
   expect(label).toBe("omp-stash");
 });
 
+test("no project reads the shortened path", () => {
+  const { sut } = makeSUT();
+  const origin: Origin = { path: "/w/scratch" };
+
+  const label = sut.of(origin);
+
+  expect(label).toBe("short:/w/scratch");
+});
+
 class PathLabelStub implements PathLabel {
   constructor(private readonly allowed: boolean) {}
 
