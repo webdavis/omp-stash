@@ -58,6 +58,14 @@ test("the rows follow the view, placement and list size settings", async () => {
   expect(surface.messages).toEqual(["show fix the retry loop below"]);
 });
 
+test("a list view reads as many drafts as the list size", async () => {
+  const { sut, reader } = makeSUT({ settings: { view: "list", listSize: 3 } });
+
+  await sut.start();
+
+  expect(reader.messages[0]).toBe("list path 3");
+});
+
 class ChangeMarkerStub implements ChangeMarker {
   constructor(public value: number) {}
 
