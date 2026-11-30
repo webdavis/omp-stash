@@ -17,7 +17,7 @@ export class PickerSession {
   press(key: PickerKey): "open" | "closed" {
     const command = this.keys.commandFor(key);
     if (command.do === "close") {
-      this.writer.remove(this.deletes.ids());
+      this.commitDeletes();
       return "closed";
     }
     if (command.do === "undo") {
@@ -34,5 +34,10 @@ export class PickerSession {
     this.restorer[command.do](draft.text);
     this.writer.remove([draft.id]);
     return "closed";
+  }
+
+  private commitDeletes(): void {
+    const ids = this.deletes.ids();
+    if (ids.length > 0) this.writer.remove(ids);
   }
 }

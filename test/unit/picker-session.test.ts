@@ -104,6 +104,16 @@ test("closing commits the pending deletes in one removal", () => {
   expect(state).toBe("closed");
 });
 
+test("undone deletes are not committed", () => {
+  const { sut, writer } = makeSUT();
+
+  sut.press(press("ctrl+x"));
+  sut.press(press("ctrl+z"));
+  sut.press(press("escape"));
+
+  expect(writer.messages).toEqual([]);
+});
+
 class PickerListSpy implements PickerList {
   readonly messages: string[] = [];
 
