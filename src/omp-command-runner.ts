@@ -10,6 +10,6 @@ export class OmpCommandRunner implements CommandRunner {
     options: { cwd: string; timeoutMs: number },
   ): Promise<{ ok: boolean; stdout: string }> {
     const result = await this.exec(command, args, { cwd: options.cwd, timeout: options.timeoutMs });
-    return { ok: true, stdout: result.stdout };
+    return { ok: result.code === 0, stdout: result.stdout };
   }
 }

@@ -26,6 +26,13 @@ test("gives the output of a command that exited with zero", async () => {
   expect(await sut.run("git", [], OPTIONS)).toEqual({ ok: true, stdout: "/work\n" });
 });
 
+test("a command that exited with a code other than zero is not ok", async () => {
+  const { sut, omp } = makeSUT();
+  omp.result = { stdout: "", stderr: "fatal", code: 128, killed: false };
+
+  expect(await sut.run("git", [], OPTIONS)).toEqual({ ok: false, stdout: "" });
+});
+
 class OmpExecSpy {
   readonly messages: string[] = [];
   result: ExecResult = { stdout: "", stderr: "", code: 0, killed: false };
