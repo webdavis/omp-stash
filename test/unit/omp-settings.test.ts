@@ -120,6 +120,14 @@ test("a pick key that is not text uses the default and says so", async () => {
   expect(notices.messages).toEqual([`settingRejected pickKey 5 ${JSON.stringify(DEFAULTS.pickKey)}`]);
 });
 
+test("a setting left unset is not reported", async () => {
+  const { sut, notices } = makeSUT({ view: "summary" });
+
+  await sut.load(CWD);
+
+  expect(notices.messages).toEqual([]);
+});
+
 class PluginSettingsStoreSpy implements PluginSettingsStore {
   readonly messages: string[] = [];
 
