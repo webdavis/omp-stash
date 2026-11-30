@@ -74,6 +74,14 @@ test("a summary view reads one draft", async () => {
   expect(reader.messages[0]).toBe("list path 1");
 });
 
+test("a preview view reads one draft", async () => {
+  const { sut, reader } = makeSUT({ settings: { view: "preview", listSize: 3 } });
+
+  await sut.start();
+
+  expect(reader.messages[0]).toBe("list path 1");
+});
+
 class ChangeMarkerStub implements ChangeMarker {
   constructor(public value: number) {}
 
