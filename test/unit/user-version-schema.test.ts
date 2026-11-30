@@ -30,6 +30,17 @@ test("a database already at version 1 is left alone", () => {
   expect(namesOf(handle, "index")).toEqual([]);
 });
 
+test("a database from a newer version is reported newer and left alone", () => {
+  const { sut, handle, database } = makeSUT();
+  handle.run("PRAGMA user_version = 2");
+
+  const result = sut.ensure(database);
+
+  expect(result).toBe("newer");
+  expect(namesOf(handle, "table")).toEqual([]);
+  expect(versionOf(handle)).toBe(2);
+});
+
 class SqlRunnerSpy implements SqlRunner {
   readonly messages: string[] = [];
   private depth = 0;
