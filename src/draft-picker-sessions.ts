@@ -1,6 +1,6 @@
 import type { DraftWriter } from "./draft-writer.ts";
 import type { PendingDeletes } from "./pending-deletes.ts";
-import { PickerSession } from "./picker-session.ts";
+import { OpenPickerModel } from "./open-picker-model.ts";
 import type { PickerKeys } from "./picker-keys.ts";
 import type { PickerList } from "./picker-list.ts";
 import type { PickerModel } from "./picker-model.ts";
@@ -20,6 +20,6 @@ export class DraftPickerSessions implements PickerSessions {
   open(place: Place, scope: Scope): PickerModel {
     const deletes = this.makeDeletes();
     const list = this.makeList(deletes, place, scope);
-    return new PickerSession(list, deletes, this.keys, this.restorer, this.writer);
+    return new OpenPickerModel(list, deletes, this.keys, this.restorer, this.writer);
   }
 }

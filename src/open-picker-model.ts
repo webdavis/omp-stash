@@ -6,7 +6,7 @@ import type { PickerKeys } from "./picker-keys.ts";
 import type { PickerList } from "./picker-list.ts";
 import type { Restorer } from "./restorer.ts";
 
-export class PickerSession implements PickerModel {
+export class OpenPickerModel implements PickerModel {
   constructor(
     private readonly list: PickerList,
     private readonly deletes: PendingDeletes,
