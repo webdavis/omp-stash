@@ -59,6 +59,15 @@ test("a failed remove passes once per reason", () => {
   expect(notices.messages).toEqual(["notRemoved locked", "notRemoved read-only"]);
 });
 
+test("unreadable settings pass once", () => {
+  const { sut, notices } = makeSUT();
+
+  sut.settingsUnreadable();
+  sut.settingsUnreadable();
+
+  expect(notices.messages).toEqual(["settingsUnreadable"]);
+});
+
 class NoticesSpy implements StashNotices, SetupNotices, CommandNotices {
   readonly messages: string[] = [];
 

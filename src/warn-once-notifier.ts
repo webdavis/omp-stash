@@ -24,6 +24,10 @@ export class WarnOnceNotifier {
     this.once(`notRemoved ${reason}`, () => this.notices.notRemoved(reason));
   }
 
+  settingsUnreadable(): void {
+    this.once("settingsUnreadable", () => this.notices.settingsUnreadable());
+  }
+
   private once(key: string, tell: () => void): void {
     if (this.told.has(key)) return;
     this.told.add(key);
