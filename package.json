@@ -1,0 +1,25 @@
+{
+  "name": "@webdavis/omp-stash",
+  "version": "0.0.0",
+  "description": "Set a half-written prompt aside in omp, keep the drafts as a stack, and bring one back later.",
+  "keywords": [
+    "omp",
+    "oh-my-pi",
+    "omp-plugin",
+    "omp-extension"
+  ],
+  "license": "MIT",
+  "author": "Stephen A. Davis (https://github.com/webdavis)",
+  "homepage": "https://github.com/webdavis/omp-stash#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/webdavis/omp-stash.git"
+  },
+  "bugs": {
+    "url": "https://github.com/webdavis/omp-stash/issues"
+  },
+  "type": "module",
+  "files": [
+    "src"
+  ]
+}
