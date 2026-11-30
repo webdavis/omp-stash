@@ -1,0 +1,34 @@
+import { expect, test } from "bun:test";
+import { RelativeAge } from "../../src/relative-age.ts";
+import type { Clock } from "../../src/clock.ts";
+import { trackForMemoryLeaks } from "../helpers/track-for-memory-leaks.ts";
+
+test("constructing it does not ask the clock", () => {
+  expect(() => makeSUT({ asked: false })).not.toThrow();
+});
+
+const NOW = new Date("2026-01-10T12:00:00.000Z");
+const MINUTE = 60_000;
+const HOUR = 60 * MINUTE;
+const DAY = 24 * HOUR;
+
+class ClockStub implements Clock {
+  constructor(private readonly time: Date | undefined) {}
+
+  now(): Date {
+    if (this.time === undefined) throw new Error("the clock was asked");
+    return this.time;
+  }
+}
+
+function makeSUT({ asked = true }: { asked?: boolean } = {}) {
+  const clock = new ClockStub(asked ? NOW : undefined);
+  const sut = new RelativeAge(clock);
+  trackForMemoryLeaks(sut, "RelativeAge");
+  trackForMemoryLeaks(clock, "ClockStub");
+  return { sut, clock };
+}
+
+function ago(milliseconds: number): Date {
+  return new Date(NOW.getTime() - milliseconds);
+}
