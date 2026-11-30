@@ -11,6 +11,14 @@ test("nothing is pending at first", () => {
   expect(ids).toEqual([]);
 });
 
+test("a deleted draft is pending", () => {
+  const { sut } = makeSUT();
+
+  sut.delete(draft(1));
+
+  expect(sut.has(1)).toBe(true);
+});
+
 function draft(id: number): Draft {
   return { id, text: `draft ${id}`, origin: {} };
 }
