@@ -44,6 +44,15 @@ test("off, nothing returns after an accepted prompt", async () => {
   expect(writer.messages).toEqual([]);
 });
 
+test("it returns only into a blank prompt", async () => {
+  const { sut, restorer, writer } = makeSUT({ prompt: "typed" });
+
+  await sut.afterMessage(FROM_USER);
+
+  expect(restorer.messages).toEqual([]);
+  expect(writer.messages).toEqual([]);
+});
+
 class SwitchStub implements Switch {
   constructor(private readonly on: boolean) {}
 
