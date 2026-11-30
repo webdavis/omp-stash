@@ -25,6 +25,16 @@ test("it returns the filter for the setting's scope", async () => {
   expect(filters.messages).toEqual(["filterFor project /work/a"]);
 });
 
+test("it follows a change of path", async () => {
+  const { sut, places } = makeSUT();
+
+  await sut.filter();
+  places.place = SECOND;
+  const filter = await sut.filter();
+
+  expect(filter).toEqual({ kind: "project", key: "path /work/b" });
+});
+
 class SettingsStub implements Settings {
   constructor(public scope: Scope | undefined) {}
 
