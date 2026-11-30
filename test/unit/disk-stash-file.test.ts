@@ -25,6 +25,13 @@ test("creates a missing database file with mode 0600", () => {
   expect(fileSystem.messages).toContain("createFile /data/omp-stash/stash.db 600");
 });
 
+test("does not create the file when the folder fails", () => {
+  const { sut, fileSystem } = makeSUT({ failingFolder: true });
+
+  expect(() => sut.prepare("/data/omp-stash/stash.db")).toThrow("folder failed");
+  expect(fileSystem.messages).toEqual(["makeFolder /data/omp-stash 700"]);
+});
+
 class FileSystemSpy implements FileSystem {
   readonly messages: string[] = [];
 
