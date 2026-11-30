@@ -16,6 +16,16 @@ test("nothing stashed is told as info", () => {
   expect(omp.messages).toEqual([`info omp-stash: nothing stashed`]);
 });
 
+test("a refused chip is warned", () => {
+  const { sut, omp } = makeSUT();
+
+  sut.refused("chip");
+
+  expect(omp.messages).toEqual([
+    `warning omp-stash: couldn't stash: the prompt holds a pasted chip. ctrl+shift+v pastes plain text`,
+  ]);
+});
+
 class OmpSpy {
   readonly messages: string[] = [];
 

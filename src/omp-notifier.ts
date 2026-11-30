@@ -8,4 +8,11 @@ export class OmpNotifier {
   nothingStashed(): void {
     this.context().ui.notify("omp-stash: nothing stashed", "info");
   }
+
+  refused(_reason: "chip" | "too long"): void {
+    this.context().ui.notify(
+      "omp-stash: couldn't stash: the prompt holds a pasted chip. ctrl+shift+v pastes plain text",
+      "warning",
+    );
+  }
 }
