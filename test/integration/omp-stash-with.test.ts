@@ -27,6 +27,16 @@ test("a draft stashed with the stash key comes back with the stash key", async (
   expect(omp.promptText).toBe("half a thought");
 });
 
+test("the indicator shows while a draft is stashed", async () => {
+  const { omp } = await makeSUT();
+  omp.promptText = "half a thought";
+  await omp.startSession();
+
+  await omp.press(STASH_KEY);
+
+  expect(omp.widget).toBeFunction();
+});
+
 class MemoryDatabaseOpener implements DatabaseOpener {
   private readonly database = new BunDatabase(new BunHandle(":memory:"));
 
@@ -43,6 +53,7 @@ class IdentityRealPaths implements RealPaths {
 
 class OmpFake {
   promptText = "";
+  widget: unknown;
   private readonly handlers = new Map<string, (event: never, ctx: never) => unknown>();
   private readonly shortcuts = new Map<string, (ctx: never) => unknown>();
   private readonly ui = {
@@ -53,7 +64,9 @@ class OmpFake {
     pasteToEditor: (text: string) => {
       this.promptText += text;
     },
-    setWidget: () => {},
+    setWidget: (_key: string, content: unknown) => {
+      this.widget = content;
+    },
     notify: () => {},
     custom: async () => {},
   };
