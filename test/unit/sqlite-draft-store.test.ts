@@ -214,6 +214,14 @@ test("add on a read-only database is reported read-only", () => {
   expect(result).toEqual({ failed: "read-only" });
 });
 
+test("any other failure is reported unavailable", () => {
+  const { sut } = makeSpiedSUT({ code: "SQLITE_IOERR_VNODE" });
+
+  const result = sut.add(draftOf("waiting"));
+
+  expect(result).toEqual({ failed: "unavailable" });
+});
+
 const UNCHECKED_TABLE =
   "CREATE TABLE drafts (id INTEGER PRIMARY KEY AUTOINCREMENT, text, stashed_at, path, project_root, project_name, branch, repo, remote, session, profile)";
 const EVERYTHING = { kind: "all" } as const;
