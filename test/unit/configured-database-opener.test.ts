@@ -52,6 +52,14 @@ test("sets a 5000 ms lock wait", () => {
   expect(database.messages).toContain("PRAGMA busy_timeout=5000");
 });
 
+test("turns secure_delete on", () => {
+  const { sut, database } = makeSUT();
+
+  sut.open();
+
+  expect(database.messages).toContain("PRAGMA secure_delete=ON");
+});
+
 class DatabaseOpenerStub implements DatabaseOpener {
   opened = 0;
 

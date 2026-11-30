@@ -7,6 +7,7 @@ const WAL = "wal";
 const SET_SYNCHRONOUS = "PRAGMA synchronous=NORMAL";
 const BUSY_TIMEOUT_MILLISECONDS = 5000;
 const SET_BUSY_TIMEOUT = `PRAGMA busy_timeout=${BUSY_TIMEOUT_MILLISECONDS}`;
+const SET_SECURE_DELETE = "PRAGMA secure_delete=ON";
 export class ConfiguredDatabaseOpener implements DatabaseOpener {
   constructor(private readonly opener: DatabaseOpener) {}
 
@@ -23,6 +24,7 @@ export class ConfiguredDatabaseOpener implements DatabaseOpener {
     }
     database.run(SET_SYNCHRONOUS);
     database.run(SET_BUSY_TIMEOUT);
+    database.run(SET_SECURE_DELETE);
     return database;
   }
 }
