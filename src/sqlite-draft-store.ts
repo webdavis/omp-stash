@@ -59,6 +59,7 @@ function draftOf(row: Row): Draft {
   return {
     id: row.id,
     text: row.text,
+    stashedAt: new Date(row.stashed_at),
     origin: { path: row.path, project, session: row.session, profile: row.profile },
   };
 }

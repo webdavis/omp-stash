@@ -44,6 +44,15 @@ test("a stored draft reads back with its text and origin", () => {
   expect(drafts).toMatchObject([{ id: 1, text: "half a thought", origin }]);
 });
 
+test("the database fills in the time", () => {
+  const { sut } = makeSUT();
+  sut.add(draftOf("timed"));
+
+  const [draft] = sut.list(EVERYTHING);
+
+  expect(Math.abs(Date.now() - (draft?.stashedAt?.getTime() ?? 0))).toBeLessThan(60_000);
+});
+
 const EVERYTHING = { kind: "all" } as const;
 
 class DatabaseSpy implements Database {
