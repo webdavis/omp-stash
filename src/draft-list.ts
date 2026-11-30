@@ -10,6 +10,7 @@ import type { ScopeFilters } from "./scope-filters.ts";
 
 export class DraftList {
   private index = 0;
+  private query = "";
 
   constructor(
     private readonly reader: DraftReader,
@@ -22,19 +23,23 @@ export class DraftList {
     private readonly scope: Scope,
   ) {}
 
+  type(text: string): void {
+    this.query += text;
+  }
+
   move(by: -1 | 1): void {
     this.index = Math.max(0, Math.min(this.index + by, this.rows().length - 1));
   }
 
   private rows(): Draft[] {
-    return this.reader.list(this.filters.filterFor(this.scope, this.place));
+    return this.ranker.rank(this.reader.list(this.filters.filterFor(this.scope, this.place)), this.query);
   }
 
   snapshot(): PickerSnapshot {
     const drafts = this.rows();
     return {
       scope: this.scope,
-      query: "",
+      query: this.query,
       rows: drafts.map((draft, index) => ({
         text: draft.text,
         age: this.age.since(draft.stashedAt),

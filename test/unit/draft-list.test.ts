@@ -83,6 +83,16 @@ test("the selection stops at the first row", () => {
   expect(sut.snapshot().rows.map((row) => row.selected)).toEqual([true, false]);
 });
 
+test("typing narrows the rows by rank", () => {
+  const { sut } = makeSUT({ byScopeKey: { "path /work/a": [NEWER, OLDER] } });
+
+  sut.type("retry");
+
+  const { query, rows } = sut.snapshot();
+  expect(query).toBe("retry");
+  expect(rows.map((row) => row.text)).toEqual(["fix the retry loop"]);
+});
+
 class DraftRankerStub implements DraftRanker {
   rank(drafts: Draft[], query: string): Draft[] {
     return drafts.filter((draft) => draft.text.includes(query));
