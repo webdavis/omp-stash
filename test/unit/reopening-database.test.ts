@@ -1,0 +1,32 @@
+import { expect, test } from "bun:test";
+import { ReopeningDatabase } from "../../src/reopening-database.ts";
+import { DatabaseOpenerStub } from "../helpers/database-opener-stub.ts";
+import { DatabaseSpy } from "../helpers/database-spy.ts";
+import { trackForMemoryLeaks } from "../helpers/track-for-memory-leaks.ts";
+
+const VNODE = { code: "SQLITE_IOERR_VNODE" };
+
+test("constructing it does not open the database", () => {
+  const { opener } = makeSUT(new DatabaseSpy());
+
+  expect(opener.opened).toBe(0);
+});
+
+test("the first call opens the database", () => {
+  const database = new DatabaseSpy();
+  const { sut, opener } = makeSUT(database);
+
+  sut.run("select 1");
+
+  expect(opener.opened).toBe(1);
+  expect(database.messages).toEqual(["select 1"]);
+});
+
+function makeSUT(...databases: DatabaseSpy[]) {
+  const opener = new DatabaseOpenerStub(...databases);
+  const sut = new ReopeningDatabase(opener);
+  trackForMemoryLeaks(sut, "ReopeningDatabase");
+  trackForMemoryLeaks(opener, "DatabaseOpenerStub");
+  databases.forEach((database) => trackForMemoryLeaks(database, "DatabaseSpy"));
+  return { sut, opener };
+}
