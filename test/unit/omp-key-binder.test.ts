@@ -1,0 +1,38 @@
+import { expect, test } from "bun:test";
+import type { KeyAction } from "../../src/key-action.ts";
+import { OmpKeyBinder } from "../../src/omp-key-binder.ts";
+import { KeyActionSpy } from "../helpers/key-action-spy.ts";
+import { trackForMemoryLeaks } from "../helpers/track-for-memory-leaks.ts";
+
+type FakeContext = { name: string };
+
+test("constructing it does not message its collaborators", () => {
+  const { omp, action } = makeSUT();
+
+  expect(omp.messages).toEqual([]);
+  expect(action.messages).toEqual([]);
+});
+
+class OmpSpy {
+  readonly messages: string[] = [];
+  handlers: ((context: FakeContext) => Promise<void> | void)[] = [];
+
+  registerShortcut = (key: string, options: { handler: (context: FakeContext) => Promise<void> | void }): void => {
+    this.messages.push(`registerShortcut ${key}`);
+    this.handlers.push(options.handler);
+  };
+
+  remember = (context: FakeContext): void => {
+    this.messages.push(`remember ${context.name}`);
+  };
+}
+
+function makeSUT() {
+  const omp = new OmpSpy();
+  const action = new KeyActionSpy();
+  const sut = new OmpKeyBinder<FakeContext>(omp.registerShortcut, omp.remember);
+  trackForMemoryLeaks(sut, "OmpKeyBinder");
+  trackForMemoryLeaks(omp, "OmpSpy");
+  trackForMemoryLeaks(action, "KeyActionSpy");
+  return { sut, omp, action };
+}
