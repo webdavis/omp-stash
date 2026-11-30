@@ -33,6 +33,15 @@ test("a failed add does not tell the observer", () => {
   expect(observer.messages).toEqual([]);
 });
 
+test("a successful remove tells the observer", () => {
+  const { sut, observer } = makeSUT();
+
+  const result = sut.remove([3]);
+
+  expect(result).toEqual({ removed: 1 });
+  expect(observer.messages).toEqual(["changed"]);
+});
+
 class DraftWriterSpy implements DraftWriter {
   readonly messages: string[] = [];
 
