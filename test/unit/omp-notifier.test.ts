@@ -124,6 +124,14 @@ test("auto-restore on is told as info", () => {
   expect(omp.messages).toEqual([`info omp-stash: ✓ auto-restore on`]);
 });
 
+test("auto-restore off is told as info", () => {
+  const { sut, omp } = makeSUT();
+
+  sut.autoRestore(false);
+
+  expect(omp.messages).toEqual([`info omp-stash: auto-restore off`]);
+});
+
 class OmpSpy {
   readonly messages: string[] = [];
 

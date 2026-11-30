@@ -55,7 +55,7 @@ export class OmpNotifier {
     this.context().ui.notify(`omp-stash: ${key} is already used by ${holder}, so it will not stash`, "warning");
   }
 
-  autoRestore(_on: boolean): void {
-    this.context().ui.notify("omp-stash: ✓ auto-restore on", "info");
+  autoRestore(on: boolean): void {
+    this.context().ui.notify(on ? "omp-stash: ✓ auto-restore on" : "omp-stash: auto-restore off", "info");
   }
 }
