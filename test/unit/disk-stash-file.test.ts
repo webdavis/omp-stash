@@ -14,7 +14,15 @@ test("makes the folder with mode 0700", () => {
 
   sut.prepare("/data/omp-stash/stash.db");
 
-  expect(fileSystem.messages).toEqual(["makeFolder /data/omp-stash 700"]);
+  expect(fileSystem.messages).toContain("makeFolder /data/omp-stash 700");
+});
+
+test("creates a missing database file with mode 0600", () => {
+  const { sut, fileSystem } = makeSUT();
+
+  sut.prepare("/data/omp-stash/stash.db");
+
+  expect(fileSystem.messages).toContain("createFile /data/omp-stash/stash.db 600");
 });
 
 class FileSystemSpy implements FileSystem {
