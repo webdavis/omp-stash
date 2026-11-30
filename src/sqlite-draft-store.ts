@@ -67,6 +67,7 @@ function draftOf(row: Row): Draft {
 
 function scopeClause(filter: ScopeFilter): { clause: string; params: string[] } {
   if (filter.kind === "path") return { clause: "WHERE path = ?", params: [filter.path] };
-  if (filter.kind === "project") return { clause: "WHERE project_root = ?", params: [filter.key] };
+  if (filter.kind === "project")
+    return { clause: "WHERE COALESCE(NULLIF(project_root, ''), path) = ?", params: [filter.key] };
   return { clause: "", params: [] };
 }

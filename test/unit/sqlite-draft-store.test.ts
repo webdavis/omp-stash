@@ -107,6 +107,16 @@ test("list under project matches the project root", () => {
   expect(texts).toEqual(["in app"]);
 });
 
+test("list under project matches the path when there is no project root", () => {
+  const { sut } = makeSUT();
+  sut.add(draftOf("no project", { path: "/scratch" }));
+  sut.add(draftOf("other", { path: "/elsewhere" }));
+
+  const texts = sut.list({ kind: "project", key: "/scratch" }).map((draft) => draft.text);
+
+  expect(texts).toEqual(["no project"]);
+});
+
 const EVERYTHING = { kind: "all" } as const;
 
 class DatabaseSpy implements Database {
