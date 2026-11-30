@@ -22,19 +22,24 @@ export class StashKeyAction implements KeyAction {
   ) {}
 
   async run(): Promise<void> {
-    if (isBlank(this.prompt.text())) {
-      const filter = await this.scope.filter();
-      if (!isBlank(this.prompt.text())) return;
-      const [draft] = this.reader.list(filter, 1);
-      if (draft === undefined) {
-        this.notices.nothingStashed();
-        return;
-      }
-      this.restorer.intoBlankPrompt(draft.text);
-      const removal = this.writer.remove([draft.id]);
-      if ("failed" in removal) this.notices.notRemoved(removal.failed);
+    if (isBlank(this.prompt.text())) await this.restore();
+    else await this.stash();
+  }
+
+  private async restore(): Promise<void> {
+    const filter = await this.scope.filter();
+    if (!isBlank(this.prompt.text())) return;
+    const [draft] = this.reader.list(filter, 1);
+    if (draft === undefined) {
+      this.notices.nothingStashed();
       return;
     }
+    this.restorer.intoBlankPrompt(draft.text);
+    const removal = this.writer.remove([draft.id]);
+    if ("failed" in removal) this.notices.notRemoved(removal.failed);
+  }
+
+  private async stash(): Promise<void> {
     const origin = await this.origins.now();
     const text = this.prompt.text();
     const verdict = this.admission.check(text);
