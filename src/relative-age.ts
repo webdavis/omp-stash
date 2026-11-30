@@ -12,6 +12,7 @@ export class RelativeAge implements Age {
     if (time === undefined) return "?";
     const minutes = Math.floor((this.clock.now().getTime() - time.getTime()) / MILLISECONDS_PER_MINUTE);
     if (minutes < 1) return "now";
-    return `${minutes}m`;
+    if (minutes < MINUTES_PER_HOUR) return `${minutes}m`;
+    return `${Math.floor(minutes / MINUTES_PER_HOUR)}h`;
   }
 }
