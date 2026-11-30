@@ -7,6 +7,7 @@ import type { AddResult } from "./store-result.ts";
 
 const INSERT_DRAFT =
   "INSERT INTO drafts (text, path, project_root, project_name, branch, repo, remote, session, profile) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
+const NO_LIMIT = -1;
 const SELECT_DRAFTS =
   "SELECT id, text, stashed_at, path, project_root, project_name, branch, repo, remote, session, profile FROM drafts";
 
@@ -47,9 +48,13 @@ export class SqliteDraftStore implements Pick<DraftWriter, "add">, Pick<DraftRea
     return { stashed };
   }
 
-  list(filter: ScopeFilter): Draft[] {
+  list(filter: ScopeFilter, limit?: number): Draft[] {
     const { clause, params } = scopeClause(filter);
-    return this.database.all<Row>(`${SELECT_DRAFTS} ${clause} ORDER BY id DESC`, params).map(draftOf);
+    const rows = this.database.all<Row>(`${SELECT_DRAFTS} ${clause} ORDER BY id DESC LIMIT ?`, [
+      ...params,
+      limit ?? NO_LIMIT,
+    ]);
+    return rows.map(draftOf);
   }
 }
 

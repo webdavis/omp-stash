@@ -117,6 +117,17 @@ test("list under project matches the path when there is no project root", () => 
   expect(texts).toEqual(["no project"]);
 });
 
+test("list stops at the limit", () => {
+  const { sut } = makeSUT();
+  sut.add(draftOf("first"));
+  sut.add(draftOf("second"));
+  sut.add(draftOf("third"));
+
+  const texts = sut.list(EVERYTHING, 2).map((draft) => draft.text);
+
+  expect(texts).toEqual(["third", "second"]);
+});
+
 const EVERYTHING = { kind: "all" } as const;
 
 class DatabaseSpy implements Database {
