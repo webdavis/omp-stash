@@ -23,7 +23,7 @@ export class DraftList {
   ) {}
 
   move(by: -1 | 1): void {
-    this.index = Math.min(this.index + by, this.rows().length - 1);
+    this.index = Math.max(0, Math.min(this.index + by, this.rows().length - 1));
   }
 
   private rows(): Draft[] {
