@@ -17,6 +17,14 @@ test("show sets a widget above the editor under a fixed key", () => {
   expect(omp.messages).toEqual(["setWidget omp-stash aboveEditor"]);
 });
 
+test("show sets a widget below the editor", () => {
+  const { sut, omp } = makeSUT();
+
+  sut.show(rows("a"), "below");
+
+  expect(omp.messages).toEqual(["setWidget omp-stash belowEditor"]);
+});
+
 type Factory = (
   host: { requestRender(): void },
   theme: { fg(token: string, text: string): string },

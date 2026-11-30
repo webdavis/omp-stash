@@ -19,11 +19,12 @@ type SurfaceContext = {
 };
 
 const WIDGET_KEY = "omp-stash";
+const WIDGET_PLACEMENT = { above: "aboveEditor", below: "belowEditor" } as const;
 
 export class OmpIndicatorSurface {
   constructor(private readonly context: () => SurfaceContext) {}
 
-  show(_rows: IndicatorRow[], _placement: Placement): void {
-    this.context().ui.setWidget(WIDGET_KEY, () => ({ render: () => [] }), { placement: "aboveEditor" });
+  show(_rows: IndicatorRow[], placement: Placement): void {
+    this.context().ui.setWidget(WIDGET_KEY, () => ({ render: () => [] }), { placement: WIDGET_PLACEMENT[placement] });
   }
 }
