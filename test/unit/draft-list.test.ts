@@ -207,6 +207,16 @@ test("an empty scope reports nothing stashed", () => {
   expect(empty).toBe("nothing stashed");
 });
 
+test("a query with no match reports no match", () => {
+  const { sut } = makeSUT({ byScopeKey: { "path /work/a": [NEWER, OLDER] } });
+
+  sut.type("zzz");
+
+  const { rows, empty } = sut.snapshot();
+  expect(rows).toEqual([]);
+  expect(empty).toBe("no match");
+});
+
 class DraftRankerStub implements DraftRanker {
   rank(drafts: Draft[], query: string): Draft[] {
     return drafts.filter((draft) => draft.text.includes(query));

@@ -13,6 +13,7 @@ const NEXT_SCOPE: Record<Scope, Scope> = { path: "project", project: "all", all:
 export class DraftList {
   private index = 0;
   private query = "";
+  private loaded: Draft[] | undefined;
 
   constructor(
     private readonly reader: DraftReader,
@@ -37,6 +38,7 @@ export class DraftList {
 
   cycleScope(): void {
     this.scope = NEXT_SCOPE[this.scope];
+    this.loaded = undefined;
     this.index = 0;
   }
 
@@ -44,20 +46,22 @@ export class DraftList {
     this.index = Math.max(0, Math.min(this.index + by, this.rows().length - 1));
   }
 
+  private shown(): Draft[] {
+    this.loaded ??= this.reader.list(this.filters.filterFor(this.scope, this.place));
+    return this.loaded.filter((draft) => !this.deletes.has(draft.id));
+  }
+
   private rows(): Draft[] {
-    const drafts = this.reader.list(this.filters.filterFor(this.scope, this.place));
-    return this.ranker.rank(
-      drafts.filter((draft) => !this.deletes.has(draft.id)),
-      this.query,
-    );
+    return this.ranker.rank(this.shown(), this.query);
   }
 
   snapshot(): PickerSnapshot {
     const drafts = this.rows();
+    const empty = this.shown().length === 0 ? "nothing stashed" : "no match";
     return {
       scope: this.scope,
       query: this.query,
-      empty: drafts.length === 0 ? "nothing stashed" : undefined,
+      empty: drafts.length === 0 ? empty : undefined,
       rows: drafts.map((draft, index) => ({
         text: draft.text,
         age: this.age.since(draft.stashedAt),
