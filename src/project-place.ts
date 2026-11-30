@@ -11,6 +11,7 @@ export class ProjectPlace implements CurrentPlace {
 
   async now(): Promise<Place> {
     const path = this.workplace.path();
-    return { path, projectKey: path };
+    const project = await this.detector.detect(path);
+    return { path, projectKey: project?.root ?? path };
   }
 }
