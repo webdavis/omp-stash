@@ -24,6 +24,16 @@ test("a toggle flips the switch for the session and returns the new state", () =
   expect(sut.isOn()).toBe(true);
 });
 
+test("toggling again flips it back", () => {
+  const { sut } = makeSUT({ autoRestore: false });
+
+  sut.toggle();
+  const returned = sut.toggle();
+
+  expect(returned).toBe(false);
+  expect(sut.isOn()).toBe(false);
+});
+
 function makeSUT({ asked = true, autoRestore = false } = {}) {
   const settings = new SettingsStub(asked ? { autoRestore } : undefined);
   const sut = new SessionSwitch(settings);
