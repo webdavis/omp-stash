@@ -1,0 +1,38 @@
+import { expect, test } from "bun:test";
+import { CachedProjectDetector } from "../../src/cached-project-detector.ts";
+import type { Project } from "../../src/draft.ts";
+import type { ProjectDetector } from "../../src/project-detector.ts";
+import { ClockStub } from "../helpers/clock-stub.ts";
+import { trackForMemoryLeaks } from "../helpers/track-for-memory-leaks.ts";
+
+const START = new Date("2026-01-10T12:00:00.000Z");
+const TTL_MS = 30_000;
+const PROJECT: Project = { root: "/work/omp-stash", name: "omp-stash" };
+const OTHER: Project = { root: "/work/other", name: "other" };
+
+test("constructing it does not message its collaborators", () => {
+  const { detector } = makeSUT({ asked: false });
+
+  expect(detector.messages).toEqual([]);
+});
+
+class ProjectDetectorSpy implements ProjectDetector {
+  readonly messages: string[] = [];
+
+  constructor(private readonly answers: Record<string, Project | undefined>) {}
+
+  async detect(path: string): Promise<Project | undefined> {
+    this.messages.push(`detect ${path}`);
+    return this.answers[path];
+  }
+}
+
+function makeSUT({ answers = {} as Record<string, Project | undefined>, asked = true } = {}) {
+  const detector = new ProjectDetectorSpy(answers);
+  const clock = new ClockStub(asked ? START : undefined);
+  const sut = new CachedProjectDetector(detector, clock, TTL_MS);
+  trackForMemoryLeaks(sut, "CachedProjectDetector");
+  trackForMemoryLeaks(detector, "ProjectDetectorSpy");
+  trackForMemoryLeaks(clock, "ClockStub");
+  return { sut, detector, clock };
+}
