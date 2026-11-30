@@ -31,6 +31,14 @@ test("text of exactly the cap is admitted", () => {
   expect(verdict).toEqual({ admitted: true });
 });
 
+test("text holding a chip is refused as a chip", () => {
+  const { sut } = makeSUT({ chip: true, cap: 10 });
+
+  const verdict = sut.check("📄 #1");
+
+  expect(verdict).toEqual({ admitted: false, reason: "chip" });
+});
+
 class ChipDetectorStub implements ChipDetector {
   constructor(private readonly answer: boolean | undefined) {}
 
