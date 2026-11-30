@@ -15,6 +15,14 @@ test("text with no chip and under the cap is admitted", () => {
   expect(verdict).toEqual({ admitted: true });
 });
 
+test("text over the cap is refused as too long", () => {
+  const { sut } = makeSUT({ chip: false, cap: 10 });
+
+  const verdict = sut.check("a".repeat(11));
+
+  expect(verdict).toEqual({ admitted: false, reason: "too long" });
+});
+
 class ChipDetectorStub implements ChipDetector {
   constructor(private readonly answer: boolean | undefined) {}
 

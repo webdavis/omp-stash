@@ -9,6 +9,7 @@ export class StashAdmission implements Admission {
   ) {}
 
   check(text: string): Verdict {
+    if (text.length > this.cap) return { admitted: false, reason: "too long" };
     return { admitted: true };
   }
 }
