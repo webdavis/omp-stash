@@ -53,6 +53,15 @@ test("it returns only into a blank prompt", async () => {
   expect(writer.messages).toEqual([]);
 });
 
+test("a message from the agent does not count", async () => {
+  const { sut, restorer, writer } = makeSUT({});
+
+  await sut.afterMessage({ ...FROM_USER, fromAgent: true });
+
+  expect(restorer.messages).toEqual([]);
+  expect(writer.messages).toEqual([]);
+});
+
 class SwitchStub implements Switch {
   constructor(private readonly on: boolean) {}
 
