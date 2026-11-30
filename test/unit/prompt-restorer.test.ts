@@ -1,0 +1,44 @@
+import { expect, test } from "bun:test";
+import { PromptRestorer } from "../../src/prompt-restorer.ts";
+import type { Prompt } from "../../src/prompt.ts";
+import type { PromptInsertion } from "../../src/prompt-insertion.ts";
+import { trackForMemoryLeaks } from "../helpers/track-for-memory-leaks.ts";
+
+test("constructing it does not message its collaborators", () => {
+  const { prompt, insertion } = makeSUT();
+
+  expect(prompt.messages).toEqual([]);
+  expect(insertion.messages).toEqual([]);
+});
+
+class PromptSpy implements Prompt {
+  readonly messages: { replace: string }[] = [];
+
+  constructor(private readonly current: string) {}
+
+  text(): string {
+    return this.current;
+  }
+
+  replace(text: string): void {
+    this.messages.push({ replace: text });
+  }
+}
+
+class PromptInsertionSpy implements PromptInsertion {
+  readonly messages: { insertAtCursor: string }[] = [];
+
+  insertAtCursor(text: string): void {
+    this.messages.push({ insertAtCursor: text });
+  }
+}
+
+function makeSUT({ prompt: current = "" }: { prompt?: string } = {}) {
+  const prompt = new PromptSpy(current);
+  const insertion = new PromptInsertionSpy();
+  const sut = new PromptRestorer(prompt, insertion);
+  trackForMemoryLeaks(sut, "PromptRestorer");
+  trackForMemoryLeaks(prompt, "PromptSpy");
+  trackForMemoryLeaks(insertion, "PromptInsertionSpy");
+  return { sut, prompt, insertion };
+}
