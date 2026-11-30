@@ -96,6 +96,15 @@ test("a taken key passes once", () => {
   expect(notices.messages).toEqual(["keyTaken alt+s"]);
 });
 
+test("a different taken key passes too", () => {
+  const { sut, notices } = makeSUT();
+
+  sut.keyTaken("alt+s", "omp");
+  sut.keyTaken("alt+shift+s", "omp");
+
+  expect(notices.messages).toEqual(["keyTaken alt+s", "keyTaken alt+shift+s"]);
+});
+
 test("command notices pass every time", () => {
   const { sut, notices } = makeSUT();
 

@@ -38,7 +38,7 @@ export class WarnOnceNotifier implements StashNotices, SetupNotices, CommandNoti
   }
 
   keyTaken(key: string, holder: string): void {
-    this.once("keyTaken", () => this.notices.keyTaken(key, holder));
+    this.once(`keyTaken ${key}`, () => this.notices.keyTaken(key, holder));
   }
 
   autoRestore(on: boolean): void {
