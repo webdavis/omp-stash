@@ -14,6 +14,7 @@ export class PickKeyAction implements KeyAction {
 
   async run(): Promise<void> {
     const place = await this.places.now();
-    this.sessions.open(place, this.settings.current().scope);
+    const model = this.sessions.open(place, this.settings.current().scope);
+    await this.view.show(model);
   }
 }

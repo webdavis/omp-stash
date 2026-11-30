@@ -27,6 +27,14 @@ test("it opens the picker at the scope setting", async () => {
   expect(sessions.messages).toEqual(["open /work/a project"]);
 });
 
+test("it shows the view with the new session", async () => {
+  const { sut, view, model } = makeSUT();
+
+  await sut.run();
+
+  expect(view.shown).toEqual([model]);
+});
+
 class PickerModelStub implements PickerModel {
   snapshot(): PickerSnapshot {
     return EMPTY;
