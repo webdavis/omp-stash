@@ -8,6 +8,12 @@ test("constructing it does not message its collaborators", () => {
   expect(time.messages).toEqual([]);
 });
 
+test("gives the time the function reports", () => {
+  const { sut } = makeSUT();
+
+  expect(sut.now()).toEqual(new Date("2026-01-02T03:04:05Z"));
+});
+
 class TimeSpy {
   readonly messages: string[] = [];
 
