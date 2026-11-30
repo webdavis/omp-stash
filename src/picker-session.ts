@@ -20,6 +20,10 @@ export class PickerSession {
       this.commitDeletes();
       return "closed";
     }
+    if (command.do === "move") {
+      this.list.move(command.by);
+      return "open";
+    }
     if (command.do === "undo") {
       this.deletes.undo();
       return "open";

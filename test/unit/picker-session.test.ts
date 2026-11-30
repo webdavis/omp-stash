@@ -137,6 +137,15 @@ test("ctrl+c closes the picker", () => {
   expect(state).toBe("closed");
 });
 
+test("a move command moves the list's selection", () => {
+  const { sut, list } = makeSUT();
+
+  const state = sut.press(press("up"));
+
+  expect(list.messages).toEqual(["move -1"]);
+  expect(state).toBe("open");
+});
+
 class PickerListSpy implements PickerList {
   readonly messages: string[] = [];
 
