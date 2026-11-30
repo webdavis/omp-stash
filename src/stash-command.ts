@@ -16,6 +16,10 @@ export class StashCommand {
   ) {}
 
   async run(args: string): Promise<void> {
-    this.notices.autoRestore(this.autoRestore.toggle());
+    if (args === "auto") {
+      this.notices.autoRestore(this.autoRestore.toggle());
+      return;
+    }
+    this.notices.summary({ count: 0, scope: "path", autoRestore: false, databasePath: "" });
   }
 }

@@ -39,6 +39,15 @@ test("auto turns auto-restore off when it is on and says so", async () => {
   expect(notices.messages).toEqual(["autoRestore false"]);
 });
 
+test("no argument reports the summary", async () => {
+  const { sut, notices } = makeSUT();
+
+  await sut.run("");
+
+  expect(notices.messages).toHaveLength(1);
+  expect(notices.messages[0]).toStartWith("summary ");
+});
+
 class CommandNoticesSpy implements CommandNotices {
   readonly messages: string[] = [];
 
