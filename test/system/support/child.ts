@@ -1,6 +1,6 @@
 import { openStack, openWithoutSchema } from "./stack.ts";
 
-const [mode, databasePath, label, count] = process.argv.slice(2);
+const [mode, databasePath, label, count, startAt] = process.argv.slice(2);
 
 if (mode === "open") {
   openWithoutSchema(databasePath).close();
@@ -14,6 +14,8 @@ if (mode === "open") {
   console.log(version);
 } else if (mode === "stash") {
   const { store, database } = openStack(databasePath);
+  store.count({ kind: "all" });
+  Bun.sleepSync(Math.max(0, Number(startAt) - Date.now()));
   let failures = 0;
   for (let index = 0; index < Number(count); index += 1) {
     if ("failed" in store.add({ text: `${label}-${index}`, origin: {} })) failures += 1;

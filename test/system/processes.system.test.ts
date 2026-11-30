@@ -26,3 +26,25 @@ test("three processes migrating a new database all end at version 1", async () =
 
   expect(results).toEqual([0, 1, 2].map(() => ({ exitCode: 0, output: "1" })));
 });
+
+test("two writers stashing at once lose neither draft", async () => {
+  const databasePath = scratchDatabasePath();
+  const { store, database } = openStack(databasePath);
+  closeAfterTest(database);
+  store.count(EVERYTHING);
+  const draftsPerWriter = 1000;
+  const startAt = String(Date.now() + 800);
+
+  const results = await runChildren([
+    ["stash", databasePath, "left", String(draftsPerWriter), startAt],
+    ["stash", databasePath, "right", String(draftsPerWriter), startAt],
+  ]);
+
+  expect(results).toEqual([
+    { exitCode: 0, output: "0" },
+    { exitCode: 0, output: "0" },
+  ]);
+  const texts = store.list(EVERYTHING).map((draft) => draft.text);
+  expect(texts).toHaveLength(2 * draftsPerWriter);
+  expect(new Set(texts).size).toBe(2 * draftsPerWriter);
+});
