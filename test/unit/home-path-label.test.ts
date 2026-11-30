@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { HomePathLabel } from "../../src/home-path-label.ts";
-import type { Environment } from "../../src/environment.ts";
+import { EnvironmentStub } from "../helpers/environment-stub.ts";
 import { trackForMemoryLeaks } from "../helpers/track-for-memory-leaks.ts";
 
 test("constructing it does not ask the environment", () => {
@@ -46,15 +46,6 @@ test("with no home every path stays whole", () => {
 
   expect(label).toBe("/home/me/scratch");
 });
-
-class EnvironmentStub implements Environment {
-  constructor(private readonly variables: Record<string, string> | undefined) {}
-
-  get(name: string): string | undefined {
-    if (this.variables === undefined) throw new Error("the environment was asked");
-    return this.variables[name];
-  }
-}
 
 function makeSUT({ home = "/home/me", asked = true }: { home?: string; asked?: boolean } = {}) {
   const environment = new EnvironmentStub(asked ? (home === "" ? {} : { HOME: home }) : undefined);
