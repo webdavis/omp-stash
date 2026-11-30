@@ -42,6 +42,14 @@ test("a label inside other text is found", () => {
   expect(result).toBe(true);
 });
 
+test("a glyph without a number is not a chip", () => {
+  const { sut } = makeSUT();
+
+  const result = sut.holdsChip("📄 notes");
+
+  expect(result).toBe(false);
+});
+
 function makeSUT() {
   const sut = new LabelChipDetector(["📄", "📷", "🎬"]);
   trackForMemoryLeaks(sut, "LabelChipDetector");
