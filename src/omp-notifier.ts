@@ -50,4 +50,8 @@ export class OmpNotifier {
   settingsUnreadable(): void {
     this.context().ui.notify("omp-stash: couldn't read the settings, using the defaults", "warning");
   }
+
+  keyTaken(key: string, holder: string): void {
+    this.context().ui.notify(`omp-stash: ${key} is already used by ${holder}, so it will not stash`, "warning");
+  }
 }

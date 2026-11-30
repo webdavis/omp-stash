@@ -108,6 +108,14 @@ test("unreadable settings are warned", () => {
   expect(omp.messages).toEqual([`warning omp-stash: couldn't read the settings, using the defaults`]);
 });
 
+test("a taken key is warned with its holder", () => {
+  const { sut, omp } = makeSUT();
+
+  sut.keyTaken("alt+s", "omp app.clear");
+
+  expect(omp.messages).toEqual([`warning omp-stash: alt+s is already used by omp app.clear, so it will not stash`]);
+});
+
 class OmpSpy {
   readonly messages: string[] = [];
 
