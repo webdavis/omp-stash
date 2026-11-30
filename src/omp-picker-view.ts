@@ -17,11 +17,15 @@ type PickerContext<Render> = {
 
 const HEADING = "omp-stash";
 const SEPARATOR = " · ";
+const SELECTED_MARKER = "›";
+const IDLE_MARKER = " ";
 
 function linesOf(snapshot: PickerSnapshot): string[] {
   const filter = [HEADING, snapshot.scope, snapshot.query].join(SEPARATOR);
   const rows = snapshot.rows.map(
-    (row) => ["›", row.text].join(" ") + [SEPARATOR, row.age, SEPARATOR, row.context].join(""),
+    (row) =>
+      [row.selected ? SELECTED_MARKER : IDLE_MARKER, row.text].join(" ") +
+      [SEPARATOR, row.age, SEPARATOR, row.context].join(""),
   );
   return [filter, ...rows];
 }
