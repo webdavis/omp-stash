@@ -128,6 +128,19 @@ test("list stops at the limit", () => {
   expect(texts).toEqual(["third", "second"]);
 });
 
+test("count matches what list would return", () => {
+  const { sut } = makeSUT();
+  sut.add(draftOf("here", { path: "/work/a" }));
+  sut.add(draftOf("there", { path: "/work/a" }));
+  sut.add(draftOf("elsewhere", { path: "/work/b" }));
+  const filter = { kind: "path", path: "/work/a" } as const;
+
+  const count = sut.count(filter);
+
+  expect(count).toBe(sut.list(filter).length);
+  expect(count).toBe(2);
+});
+
 const EVERYTHING = { kind: "all" } as const;
 
 class DatabaseSpy implements Database {

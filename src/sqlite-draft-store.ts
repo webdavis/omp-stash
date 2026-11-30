@@ -25,7 +25,7 @@ type Row = {
   profile: string;
 };
 
-export class SqliteDraftStore implements Pick<DraftWriter, "add">, Pick<DraftReader, "list"> {
+export class SqliteDraftStore implements Pick<DraftWriter, "add">, Pick<DraftReader, "list" | "count"> {
   constructor(private readonly database: Database) {}
 
   add(draft: NewDraft): AddResult {
@@ -46,6 +46,11 @@ export class SqliteDraftStore implements Pick<DraftWriter, "add">, Pick<DraftRea
       return this.database.all<{ id: number }>("SELECT last_insert_rowid() AS id")[0].id;
     });
     return { stashed };
+  }
+
+  count(filter: ScopeFilter): number {
+    const { clause, params } = scopeClause(filter);
+    return this.database.all<{ total: number }>(`SELECT COUNT(*) AS total FROM drafts ${clause}`, params)[0].total;
   }
 
   list(filter: ScopeFilter, limit?: number): Draft[] {
