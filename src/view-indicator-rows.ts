@@ -26,6 +26,6 @@ export class ViewIndicatorRows implements IndicatorRows {
   }
 
   private draftRow(draft: Draft, index: number): IndicatorRow {
-    return { kind: "draft", text: `${index + 1} ${this.age.since(draft.stashedAt)} ${draft.text}` };
+    return { kind: "draft", text: `${index + 1} ${this.age.since(draft.stashedAt)} ${draft.text.split("\n", 1)[0]}` };
   }
 }

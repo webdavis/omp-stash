@@ -54,6 +54,18 @@ test("list size 3 with one draft shows a header and one row", () => {
   expect(rows.map(({ kind }) => kind)).toEqual(["header", "draft"]);
 });
 
+test("list shows a draft's first line only", () => {
+  const { sut } = makeSUT();
+
+  const rows = sut.rowsFor(snapshotOf([draft(1, "first line\nsecond line")]), {
+    view: "list",
+    placement: "below",
+    listSize: 2,
+  });
+
+  expect(rows[1]).toEqual({ kind: "draft", text: "1 4m first line" });
+});
+
 class AgeStub implements Age {
   constructor(private readonly allowed: boolean) {}
 
