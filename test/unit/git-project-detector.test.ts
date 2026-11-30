@@ -141,6 +141,15 @@ test("each git call carries the timeout and runs in the folder", async () => {
   ]);
 });
 
+test("it starts every git call before any answers", async () => {
+  const { sut, runner } = makeSUT({ [TOPLEVEL]: failed() });
+
+  const pending = sut.detect(ROOT);
+
+  expect(runner.messages).toHaveLength(4);
+  await pending;
+});
+
 class CommandRunnerSpy implements CommandRunner {
   readonly messages: string[] = [];
 

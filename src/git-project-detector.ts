@@ -15,11 +15,13 @@ export class GitProjectDetector implements ProjectDetector {
   ) {}
 
   async detect(path: string): Promise<Project | undefined> {
-    const root = await this.git(path, TOPLEVEL_ARGS);
+    const [root, branch, repo, remote] = await Promise.all([
+      this.git(path, TOPLEVEL_ARGS),
+      this.git(path, BRANCH_ARGS),
+      this.git(path, COMMON_ARGS),
+      this.git(path, REMOTE_ARGS),
+    ]);
     if (!root) return undefined;
-    const branch = await this.git(path, BRANCH_ARGS);
-    const repo = await this.git(path, COMMON_ARGS);
-    const remote = await this.git(path, REMOTE_ARGS);
     return {
       root,
       name: root.split("/").at(-1)!,
