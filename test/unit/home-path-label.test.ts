@@ -23,6 +23,14 @@ test("a path elsewhere stays whole", () => {
   expect(label).toBe("/tmp/scratch");
 });
 
+test("home itself reads a tilde", () => {
+  const { sut } = makeSUT();
+
+  const label = sut.of("/home/me");
+
+  expect(label).toBe("~");
+});
+
 class EnvironmentStub implements Environment {
   constructor(private readonly variables: Record<string, string> | undefined) {}
 
