@@ -1,0 +1,68 @@
+import { expect, test } from "bun:test";
+import type { AcceptedMessage } from "../../src/accepted-message.ts";
+import { AutoRestore } from "../../src/auto-restore.ts";
+import type { Draft } from "../../src/draft.ts";
+import type { ScopeFilter } from "../../src/scope.ts";
+import type { Switch } from "../../src/switch.ts";
+import { CurrentScopeStub } from "../helpers/current-scope-stub.ts";
+import { DraftReaderStub } from "../helpers/draft-reader-stub.ts";
+import { DraftWriterSpy } from "../helpers/draft-writer-spy.ts";
+import { PromptSpy } from "../helpers/prompt-spy.ts";
+import { RestorerSpy } from "../helpers/restorer-spy.ts";
+import { SessionKindStub } from "../helpers/session-kind-stub.ts";
+import { trackForMemoryLeaks } from "../helpers/track-for-memory-leaks.ts";
+
+const IN_SCOPE: ScopeFilter = { kind: "path", path: "/work/a" };
+const NEWEST: Draft = { id: 9, text: "older thought", origin: {} };
+const FROM_USER: AcceptedMessage = { role: "user", fromAgent: false, mainAgent: true };
+
+test("constructing it does not message its collaborators", () => {
+  const { prompt, restorer, reader, writer } = makeSUT();
+
+  expect(prompt.messages).toEqual([]);
+  expect(restorer.messages).toEqual([]);
+  expect(reader.messages).toEqual([]);
+  expect(writer.messages).toEqual([]);
+});
+
+test("on, the newest draft in scope returns after an accepted prompt", async () => {
+  const { sut, restorer, reader, writer } = makeSUT({ on: true });
+
+  await sut.afterMessage(FROM_USER);
+
+  expect(reader.filters).toEqual([IN_SCOPE]);
+  expect(restorer.messages).toEqual(["intoBlankPrompt older thought"]);
+  expect(writer.messages).toEqual(["remove 9"]);
+});
+
+class SwitchStub implements Switch {
+  constructor(private readonly on: boolean) {}
+
+  isOn(): boolean {
+    return this.on;
+  }
+
+  toggle(): boolean {
+    throw new Error("the switch was toggled");
+  }
+}
+
+function makeSUT({ on = true, prompt: current = "", drafts = [NEWEST] as Draft[], interactiveMain = true } = {}) {
+  const autoRestore = new SwitchStub(on);
+  const prompt = new PromptSpy(current);
+  const restorer = new RestorerSpy();
+  const reader = new DraftReaderStub(drafts);
+  const writer = new DraftWriterSpy({ stashed: 1 }, { removed: 1 });
+  const scope = new CurrentScopeStub(IN_SCOPE);
+  const kind = new SessionKindStub(interactiveMain);
+  const sut = new AutoRestore(autoRestore, prompt, restorer, reader, writer, scope, kind);
+  trackForMemoryLeaks(sut, "AutoRestore");
+  trackForMemoryLeaks(autoRestore, "SwitchStub");
+  trackForMemoryLeaks(prompt, "PromptSpy");
+  trackForMemoryLeaks(restorer, "RestorerSpy");
+  trackForMemoryLeaks(reader, "DraftReaderStub");
+  trackForMemoryLeaks(writer, "DraftWriterSpy");
+  trackForMemoryLeaks(scope, "CurrentScopeStub");
+  trackForMemoryLeaks(kind, "SessionKindStub");
+  return { sut, prompt, restorer, reader, writer };
+}

@@ -1,0 +1,26 @@
+import type { AcceptedMessage } from "./accepted-message.ts";
+import type { CurrentScope } from "./current-scope.ts";
+import type { DraftReader } from "./draft-reader.ts";
+import type { DraftWriter } from "./draft-writer.ts";
+import type { Prompt } from "./prompt.ts";
+import type { Restorer } from "./restorer.ts";
+import type { SessionKind } from "./session-kind.ts";
+import type { Switch } from "./switch.ts";
+
+export class AutoRestore {
+  constructor(
+    private readonly autoRestore: Switch,
+    private readonly prompt: Prompt,
+    private readonly restorer: Restorer,
+    private readonly reader: DraftReader,
+    private readonly writer: DraftWriter,
+    private readonly scope: CurrentScope,
+    private readonly kind: SessionKind,
+  ) {}
+
+  async afterMessage(message: AcceptedMessage): Promise<void> {
+    const [draft] = this.reader.list(await this.scope.filter(), 1);
+    this.restorer.intoBlankPrompt(draft.text);
+    this.writer.remove([draft.id]);
+  }
+}
