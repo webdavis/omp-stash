@@ -104,6 +104,14 @@ test("a remote loses its password", async () => {
   expect(project?.remote).toBe("https://user@github.com/webdavis/omp-stash.git");
 });
 
+test("an ssh remote stays whole", async () => {
+  const { sut } = makeSUT({ [TOPLEVEL]: said(ROOT), [REMOTE]: said("ssh://git@github.com/webdavis/omp-stash.git\n") });
+
+  const project = await sut.detect(ROOT);
+
+  expect(project?.remote).toBe("ssh://git@github.com/webdavis/omp-stash.git");
+});
+
 class CommandRunnerSpy implements CommandRunner {
   readonly messages: string[] = [];
 
