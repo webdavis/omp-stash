@@ -4,8 +4,7 @@ import type { Draft } from "../../src/draft.ts";
 import type { DraftReader } from "../../src/draft-reader.ts";
 import { GuardedDraftReader } from "../../src/guarded-draft-reader.ts";
 import type { ScopeFilter } from "../../src/scope.ts";
-import type { StashNotices } from "../../src/stash-notices.ts";
-import type { StoreFailure } from "../../src/store-result.ts";
+import { StashNoticesSpy } from "../helpers/stash-notices-spy.ts";
 import { trackForMemoryLeaks } from "../helpers/track-for-memory-leaks.ts";
 
 const EVERYTHING: ScopeFilter = { kind: "all" };
@@ -84,26 +83,6 @@ class ChangeMarkerStub implements ChangeMarker {
     const outcome = this.outcomes[this.asked++] ?? new Error("marker failed");
     if (outcome instanceof Error) throw outcome;
     return outcome;
-  }
-}
-
-class StashNoticesSpy implements StashNotices {
-  readonly messages: string[] = [];
-
-  nothingStashed(): void {
-    this.messages.push("nothingStashed");
-  }
-
-  refused(reason: "chip" | "too long"): void {
-    this.messages.push(`refused ${reason}`);
-  }
-
-  failed(reason: StoreFailure): void {
-    this.messages.push(`failed ${reason}`);
-  }
-
-  notRemoved(reason: StoreFailure): void {
-    this.messages.push(`notRemoved ${reason}`);
   }
 }
 
