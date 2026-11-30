@@ -68,6 +68,15 @@ test("unreadable settings pass once", () => {
   expect(notices.messages).toEqual(["settingsUnreadable"]);
 });
 
+test("a newer database passes once", () => {
+  const { sut, notices } = makeSUT();
+
+  sut.databaseNewer();
+  sut.databaseNewer();
+
+  expect(notices.messages).toEqual(["databaseNewer"]);
+});
+
 class NoticesSpy implements StashNotices, SetupNotices, CommandNotices {
   readonly messages: string[] = [];
 

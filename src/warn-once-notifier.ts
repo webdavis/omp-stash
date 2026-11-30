@@ -28,6 +28,10 @@ export class WarnOnceNotifier {
     this.once("settingsUnreadable", () => this.notices.settingsUnreadable());
   }
 
+  databaseNewer(): void {
+    this.once("databaseNewer", () => this.notices.databaseNewer());
+  }
+
   private once(key: string, tell: () => void): void {
     if (this.told.has(key)) return;
     this.told.add(key);
