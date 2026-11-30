@@ -46,7 +46,7 @@ export class OmpIndicatorSurface {
 
   show(rows: IndicatorRow[], placement: Placement): void {
     this.rows = rows;
-    if (this.host) {
+    if (this.host && this.placement === placement) {
       this.host.requestRender();
       return;
     }

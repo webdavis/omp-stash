@@ -76,6 +76,16 @@ test("showing again repaints through the host the widget received", () => {
   expect(omp.messages).toEqual(["setWidget omp-stash belowEditor", "requestRender"]);
 });
 
+test("showing in another placement sets the widget there", () => {
+  const { sut, omp } = makeSUT();
+  sut.show(rows("a"), "above");
+  omp.drawn(80);
+
+  sut.show(rows("a"), "below");
+
+  expect(omp.messages).toEqual(["setWidget omp-stash aboveEditor", "setWidget omp-stash belowEditor"]);
+});
+
 type Factory = (
   host: { requestRender(): void },
   theme: { fg(token: string, text: string): string },
