@@ -171,6 +171,18 @@ test("a project with no stored name takes its folder's name", () => {
   expect(draft?.origin.project).toEqual({ root: "/work/app", name: "app" });
 });
 
+test("a row the store cannot read is skipped and the others show", () => {
+  const { sut, handle } = makeSUT({ unchecked: true });
+  handle.run("INSERT INTO drafts (text) VALUES (NULL)");
+  handle.run("INSERT INTO drafts (text) VALUES ('readable')");
+
+  const texts = sut.list(EVERYTHING).map((draft) => draft.text);
+
+  expect(texts).toEqual(["readable"]);
+});
+
+const UNCHECKED_TABLE =
+  "CREATE TABLE drafts (id INTEGER PRIMARY KEY AUTOINCREMENT, text, stashed_at, path, project_root, project_name, branch, repo, remote, session, profile)";
 const EVERYTHING = { kind: "all" } as const;
 
 class DatabaseSpy implements Database {
@@ -208,11 +220,15 @@ class DatabaseSpy implements Database {
   }
 }
 
-function makeSUT() {
+function makeSUT({ unchecked = false }: { unchecked?: boolean } = {}) {
   const handle = new BunHandle(":memory:");
   const database = new BunDatabase(handle);
   const schema = new UserVersionSchema();
   schema.ensure(database);
+  if (unchecked) {
+    handle.run("DROP TABLE drafts");
+    handle.run(UNCHECKED_TABLE);
+  }
   const sut = new SqliteDraftStore(database);
   trackForMemoryLeaks(sut, "SqliteDraftStore");
   trackForMemoryLeaks(handle, "BunHandle");

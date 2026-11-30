@@ -56,7 +56,7 @@ export class SqliteDraftStore implements DraftWriter, Pick<DraftReader, "list" |
       ...params,
       limit ?? NO_LIMIT,
     ]);
-    return rows.map(draftOf);
+    return rows.flatMap((row) => draftOf(row) ?? []);
   }
 }
 
@@ -64,7 +64,8 @@ function optional(value: unknown): string | undefined {
   return typeof value === "string" && value !== "" ? value : undefined;
 }
 
-function draftOf(row: Row): Draft {
+function draftOf(row: Row): Draft | undefined {
+  if (typeof row.id !== "number" || typeof row.text !== "string") return undefined;
   const root = optional(row.project_root);
   const project = root
     ? {
@@ -76,8 +77,8 @@ function draftOf(row: Row): Draft {
       }
     : undefined;
   return {
-    id: row.id as number,
-    text: row.text as string,
+    id: row.id,
+    text: row.text,
     stashedAt: new Date(row.stashed_at as string),
     origin: {
       path: optional(row.path),
