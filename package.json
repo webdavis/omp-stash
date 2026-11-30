@@ -26,7 +26,8 @@
     "typechecker": "tsc --noEmit",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "verify": "bun test test/unit test/integration --timeout=200 && bun run typechecker && bun run format:check"
+    "verify": "bun test test/unit test/integration --timeout=200 && bun run typechecker && bun run format:check",
+    "test:system": "bun test test/system --timeout=60000"
   },
   "devDependencies": {
     "@oh-my-pi/pi-coding-agent": "19.3.0",
