@@ -25,6 +25,7 @@ export class DraftList {
 
   type(text: string): void {
     this.query += text;
+    this.index = 0;
   }
 
   backspace(): void {

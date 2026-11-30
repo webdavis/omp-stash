@@ -105,6 +105,15 @@ test("backspace widens the rows again", () => {
   expect(rows.map((row) => row.text)).toEqual(["fix the retry loop", "write the readme"]);
 });
 
+test("the selection returns to the first row when the query changes", () => {
+  const { sut } = makeSUT({ byScopeKey: { "path /work/a": [NEWER, OLDER] } });
+
+  sut.move(1);
+  sut.type("e");
+
+  expect(sut.snapshot().rows.map((row) => row.selected)).toEqual([true, false]);
+});
+
 class DraftRankerStub implements DraftRanker {
   rank(drafts: Draft[], query: string): Draft[] {
     return drafts.filter((draft) => draft.text.includes(query));
