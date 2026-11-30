@@ -74,6 +74,16 @@ test("enter with no rows does nothing", () => {
   expect(state).toBe("open");
 });
 
+test("delete hides the row and leaves the store alone", () => {
+  const { sut, deletes, writer } = makeSUT();
+
+  const state = sut.press(press("ctrl+x"));
+
+  expect(deletes.ids()).toEqual([9]);
+  expect(writer.messages).toEqual([]);
+  expect(state).toBe("open");
+});
+
 class PickerListSpy implements PickerList {
   readonly messages: string[] = [];
 
