@@ -120,6 +120,15 @@ test("backspace edits the query", () => {
   expect(command).toEqual({ do: "backspace" });
 });
 
+test("a printable character types", () => {
+  const { sut } = makeSUT();
+  const key: PickerKey = { id: "a", printable: "a" };
+
+  const command = sut.commandFor(key);
+
+  expect(command).toEqual({ do: "type", text: "a" });
+});
+
 function makeSUT() {
   const sut = new FixedPickerKeys();
   trackForMemoryLeaks(sut, "FixedPickerKeys");

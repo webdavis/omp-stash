@@ -20,6 +20,8 @@ const COMMANDS: Record<string, PickerCommand> = {
 export class FixedPickerKeys implements PickerKeys {
   commandFor(key: PickerKey): PickerCommand {
     const command = COMMANDS[key.id];
+    if (command) return command;
+    if (key.printable) return { do: "type", text: key.printable };
     return command;
   }
 }
