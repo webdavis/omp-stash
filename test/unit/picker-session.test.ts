@@ -22,6 +22,12 @@ const COMMANDS: Record<string, PickerCommand> = {
   "ctrl+x": { do: "delete" },
   "ctrl+z": { do: "undo" },
   escape: { do: "close" },
+  "ctrl+c": { do: "close" },
+  down: { do: "move", by: 1 },
+  up: { do: "move", by: -1 },
+  x: { do: "type", text: "x" },
+  backspace: { do: "backspace" },
+  tab: { do: "cycle-scope" },
 };
 
 function press(id: string): PickerKey {
@@ -121,6 +127,14 @@ test("restoring a draft also commits the pending deletes", () => {
   sut.press(press("enter"));
 
   expect(writer.messages).toEqual(["remove 9", "remove 4"]);
+});
+
+test("ctrl+c closes the picker", () => {
+  const { sut } = makeSUT();
+
+  const state = sut.press(press("ctrl+c"));
+
+  expect(state).toBe("closed");
 });
 
 class PickerListSpy implements PickerList {
