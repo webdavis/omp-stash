@@ -92,6 +92,14 @@ test("a newer database is warned", () => {
   expect(omp.messages).toEqual([`warning omp-stash: the database is from a newer version, so it is read only`]);
 });
 
+test("a rejected setting is warned with its value and the one used", () => {
+  const { sut, omp } = makeSUT();
+
+  sut.settingRejected("view", "grid", "list");
+
+  expect(omp.messages).toEqual([`warning omp-stash: view "grid" is not allowed, using list`]);
+});
+
 class OmpSpy {
   readonly messages: string[] = [];
 

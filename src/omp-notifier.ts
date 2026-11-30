@@ -39,4 +39,11 @@ export class OmpNotifier {
   databaseNewer(): void {
     this.context().ui.notify("omp-stash: the database is from a newer version, so it is read only", "warning");
   }
+
+  settingRejected(name: string, value: unknown, using: unknown): void {
+    this.context().ui.notify(
+      `omp-stash: ${name} ${JSON.stringify(value)} is not allowed, using ${String(using)}`,
+      "warning",
+    );
+  }
 }
