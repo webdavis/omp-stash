@@ -1,0 +1,62 @@
+import { expect, test } from "bun:test";
+import type { ContextLabel } from "../../src/context-label.ts";
+import { DeleteBuffer } from "../../src/delete-buffer.ts";
+import { DraftList } from "../../src/draft-list.ts";
+import type { DraftRanker } from "../../src/draft-ranker.ts";
+import type { Draft, Origin } from "../../src/draft.ts";
+import type { Place, Scope } from "../../src/scope.ts";
+import { AgeStub } from "../helpers/age-stub.ts";
+import { DraftReaderStub } from "../helpers/draft-reader-stub.ts";
+import { ScopeFiltersSpy } from "../helpers/scope-filters-spy.ts";
+import { trackForMemoryLeaks } from "../helpers/track-for-memory-leaks.ts";
+
+const PLACE: Place = { path: "/work/a", projectKey: "/work" };
+const NEWER: Draft = { id: 2, text: "fix the retry loop", origin: { path: "/work/a" } };
+const OLDER: Draft = { id: 1, text: "write the readme", origin: { path: "/work/a" } };
+const ELSEWHERE: Draft = { id: 3, text: "plan the release", origin: { path: "/work/b" } };
+
+test("constructing it does not message its collaborators", () => {
+  const { reader, filters } = makeSUT();
+
+  expect(reader.messages).toEqual([]);
+  expect(filters.messages).toEqual([]);
+});
+
+test("it starts with the scope's drafts, newest first", () => {
+  const { sut, reader } = makeSUT({ byScopeKey: { "path /work/a": [NEWER, OLDER] } });
+
+  const { rows } = sut.snapshot();
+
+  expect(rows.map((row) => row.text)).toEqual(["fix the retry loop", "write the readme"]);
+  expect(reader.filters).toEqual([{ kind: "project", key: "path /work/a" }]);
+});
+
+class DraftRankerStub implements DraftRanker {
+  rank(drafts: Draft[], query: string): Draft[] {
+    return drafts.filter((draft) => draft.text.includes(query));
+  }
+}
+
+class ContextLabelStub implements ContextLabel {
+  of(origin: Origin): string {
+    return `in ${origin.path}`;
+  }
+}
+
+function makeSUT({ scope = "path" as Scope, byScopeKey = {} as Record<string, Draft[]> } = {}) {
+  const reader = new DraftReaderStub((filter) => (filter.kind === "project" ? (byScopeKey[filter.key] ?? []) : []));
+  const ranker = new DraftRankerStub();
+  const filters = new ScopeFiltersSpy();
+  const deletes = new DeleteBuffer();
+  const age = new AgeStub(true);
+  const labels = new ContextLabelStub();
+  const sut = new DraftList(reader, ranker, filters, deletes, age, labels, PLACE, scope);
+  trackForMemoryLeaks(sut, "DraftList");
+  trackForMemoryLeaks(reader, "DraftReaderStub");
+  trackForMemoryLeaks(ranker, "DraftRankerStub");
+  trackForMemoryLeaks(filters, "ScopeFiltersSpy");
+  trackForMemoryLeaks(deletes, "DeleteBuffer");
+  trackForMemoryLeaks(age, "AgeStub");
+  trackForMemoryLeaks(labels, "ContextLabelStub");
+  return { sut, reader, filters, deletes };
+}

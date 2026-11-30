@@ -6,12 +6,12 @@ export class DraftReaderStub implements DraftReader {
   readonly messages: string[] = [];
   readonly filters: ScopeFilter[] = [];
 
-  constructor(private readonly drafts: Draft[]) {}
+  constructor(private readonly drafts: Draft[] | ((filter: ScopeFilter) => Draft[])) {}
 
   list(filter: ScopeFilter, limit?: number): Draft[] {
     this.messages.push(`list ${filter.kind} ${limit}`);
     this.filters.push(filter);
-    return this.drafts;
+    return typeof this.drafts === "function" ? this.drafts(filter) : this.drafts;
   }
 
   count(): number {
