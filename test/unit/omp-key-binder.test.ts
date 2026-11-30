@@ -13,6 +13,14 @@ test("constructing it does not message its collaborators", () => {
   expect(action.messages).toEqual([]);
 });
 
+test("binds the key with registerShortcut", () => {
+  const { sut, omp, action } = makeSUT();
+
+  sut.bind("alt+s", action);
+
+  expect(omp.messages).toEqual(["registerShortcut alt+s"]);
+});
+
 class OmpSpy {
   readonly messages: string[] = [];
   handlers: ((context: FakeContext) => Promise<void> | void)[] = [];
