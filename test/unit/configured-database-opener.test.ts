@@ -44,6 +44,14 @@ test("sets synchronous to NORMAL", () => {
   expect(database.messages).toContain("PRAGMA synchronous=NORMAL");
 });
 
+test("sets a 5000 ms lock wait", () => {
+  const { sut, database } = makeSUT();
+
+  sut.open();
+
+  expect(database.messages).toContain("PRAGMA busy_timeout=5000");
+});
+
 class DatabaseOpenerStub implements DatabaseOpener {
   opened = 0;
 

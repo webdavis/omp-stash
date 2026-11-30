@@ -5,6 +5,8 @@ const READ_JOURNAL_MODE = "PRAGMA journal_mode";
 const SET_WAL = "PRAGMA journal_mode=WAL";
 const WAL = "wal";
 const SET_SYNCHRONOUS = "PRAGMA synchronous=NORMAL";
+const BUSY_TIMEOUT_MILLISECONDS = 5000;
+const SET_BUSY_TIMEOUT = `PRAGMA busy_timeout=${BUSY_TIMEOUT_MILLISECONDS}`;
 export class ConfiguredDatabaseOpener implements DatabaseOpener {
   constructor(private readonly opener: DatabaseOpener) {}
 
@@ -20,6 +22,7 @@ export class ConfiguredDatabaseOpener implements DatabaseOpener {
       if (switched !== WAL) throw new Error(`the database stayed in ${switched} mode`);
     }
     database.run(SET_SYNCHRONOUS);
+    database.run(SET_BUSY_TIMEOUT);
     return database;
   }
 }
