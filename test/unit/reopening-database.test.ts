@@ -22,6 +22,22 @@ test("the first call opens the database", () => {
   expect(database.messages).toEqual(["select 1"]);
 });
 
+test("calls pass through", () => {
+  const database = new DatabaseSpy({ answers: { "select rows": [{ value: 1 }] } });
+  const { sut } = makeSUT(database);
+
+  sut.run("insert");
+  const rows = sut.all("select rows");
+  const result = sut.inTransaction(() => "worked");
+  const version = sut.dataVersion();
+  sut.close();
+
+  expect(rows).toEqual([{ value: 1 }]);
+  expect(result).toBe("worked");
+  expect(version).toBe(42);
+  expect(database.messages).toEqual(["insert", "select rows", "dataVersion", "close"]);
+});
+
 function makeSUT(...databases: DatabaseSpy[]) {
   const opener = new DatabaseOpenerStub(...databases);
   const sut = new ReopeningDatabase(opener);
