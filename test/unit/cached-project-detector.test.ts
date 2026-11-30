@@ -35,6 +35,16 @@ test("a second ask inside the time reuses the answer", async () => {
   expect(detector.messages).toEqual(["detect /work/omp-stash"]);
 });
 
+test("an ask after the time goes to the detector again", async () => {
+  const { sut, detector, clock } = makeSUT({ answers: { "/work/omp-stash": PROJECT } });
+
+  await sut.detect("/work/omp-stash");
+  clock.time = new Date(START.getTime() + TTL_MS);
+  await sut.detect("/work/omp-stash");
+
+  expect(detector.messages).toEqual(["detect /work/omp-stash", "detect /work/omp-stash"]);
+});
+
 class ProjectDetectorSpy implements ProjectDetector {
   readonly messages: string[] = [];
 
