@@ -3,6 +3,13 @@ import type { StoreFailure } from "./store-result.ts";
 
 type NotifierContext = { ui: Pick<ExtensionUIContext, "notify"> };
 
+const STASH_FAILURE_TEXT: Record<StoreFailure, string> = {
+  locked: "the database is locked",
+  "read-only": "the database is read only",
+  rejected: "the database rejected the draft",
+  unavailable: "the database is unavailable",
+};
+
 export class OmpNotifier {
   constructor(private readonly context: () => NotifierContext) {}
 
@@ -18,7 +25,7 @@ export class OmpNotifier {
     this.context().ui.notify(`omp-stash: couldn't stash: ${text}`, "warning");
   }
 
-  failed(_reason: StoreFailure): void {
-    this.context().ui.notify("omp-stash: couldn't stash: the database is locked", "warning");
+  failed(reason: StoreFailure): void {
+    this.context().ui.notify(`omp-stash: couldn't stash: ${STASH_FAILURE_TEXT[reason]}`, "warning");
   }
 }

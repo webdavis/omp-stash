@@ -42,6 +42,14 @@ test("a locked database is warned on stash", () => {
   expect(omp.messages).toEqual([`warning omp-stash: couldn't stash: the database is locked`]);
 });
 
+test("a read-only database is warned on stash", () => {
+  const { sut, omp } = makeSUT();
+
+  sut.failed("read-only");
+
+  expect(omp.messages).toEqual([`warning omp-stash: couldn't stash: the database is read only`]);
+});
+
 class OmpSpy {
   readonly messages: string[] = [];
 
