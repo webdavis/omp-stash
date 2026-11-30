@@ -20,6 +20,10 @@ export class WarnOnceNotifier {
     this.once(`failed ${reason}`, () => this.notices.failed(reason));
   }
 
+  notRemoved(reason: StoreFailure): void {
+    this.once(`notRemoved ${reason}`, () => this.notices.notRemoved(reason));
+  }
+
   private once(key: string, tell: () => void): void {
     if (this.told.has(key)) return;
     this.told.add(key);

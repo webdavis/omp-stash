@@ -49,6 +49,16 @@ test("a different failure still passes", () => {
   expect(notices.messages).toEqual(["failed locked", "failed read-only"]);
 });
 
+test("a failed remove passes once per reason", () => {
+  const { sut, notices } = makeSUT();
+
+  sut.notRemoved("locked");
+  sut.notRemoved("locked");
+  sut.notRemoved("read-only");
+
+  expect(notices.messages).toEqual(["notRemoved locked", "notRemoved read-only"]);
+});
+
 class NoticesSpy implements StashNotices, SetupNotices, CommandNotices {
   readonly messages: string[] = [];
 
