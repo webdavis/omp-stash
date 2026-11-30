@@ -48,7 +48,7 @@ export class SqliteDraftStore implements Pick<DraftWriter, "add">, Pick<DraftRea
   }
 
   list(filter: ScopeFilter): Draft[] {
-    return this.database.all<Row>(SELECT_DRAFTS).map(draftOf);
+    return this.database.all<Row>(SELECT_DRAFTS + " ORDER BY id DESC").map(draftOf);
   }
 }
 

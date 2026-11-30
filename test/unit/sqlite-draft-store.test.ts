@@ -53,6 +53,17 @@ test("the database fills in the time", () => {
   expect(Math.abs(Date.now() - (draft?.stashedAt?.getTime() ?? 0))).toBeLessThan(60_000);
 });
 
+test("list is newest first by id", () => {
+  const { sut } = makeSUT();
+  sut.add(draftOf("first"));
+  sut.add(draftOf("second"));
+  sut.add(draftOf("third"));
+
+  const texts = sut.list(EVERYTHING).map((draft) => draft.text);
+
+  expect(texts).toEqual(["third", "second", "first"]);
+});
+
 const EVERYTHING = { kind: "all" } as const;
 
 class DatabaseSpy implements Database {
