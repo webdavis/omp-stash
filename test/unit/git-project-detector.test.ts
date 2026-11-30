@@ -112,6 +112,14 @@ test("an ssh remote stays whole", async () => {
   expect(project?.remote).toBe("ssh://git@github.com/webdavis/omp-stash.git");
 });
 
+test("an scp-style remote stays whole", async () => {
+  const { sut } = makeSUT({ [TOPLEVEL]: said(ROOT), [REMOTE]: said("git@github.com:webdavis/omp-stash.git\n") });
+
+  const project = await sut.detect(ROOT);
+
+  expect(project?.remote).toBe("git@github.com:webdavis/omp-stash.git");
+});
+
 class CommandRunnerSpy implements CommandRunner {
   readonly messages: string[] = [];
 
