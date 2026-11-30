@@ -111,6 +111,15 @@ test("a scope outside its values uses the default and says so", async () => {
   expect(notices.messages).toEqual([`settingRejected scope "universe" ${JSON.stringify(DEFAULTS.scope)}`]);
 });
 
+test("a pick key that is not text uses the default and says so", async () => {
+  const { sut, notices } = makeSUT({ pickKey: 5 });
+
+  await sut.load(CWD);
+
+  expect(sut.current().pickKey).toBe(DEFAULTS.pickKey);
+  expect(notices.messages).toEqual([`settingRejected pickKey 5 ${JSON.stringify(DEFAULTS.pickKey)}`]);
+});
+
 class PluginSettingsStoreSpy implements PluginSettingsStore {
   readonly messages: string[] = [];
 
