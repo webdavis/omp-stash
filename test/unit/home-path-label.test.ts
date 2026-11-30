@@ -7,6 +7,14 @@ test("constructing it does not ask the environment", () => {
   expect(() => makeSUT({ asked: false })).not.toThrow();
 });
 
+test("a path under home starts with a tilde", () => {
+  const { sut } = makeSUT();
+
+  const label = sut.of("/home/me/scratch");
+
+  expect(label).toBe("~/scratch");
+});
+
 class EnvironmentStub implements Environment {
   constructor(private readonly variables: Record<string, string> | undefined) {}
 
