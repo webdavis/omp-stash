@@ -31,7 +31,7 @@ export class OmpNotifier {
 
   notRemoved(reason: StoreFailure): void {
     this.context().ui.notify(
-      `omp-stash: restored, but couldn't remove the draft: the database is ${reason}`,
+      `omp-stash: restored, but couldn't remove the draft: the database is ${reason.replace("-", " ")}`,
       "warning",
     );
   }

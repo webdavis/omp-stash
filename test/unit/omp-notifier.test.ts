@@ -74,6 +74,16 @@ test("a draft not removed after restoring is warned with the reason", () => {
   expect(omp.messages).toEqual([`warning omp-stash: restored, but couldn't remove the draft: the database is locked`]);
 });
 
+test("a read-only reason is worded read only when a draft is not removed", () => {
+  const { sut, omp } = makeSUT();
+
+  sut.notRemoved("read-only");
+
+  expect(omp.messages).toEqual([
+    `warning omp-stash: restored, but couldn't remove the draft: the database is read only`,
+  ]);
+});
+
 class OmpSpy {
   readonly messages: string[] = [];
 
