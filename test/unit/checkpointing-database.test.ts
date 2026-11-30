@@ -26,6 +26,15 @@ test("calls pass through", () => {
   expect(database.messages).toEqual(["insert", "select rows", "dataVersion", "close"]);
 });
 
+test("a checkpoint runs after N writes", () => {
+  const { sut, database } = makeSUT(2);
+
+  sut.run("first");
+  sut.run("second");
+
+  expect(database.messages).toEqual(["first", "second", CHECKPOINT]);
+});
+
 function makeSUT(writesPerCheckpoint: number) {
   const database = new DatabaseSpy({ answers: { "select rows": [{ value: 1 }] } });
   const sut = new CheckpointingDatabase(database, writesPerCheckpoint);

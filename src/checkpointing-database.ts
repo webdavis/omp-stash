@@ -1,6 +1,10 @@
 import type { Database } from "./database.ts";
 
+const CHECKPOINT = "PRAGMA wal_checkpoint(PASSIVE)";
+
 export class CheckpointingDatabase implements Database {
+  private writes = 0;
+
   constructor(
     private readonly database: Database,
     private readonly writesPerCheckpoint: number,
@@ -8,6 +12,8 @@ export class CheckpointingDatabase implements Database {
 
   run(sql: string, params?: unknown[]): void {
     this.database.run(sql, params);
+    this.writes += 1;
+    if (this.writes >= this.writesPerCheckpoint) this.database.run(CHECKPOINT);
   }
 
   all<Row>(sql: string, params?: unknown[]): Row[] {
