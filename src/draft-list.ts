@@ -24,11 +24,11 @@ export class DraftList {
     return {
       scope: this.scope,
       query: "",
-      rows: drafts.map((draft) => ({
+      rows: drafts.map((draft, index) => ({
         text: draft.text,
         age: this.age.since(draft.stashedAt),
         context: this.labels.of(draft.origin),
-        selected: false,
+        selected: index === 0,
       })),
     };
   }

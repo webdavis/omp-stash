@@ -36,7 +36,17 @@ test("each row carries its text, age and context", () => {
 
   const { rows } = sut.snapshot();
 
-  expect(rows).toEqual([{ text: "fix the retry loop", age: "4m", context: "in /work/a", selected: false }]);
+  expect(rows.map(({ text, age, context }) => ({ text, age, context }))).toEqual([
+    { text: "fix the retry loop", age: "4m", context: "in /work/a" },
+  ]);
+});
+
+test("the selection starts on the first row", () => {
+  const { sut } = makeSUT({ byScopeKey: { "path /work/a": [NEWER, OLDER] } });
+
+  const { rows } = sut.snapshot();
+
+  expect(rows.map((row) => row.selected)).toEqual([true, false]);
 });
 
 class DraftRankerStub implements DraftRanker {
