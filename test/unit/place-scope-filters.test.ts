@@ -18,6 +18,14 @@ test("path gives the place's path", () => {
   expect(filter).toEqual({ kind: "path", path: "/work/app/src" });
 });
 
+test("project gives the place's project key", () => {
+  const { sut } = makeSUT();
+
+  const filter = sut.filterFor("project", { path: "/work/app/src", projectKey: "/work/app" });
+
+  expect(filter).toEqual({ kind: "project", key: "/work/app" });
+});
+
 function makeSUT() {
   const sut = new PlaceScopeFilters();
   trackForMemoryLeaks(sut, "PlaceScopeFilters");
