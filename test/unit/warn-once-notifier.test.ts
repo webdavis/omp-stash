@@ -77,6 +77,16 @@ test("a newer database passes once", () => {
   expect(notices.messages).toEqual(["databaseNewer"]);
 });
 
+test("a rejected setting passes once per name", () => {
+  const { sut, notices } = makeSUT();
+
+  sut.settingRejected("view", "x", "list");
+  sut.settingRejected("view", "y", "list");
+  sut.settingRejected("scope", "z", "path");
+
+  expect(notices.messages).toEqual(["settingRejected view", "settingRejected scope"]);
+});
+
 class NoticesSpy implements StashNotices, SetupNotices, CommandNotices {
   readonly messages: string[] = [];
 

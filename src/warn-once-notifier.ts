@@ -32,6 +32,10 @@ export class WarnOnceNotifier {
     this.once("databaseNewer", () => this.notices.databaseNewer());
   }
 
+  settingRejected(name: string, value: unknown, using: unknown): void {
+    this.once(`settingRejected ${name}`, () => this.notices.settingRejected(name, value, using));
+  }
+
   private once(key: string, tell: () => void): void {
     if (this.told.has(key)) return;
     this.told.add(key);
