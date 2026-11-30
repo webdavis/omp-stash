@@ -30,3 +30,16 @@ test.skipIf(!Bun.which("sqlite3"))("a row with only text inserted by the sqlite3
 
   expect(drafts).toMatchObject([{ text: "from sqlite3", origin: {} }]);
 });
+
+test.skipIf(!Bun.which("python3"))("a row with only text inserted by Python shows", () => {
+  const script = [
+    "import sqlite3, sys",
+    `connection = sqlite3.connect(sys.argv[1], timeout=${LOCK_WAIT_SECONDS})`,
+    "connection.execute('insert into drafts (text) values (?)', ('from python',))",
+    "connection.commit()",
+  ].join("\n");
+
+  const drafts = listAfterForeignInsert((databasePath) => succeeds(["python3", "-c", script, databasePath]));
+
+  expect(drafts).toMatchObject([{ text: "from python", origin: {} }]);
+});
