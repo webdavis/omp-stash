@@ -16,41 +16,49 @@ export class PickerSession {
 
   press(key: PickerKey): "open" | "closed" {
     const command = this.keys.commandFor(key);
-    if (command.do === "close") {
-      this.commitDeletes();
-      return "closed";
+    switch (command.do) {
+      case "insert":
+      case "prepend":
+      case "append":
+        return this.restore(command.do);
+      case "delete":
+        this.hideSelected();
+        return "open";
+      case "undo":
+        this.deletes.undo();
+        return "open";
+      case "close":
+        this.commitDeletes();
+        return "closed";
+      case "move":
+        this.list.move(command.by);
+        return "open";
+      case "type":
+        this.list.type(command.text);
+        return "open";
+      case "backspace":
+        this.list.backspace();
+        return "open";
+      case "cycle-scope":
+        this.list.cycleScope();
+        return "open";
+      case "ignore":
+        return "open";
     }
-    if (command.do === "move") {
-      this.list.move(command.by);
-      return "open";
-    }
-    if (command.do === "type") {
-      this.list.type(command.text);
-      return "open";
-    }
-    if (command.do === "backspace") {
-      this.list.backspace();
-      return "open";
-    }
-    if (command.do === "cycle-scope") {
-      this.list.cycleScope();
-      return "open";
-    }
-    if (command.do === "undo") {
-      this.deletes.undo();
-      return "open";
-    }
+  }
+
+  private restore(how: "insert" | "prepend" | "append"): "open" | "closed" {
     const draft = this.list.selected();
     if (draft === undefined) return "open";
-    if (command.do === "delete") {
-      this.deletes.delete(draft);
-      return "open";
-    }
-    if (command.do !== "insert" && command.do !== "prepend" && command.do !== "append") return "open";
-    this.restorer[command.do](draft.text);
+    this.restorer[how](draft.text);
     this.writer.remove([draft.id]);
     this.commitDeletes();
     return "closed";
+  }
+
+  private hideSelected(): void {
+    const draft = this.list.selected();
+    if (draft !== undefined) this.deletes.delete(draft);
   }
 
   private commitDeletes(): void {
