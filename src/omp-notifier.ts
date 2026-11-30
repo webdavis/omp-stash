@@ -28,4 +28,11 @@ export class OmpNotifier {
   failed(reason: StoreFailure): void {
     this.context().ui.notify(`omp-stash: couldn't stash: ${STASH_FAILURE_TEXT[reason]}`, "warning");
   }
+
+  notRemoved(reason: StoreFailure): void {
+    this.context().ui.notify(
+      `omp-stash: restored, but couldn't remove the draft: the database is ${reason}`,
+      "warning",
+    );
+  }
 }

@@ -66,6 +66,14 @@ test("an unavailable database is warned on stash", () => {
   expect(omp.messages).toEqual([`warning omp-stash: couldn't stash: the database is unavailable`]);
 });
 
+test("a draft not removed after restoring is warned with the reason", () => {
+  const { sut, omp } = makeSUT();
+
+  sut.notRemoved("locked");
+
+  expect(omp.messages).toEqual([`warning omp-stash: restored, but couldn't remove the draft: the database is locked`]);
+});
+
 class OmpSpy {
   readonly messages: string[] = [];
 
