@@ -20,6 +20,15 @@ test("remember replaces the context", () => {
   expect(sut.get()).toEqual({ name: "second" });
 });
 
+test("tracking remembers the context before the handler runs", () => {
+  const { sut } = makeSUT();
+  const handler = sut.tracking((_event: string, _context: FakeContext) => sut.get());
+
+  const seen = handler("event", { name: "current" });
+
+  expect(seen).toEqual({ name: "current" });
+});
+
 function makeSUT() {
   const sut = new CurrentContext<FakeContext>();
   trackForMemoryLeaks(sut, "CurrentContext");
