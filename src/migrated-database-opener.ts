@@ -14,9 +14,14 @@ export class MigratedDatabaseOpener implements DatabaseOpener {
 
   open(): Database {
     const database = this.opener.open();
-    if (this.schema.ensure(database) === "newer") {
-      database.run(QUERY_ONLY);
-      this.notices.databaseNewer();
+    try {
+      if (this.schema.ensure(database) === "newer") {
+        database.run(QUERY_ONLY);
+        this.notices.databaseNewer();
+      }
+    } catch (error) {
+      database.close();
+      throw error;
     }
     return database;
   }

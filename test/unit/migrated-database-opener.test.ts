@@ -41,6 +41,13 @@ test("a newer database is reported through the notices", () => {
   expect(notices.messages).toEqual(["databaseNewer"]);
 });
 
+test("the handle is closed when migrating fails", () => {
+  const { sut, database } = makeSUT(new Error("migration failed"));
+
+  expect(() => sut.open()).toThrow("migration failed");
+  expect(database.messages).toEqual(["close"]);
+});
+
 class SchemaStub implements Schema {
   readonly messages: string[] = [];
 
