@@ -51,6 +51,14 @@ test("the steps run in one transaction", () => {
   expect(steps.every((message) => message.startsWith("inside"))).toBe(true);
 });
 
+test("the write lock is taken before the version is read", () => {
+  const { sut, runner } = makeSpiedSUT(1);
+
+  sut.ensure(runner);
+
+  expect(runner.messages).toEqual(["inside all PRAGMA user_version"]);
+});
+
 class SqlRunnerSpy implements SqlRunner {
   readonly messages: string[] = [];
   private depth = 0;

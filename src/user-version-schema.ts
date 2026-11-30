@@ -18,14 +18,14 @@ const READ_VERSION = "PRAGMA user_version";
 
 export class UserVersionSchema implements Schema {
   ensure(sql: SqlRunner): "current" | "newer" {
-    const [{ user_version: version }] = sql.all<{ user_version: number }>(READ_VERSION) as [{ user_version: number }];
-    if (version > SCHEMA_VERSION) return "newer";
-    if (version === SCHEMA_VERSION) return "current";
-    sql.inTransaction(() => {
+    return sql.inTransaction(() => {
+      const [{ user_version: version }] = sql.all<{ user_version: number }>(READ_VERSION) as [{ user_version: number }];
+      if (version > SCHEMA_VERSION) return "newer";
+      if (version === SCHEMA_VERSION) return "current";
       sql.run(CREATE_DRAFTS_TABLE);
       sql.run(CREATE_PATH_INDEX);
       sql.run(`PRAGMA user_version = ${SCHEMA_VERSION}`);
+      return "current";
     });
-    return "current";
   }
 }
