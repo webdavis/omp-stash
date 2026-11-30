@@ -118,6 +118,17 @@ test("the ticker runs every 250 milliseconds", async () => {
   expect(ticker.messages).toEqual(["every 250"]);
 });
 
+test("a tick with a moved marker redraws", async () => {
+  const { sut, marker, indicatorRows, surface } = makeSUT();
+
+  await sut.start();
+  marker.value = 2;
+  indicatorRows.rows = [{ kind: "draft", text: "from another program" }];
+  await sut.tick();
+
+  expect(surface.messages).toEqual(["show fix the retry loop above", "show from another program above"]);
+});
+
 class ChangeMarkerStub implements ChangeMarker {
   constructor(public value: number) {}
 

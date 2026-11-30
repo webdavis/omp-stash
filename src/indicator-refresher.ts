@@ -12,6 +12,8 @@ import type { Ticker } from "./ticker.ts";
 const POLL_INTERVAL_MS = 250;
 
 export class IndicatorRefresher implements StoreObserver {
+  private lastMarker: number | undefined;
+
   constructor(
     private readonly reader: DraftReader,
     private readonly marker: ChangeMarker,
@@ -29,11 +31,16 @@ export class IndicatorRefresher implements StoreObserver {
     this.ticker.every(POLL_INTERVAL_MS, () => undefined);
   }
 
+  async tick(): Promise<void> {
+    if (this.marker.changeMarker() !== this.lastMarker) await this.draw();
+  }
+
   async changed(): Promise<void> {
     await this.draw();
   }
 
   private async draw(): Promise<void> {
+    this.lastMarker = this.marker.changeMarker();
     const filter = await this.scope.filter();
     const drafts = this.reader.list(
       filter,
