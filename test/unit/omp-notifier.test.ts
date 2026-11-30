@@ -132,6 +132,21 @@ test("auto-restore off is told as info", () => {
   expect(omp.messages).toEqual([`info omp-stash: auto-restore off`]);
 });
 
+test("the summary names the count, scope, auto-restore and database", () => {
+  const { sut, omp } = makeSUT();
+
+  sut.summary({
+    count: 3,
+    scope: "path",
+    autoRestore: false,
+    databasePath: "/Users/me/.local/share/omp-stash/stash.db",
+  });
+
+  expect(omp.messages).toEqual([
+    `info omp-stash: 3 stashed (path), auto-restore off, database /Users/me/.local/share/omp-stash/stash.db`,
+  ]);
+});
+
 class OmpSpy {
   readonly messages: string[] = [];
 
