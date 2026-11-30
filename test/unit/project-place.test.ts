@@ -1,0 +1,25 @@
+import { expect, test } from "bun:test";
+import type { Project } from "../../src/draft.ts";
+import { ProjectPlace } from "../../src/project-place.ts";
+import { ProjectDetectorSpy } from "../helpers/project-detector-spy.ts";
+import { trackForMemoryLeaks } from "../helpers/track-for-memory-leaks.ts";
+import { WorkplaceStub } from "../helpers/workplace-stub.ts";
+
+const PATH = "/work/omp-stash/src";
+const PROJECT: Project = { root: "/work/omp-stash", name: "omp-stash" };
+
+test("constructing it does not message its collaborators", () => {
+  const { detector } = makeSUT({ asked: false });
+
+  expect(detector.messages).toEqual([]);
+});
+
+function makeSUT({ asked = true, project = undefined as Project | undefined } = {}) {
+  const workplace = new WorkplaceStub(asked ? { path: PATH } : undefined);
+  const detector = new ProjectDetectorSpy({ [PATH]: project });
+  const sut = new ProjectPlace(workplace, detector);
+  trackForMemoryLeaks(sut, "ProjectPlace");
+  trackForMemoryLeaks(workplace, "WorkplaceStub");
+  trackForMemoryLeaks(detector, "ProjectDetectorSpy");
+  return { sut, workplace, detector };
+}
