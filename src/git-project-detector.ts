@@ -1,8 +1,25 @@
 import type { CommandRunner } from "./command-runner.ts";
+import type { Project } from "./draft.ts";
+import type { ProjectDetector } from "./project-detector.ts";
 
-export class GitProjectDetector {
+const TOPLEVEL_ARGS = ["rev-parse", "--show-toplevel"];
+
+export class GitProjectDetector implements ProjectDetector {
   constructor(
     private readonly runner: CommandRunner,
     private readonly timeoutMs: number,
   ) {}
+
+  async detect(path: string): Promise<Project | undefined> {
+    const root = await this.git(path, TOPLEVEL_ARGS);
+    return {
+      root,
+      name: root.split("/").at(-1)!,
+    };
+  }
+
+  private async git(cwd: string, args: string[]): Promise<string> {
+    const result = await this.runner.run("git", args, { cwd, timeoutMs: this.timeoutMs });
+    return result.stdout.trim();
+  }
 }

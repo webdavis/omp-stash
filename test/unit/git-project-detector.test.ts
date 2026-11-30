@@ -26,6 +26,14 @@ test("constructing it does not message its collaborators", () => {
   expect(runner.messages).toEqual([]);
 });
 
+test("a folder in a repository gives its root and name", async () => {
+  const { sut } = makeSUT({ [TOPLEVEL]: said(`${ROOT}\n`) });
+
+  const project = await sut.detect(`${ROOT}/src`);
+
+  expect(project).toEqual({ root: ROOT, name: "omp-stash" });
+});
+
 class CommandRunnerSpy implements CommandRunner {
   readonly messages: string[] = [];
 
