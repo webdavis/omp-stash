@@ -35,6 +35,14 @@ test("it shows the view with the new session", async () => {
   expect(view.shown).toEqual([model]);
 });
 
+test("an empty stash still opens the picker", async () => {
+  const { sut, view } = makeSUT();
+
+  await sut.run();
+
+  expect(view.shown).toHaveLength(1);
+});
+
 class PickerModelStub implements PickerModel {
   snapshot(): PickerSnapshot {
     return EMPTY;
