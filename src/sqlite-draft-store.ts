@@ -11,19 +11,7 @@ const NO_LIMIT = -1;
 const SELECT_DRAFTS =
   "SELECT id, text, stashed_at, path, project_root, project_name, branch, repo, remote, session, profile FROM drafts";
 
-type Row = {
-  id: number;
-  text: string;
-  stashed_at: string;
-  path: string;
-  project_root: string;
-  project_name: string;
-  branch: string;
-  repo: string;
-  remote: string;
-  session: string;
-  profile: string;
-};
+type Row = Record<string, unknown>;
 
 export class SqliteDraftStore implements DraftWriter, Pick<DraftReader, "list" | "count"> {
   constructor(private readonly database: Database) {}
@@ -72,15 +60,31 @@ export class SqliteDraftStore implements DraftWriter, Pick<DraftReader, "list" |
   }
 }
 
+function optional(value: unknown): string | undefined {
+  return typeof value === "string" && value !== "" ? value : undefined;
+}
+
 function draftOf(row: Row): Draft {
-  const project = row.project_root
-    ? { root: row.project_root, name: row.project_name, branch: row.branch, repo: row.repo, remote: row.remote }
+  const root = optional(row.project_root);
+  const project = root
+    ? {
+        root,
+        name: optional(row.project_name) ?? "",
+        branch: optional(row.branch),
+        repo: optional(row.repo),
+        remote: optional(row.remote),
+      }
     : undefined;
   return {
-    id: row.id,
-    text: row.text,
-    stashedAt: new Date(row.stashed_at),
-    origin: { path: row.path, project, session: row.session, profile: row.profile },
+    id: row.id as number,
+    text: row.text as string,
+    stashedAt: new Date(row.stashed_at as string),
+    origin: {
+      path: optional(row.path),
+      project,
+      session: optional(row.session),
+      profile: optional(row.profile),
+    },
   };
 }
 

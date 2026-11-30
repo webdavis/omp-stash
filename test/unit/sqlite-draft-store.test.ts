@@ -153,6 +153,15 @@ test("remove deletes the rows", () => {
   expect(sut.list(EVERYTHING).map((draft) => draft.text)).toEqual(["two"]);
 });
 
+test("an empty optional column reads as absent", () => {
+  const { sut, handle } = makeSUT();
+  handle.run("INSERT INTO drafts (text, path, branch, session) VALUES ('bare', '', '', NULL)");
+
+  const [draft] = sut.list(EVERYTHING);
+
+  expect(draft?.origin).toEqual({});
+});
+
 const EVERYTHING = { kind: "all" } as const;
 
 class DatabaseSpy implements Database {
