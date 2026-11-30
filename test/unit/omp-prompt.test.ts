@@ -23,6 +23,14 @@ test("replace sets the editor text", () => {
   expect(editor.messages).toEqual(["setEditorText new text"]);
 });
 
+test("insertAtCursor pastes into the editor", () => {
+  const { sut, editor } = makeSUT();
+
+  sut.insertAtCursor("pasted");
+
+  expect(editor.messages).toEqual(["pasteToEditor pasted"]);
+});
+
 class EditorSpy {
   readonly messages: string[] = [];
   editorText = "";
