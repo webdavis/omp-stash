@@ -87,6 +87,15 @@ test("a rejected setting passes once per name", () => {
   expect(notices.messages).toEqual(["settingRejected view", "settingRejected scope"]);
 });
 
+test("a taken key passes once", () => {
+  const { sut, notices } = makeSUT();
+
+  sut.keyTaken("alt+s", "omp");
+  sut.keyTaken("alt+s", "omp");
+
+  expect(notices.messages).toEqual(["keyTaken alt+s"]);
+});
+
 class NoticesSpy implements StashNotices, SetupNotices, CommandNotices {
   readonly messages: string[] = [];
 

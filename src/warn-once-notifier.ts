@@ -36,6 +36,10 @@ export class WarnOnceNotifier {
     this.once(`settingRejected ${name}`, () => this.notices.settingRejected(name, value, using));
   }
 
+  keyTaken(key: string, holder: string): void {
+    this.once("keyTaken", () => this.notices.keyTaken(key, holder));
+  }
+
   private once(key: string, tell: () => void): void {
     if (this.told.has(key)) return;
     this.told.add(key);
