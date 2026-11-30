@@ -62,6 +62,15 @@ test("a message from the agent does not count", async () => {
   expect(writer.messages).toEqual([]);
 });
 
+test("a message that is not from the user does not count", async () => {
+  const { sut, restorer, writer } = makeSUT({});
+
+  await sut.afterMessage({ ...FROM_USER, role: "assistant" });
+
+  expect(restorer.messages).toEqual([]);
+  expect(writer.messages).toEqual([]);
+});
+
 class SwitchStub implements Switch {
   constructor(private readonly on: boolean) {}
 
