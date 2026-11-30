@@ -45,6 +45,16 @@ test("an ask after the time goes to the detector again", async () => {
   expect(detector.messages).toEqual(["detect /work/omp-stash", "detect /work/omp-stash"]);
 });
 
+test("different paths are remembered apart", async () => {
+  const { sut, detector } = makeSUT({ answers: { "/work/omp-stash": PROJECT, "/work/other": OTHER } });
+
+  await sut.detect("/work/omp-stash");
+  const project = await sut.detect("/work/other");
+
+  expect(project).toEqual(OTHER);
+  expect(detector.messages).toEqual(["detect /work/omp-stash", "detect /work/other"]);
+});
+
 class ProjectDetectorSpy implements ProjectDetector {
   readonly messages: string[] = [];
 

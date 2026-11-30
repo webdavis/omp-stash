@@ -3,7 +3,7 @@ import type { Project } from "./draft.ts";
 import type { ProjectDetector } from "./project-detector.ts";
 
 export class CachedProjectDetector implements ProjectDetector {
-  private known: { project: Project | undefined; at: number } | undefined;
+  private readonly known = new Map<string, { project: Project | undefined; at: number }>();
 
   constructor(
     private readonly detector: ProjectDetector,
@@ -13,8 +13,10 @@ export class CachedProjectDetector implements ProjectDetector {
 
   async detect(path: string): Promise<Project | undefined> {
     const now = this.clock.now().getTime();
-    if (this.known && now - this.known.at < this.ttlMs) return this.known.project;
-    this.known = { project: await this.detector.detect(path), at: now };
-    return this.known.project;
+    const known = this.known.get(path);
+    if (known && now - known.at < this.ttlMs) return known.project;
+    const project = await this.detector.detect(path);
+    this.known.set(path, { project, at: now });
+    return project;
   }
 }
