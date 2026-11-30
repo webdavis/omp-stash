@@ -38,6 +38,18 @@ test("calls pass through", () => {
   expect(database.messages).toEqual(["insert", "select rows", "dataVersion", "close"]);
 });
 
+test("after a vnode error it closes, reopens and repeats the call once", () => {
+  const broken = new DatabaseSpy({ failure: VNODE });
+  const fresh = new DatabaseSpy();
+  const { sut, opener } = makeSUT(broken, fresh);
+
+  sut.run("insert");
+
+  expect(opener.opened).toBe(2);
+  expect(broken.messages).toEqual(["insert", "close"]);
+  expect(fresh.messages).toEqual(["insert"]);
+});
+
 function makeSUT(...databases: DatabaseSpy[]) {
   const opener = new DatabaseOpenerStub(...databases);
   const sut = new ReopeningDatabase(opener);
