@@ -21,6 +21,19 @@ type SurfaceContext = {
 const WIDGET_KEY = "omp-stash";
 const EDGE_COLOR = "warning";
 const EDGE_MARK = "▌";
+const ELLIPSIS = "…";
+const GRAPHEMES = new Intl.Segmenter();
+
+function cutToWidth(text: string, width: number): string {
+  if (Bun.stringWidth(text) <= width) return text;
+  let kept = "";
+  for (const { segment } of GRAPHEMES.segment(text)) {
+    if (Bun.stringWidth(kept + segment + ELLIPSIS) > width) break;
+    kept += segment;
+  }
+  return kept + ELLIPSIS;
+}
+
 const WIDGET_PLACEMENT = { above: "aboveEditor", below: "belowEditor" } as const;
 
 export class OmpIndicatorSurface {
@@ -33,8 +46,12 @@ export class OmpIndicatorSurface {
     this.context().ui.setWidget(
       WIDGET_KEY,
       (_host, theme) => ({
-        render: () =>
-          this.rows.map((row) => (placement === "above" ? `${theme.fg(EDGE_COLOR, EDGE_MARK)} ${row.text}` : row.text)),
+        render: (width) =>
+          this.rows.map((row) =>
+            placement === "above"
+              ? `${theme.fg(EDGE_COLOR, EDGE_MARK)} ${cutToWidth(row.text, width)}`
+              : cutToWidth(row.text, width),
+          ),
       }),
       { placement: WIDGET_PLACEMENT[placement] },
     );

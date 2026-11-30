@@ -41,6 +41,14 @@ test("rows above the editor wear a yellow edge", () => {
   expect(omp.drawn(80)).toEqual(["<warning>▌</warning> one", "<warning>▌</warning> two"]);
 });
 
+test("a row wider than the width is cut with an ellipsis", () => {
+  const { sut, omp } = makeSUT();
+
+  sut.show(rows("abcdefghijklmnop"), "below");
+
+  expect(omp.drawn(10)).toEqual(["abcdefghi…"]);
+});
+
 type Factory = (
   host: { requestRender(): void },
   theme: { fg(token: string, text: string): string },
