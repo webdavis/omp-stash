@@ -33,6 +33,14 @@ test("rows below the editor are plain text", () => {
   expect(omp.drawn(80)).toEqual(["one", "two"]);
 });
 
+test("rows above the editor wear a yellow edge", () => {
+  const { sut, omp } = makeSUT();
+
+  sut.show(rows("one", "two"), "above");
+
+  expect(omp.drawn(80)).toEqual(["<warning>▌</warning> one", "<warning>▌</warning> two"]);
+});
+
 type Factory = (
   host: { requestRender(): void },
   theme: { fg(token: string, text: string): string },

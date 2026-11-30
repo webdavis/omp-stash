@@ -19,6 +19,8 @@ type SurfaceContext = {
 };
 
 const WIDGET_KEY = "omp-stash";
+const EDGE_COLOR = "warning";
+const EDGE_MARK = "▌";
 const WIDGET_PLACEMENT = { above: "aboveEditor", below: "belowEditor" } as const;
 
 export class OmpIndicatorSurface {
@@ -28,8 +30,13 @@ export class OmpIndicatorSurface {
 
   show(rows: IndicatorRow[], placement: Placement): void {
     this.rows = rows;
-    this.context().ui.setWidget(WIDGET_KEY, () => ({ render: () => this.rows.map((row) => row.text) }), {
-      placement: WIDGET_PLACEMENT[placement],
-    });
+    this.context().ui.setWidget(
+      WIDGET_KEY,
+      (_host, theme) => ({
+        render: () =>
+          this.rows.map((row) => (placement === "above" ? `${theme.fg(EDGE_COLOR, EDGE_MARK)} ${row.text}` : row.text)),
+      }),
+      { placement: WIDGET_PLACEMENT[placement] },
+    );
   }
 }
