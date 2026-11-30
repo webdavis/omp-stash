@@ -32,6 +32,7 @@ export class ReopeningDatabase implements Database {
     try {
       return call(this.current());
     } catch (error) {
+      if (String((error as { code?: unknown }).code) !== VNODE_CODE) throw error;
       this.database?.close();
       this.database = undefined;
       return call(this.current());

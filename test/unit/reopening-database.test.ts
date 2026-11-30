@@ -57,6 +57,13 @@ test("a second failure is thrown", () => {
   expect(opener.opened).toBe(2);
 });
 
+test("an error that is not a vnode error is thrown at once", () => {
+  const { sut, opener } = makeSUT(new DatabaseSpy({ failure: { code: "SQLITE_BUSY" } }), new DatabaseSpy());
+
+  expect(() => sut.run("insert")).toThrow("database failed");
+  expect(opener.opened).toBe(1);
+});
+
 function makeSUT(...databases: DatabaseSpy[]) {
   const opener = new DatabaseOpenerStub(...databases);
   const sut = new ReopeningDatabase(opener);
