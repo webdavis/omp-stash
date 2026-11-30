@@ -147,6 +147,14 @@ test("the summary names the count, scope, auto-restore and database", () => {
   ]);
 });
 
+test("the usage is told as info", () => {
+  const { sut, omp } = makeSUT();
+
+  sut.usage();
+
+  expect(omp.messages).toEqual([`info omp-stash: usage: /stash [auto]`]);
+});
+
 class OmpSpy {
   readonly messages: string[] = [];
 

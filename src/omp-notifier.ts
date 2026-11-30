@@ -67,4 +67,8 @@ export class OmpNotifier {
       "info",
     );
   }
+
+  usage(): void {
+    this.context().ui.notify("omp-stash: usage: /stash [auto]", "info");
+  }
 }
