@@ -162,6 +162,14 @@ test("a backspace command widens the list's query", () => {
   expect(list.messages).toEqual(["backspace"]);
 });
 
+test("a cycle-scope command cycles the list's scope", () => {
+  const { sut, list } = makeSUT();
+
+  sut.press(press("tab"));
+
+  expect(list.messages).toEqual(["cycleScope"]);
+});
+
 class PickerListSpy implements PickerList {
   readonly messages: string[] = [];
 

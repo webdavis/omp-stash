@@ -32,6 +32,10 @@ export class PickerSession {
       this.list.backspace();
       return "open";
     }
+    if (command.do === "cycle-scope") {
+      this.list.cycleScope();
+      return "open";
+    }
     if (command.do === "undo") {
       this.deletes.undo();
       return "open";
