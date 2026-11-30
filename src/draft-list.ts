@@ -37,6 +37,7 @@ export class DraftList {
 
   cycleScope(): void {
     this.scope = NEXT_SCOPE[this.scope];
+    this.index = 0;
   }
 
   move(by: -1 | 1): void {

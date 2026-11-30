@@ -174,6 +174,22 @@ test("cycling the scope from all goes back to path", () => {
   expect(rows).toHaveLength(1);
 });
 
+test("the selection returns to the first row when the scope changes", () => {
+  const { sut } = makeSUT({
+    byScopeKey: {
+      "path /work/a": [NEWER],
+      "project /work/a": [NEWER, OLDER],
+      "all /work/a": [NEWER, OLDER, ELSEWHERE],
+    },
+  });
+
+  sut.cycleScope();
+  sut.move(1);
+  sut.cycleScope();
+
+  expect(sut.snapshot().rows.map((row) => row.selected)).toEqual([true, false, false]);
+});
+
 class DraftRankerStub implements DraftRanker {
   rank(drafts: Draft[], query: string): Draft[] {
     return drafts.filter((draft) => draft.text.includes(query));
