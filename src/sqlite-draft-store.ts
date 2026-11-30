@@ -3,11 +3,12 @@ import type { Draft, NewDraft } from "./draft.ts";
 import type { DraftReader } from "./draft-reader.ts";
 import type { DraftWriter } from "./draft-writer.ts";
 import type { ScopeFilter } from "./scope.ts";
-import type { AddResult, RemoveResult } from "./store-result.ts";
+import type { AddResult, RemoveResult, StoreFailure } from "./store-result.ts";
 
 const INSERT_DRAFT =
   "INSERT INTO drafts (text, path, project_root, project_name, branch, repo, remote, session, profile) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
 const NO_LIMIT = -1;
+const LOCKED_CODES = ["SQLITE_BUSY", "SQLITE_LOCKED"];
 const SELECT_DRAFTS =
   "SELECT id, text, stashed_at, path, project_root, project_name, branch, repo, remote, session, profile FROM drafts";
 
@@ -19,8 +20,8 @@ export class SqliteDraftStore implements DraftWriter, Pick<DraftReader, "list" |
   add(draft: NewDraft): AddResult {
     try {
       return { stashed: this.insert(draft) };
-    } catch {
-      return { failed: "rejected" };
+    } catch (error) {
+      return { failed: failureOf(error) };
     }
   }
 
@@ -65,6 +66,12 @@ export class SqliteDraftStore implements DraftWriter, Pick<DraftReader, "list" |
     ]);
     return rows.flatMap((row) => draftOf(row) ?? []);
   }
+}
+
+function failureOf(error: unknown): StoreFailure {
+  const code = String((error as { code?: unknown }).code);
+  if (LOCKED_CODES.some((prefix) => code.startsWith(prefix))) return "locked";
+  return "rejected";
 }
 
 function timeOf(value: unknown): Date | undefined {

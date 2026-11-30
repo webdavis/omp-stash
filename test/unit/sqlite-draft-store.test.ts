@@ -198,6 +198,14 @@ test("add over the cap is reported rejected", () => {
   expect(result).toEqual({ failed: "rejected" });
 });
 
+test("add on a locked database is reported locked", () => {
+  const { sut } = makeSpiedSUT({ code: "SQLITE_BUSY" });
+
+  const result = sut.add(draftOf("waiting"));
+
+  expect(result).toEqual({ failed: "locked" });
+});
+
 const UNCHECKED_TABLE =
   "CREATE TABLE drafts (id INTEGER PRIMARY KEY AUTOINCREMENT, text, stashed_at, path, project_root, project_name, branch, repo, remote, session, profile)";
 const EVERYTHING = { kind: "all" } as const;
