@@ -34,6 +34,14 @@ test("a folder in a repository gives its root and name", async () => {
   expect(project).toEqual({ root: ROOT, name: "omp-stash" });
 });
 
+test("a branch is part of the project", async () => {
+  const { sut } = makeSUT({ [TOPLEVEL]: said(ROOT), [BRANCH]: said("feat/stash\n") });
+
+  const project = await sut.detect(ROOT);
+
+  expect(project).toEqual({ root: ROOT, name: "omp-stash", branch: "feat/stash" });
+});
+
 class CommandRunnerSpy implements CommandRunner {
   readonly messages: string[] = [];
 
