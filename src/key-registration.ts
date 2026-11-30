@@ -1,0 +1,22 @@
+import type { KeyAction } from "./key-action.ts";
+import type { KeyBinder } from "./key-binder.ts";
+import type { KeyConflicts } from "./key-conflicts.ts";
+import type { Settings } from "./settings.ts";
+import type { SetupNotices } from "./setup-notices.ts";
+
+export class KeyRegistration {
+  constructor(
+    private readonly settings: Settings,
+    private readonly binder: KeyBinder,
+    private readonly conflicts: KeyConflicts,
+    private readonly stash: KeyAction,
+    private readonly pick: KeyAction,
+    private readonly notices: SetupNotices,
+  ) {}
+
+  register(): void {
+    const { stashKey, pickKey } = this.settings.current();
+    this.binder.bind(stashKey, this.stash);
+    this.binder.bind(pickKey, this.pick);
+  }
+}
