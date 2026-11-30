@@ -12,11 +12,7 @@ export class DetectedOrigins implements Origins {
   async now(): Promise<Origin> {
     const path = this.workplace.path();
     const project = await this.detector.detect(path);
-    return {
-      path,
-      ...(project && { project }),
-      session: this.workplace.sessionId(),
-      profile: this.workplace.profile(),
-    };
+    const session = this.workplace.sessionId();
+    return { path, ...(project && { project }), ...(session && { session }), profile: this.workplace.profile() };
   }
 }
