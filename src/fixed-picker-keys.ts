@@ -4,6 +4,7 @@ import type { PickerKeys } from "./picker-keys.ts";
 const COMMANDS: Record<string, PickerCommand> = {
   up: { do: "move", by: -1 },
   down: { do: "move", by: 1 },
+  "ctrl+p": { do: "move", by: -1 },
 };
 
 export class FixedPickerKeys implements PickerKeys {
