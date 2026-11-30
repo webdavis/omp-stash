@@ -2,10 +2,10 @@ import { expect, test } from "bun:test";
 import { DeleteBuffer } from "../../src/delete-buffer.ts";
 import type { Draft } from "../../src/draft.ts";
 import type { PickerCommand, PickerKey, PickerSnapshot } from "../../src/picker.ts";
-import type { PickerKeys } from "../../src/picker-keys.ts";
-import type { PickerList } from "../../src/picker-list.ts";
 import { PickerSession } from "../../src/picker-session.ts";
 import { DraftWriterSpy } from "../helpers/draft-writer-spy.ts";
+import { PickerKeysStub } from "../helpers/picker-keys-stub.ts";
+import { PickerListSpy } from "../helpers/picker-list-spy.ts";
 import { RestorerSpy } from "../helpers/restorer-spy.ts";
 import { trackForMemoryLeaks } from "../helpers/track-for-memory-leaks.ts";
 
@@ -188,46 +188,10 @@ test("the snapshot shows the scope, the query, the rows and the selection", () =
   expect(snapshot).toEqual(SNAPSHOT);
 });
 
-class PickerListSpy implements PickerList {
-  readonly messages: string[] = [];
-
-  constructor(private readonly chosen: Draft | undefined) {}
-
-  type(text: string): void {
-    this.messages.push(`type ${text}`);
-  }
-
-  backspace(): void {
-    this.messages.push("backspace");
-  }
-
-  move(by: -1 | 1): void {
-    this.messages.push(`move ${by}`);
-  }
-
-  cycleScope(): void {
-    this.messages.push("cycleScope");
-  }
-
-  selected(): Draft | undefined {
-    return this.chosen;
-  }
-
-  snapshot(): PickerSnapshot {
-    return SNAPSHOT;
-  }
-}
-
-class PickerKeysStub implements PickerKeys {
-  commandFor(key: PickerKey): PickerCommand {
-    return COMMANDS[key.id] ?? { do: "ignore" };
-  }
-}
-
 function makeSUT({ withRows = true } = {}) {
-  const list = new PickerListSpy(withRows ? SELECTED : undefined);
+  const list = new PickerListSpy(withRows ? SELECTED : undefined, SNAPSHOT);
   const deletes = new DeleteBuffer();
-  const keys = new PickerKeysStub();
+  const keys = new PickerKeysStub(COMMANDS);
   const restorer = new RestorerSpy();
   const writer = new DraftWriterSpy({ stashed: 1 }, { removed: 1 });
   const sut = new PickerSession(list, deletes, keys, restorer, writer);
