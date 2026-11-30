@@ -95,6 +95,21 @@ test("hide removes the widget", () => {
   expect(omp.messages).toEqual(["setWidget omp-stash aboveEditor", "setWidget omp-stash removed"]);
 });
 
+test("showing after hide sets the widget again", () => {
+  const { sut, omp } = makeSUT();
+  sut.show(rows("a"), "above");
+  omp.drawn(80);
+  sut.hide();
+
+  sut.show(rows("b"), "above");
+
+  expect(omp.messages).toEqual([
+    "setWidget omp-stash aboveEditor",
+    "setWidget omp-stash removed",
+    "setWidget omp-stash aboveEditor",
+  ]);
+});
+
 type Factory = (
   host: { requestRender(): void },
   theme: { fg(token: string, text: string): string },

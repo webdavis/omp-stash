@@ -62,6 +62,7 @@ export class OmpIndicatorSurface {
   }
 
   hide(): void {
+    this.host = undefined;
     this.context().ui.setWidget(WIDGET_KEY, undefined);
   }
 
