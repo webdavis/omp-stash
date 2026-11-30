@@ -241,6 +241,16 @@ test("no draft is selected when no row is shown", () => {
   expect(sut.selected()).toBeUndefined();
 });
 
+test("the selection falls back to the last row when pending deletes hide the selected one", () => {
+  const { sut, deletes } = makeSUT({ byScopeKey: { "path /work/a": [NEWER, OLDER] } });
+
+  sut.move(1);
+  deletes.delete(OLDER);
+
+  expect(sut.snapshot().rows.map((row) => row.selected)).toEqual([true]);
+  expect(sut.selected()).toEqual(NEWER);
+});
+
 class DraftRankerStub implements DraftRanker {
   rank(drafts: Draft[], query: string): Draft[] {
     return drafts.filter((draft) => draft.text.includes(query));

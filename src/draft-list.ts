@@ -43,7 +43,7 @@ export class DraftList {
   }
 
   move(by: -1 | 1): void {
-    this.index = Math.max(0, Math.min(this.index + by, this.rows().length - 1));
+    this.index = Math.max(0, Math.min(this.position() + by, this.rows().length - 1));
   }
 
   private shown(): Draft[] {
@@ -51,12 +51,16 @@ export class DraftList {
     return this.loaded.filter((draft) => !this.deletes.has(draft.id));
   }
 
+  private position(): number {
+    return Math.min(this.index, this.rows().length - 1);
+  }
+
   private rows(): Draft[] {
     return this.ranker.rank(this.shown(), this.query);
   }
 
   selected(): Draft | undefined {
-    return this.rows()[this.index];
+    return this.rows()[this.position()];
   }
 
   snapshot(): PickerSnapshot {
@@ -70,7 +74,7 @@ export class DraftList {
         text: draft.text,
         age: this.age.since(draft.stashedAt),
         context: this.labels.of(draft.origin),
-        selected: index === this.index,
+        selected: index === this.position(),
       })),
     };
   }
