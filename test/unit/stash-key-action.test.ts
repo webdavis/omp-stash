@@ -71,6 +71,16 @@ test("restoring takes only a draft of the current scope", async () => {
   expect(reader.filters).toEqual([IN_SCOPE]);
 });
 
+test("restoring with nothing stashed says so and changes nothing", async () => {
+  const { sut, notices, restorer, writer } = makeSUT({ prompt: "", drafts: [] });
+
+  await sut.run();
+
+  expect(notices.messages).toEqual(["nothingStashed"]);
+  expect(restorer.messages).toEqual([]);
+  expect(writer.messages).toEqual([]);
+});
+
 class OriginsStub implements Origins {
   async now(): Promise<Origin> {
     return ORIGIN;

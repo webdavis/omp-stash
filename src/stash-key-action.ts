@@ -24,6 +24,10 @@ export class StashKeyAction implements KeyAction {
   async run(): Promise<void> {
     if (isBlank(this.prompt.text())) {
       const [draft] = this.reader.list(await this.scope.filter(), 1);
+      if (draft === undefined) {
+        this.notices.nothingStashed();
+        return;
+      }
       this.restorer.intoBlankPrompt(draft.text);
       this.writer.remove([draft.id]);
       return;
