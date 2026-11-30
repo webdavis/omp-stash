@@ -1,0 +1,19 @@
+import { expect, test } from "bun:test";
+import { FixedPickerKeys } from "../../src/fixed-picker-keys.ts";
+import type { PickerKey } from "../../src/picker.ts";
+import { trackForMemoryLeaks } from "../helpers/track-for-memory-leaks.ts";
+
+test("up moves up", () => {
+  const { sut } = makeSUT();
+  const key: PickerKey = { id: "up" };
+
+  const command = sut.commandFor(key);
+
+  expect(command).toEqual({ do: "move", by: -1 });
+});
+
+function makeSUT() {
+  const sut = new FixedPickerKeys();
+  trackForMemoryLeaks(sut, "FixedPickerKeys");
+  return { sut };
+}
