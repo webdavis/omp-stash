@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import { GuardedKeyAction } from "../../src/guarded-key-action.ts";
-import type { KeyAction } from "../../src/key-action.ts";
 import { SessionKindStub } from "../helpers/session-kind-stub.ts";
+import { KeyActionSpy } from "../helpers/key-action-spy.ts";
 import { trackForMemoryLeaks } from "../helpers/track-for-memory-leaks.ts";
 
 test("constructing it does not message its collaborators", () => {
@@ -25,14 +25,6 @@ test("it does nothing outside an interactive main session", async () => {
 
   expect(action.messages).toEqual([]);
 });
-
-class KeyActionSpy implements KeyAction {
-  readonly messages: string[] = [];
-
-  async run(): Promise<void> {
-    this.messages.push("run");
-  }
-}
 
 function makeSUT({ interactiveMain = true } = {}) {
   const action = new KeyActionSpy();
