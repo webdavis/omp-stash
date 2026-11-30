@@ -63,6 +63,14 @@ test("restoring sets the prompt before it removes the row", async () => {
   expect(journal).toEqual(["intoBlankPrompt older thought", "remove 9"]);
 });
 
+test("restoring takes only a draft of the current scope", async () => {
+  const { sut, reader } = makeSUT({ prompt: "", drafts: [NEWEST] });
+
+  await sut.run();
+
+  expect(reader.filters).toEqual([IN_SCOPE]);
+});
+
 class OriginsStub implements Origins {
   async now(): Promise<Origin> {
     return ORIGIN;
@@ -85,11 +93,13 @@ class CurrentScopeStub implements CurrentScope {
 
 class DraftReaderStub implements DraftReader {
   readonly messages: string[] = [];
+  readonly filters: ScopeFilter[] = [];
 
   constructor(private readonly drafts: Draft[]) {}
 
   list(filter: ScopeFilter, limit?: number): Draft[] {
     this.messages.push(`list ${filter.kind} ${limit}`);
+    this.filters.push(filter);
     return this.drafts;
   }
 
