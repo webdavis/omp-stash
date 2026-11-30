@@ -17,6 +17,14 @@ test("makes a folder with its parents, giving every new folder the mode", () => 
   expect(folders.messages).toEqual(["makeFolder /data/omp-stash recursive true mode 448"]);
 });
 
+test("creates a file with the mode", () => {
+  const { sut, files } = makeSUT();
+
+  sut.createFile("/data/omp-stash/stash.db", 0o600);
+
+  expect(files.messages).toEqual(["createFile /data/omp-stash/stash.db mode 384"]);
+});
+
 class FoldersSpy {
   readonly messages: string[] = [];
 
