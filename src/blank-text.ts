@@ -1,3 +1,3 @@
-export function isBlank(_text: string): boolean {
-  return true;
+export function isBlank(text: string): boolean {
+  return text === "";
 }

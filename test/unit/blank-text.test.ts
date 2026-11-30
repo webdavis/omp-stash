@@ -4,3 +4,7 @@ import { isBlank } from "../../src/blank-text.ts";
 test("the empty text is blank", () => {
   expect(isBlank("")).toBe(true);
 });
+
+test("a letter makes a text not blank", () => {
+  expect(isBlank("a")).toBe(false);
+});
