@@ -114,6 +114,16 @@ test("the selection returns to the first row when the query changes", () => {
   expect(sut.snapshot().rows.map((row) => row.selected)).toEqual([true, false]);
 });
 
+test("the selection returns to the first row when backspace shortens the query", () => {
+  const { sut } = makeSUT({ byScopeKey: { "path /work/a": [NEWER, OLDER] } });
+
+  sut.type("e");
+  sut.move(1);
+  sut.backspace();
+
+  expect(sut.snapshot().rows.map((row) => row.selected)).toEqual([true, false]);
+});
+
 class DraftRankerStub implements DraftRanker {
   rank(drafts: Draft[], query: string): Draft[] {
     return drafts.filter((draft) => draft.text.includes(query));

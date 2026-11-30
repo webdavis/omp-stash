@@ -30,6 +30,7 @@ export class DraftList {
 
   backspace(): void {
     this.query = this.query.slice(0, -1);
+    this.index = 0;
   }
 
   move(by: -1 | 1): void {
