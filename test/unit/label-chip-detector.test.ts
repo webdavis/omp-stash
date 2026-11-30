@@ -1,0 +1,17 @@
+import { expect, test } from "bun:test";
+import { LabelChipDetector } from "../../src/label-chip-detector.ts";
+import { trackForMemoryLeaks } from "../helpers/track-for-memory-leaks.ts";
+
+test("a plain prompt holds no chip", () => {
+  const { sut } = makeSUT();
+
+  const result = sut.holdsChip("fix the bug");
+
+  expect(result).toBe(false);
+});
+
+function makeSUT() {
+  const sut = new LabelChipDetector(["📄", "📷", "🎬"]);
+  trackForMemoryLeaks(sut, "LabelChipDetector");
+  return { sut };
+}
