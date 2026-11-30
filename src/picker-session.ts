@@ -15,10 +15,11 @@ export class PickerSession {
   ) {}
 
   press(key: PickerKey): "open" | "closed" {
-    this.keys.commandFor(key);
+    const command = this.keys.commandFor(key);
+    if (command.do !== "insert" && command.do !== "prepend") return "open";
     const draft = this.list.selected();
     if (draft !== undefined) {
-      this.restorer.insert(draft.text);
+      this.restorer[command.do](draft.text);
       this.writer.remove([draft.id]);
     }
     return "closed";

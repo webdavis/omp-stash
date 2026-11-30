@@ -46,6 +46,15 @@ test("enter inserts the selected draft at the cursor and removes its row at once
   expect(writer.messages).toEqual(["remove 9"]);
 });
 
+test("ctrl+a prepends the selected draft and removes its row", () => {
+  const { sut, restorer, writer } = makeSUT();
+
+  sut.press(press("ctrl+a"));
+
+  expect(restorer.messages).toEqual(["prepend fix the retry loop"]);
+  expect(writer.messages).toEqual(["remove 9"]);
+});
+
 class PickerListSpy implements PickerList {
   readonly messages: string[] = [];
 
