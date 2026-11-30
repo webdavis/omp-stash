@@ -22,6 +22,6 @@ export class FixedPickerKeys implements PickerKeys {
     const command = COMMANDS[key.id];
     if (command) return command;
     if (key.printable) return { do: "type", text: key.printable };
-    return command;
+    return { do: "ignore" };
   }
 }

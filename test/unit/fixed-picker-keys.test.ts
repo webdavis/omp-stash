@@ -129,6 +129,15 @@ test("a printable character types", () => {
   expect(command).toEqual({ do: "type", text: "a" });
 });
 
+test("any other key is ignored", () => {
+  const { sut } = makeSUT();
+  const key: PickerKey = { id: "f5" };
+
+  const command = sut.commandFor(key);
+
+  expect(command).toEqual({ do: "ignore" });
+});
+
 function makeSUT() {
   const sut = new FixedPickerKeys();
   trackForMemoryLeaks(sut, "FixedPickerKeys");
