@@ -6,6 +6,7 @@ const COMMANDS: Record<string, PickerCommand> = {
   down: { do: "move", by: 1 },
   "ctrl+p": { do: "move", by: -1 },
   "ctrl+n": { do: "move", by: 1 },
+  tab: { do: "cycle-scope" },
 };
 
 export class FixedPickerKeys implements PickerKeys {

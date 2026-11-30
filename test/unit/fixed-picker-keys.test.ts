@@ -39,6 +39,15 @@ test("ctrl+n moves down", () => {
   expect(command).toEqual({ do: "move", by: 1 });
 });
 
+test("tab cycles the scope", () => {
+  const { sut } = makeSUT();
+  const key: PickerKey = { id: "tab" };
+
+  const command = sut.commandFor(key);
+
+  expect(command).toEqual({ do: "cycle-scope" });
+});
+
 function makeSUT() {
   const sut = new FixedPickerKeys();
   trackForMemoryLeaks(sut, "FixedPickerKeys");
