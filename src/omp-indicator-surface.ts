@@ -37,7 +37,7 @@ function cutToWidth(text: string, width: number): string {
 
 const WIDGET_PLACEMENT = { above: "aboveEditor", below: "belowEditor" } as const;
 
-export class OmpIndicatorSurface {
+export class OmpIndicatorSurface implements IndicatorSurface {
   private rows: IndicatorRow[] = [];
   private placement: Placement | undefined;
   private host: Pick<ExtensionUiHost, "requestRender"> | undefined;
