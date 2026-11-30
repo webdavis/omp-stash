@@ -1,7 +1,6 @@
 import { expect, test } from "bun:test";
 import { ConfiguredDatabaseOpener } from "../../src/configured-database-opener.ts";
-import type { Database } from "../../src/database.ts";
-import type { DatabaseOpener } from "../../src/database-opener.ts";
+import { DatabaseOpenerStub } from "../helpers/database-opener-stub.ts";
 import { DatabaseSpy } from "../helpers/database-spy.ts";
 import { trackForMemoryLeaks } from "../helpers/track-for-memory-leaks.ts";
 
@@ -74,17 +73,6 @@ test("returns the database it opened", () => {
 
   expect(opened).toBe(database);
 });
-
-class DatabaseOpenerStub implements DatabaseOpener {
-  opened = 0;
-
-  constructor(private readonly database: Database) {}
-
-  open(): Database {
-    this.opened += 1;
-    return this.database;
-  }
-}
 
 function makeSUT({
   mode = "delete",
