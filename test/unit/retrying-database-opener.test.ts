@@ -42,6 +42,13 @@ test("a busy open is retried after 100 ms, then 200, then 400", () => {
   expect(sleeper.messages).toEqual([100, 200, 400]);
 });
 
+test("four busy opens in a row throw the last error", () => {
+  const { sut, opener } = makeSUT(busy(1), busy(2), busy(3), busy(4));
+
+  expect(() => sut.open()).toThrow("busy 4");
+  expect(opener.opened).toBe(4);
+});
+
 class SleeperSpy implements Sleeper {
   readonly messages: number[] = [];
 
