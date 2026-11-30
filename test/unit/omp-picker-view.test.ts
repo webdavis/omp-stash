@@ -4,7 +4,10 @@ import type { PickerKey, PickerSnapshot } from "../../src/picker.ts";
 import { OmpPickerView } from "../../src/omp-picker-view.ts";
 import { trackForMemoryLeaks } from "../helpers/track-for-memory-leaks.ts";
 
-type Canvas = { paint(width: number): readonly string[]; onKey(key: { id: string; text?: string }): boolean };
+type Canvas = {
+  paint(width: number): readonly string[];
+  onKey(key: { id: string; text?: string; kind?: "press" | "repeat" | "release" }): boolean;
+};
 
 test("constructing it does not message its collaborators", () => {
   const { omp, model } = makeSUT();
@@ -28,6 +31,15 @@ test("a key reaches the model as its id and printable text", () => {
   omp.mount().onKey({ id: "a", text: "a" });
 
   expect(model.messages).toEqual(["press a a"]);
+});
+
+test("a key release does not reach the model", () => {
+  const { sut, omp, model } = makeSUT();
+  void sut.show(model);
+
+  omp.mount().onKey({ id: "a", text: "a", kind: "release" });
+
+  expect(model.messages).toEqual([]);
 });
 
 test("the filter line shows the scope and the query", () => {
