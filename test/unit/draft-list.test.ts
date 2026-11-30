@@ -235,6 +235,12 @@ test("the selected draft is the one on the selected row", () => {
   expect(sut.selected()).toEqual(OLDER);
 });
 
+test("no draft is selected when no row is shown", () => {
+  const { sut } = makeSUT({ byScopeKey: {} });
+
+  expect(sut.selected()).toBeUndefined();
+});
+
 class DraftRankerStub implements DraftRanker {
   rank(drafts: Draft[], query: string): Draft[] {
     return drafts.filter((draft) => draft.text.includes(query));
