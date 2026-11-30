@@ -84,6 +84,16 @@ test("delete hides the row and leaves the store alone", () => {
   expect(state).toBe("open");
 });
 
+test("undo brings the last delete back", () => {
+  const { sut, deletes } = makeSUT();
+
+  sut.press(press("ctrl+x"));
+  const state = sut.press(press("ctrl+z"));
+
+  expect(deletes.ids()).toEqual([]);
+  expect(state).toBe("open");
+});
+
 class PickerListSpy implements PickerList {
   readonly messages: string[] = [];
 

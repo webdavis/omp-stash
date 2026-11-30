@@ -16,6 +16,10 @@ export class PickerSession {
 
   press(key: PickerKey): "open" | "closed" {
     const command = this.keys.commandFor(key);
+    if (command.do === "undo") {
+      this.deletes.undo();
+      return "open";
+    }
     const draft = this.list.selected();
     if (draft === undefined) return "open";
     if (command.do === "delete") {
