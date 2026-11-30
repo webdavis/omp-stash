@@ -37,6 +37,17 @@ test("the indicator shows while a draft is stashed", async () => {
   expect(omp.widget).toBeFunction();
 });
 
+test("the indicator goes away when the stack is empty", async () => {
+  const { omp } = await makeSUT();
+  omp.promptText = "half a thought";
+  await omp.startSession();
+
+  await omp.press(STASH_KEY);
+  await omp.press(STASH_KEY);
+
+  expect(omp.widget).toBeUndefined();
+});
+
 class MemoryDatabaseOpener implements DatabaseOpener {
   private readonly database = new BunDatabase(new BunHandle(":memory:"));
 
