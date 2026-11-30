@@ -45,6 +45,16 @@ test("the prompt is emptied after the draft is stored", async () => {
   expect(journal).toEqual(["add a thought", 'replace ""']);
 });
 
+test("a blank prompt restores the newest draft in scope", async () => {
+  const { sut, reader, restorer, writer } = makeSUT({ prompt: " \n", drafts: [NEWEST] });
+
+  await sut.run();
+
+  expect(reader.messages).toEqual(["list path 1"]);
+  expect(restorer.messages).toEqual(["intoBlankPrompt older thought"]);
+  expect(writer.messages).toEqual(["remove 9"]);
+});
+
 class OriginsStub implements Origins {
   async now(): Promise<Origin> {
     return ORIGIN;

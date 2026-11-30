@@ -1,3 +1,4 @@
+import { isBlank } from "./blank-text.ts";
 import type { Admission } from "./admission.ts";
 import type { CurrentScope } from "./current-scope.ts";
 import type { DraftReader } from "./draft-reader.ts";
@@ -21,6 +22,12 @@ export class StashKeyAction implements KeyAction {
   ) {}
 
   async run(): Promise<void> {
+    if (isBlank(this.prompt.text())) {
+      const [draft] = this.reader.list(await this.scope.filter(), 1);
+      this.restorer.intoBlankPrompt(draft.text);
+      this.writer.remove([draft.id]);
+      return;
+    }
     const origin = await this.origins.now();
     this.writer.add({ text: this.prompt.text(), origin });
     this.prompt.replace("");
