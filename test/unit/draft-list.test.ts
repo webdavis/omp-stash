@@ -217,6 +217,16 @@ test("a query with no match reports no match", () => {
   expect(empty).toBe("no match");
 });
 
+test("it reads each scope from the store once", () => {
+  const { sut, reader } = makeSUT({ byScopeKey: { "path /work/a": [NEWER, OLDER] } });
+
+  sut.snapshot();
+  sut.type("e");
+  sut.snapshot();
+
+  expect(reader.messages).toEqual(["list project undefined"]);
+});
+
 class DraftRankerStub implements DraftRanker {
   rank(drafts: Draft[], query: string): Draft[] {
     return drafts.filter((draft) => draft.text.includes(query));
