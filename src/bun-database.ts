@@ -1,8 +1,8 @@
 import type { Database as BunHandle, SQLQueryBindings } from "bun:sqlite";
 import type { Database } from "./database.ts";
 
-export class BunDatabase implements Pick<Database, "run" | "all" | "inTransaction" | "dataVersion"> {
-  constructor(private readonly handle: Pick<BunHandle, "run" | "query">) {}
+export class BunDatabase implements Database {
+  constructor(private readonly handle: Pick<BunHandle, "run" | "query" | "close">) {}
 
   run(sql: string, params: unknown[] = []): void {
     this.handle.run(sql, params as SQLQueryBindings[]);
@@ -27,5 +27,9 @@ export class BunDatabase implements Pick<Database, "run" | "all" | "inTransactio
   dataVersion(): number {
     const row = this.handle.query("PRAGMA data_version").get() as { data_version: number };
     return row.data_version;
+  }
+
+  close(): void {
+    this.handle.close();
   }
 }

@@ -75,6 +75,14 @@ test("dataVersion reads the pragma", () => {
   expect(version).toBe((handle.query("PRAGMA data_version").get() as { data_version: number }).data_version);
 });
 
+test("close closes the handle", () => {
+  const { sut, handle } = makeSUT();
+
+  sut.close();
+
+  expect(() => handle.query("select 1").all()).toThrow();
+});
+
 class RecordingHandle extends Database {
   readonly statements: string[] = [];
 
