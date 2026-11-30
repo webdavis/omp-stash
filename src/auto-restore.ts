@@ -21,11 +21,11 @@ export class AutoRestore {
 
   async afterMessage(message: AcceptedMessage): Promise<void> {
     if (!this.autoRestore.isOn()) return;
-    if (!isBlank(this.prompt.text())) return;
-    if (message.fromAgent) return;
-    if (message.role !== "user") return;
-    if (!message.mainAgent) return;
     if (!this.kind.isInteractiveMain()) return;
+    if (message.role !== "user") return;
+    if (message.fromAgent) return;
+    if (!message.mainAgent) return;
+    if (!isBlank(this.prompt.text())) return;
     const [draft] = this.reader.list(await this.scope.filter(), 1);
     if (draft === undefined) return;
     this.restorer.intoBlankPrompt(draft.text);
