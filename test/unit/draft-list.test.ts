@@ -66,6 +66,15 @@ test("moving up selects the previous row", () => {
   expect(sut.snapshot().rows.map((row) => row.selected)).toEqual([true, false]);
 });
 
+test("the selection stops at the last row", () => {
+  const { sut } = makeSUT({ byScopeKey: { "path /work/a": [NEWER, OLDER] } });
+
+  sut.move(1);
+  sut.move(1);
+
+  expect(sut.snapshot().rows.map((row) => row.selected)).toEqual([false, true]);
+});
+
 class DraftRankerStub implements DraftRanker {
   rank(drafts: Draft[], query: string): Draft[] {
     return drafts.filter((draft) => draft.text.includes(query));

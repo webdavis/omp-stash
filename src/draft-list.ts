@@ -1,6 +1,7 @@
 import type { ContextLabel } from "./context-label.ts";
 import type { PendingDeletes } from "./pending-deletes.ts";
 import type { Age } from "./age.ts";
+import type { Draft } from "./draft.ts";
 import type { DraftRanker } from "./draft-ranker.ts";
 import type { DraftReader } from "./draft-reader.ts";
 import type { PickerSnapshot } from "./picker.ts";
@@ -22,11 +23,15 @@ export class DraftList {
   ) {}
 
   move(by: -1 | 1): void {
-    this.index += by;
+    this.index = Math.min(this.index + by, this.rows().length - 1);
+  }
+
+  private rows(): Draft[] {
+    return this.reader.list(this.filters.filterFor(this.scope, this.place));
   }
 
   snapshot(): PickerSnapshot {
-    const drafts = this.reader.list(this.filters.filterFor(this.scope, this.place));
+    const drafts = this.rows();
     return {
       scope: this.scope,
       query: "",
