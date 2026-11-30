@@ -1,0 +1,37 @@
+import { expect, test } from "bun:test";
+import { OmpPrompt } from "../../src/omp-prompt.ts";
+import { trackForMemoryLeaks } from "../helpers/track-for-memory-leaks.ts";
+
+test("constructing it does not message its collaborators", () => {
+  const { editor } = makeSUT();
+
+  expect(editor.messages).toEqual([]);
+});
+
+class EditorSpy {
+  readonly messages: string[] = [];
+  editorText = "";
+
+  context = () => ({
+    ui: {
+      getEditorText: (): string => {
+        this.messages.push("getEditorText");
+        return this.editorText;
+      },
+      setEditorText: (text: string): void => {
+        this.messages.push(`setEditorText ${text}`);
+      },
+      pasteToEditor: (text: string): void => {
+        this.messages.push(`pasteToEditor ${text}`);
+      },
+    },
+  });
+}
+
+function makeSUT() {
+  const editor = new EditorSpy();
+  const sut = new OmpPrompt(editor.context);
+  trackForMemoryLeaks(sut, "OmpPrompt");
+  trackForMemoryLeaks(editor, "EditorSpy");
+  return { sut, editor };
+}
