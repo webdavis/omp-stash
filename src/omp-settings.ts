@@ -1,7 +1,9 @@
 import type { PluginSettingsStore } from "./plugin-settings-store.ts";
 import type { SetupNotices } from "./setup-notices.ts";
+import type { Settings } from "./settings.ts";
 import type { StashSettings } from "./stash-settings.ts";
 
+const PLUGIN = "@webdavis/omp-stash";
 const DEFAULTS: StashSettings = {
   placement: "above",
   view: "list",
@@ -12,13 +14,20 @@ const DEFAULTS: StashSettings = {
   scope: "path",
 };
 
-export class OmpSettings {
+export class OmpSettings implements Settings {
+  private settings = DEFAULTS;
+
   constructor(
     private readonly store: PluginSettingsStore,
     private readonly notices: Pick<SetupNotices, "settingRejected" | "settingsUnreadable">,
   ) {}
 
   current(): StashSettings {
-    return DEFAULTS;
+    return this.settings;
+  }
+
+  async load(cwd: string): Promise<void> {
+    const values = await this.store.read(PLUGIN, cwd);
+    this.settings = { ...DEFAULTS, ...values } as StashSettings;
   }
 }

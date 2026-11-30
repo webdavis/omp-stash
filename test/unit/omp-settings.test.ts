@@ -30,6 +30,15 @@ test("before a load the defaults apply", () => {
   expect(sut.current()).toEqual(DEFAULTS);
 });
 
+test("a loaded value replaces its default", async () => {
+  const { sut, store } = makeSUT({ placement: "below" });
+
+  await sut.load(CWD);
+
+  expect(sut.current()).toEqual({ ...DEFAULTS, placement: "below" });
+  expect(store.messages).toEqual([`read ${PLUGIN} ${CWD}`]);
+});
+
 class PluginSettingsStoreSpy implements PluginSettingsStore {
   readonly messages: string[] = [];
 
