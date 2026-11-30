@@ -46,7 +46,14 @@ export class OmpSettings implements Settings {
   }
 
   async load(cwd: string): Promise<void> {
-    const values = await this.store.read(PLUGIN, cwd);
+    let values: Record<string, unknown>;
+    try {
+      values = await this.store.read(PLUGIN, cwd);
+    } catch {
+      this.settings = DEFAULTS;
+      this.notices.settingsUnreadable();
+      return;
+    }
     const settings: Record<string, unknown> = {};
     for (const name of NAMES) {
       const value = values[name];

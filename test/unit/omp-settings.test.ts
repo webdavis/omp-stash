@@ -75,6 +75,15 @@ test("an empty key uses the default and says so", async () => {
   expect(notices.messages).toEqual([`settingRejected stashKey "" ${JSON.stringify(DEFAULTS.stashKey)}`]);
 });
 
+test("a store that fails gives every default and says so", async () => {
+  const { sut, notices } = makeSUT(new Error("unreadable"));
+
+  await sut.load(CWD);
+
+  expect(sut.current()).toEqual(DEFAULTS);
+  expect(notices.messages).toEqual(["settingsUnreadable"]);
+});
+
 class PluginSettingsStoreSpy implements PluginSettingsStore {
   readonly messages: string[] = [];
 
