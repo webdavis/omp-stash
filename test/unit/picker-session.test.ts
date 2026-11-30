@@ -1,0 +1,99 @@
+import { expect, test } from "bun:test";
+import { DeleteBuffer } from "../../src/delete-buffer.ts";
+import type { Draft } from "../../src/draft.ts";
+import type { PickerCommand, PickerKey, PickerSnapshot } from "../../src/picker.ts";
+import type { PickerKeys } from "../../src/picker-keys.ts";
+import type { PickerList } from "../../src/picker-list.ts";
+import { PickerSession } from "../../src/picker-session.ts";
+import { DraftWriterSpy } from "../helpers/draft-writer-spy.ts";
+import { RestorerSpy } from "../helpers/restorer-spy.ts";
+import { trackForMemoryLeaks } from "../helpers/track-for-memory-leaks.ts";
+
+const SELECTED: Draft = { id: 9, text: "fix the retry loop", origin: {} };
+const SNAPSHOT: PickerSnapshot = {
+  scope: "project",
+  query: "retry",
+  rows: [{ text: "fix the retry loop", age: "4m", context: "omp-stash", selected: true }],
+};
+const COMMANDS: Record<string, PickerCommand> = {
+  enter: { do: "insert" },
+  "ctrl+a": { do: "prepend" },
+  "ctrl+e": { do: "append" },
+  "ctrl+x": { do: "delete" },
+  "ctrl+z": { do: "undo" },
+  escape: { do: "close" },
+};
+
+function press(id: string): PickerKey {
+  return { id };
+}
+
+test("constructing it does not message its collaborators", () => {
+  const { list, deletes, restorer, writer } = makeSUT();
+
+  expect(list.messages).toEqual([]);
+  expect(deletes.ids()).toEqual([]);
+  expect(restorer.messages).toEqual([]);
+  expect(writer.messages).toEqual([]);
+});
+
+test("enter inserts the selected draft at the cursor and removes its row at once", () => {
+  const { sut, restorer, writer } = makeSUT();
+
+  sut.press(press("enter"));
+
+  expect(restorer.messages).toEqual(["insert fix the retry loop"]);
+  expect(writer.messages).toEqual(["remove 9"]);
+});
+
+class PickerListSpy implements PickerList {
+  readonly messages: string[] = [];
+
+  constructor(private readonly chosen: Draft | undefined) {}
+
+  type(text: string): void {
+    this.messages.push(`type ${text}`);
+  }
+
+  backspace(): void {
+    this.messages.push("backspace");
+  }
+
+  move(by: -1 | 1): void {
+    this.messages.push(`move ${by}`);
+  }
+
+  cycleScope(): void {
+    this.messages.push("cycleScope");
+  }
+
+  selected(): Draft | undefined {
+    return this.chosen;
+  }
+
+  snapshot(): PickerSnapshot {
+    return SNAPSHOT;
+  }
+}
+
+class PickerKeysStub implements PickerKeys {
+  commandFor(key: PickerKey): PickerCommand {
+    return COMMANDS[key.id] ?? { do: "ignore" };
+  }
+}
+
+function makeSUT({ selected = SELECTED as Draft | undefined } = {}) {
+  const list = new PickerListSpy(selected);
+  const deletes = new DeleteBuffer();
+  const keys = new PickerKeysStub();
+  const restorer = new RestorerSpy();
+  const writer = new DraftWriterSpy({ stashed: 1 }, { removed: 1 });
+  const sut = new PickerSession(list, deletes, keys, restorer, writer);
+  trackForMemoryLeaks(sut, "PickerSession");
+  trackForMemoryLeaks(list, "PickerListSpy");
+  trackForMemoryLeaks(deletes, "DeleteBuffer");
+  trackForMemoryLeaks(keys, "PickerKeysStub");
+  trackForMemoryLeaks(restorer, "RestorerSpy");
+  trackForMemoryLeaks(writer, "DraftWriterSpy");
+  return { sut, list, deletes, restorer, writer };
+}

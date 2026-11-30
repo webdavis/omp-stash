@@ -5,12 +5,13 @@ import type { Draft } from "./draft.ts";
 import type { DraftRanker } from "./draft-ranker.ts";
 import type { DraftReader } from "./draft-reader.ts";
 import type { PickerSnapshot } from "./picker.ts";
+import type { PickerList } from "./picker-list.ts";
 import type { Place, Scope } from "./scope.ts";
 import type { ScopeFilters } from "./scope-filters.ts";
 
 const NEXT_SCOPE: Record<Scope, Scope> = { path: "project", project: "all", all: "path" };
 
-export class DraftList {
+export class DraftList implements PickerList {
   private index = 0;
   private query = "";
   private loaded: Draft[] | undefined;
