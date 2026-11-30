@@ -10,6 +10,7 @@ const COMMANDS: Record<string, PickerCommand> = {
   enter: { do: "insert" },
   "ctrl+a": { do: "prepend" },
   "ctrl+e": { do: "append" },
+  "ctrl+x": { do: "delete" },
 };
 
 export class FixedPickerKeys implements PickerKeys {
