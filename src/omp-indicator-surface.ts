@@ -1,4 +1,5 @@
 import type { ExtensionTheme, ExtensionUiHost } from "@oh-my-pi/pi-coding-agent";
+import { cutToWidth } from "./cut-to-width.ts";
 import type { IndicatorRow } from "./indicator.ts";
 import type { IndicatorSurface } from "./indicator-surface.ts";
 import type { Placement } from "./stash-settings.ts";
@@ -22,19 +23,6 @@ const WIDGET_KEY = "omp-stash";
 const EDGE_COLOR = "warning";
 const EDGE_MARK = "▌";
 const EDGE_WIDTH = Bun.stringWidth(`${EDGE_MARK} `);
-const ELLIPSIS = "…";
-const GRAPHEMES = new Intl.Segmenter();
-
-function cutToWidth(text: string, width: number): string {
-  if (Bun.stringWidth(text) <= width) return text;
-  let kept = "";
-  for (const { segment } of GRAPHEMES.segment(text)) {
-    if (Bun.stringWidth(kept + segment + ELLIPSIS) > width) break;
-    kept += segment;
-  }
-  return kept + ELLIPSIS;
-}
-
 const WIDGET_PLACEMENT = { above: "aboveEditor", below: "belowEditor" } as const;
 
 export class OmpIndicatorSurface implements IndicatorSurface {
