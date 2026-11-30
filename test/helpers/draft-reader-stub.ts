@@ -14,7 +14,9 @@ export class DraftReaderStub implements DraftReader {
     return typeof this.drafts === "function" ? this.drafts(filter) : this.drafts;
   }
 
-  count(): number {
-    throw new Error("the count was asked");
+  count(filter: ScopeFilter): number {
+    this.messages.push(`count ${filter.kind}`);
+    this.filters.push(filter);
+    return (typeof this.drafts === "function" ? this.drafts(filter) : this.drafts).length;
   }
 }

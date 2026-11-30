@@ -20,6 +20,11 @@ export class StashCommand {
       this.notices.autoRestore(this.autoRestore.toggle());
       return;
     }
-    this.notices.summary({ count: 0, scope: "path", autoRestore: false, databasePath: "" });
+    this.notices.summary({
+      count: this.reader.count(await this.scope.filter()),
+      scope: this.settings.current().scope,
+      autoRestore: this.autoRestore.isOn(),
+      databasePath: this.path.get(),
+    });
   }
 }

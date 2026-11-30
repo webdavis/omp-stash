@@ -48,6 +48,17 @@ test("no argument reports the summary", async () => {
   expect(notices.messages[0]).toStartWith("summary ");
 });
 
+test("the summary names the count in scope, the scope, auto-restore and the database path", async () => {
+  const { sut, reader, notices } = makeSUT({ on: true, scope: "project", drafts: [DRAFT, DRAFT, DRAFT] });
+
+  await sut.run("");
+
+  expect(reader.messages).toEqual(["count path"]);
+  expect(notices.messages).toEqual([
+    `summary ${JSON.stringify({ count: 3, scope: "project", autoRestore: true, databasePath: DATABASE_PATH })}`,
+  ]);
+});
+
 class CommandNoticesSpy implements CommandNotices {
   readonly messages: string[] = [];
 
