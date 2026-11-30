@@ -60,6 +60,13 @@ test("turns secure_delete on", () => {
   expect(database.messages).toContain("PRAGMA secure_delete=ON");
 });
 
+test("closes the handle when a setting fails", () => {
+  const { sut, database } = makeSUT({ failOn: "synchronous" });
+
+  expect(() => sut.open()).toThrow("database failed");
+  expect(database.messages).toContain("close");
+});
+
 class DatabaseOpenerStub implements DatabaseOpener {
   opened = 0;
 

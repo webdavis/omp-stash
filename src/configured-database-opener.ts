@@ -8,23 +8,31 @@ const SET_SYNCHRONOUS = "PRAGMA synchronous=NORMAL";
 const BUSY_TIMEOUT_MILLISECONDS = 5000;
 const SET_BUSY_TIMEOUT = `PRAGMA busy_timeout=${BUSY_TIMEOUT_MILLISECONDS}`;
 const SET_SECURE_DELETE = "PRAGMA secure_delete=ON";
+
 export class ConfiguredDatabaseOpener implements DatabaseOpener {
   constructor(private readonly opener: DatabaseOpener) {}
 
   open(): Database {
     const database = this.opener.open();
-    const [{ journal_mode: mode }] = database.all<{ journal_mode: string }>(READ_JOURNAL_MODE) as [
-      { journal_mode: string },
-    ];
-    if (mode !== WAL) {
-      const [{ journal_mode: switched }] = database.all<{ journal_mode: string }>(SET_WAL) as [
-        { journal_mode: string },
-      ];
-      if (switched !== WAL) throw new Error(`the database stayed in ${switched} mode`);
+    try {
+      configure(database);
+    } catch (error) {
+      database.close();
+      throw error;
     }
-    database.run(SET_SYNCHRONOUS);
-    database.run(SET_BUSY_TIMEOUT);
-    database.run(SET_SECURE_DELETE);
     return database;
   }
+}
+
+function configure(database: Database): void {
+  const [{ journal_mode: mode }] = database.all<{ journal_mode: string }>(READ_JOURNAL_MODE) as [
+    { journal_mode: string },
+  ];
+  if (mode !== WAL) {
+    const [{ journal_mode: switched }] = database.all<{ journal_mode: string }>(SET_WAL) as [{ journal_mode: string }];
+    if (switched !== WAL) throw new Error(`the database stayed in ${switched} mode`);
+  }
+  database.run(SET_SYNCHRONOUS);
+  database.run(SET_BUSY_TIMEOUT);
+  database.run(SET_SECURE_DELETE);
 }
