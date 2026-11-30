@@ -40,6 +40,13 @@ test("a command omp killed for running too long is not ok", async () => {
   expect(await sut.run("git", [], OPTIONS)).toEqual({ ok: false, stdout: "" });
 });
 
+test("a command omp cannot start is not ok", async () => {
+  const { sut, omp } = makeSUT();
+  omp.failure = Object.assign(new Error("no such file or directory"), { code: "ENOENT" });
+
+  expect(await sut.run("git", [], OPTIONS)).toEqual({ ok: false, stdout: "" });
+});
+
 class OmpExecSpy {
   readonly messages: string[] = [];
   result: ExecResult = { stdout: "", stderr: "", code: 0, killed: false };
