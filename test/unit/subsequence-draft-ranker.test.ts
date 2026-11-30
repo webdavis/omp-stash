@@ -57,6 +57,15 @@ test("a tighter match ranks first", () => {
   expect(ranked.map(({ id }) => id)).toEqual([2, 1]);
 });
 
+test("equal matches keep newest first", () => {
+  const { sut } = makeSUT();
+  const drafts = [draft(2, "ab"), draft(1, "ab")];
+
+  const ranked = sut.rank(drafts, "ab");
+
+  expect(ranked.map(({ id }) => id)).toEqual([2, 1]);
+});
+
 function draft(id: number, text: string): Draft {
   return { id, text, origin: {} };
 }
