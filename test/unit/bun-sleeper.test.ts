@@ -8,6 +8,14 @@ test("constructing it does not message its collaborators", () => {
   expect(pause.messages).toEqual([]);
 });
 
+test("sleeps for the milliseconds it is given", () => {
+  const { sut, pause } = makeSUT();
+
+  sut.sleep(250);
+
+  expect(pause.messages).toEqual(["sleep 250"]);
+});
+
 class PauseSpy {
   readonly messages: string[] = [];
 
