@@ -48,6 +48,16 @@ test("the indicator goes away when the stack is empty", async () => {
   expect(omp.widget).toBeUndefined();
 });
 
+test("the stash key does nothing in a subagent session", async () => {
+  const { omp } = await makeSUT();
+  omp.promptText = "half a thought";
+  await omp.startSession("sub");
+
+  await omp.press(STASH_KEY, "sub");
+
+  expect(omp.promptText).toBe("half a thought");
+});
+
 class MemoryDatabaseOpener implements DatabaseOpener {
   private readonly database = new BunDatabase(new BunHandle(":memory:"));
 
