@@ -20,7 +20,8 @@ export class ViewIndicatorRows implements IndicatorRows {
     if (snapshot.count === 0) return [];
     const keys = `${snapshot.stashKey} stash${SEPARATOR}${snapshot.pickKey} pick`;
     const header: IndicatorRow = { kind: "header", text: `stash ${snapshot.count}${SEPARATOR}${keys}` };
-    const drafts = snapshot.drafts.map((draft, index) => this.draftRow(draft, index));
+    const shown = snapshot.drafts.slice(0, options.listSize);
+    const drafts = shown.map((draft, index) => this.draftRow(draft, index));
     return [header, ...drafts];
   }
 
