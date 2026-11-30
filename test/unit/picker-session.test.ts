@@ -170,6 +170,16 @@ test("a cycle-scope command cycles the list's scope", () => {
   expect(list.messages).toEqual(["cycleScope"]);
 });
 
+test("an ignored key leaves the picker open", () => {
+  const { sut, list, writer } = makeSUT();
+
+  const state = sut.press(press("f13"));
+
+  expect(state).toBe("open");
+  expect(list.messages).toEqual([]);
+  expect(writer.messages).toEqual([]);
+});
+
 class PickerListSpy implements PickerList {
   readonly messages: string[] = [];
 
