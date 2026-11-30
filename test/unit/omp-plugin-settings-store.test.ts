@@ -8,6 +8,14 @@ test("constructing it does not message its collaborators", () => {
   expect(omp.messages).toEqual([]);
 });
 
+test("read asks omp for the plugin's settings in the working folder", async () => {
+  const { sut, omp } = makeSUT();
+
+  await sut.read("@webdavis/omp-stash", "/work");
+
+  expect(omp.messages).toEqual(["getPluginSettings @webdavis/omp-stash /work"]);
+});
+
 class OmpSpy {
   readonly messages: string[] = [];
 
