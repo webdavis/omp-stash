@@ -117,6 +117,15 @@ test("show resolves when the model closes", async () => {
   await expect(shown).resolves.toBeUndefined();
 });
 
+test("a key repaints the overlay", () => {
+  const { sut, omp, model } = makeSUT();
+  void sut.show(model);
+
+  omp.mount().onKey({ id: "down" });
+
+  expect(omp.messages).toEqual(["custom overlay true", "requestRender"]);
+});
+
 class OmpSpy {
   readonly messages: string[] = [];
   private factory:
