@@ -1,0 +1,29 @@
+import { expect, test } from "bun:test";
+import { OmpNotifier } from "../../src/omp-notifier.ts";
+import { trackForMemoryLeaks } from "../helpers/track-for-memory-leaks.ts";
+
+test("constructing it does not message its collaborators", () => {
+  const { omp } = makeSUT();
+
+  expect(omp.messages).toEqual([]);
+});
+
+class OmpSpy {
+  readonly messages: string[] = [];
+
+  context = () => ({
+    ui: {
+      notify: (message: string, type?: "info" | "warning" | "error"): void => {
+        this.messages.push(`${type} ${message}`);
+      },
+    },
+  });
+}
+
+function makeSUT() {
+  const omp = new OmpSpy();
+  const sut = new OmpNotifier(omp.context);
+  trackForMemoryLeaks(sut, "OmpNotifier");
+  trackForMemoryLeaks(omp, "OmpSpy");
+  return { sut, omp };
+}
