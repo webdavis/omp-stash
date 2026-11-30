@@ -106,6 +106,20 @@ test("summary shows auto-restore on", () => {
   expect(rows).toEqual([{ kind: "summary", text: "stash: 3 · newest 4m · alt+s stash · alt+shift+s pick · auto on" }]);
 });
 
+test("preview adds the first words of the newest draft", () => {
+  const { sut } = makeSUT();
+
+  const rows = sut.rowsFor(snapshotOf([draft(1, "fix the retry loop\nmore")], { count: 3 }), {
+    view: "preview",
+    placement: "below",
+    listSize: 2,
+  });
+
+  expect(rows).toEqual([
+    { kind: "preview", text: "stash: 3 · newest 4m: fix the retry loop · alt+s stash · alt+shift+s pick · auto off" },
+  ]);
+});
+
 class AgeStub implements Age {
   constructor(private readonly allowed: boolean) {}
 

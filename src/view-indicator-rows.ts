@@ -32,6 +32,15 @@ export class ViewIndicatorRows implements IndicatorRows {
     const newest = snapshot.drafts[0];
     const age = this.age.since(newest?.stashedAt);
     const auto = `auto ${snapshot.autoRestore ? "on" : "off"}`;
+    if (options.view === "preview") {
+      const first = newest.text.split("\n", 1)[0];
+      return [
+        {
+          kind: "preview",
+          text: `stash: ${snapshot.count}${SEPARATOR}newest ${age}: ${first}${SEPARATOR}${keys}${SEPARATOR}${auto}`,
+        },
+      ];
+    }
     if (options.view === "summary") {
       return [
         {
