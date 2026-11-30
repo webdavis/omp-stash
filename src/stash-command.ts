@@ -20,6 +20,10 @@ export class StashCommand {
       this.notices.autoRestore(this.autoRestore.toggle());
       return;
     }
+    if (args !== "") {
+      this.notices.usage();
+      return;
+    }
     this.notices.summary({
       count: this.reader.count(await this.scope.filter()),
       scope: this.settings.current().scope,

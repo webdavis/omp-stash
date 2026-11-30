@@ -59,6 +59,14 @@ test("the summary names the count in scope, the scope, auto-restore and the data
   ]);
 });
 
+test("an unknown argument reports the usage", async () => {
+  const { sut, notices } = makeSUT();
+
+  await sut.run("whatever");
+
+  expect(notices.messages).toEqual(["usage"]);
+});
+
 class CommandNoticesSpy implements CommandNotices {
   readonly messages: string[] = [];
 
