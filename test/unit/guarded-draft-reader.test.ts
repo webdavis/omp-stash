@@ -46,6 +46,15 @@ test("a failing count returns zero and reports it", () => {
   expect(notices.messages).toEqual(["failed unavailable"]);
 });
 
+test("a failing marker returns the last one", () => {
+  const { sut } = makeSUT({ markers: [5] });
+  sut.changeMarker();
+
+  const marker = sut.changeMarker();
+
+  expect(marker).toBe(5);
+});
+
 class DraftReaderStub implements DraftReader {
   readonly messages: string[] = [];
 

@@ -4,7 +4,9 @@ import type { DraftReader } from "./draft-reader.ts";
 import type { ScopeFilter } from "./scope.ts";
 import type { StashNotices } from "./stash-notices.ts";
 
-export class GuardedDraftReader implements DraftReader {
+export class GuardedDraftReader implements DraftReader, ChangeMarker {
+  private lastMarker = 0;
+
   constructor(
     private readonly reader: Pick<DraftReader, "list" | "count">,
     private readonly marker: ChangeMarker,
@@ -27,5 +29,12 @@ export class GuardedDraftReader implements DraftReader {
       this.notices.failed("unavailable");
       return 0;
     }
+  }
+
+  changeMarker(): number {
+    try {
+      this.lastMarker = this.marker.changeMarker();
+    } catch {}
+    return this.lastMarker;
   }
 }
