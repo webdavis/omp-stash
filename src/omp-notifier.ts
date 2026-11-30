@@ -9,10 +9,11 @@ export class OmpNotifier {
     this.context().ui.notify("omp-stash: nothing stashed", "info");
   }
 
-  refused(_reason: "chip" | "too long"): void {
-    this.context().ui.notify(
-      "omp-stash: couldn't stash: the prompt holds a pasted chip. ctrl+shift+v pastes plain text",
-      "warning",
-    );
+  refused(reason: "chip" | "too long"): void {
+    const text =
+      reason === "chip"
+        ? "the prompt holds a pasted chip. ctrl+shift+v pastes plain text"
+        : "the prompt is over 1,000,000 characters";
+    this.context().ui.notify(`omp-stash: couldn't stash: ${text}`, "warning");
   }
 }

@@ -26,6 +26,14 @@ test("a refused chip is warned", () => {
   ]);
 });
 
+test("a refused long prompt is warned", () => {
+  const { sut, omp } = makeSUT();
+
+  sut.refused("too long");
+
+  expect(omp.messages).toEqual([`warning omp-stash: couldn't stash: the prompt is over 1,000,000 characters`]);
+});
+
 class OmpSpy {
   readonly messages: string[] = [];
 
