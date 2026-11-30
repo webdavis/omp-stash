@@ -30,6 +30,12 @@ test("leaves WAL alone when the database is in it", () => {
   expect(database.messages).not.toContain(SET_WAL);
 });
 
+test("fails when the database cannot switch to WAL", () => {
+  const { sut } = makeSUT({ mode: "delete", switchesTo: "delete" });
+
+  expect(() => sut.open()).toThrow("the database stayed in delete mode");
+});
+
 class DatabaseOpenerStub implements DatabaseOpener {
   opened = 0;
 
@@ -41,11 +47,15 @@ class DatabaseOpenerStub implements DatabaseOpener {
   }
 }
 
-function makeSUT({ mode = "delete", failOn }: { mode?: string; failOn?: string } = {}) {
+function makeSUT({
+  mode = "delete",
+  failOn,
+  switchesTo = "wal",
+}: { mode?: string; failOn?: string; switchesTo?: string } = {}) {
   const database = new DatabaseSpy({
     failure: failOn ? { code: "SQLITE_ERROR" } : undefined,
     failOn,
-    answers: { [READ_MODE]: [{ journal_mode: mode }], [SET_WAL]: [{ journal_mode: "wal" }] },
+    answers: { [READ_MODE]: [{ journal_mode: mode }], [SET_WAL]: [{ journal_mode: switchesTo }] },
   });
   const opener = new DatabaseOpenerStub(database);
   const sut = new ConfiguredDatabaseOpener(opener);
