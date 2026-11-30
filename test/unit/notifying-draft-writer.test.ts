@@ -42,6 +42,15 @@ test("a successful remove tells the observer", () => {
   expect(observer.messages).toEqual(["changed"]);
 });
 
+test("a failed remove does not tell the observer", () => {
+  const { sut, observer } = makeSUT({ failing: true });
+
+  const result = sut.remove([3]);
+
+  expect(result).toEqual({ failed: "locked" });
+  expect(observer.messages).toEqual([]);
+});
+
 class DraftWriterSpy implements DraftWriter {
   readonly messages: string[] = [];
 

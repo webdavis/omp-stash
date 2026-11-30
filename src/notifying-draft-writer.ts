@@ -17,7 +17,7 @@ export class NotifyingDraftWriter implements DraftWriter {
 
   remove(ids: number[]): RemoveResult {
     const result = this.writer.remove(ids);
-    this.observer.changed();
+    if ("removed" in result) this.observer.changed();
     return result;
   }
 }
