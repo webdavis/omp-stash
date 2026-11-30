@@ -57,6 +57,16 @@ test("inTransaction rolls back when the work throws", () => {
   expect(handle.query("select value from numbers").all()).toEqual([]);
 });
 
+test("inTransaction takes the write lock first", () => {
+  const { sut, handle } = makeSUT();
+  sut.run("create table numbers (value integer)");
+  handle.statements.length = 0;
+
+  sut.inTransaction(() => sut.run("insert into numbers (value) values (5)"));
+
+  expect(handle.statements[0]).toBe("BEGIN IMMEDIATE");
+});
+
 class RecordingHandle extends Database {
   readonly statements: string[] = [];
 

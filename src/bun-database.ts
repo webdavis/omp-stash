@@ -13,7 +13,7 @@ export class BunDatabase implements SqlRunner {
   }
 
   inTransaction<Result>(work: () => Result): Result {
-    this.run("BEGIN");
+    this.run("BEGIN IMMEDIATE");
     try {
       const result = work();
       this.run("COMMIT");
