@@ -31,7 +31,7 @@ export class ViewIndicatorRows implements IndicatorRows {
     const keys = `${snapshot.stashKey} stash${SEPARATOR}${snapshot.pickKey} pick`;
     const newest = snapshot.drafts[0];
     const age = this.age.since(newest?.stashedAt);
-    const auto = "auto off";
+    const auto = `auto ${snapshot.autoRestore ? "on" : "off"}`;
     if (options.view === "summary") {
       return [
         {
