@@ -102,6 +102,15 @@ test("a view outside its values uses the default and says so", async () => {
   expect(notices.messages).toEqual([`settingRejected view "grid" ${JSON.stringify(DEFAULTS.view)}`]);
 });
 
+test("a scope outside its values uses the default and says so", async () => {
+  const { sut, notices } = makeSUT({ scope: "universe" });
+
+  await sut.load(CWD);
+
+  expect(sut.current().scope).toBe(DEFAULTS.scope);
+  expect(notices.messages).toEqual([`settingRejected scope "universe" ${JSON.stringify(DEFAULTS.scope)}`]);
+});
+
 class PluginSettingsStoreSpy implements PluginSettingsStore {
   readonly messages: string[] = [];
 
