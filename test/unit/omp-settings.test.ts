@@ -39,6 +39,15 @@ test("a loaded value replaces its default", async () => {
   expect(store.messages).toEqual([`read ${PLUGIN} ${CWD}`]);
 });
 
+test("a value outside an enum uses the default and says so", async () => {
+  const { sut, notices } = makeSUT({ placement: "sideways" });
+
+  await sut.load(CWD);
+
+  expect(sut.current().placement).toBe(DEFAULTS.placement);
+  expect(notices.messages).toEqual([`settingRejected placement "sideways" ${JSON.stringify(DEFAULTS.placement)}`]);
+});
+
 class PluginSettingsStoreSpy implements PluginSettingsStore {
   readonly messages: string[] = [];
 

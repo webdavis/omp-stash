@@ -13,6 +13,17 @@ const DEFAULTS: StashSettings = {
   autoRestore: false,
   scope: "path",
 };
+const NAMES = Object.keys(DEFAULTS) as (keyof StashSettings)[];
+
+function oneOf(allowed: unknown[]) {
+  return (value: unknown) => allowed.includes(value);
+}
+
+const VALID: Partial<Record<keyof StashSettings, (value: unknown) => boolean>> = {
+  placement: oneOf(["above", "below"]),
+  view: oneOf(["list", "summary", "preview"]),
+  scope: oneOf(["path", "project", "all"]),
+};
 
 export class OmpSettings implements Settings {
   private settings = DEFAULTS;
@@ -28,6 +39,16 @@ export class OmpSettings implements Settings {
 
   async load(cwd: string): Promise<void> {
     const values = await this.store.read(PLUGIN, cwd);
-    this.settings = { ...DEFAULTS, ...values } as StashSettings;
+    const settings: Record<string, unknown> = {};
+    for (const name of NAMES) {
+      const value = values[name];
+      if (value === undefined) settings[name] = DEFAULTS[name];
+      else if (VALID[name]?.(value) ?? true) settings[name] = value;
+      else {
+        settings[name] = DEFAULTS[name];
+        this.notices.settingRejected(name, value, DEFAULTS[name]);
+      }
+    }
+    this.settings = settings as StashSettings;
   }
 }
