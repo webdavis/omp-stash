@@ -19,6 +19,14 @@ test("prepares the file before it opens it", () => {
   expect(file.messages).toEqual([`prepare ${UNOPENABLE_PATH}`]);
 });
 
+test("opens the path it was given", () => {
+  const { sut } = makeSUT();
+
+  const attempt = () => sut.open();
+
+  expect(attempt).toThrow(expect.objectContaining({ code: "SQLITE_CANTOPEN" }));
+});
+
 class StashPathStub implements StashPath {
   constructor(private readonly path: string) {}
 
