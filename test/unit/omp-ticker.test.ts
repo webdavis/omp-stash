@@ -10,6 +10,17 @@ test("constructing it does not message its collaborators", () => {
   expect(omp.messages).toEqual([]);
 });
 
+test("every starts an interval of that length that runs the work", () => {
+  const { sut, omp } = makeSUT();
+  const runs: string[] = [];
+
+  sut.every(1000, () => runs.push("run"));
+  omp.callbacks[0]!();
+
+  expect(omp.messages).toEqual(["setInterval 1000"]);
+  expect(runs).toEqual(["run"]);
+});
+
 class OmpSpy {
   readonly messages: string[] = [];
   readonly timer = {} as Timer;
