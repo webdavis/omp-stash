@@ -55,11 +55,8 @@ export class IndicatorRefresher implements StoreObserver {
     if (draw !== this.latestDraw) return;
     this.lastMarker = marker;
     this.lastFilter = filter;
-    const drafts = this.reader.list(
-      filter,
-      this.settings.current().view === "list" ? this.settings.current().listSize : 1,
-    );
     const settings = this.settings.current();
+    const drafts = this.reader.list(filter, settings.view === "list" ? settings.listSize : 1);
     const rows = this.rows.rowsFor(
       {
         drafts,
