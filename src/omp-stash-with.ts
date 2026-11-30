@@ -33,7 +33,7 @@ import { OmpWorkplace } from "./omp-workplace.ts";
 import { PickKeyAction } from "./pick-key-action.ts";
 import { PlaceScopeFilters } from "./place-scope-filters.ts";
 import { ProjectContextLabel } from "./project-context-label.ts";
-import { ProjectPlace } from "./project-place.ts";
+import { ProjectCurrentPlace } from "./project-current-place.ts";
 import { PromptRestorer } from "./prompt-restorer.ts";
 import type { RealPaths } from "./real-paths.ts";
 import { RelativeAge } from "./relative-age.ts";
@@ -85,7 +85,7 @@ export async function ompStashWith(outside: Outside): Promise<void> {
     new OmpCommandRunner((command, args, options) => omp.exec(command, args, options)),
     GIT_TIMEOUT_MS,
   );
-  const places = new ProjectPlace(workplace, new CachedProjectDetector(git, outside.clock, PROJECT_CACHE_MS));
+  const places = new ProjectCurrentPlace(workplace, new CachedProjectDetector(git, outside.clock, PROJECT_CACHE_MS));
   const filters = new PlaceScopeFilters();
   const scope = new SettingScope(settings, places, filters);
   const origins = new DetectedOrigins(workplace, git);

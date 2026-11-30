@@ -3,7 +3,7 @@ import type { ProjectDetector } from "./project-detector.ts";
 import type { Place } from "./scope.ts";
 import type { Workplace } from "./workplace.ts";
 
-export class ProjectPlace implements CurrentPlace {
+export class ProjectCurrentPlace implements CurrentPlace {
   constructor(
     private readonly workplace: Workplace,
     private readonly detector: ProjectDetector,
