@@ -9,6 +9,14 @@ test("constructing it does not message its collaborators", () => {
   expect(omp.messages).toEqual([]);
 });
 
+test("show sets a widget above the editor under a fixed key", () => {
+  const { sut, omp } = makeSUT();
+
+  sut.show(rows("a"), "above");
+
+  expect(omp.messages).toEqual(["setWidget omp-stash aboveEditor"]);
+});
+
 type Factory = (
   host: { requestRender(): void },
   theme: { fg(token: string, text: string): string },

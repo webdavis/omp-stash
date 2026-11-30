@@ -1,4 +1,7 @@
 import type { ExtensionTheme, ExtensionUiHost } from "@oh-my-pi/pi-coding-agent";
+import type { IndicatorRow } from "./indicator.ts";
+import type { IndicatorSurface } from "./indicator-surface.ts";
+import type { Placement } from "./stash-settings.ts";
 
 type WidgetFactory = (
   host: Pick<ExtensionUiHost, "requestRender">,
@@ -15,6 +18,12 @@ type SurfaceContext = {
   };
 };
 
+const WIDGET_KEY = "omp-stash";
+
 export class OmpIndicatorSurface {
   constructor(private readonly context: () => SurfaceContext) {}
+
+  show(_rows: IndicatorRow[], _placement: Placement): void {
+    this.context().ui.setWidget(WIDGET_KEY, () => ({ render: () => [] }), { placement: "aboveEditor" });
+  }
 }
