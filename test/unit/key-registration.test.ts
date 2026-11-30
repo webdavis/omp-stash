@@ -35,6 +35,14 @@ test("warnOfConflicts tells the user when omp already uses the stash key", () =>
   expect(notices.messages).toEqual(["keyTaken alt+s app.agent.hub"]);
 });
 
+test("warnOfConflicts tells the user when omp already uses the pick key", () => {
+  const { sut, notices } = makeSUT({ holders: { "alt+shift+s": "app.model.cycle" } });
+
+  sut.warnOfConflicts();
+
+  expect(notices.messages).toEqual(["keyTaken alt+shift+s app.model.cycle"]);
+});
+
 class KeyBinderSpy implements KeyBinder {
   readonly messages: string[] = [];
   readonly actions: KeyAction[] = [];

@@ -21,8 +21,10 @@ export class KeyRegistration {
   }
 
   warnOfConflicts(): void {
-    const { stashKey } = this.settings.current();
-    const holder = this.conflicts.holderOf(stashKey);
-    if (holder !== undefined) this.notices.keyTaken(stashKey, holder);
+    const { stashKey, pickKey } = this.settings.current();
+    for (const key of [stashKey, pickKey]) {
+      const holder = this.conflicts.holderOf(key);
+      if (holder !== undefined) this.notices.keyTaken(key, holder);
+    }
   }
 }
