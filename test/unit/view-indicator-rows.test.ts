@@ -82,6 +82,18 @@ test("below the prompt there is no blank row", () => {
   expect(rows.map(({ kind }) => kind)).toEqual(["header", "draft"]);
 });
 
+test("summary shows the count, the newest age, both keys and the auto-restore state", () => {
+  const { sut } = makeSUT();
+
+  const rows = sut.rowsFor(snapshotOf([draft(1, "a")], { count: 3 }), {
+    view: "summary",
+    placement: "below",
+    listSize: 2,
+  });
+
+  expect(rows).toEqual([{ kind: "summary", text: "stash: 3 · newest 4m · alt+s stash · alt+shift+s pick · auto off" }]);
+});
+
 class AgeStub implements Age {
   constructor(private readonly allowed: boolean) {}
 

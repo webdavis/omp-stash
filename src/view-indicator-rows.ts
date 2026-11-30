@@ -20,12 +20,30 @@ export class ViewIndicatorRows implements IndicatorRows {
     options: { view: View; placement: Placement; listSize: number },
   ): IndicatorRow[] {
     if (snapshot.count === 0) return [];
+    const rows = this.rowsOf(snapshot, options);
+    return options.placement === "above" ? [...rows, BLANK_ROW] : rows;
+  }
+
+  private rowsOf(
+    snapshot: IndicatorSnapshot,
+    options: { view: View; placement: Placement; listSize: number },
+  ): IndicatorRow[] {
     const keys = `${snapshot.stashKey} stash${SEPARATOR}${snapshot.pickKey} pick`;
+    const newest = snapshot.drafts[0];
+    const age = this.age.since(newest?.stashedAt);
+    const auto = "auto off";
+    if (options.view === "summary") {
+      return [
+        {
+          kind: "summary",
+          text: `stash: ${snapshot.count}${SEPARATOR}newest ${age}${SEPARATOR}${keys}${SEPARATOR}${auto}`,
+        },
+      ];
+    }
     const header: IndicatorRow = { kind: "header", text: `stash ${snapshot.count}${SEPARATOR}${keys}` };
     const shown = snapshot.drafts.slice(0, options.listSize);
     const drafts = shown.map((draft, index) => this.draftRow(draft, index));
-    const rows = [header, ...drafts];
-    return options.placement === "above" ? [...rows, BLANK_ROW] : rows;
+    return [header, ...drafts];
   }
 
   private draftRow(draft: Draft, index: number): IndicatorRow {
