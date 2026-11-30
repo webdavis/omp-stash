@@ -23,6 +23,13 @@ test("a key omp reserves is held by omp", () => {
   expect(sut.holderOf("ctrl+c")).toBe("omp");
 });
 
+test("a key bound to omp actions is held by omp and those actions", () => {
+  const { sut, omp } = makeSUT();
+  omp.conflict = { kind: "keybinding", keybindings: ["app.model.cycleForward", "app.model.select"] };
+
+  expect(sut.holderOf("ctrl+p")).toBe("omp app.model.cycleForward, app.model.select");
+});
+
 class OmpSpy {
   readonly messages: string[] = [];
   conflict: ShortcutConflict | undefined;
