@@ -39,6 +39,15 @@ test("case is ignored", () => {
   expect(ranked.map(({ id }) => id)).toEqual([1]);
 });
 
+test("every word of the query must match", () => {
+  const { sut } = makeSUT();
+  const drafts = [draft(1, "fix the bug"), draft(2, "fix only")];
+
+  const ranked = sut.rank(drafts, "bug fix");
+
+  expect(ranked.map(({ id }) => id)).toEqual([1]);
+});
+
 function draft(id: number, text: string): Draft {
   return { id, text, origin: {} };
 }

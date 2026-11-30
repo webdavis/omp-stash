@@ -3,7 +3,8 @@ import type { Draft } from "./draft.ts";
 
 export class SubsequenceDraftRanker implements DraftRanker {
   rank(drafts: Draft[], query: string): Draft[] {
-    return drafts.filter((draft) => inOrder(draft.text.toLowerCase(), query.toLowerCase()));
+    const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+    return drafts.filter((draft) => words.every((word) => inOrder(draft.text.toLowerCase(), word)));
   }
 }
 
