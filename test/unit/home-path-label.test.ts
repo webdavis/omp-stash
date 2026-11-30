@@ -31,6 +31,14 @@ test("home itself reads a tilde", () => {
   expect(label).toBe("~");
 });
 
+test("a path that only begins with home's name is not shortened", () => {
+  const { sut } = makeSUT();
+
+  const label = sut.of("/home/me2/scratch");
+
+  expect(label).toBe("/home/me2/scratch");
+});
+
 class EnvironmentStub implements Environment {
   constructor(private readonly variables: Record<string, string> | undefined) {}
 

@@ -7,7 +7,7 @@ export class HomePathLabel implements PathLabel {
   of(path: string): string {
     const home = this.environment.get("HOME");
     if (!home) return path;
-    if (path.startsWith(home)) return `~${path.slice(home.length)}`;
+    if (path === home || path.startsWith(`${home}/`)) return `~${path.slice(home.length)}`;
     return path;
   }
 }
