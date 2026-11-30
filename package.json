@@ -86,7 +86,8 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "verify": "bun test test/unit test/integration --timeout=200 && bun run typechecker && bun run format:check",
-    "test:system": "bun test test/system --timeout=60000"
+    "test:system": "bun test test/system --timeout=60000",
+    "workflows:check": "actionlint && GH_TOKEN=$(gh auth token) zizmor .github/workflows"
   },
   "devDependencies": {
     "@oh-my-pi/pi-coding-agent": "19.3.0",
