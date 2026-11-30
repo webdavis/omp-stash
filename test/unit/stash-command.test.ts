@@ -67,6 +67,14 @@ test("an unknown argument reports the usage", async () => {
   expect(notices.messages).toEqual(["usage"]);
 });
 
+test("an argument with surrounding spaces is read as that argument", async () => {
+  const { sut, autoRestore } = makeSUT({ on: false });
+
+  await sut.run(" auto ");
+
+  expect(autoRestore.isOn()).toBe(true);
+});
+
 class CommandNoticesSpy implements CommandNotices {
   readonly messages: string[] = [];
 

@@ -15,7 +15,8 @@ export class StashCommand {
     private readonly notices: CommandNotices,
   ) {}
 
-  async run(args: string): Promise<void> {
+  async run(rawArgs: string): Promise<void> {
+    const args = rawArgs.trim();
     if (args === "auto") {
       this.notices.autoRestore(this.autoRestore.toggle());
       return;
