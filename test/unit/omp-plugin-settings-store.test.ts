@@ -16,6 +16,12 @@ test("read asks omp for the plugin's settings in the working folder", async () =
   expect(omp.messages).toEqual(["getPluginSettings @webdavis/omp-stash /work"]);
 });
 
+test("read answers the settings omp gives", async () => {
+  const { sut } = makeSUT();
+
+  expect(await sut.read("@webdavis/omp-stash", "/work")).toEqual({ stashKey: "alt+s" });
+});
+
 class OmpSpy {
   readonly messages: string[] = [];
 
