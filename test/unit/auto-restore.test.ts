@@ -89,6 +89,15 @@ test("no screen does nothing", async () => {
   expect(writer.messages).toEqual([]);
 });
 
+test("nothing stashed does nothing", async () => {
+  const { sut, restorer, writer } = makeSUT({ drafts: [] });
+
+  await sut.afterMessage(FROM_USER);
+
+  expect(restorer.messages).toEqual([]);
+  expect(writer.messages).toEqual([]);
+});
+
 class SwitchStub implements Switch {
   constructor(private readonly on: boolean) {}
 

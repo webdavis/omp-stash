@@ -27,6 +27,7 @@ export class AutoRestore {
     if (!message.mainAgent) return;
     if (!this.kind.isInteractiveMain()) return;
     const [draft] = this.reader.list(await this.scope.filter(), 1);
+    if (draft === undefined) return;
     this.restorer.intoBlankPrompt(draft.text);
     this.writer.remove([draft.id]);
   }
