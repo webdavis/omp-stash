@@ -39,6 +39,16 @@ test("start draws the rows for the scope", async () => {
   expect(surface.messages).toEqual(["show fix the retry loop above"]);
 });
 
+test("the snapshot holds the drafts, the count, auto-restore and both keys", async () => {
+  const { sut, indicatorRows } = makeSUT({ settings: { stashKey: "ctrl+s", pickKey: "ctrl+p" }, autoRestore: true });
+
+  await sut.start();
+
+  expect(indicatorRows.snapshots).toEqual([
+    { drafts: [NEWEST, OLDER], count: 2, autoRestore: true, stashKey: "ctrl+s", pickKey: "ctrl+p" },
+  ]);
+});
+
 class ChangeMarkerStub implements ChangeMarker {
   constructor(public value: number) {}
 

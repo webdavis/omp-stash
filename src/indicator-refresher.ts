@@ -24,8 +24,15 @@ export class IndicatorRefresher {
   async start(): Promise<void> {
     const filter = await this.scope.filter();
     const drafts = this.reader.list(filter, 2);
+    const settings = this.settings.current();
     const rows = this.rows.rowsFor(
-      { drafts, count: 0, autoRestore: false, stashKey: "", pickKey: "" },
+      {
+        drafts,
+        count: this.reader.count(filter),
+        autoRestore: this.autoRestore.isOn(),
+        stashKey: settings.stashKey,
+        pickKey: settings.pickKey,
+      },
       { view: "list", placement: "above", listSize: 2 },
     );
     this.surface.show(rows, "above");
