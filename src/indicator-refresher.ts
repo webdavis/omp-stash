@@ -23,7 +23,10 @@ export class IndicatorRefresher {
 
   async start(): Promise<void> {
     const filter = await this.scope.filter();
-    const drafts = this.reader.list(filter, this.settings.current().listSize);
+    const drafts = this.reader.list(
+      filter,
+      this.settings.current().view === "list" ? this.settings.current().listSize : 1,
+    );
     const settings = this.settings.current();
     const rows = this.rows.rowsFor(
       {
