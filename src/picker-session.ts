@@ -28,6 +28,10 @@ export class PickerSession {
       this.list.type(command.text);
       return "open";
     }
+    if (command.do === "backspace") {
+      this.list.backspace();
+      return "open";
+    }
     if (command.do === "undo") {
       this.deletes.undo();
       return "open";

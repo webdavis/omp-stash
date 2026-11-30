@@ -154,6 +154,14 @@ test("a type command types into the list's query", () => {
   expect(list.messages).toEqual(["type x"]);
 });
 
+test("a backspace command widens the list's query", () => {
+  const { sut, list } = makeSUT();
+
+  sut.press(press("backspace"));
+
+  expect(list.messages).toEqual(["backspace"]);
+});
+
 class PickerListSpy implements PickerList {
   readonly messages: string[] = [];
 
