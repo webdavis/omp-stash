@@ -14,6 +14,12 @@ test("a main agent with a screen is interactive", () => {
   expect(sut.isInteractiveMain()).toBe(true);
 });
 
+test("a subagent is not interactive", () => {
+  const { sut } = makeSUT({ kind: "sub", hasUI: true });
+
+  expect(sut.isInteractiveMain()).toBe(false);
+});
+
 class OmpSpy {
   readonly messages: string[] = [];
 
