@@ -4,6 +4,7 @@ import type { AddResult, RemoveResult } from "../../src/store-result.ts";
 
 export class DraftWriterSpy implements DraftWriter {
   readonly messages: string[] = [];
+  readonly drafts: NewDraft[] = [];
 
   constructor(
     private readonly added: AddResult,
@@ -12,6 +13,7 @@ export class DraftWriterSpy implements DraftWriter {
 
   add(draft: NewDraft): AddResult {
     this.messages.push(`add ${draft.text}`);
+    this.drafts.push(draft);
     return this.added;
   }
 

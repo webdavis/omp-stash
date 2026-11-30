@@ -1,0 +1,27 @@
+import type { Admission } from "./admission.ts";
+import type { CurrentScope } from "./current-scope.ts";
+import type { DraftReader } from "./draft-reader.ts";
+import type { DraftWriter } from "./draft-writer.ts";
+import type { KeyAction } from "./key-action.ts";
+import type { Origins } from "./origins.ts";
+import type { Prompt } from "./prompt.ts";
+import type { Restorer } from "./restorer.ts";
+import type { StashNotices } from "./stash-notices.ts";
+
+export class StashKeyAction implements KeyAction {
+  constructor(
+    private readonly prompt: Prompt,
+    private readonly origins: Origins,
+    private readonly admission: Admission,
+    private readonly reader: DraftReader,
+    private readonly writer: DraftWriter,
+    private readonly scope: CurrentScope,
+    private readonly restorer: Restorer,
+    private readonly notices: StashNotices,
+  ) {}
+
+  async run(): Promise<void> {
+    const origin = await this.origins.now();
+    this.writer.add({ text: this.prompt.text(), origin });
+  }
+}
