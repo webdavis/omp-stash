@@ -10,6 +10,14 @@ test("all gives the all filter", () => {
   expect(filter).toEqual({ kind: "all" });
 });
 
+test("path gives the place's path", () => {
+  const { sut } = makeSUT();
+
+  const filter = sut.filterFor("path", { path: "/work/app/src", projectKey: "/work/app" });
+
+  expect(filter).toEqual({ kind: "path", path: "/work/app/src" });
+});
+
 function makeSUT() {
   const sut = new PlaceScopeFilters();
   trackForMemoryLeaks(sut, "PlaceScopeFilters");
