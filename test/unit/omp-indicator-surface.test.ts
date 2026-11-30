@@ -49,6 +49,14 @@ test("a row wider than the width is cut with an ellipsis", () => {
   expect(omp.drawn(10)).toEqual(["abcdefghi…"]);
 });
 
+test("a row above the editor is cut to leave room for the edge", () => {
+  const { sut, omp } = makeSUT();
+
+  sut.show(rows("abcdefghijklmnop"), "above");
+
+  expect(omp.drawn(12)).toEqual(["<warning>▌</warning> abcdefghi…"]);
+});
+
 type Factory = (
   host: { requestRender(): void },
   theme: { fg(token: string, text: string): string },
