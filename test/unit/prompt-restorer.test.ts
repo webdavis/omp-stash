@@ -51,6 +51,14 @@ test("prepend onto a blank prompt adds no newline", () => {
   expect(prompt.messages).toEqual([{ replace: "draft" }]);
 });
 
+test("append onto a blank prompt adds no newline", () => {
+  const { sut, prompt } = makeSUT({ prompt: " \n" });
+
+  sut.append("draft");
+
+  expect(prompt.messages).toEqual([{ replace: "draft" }]);
+});
+
 class PromptSpy implements Prompt {
   readonly messages: { replace: string }[] = [];
 
