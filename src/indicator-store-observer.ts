@@ -12,7 +12,7 @@ import type { Ticker } from "./ticker.ts";
 
 const POLL_INTERVAL_MS = 250;
 
-export class IndicatorRefresher implements StoreObserver {
+export class IndicatorStoreObserver implements StoreObserver {
   private lastMarker: number | undefined;
   private lastFilter: ScopeFilter | undefined;
   private latestDraw = 0;

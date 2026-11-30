@@ -14,7 +14,7 @@ import { GitProjectDetector } from "./git-project-detector.ts";
 import { GuardedDraftReader } from "./guarded-draft-reader.ts";
 import { GuardedKeyAction } from "./guarded-key-action.ts";
 import { HomePathLabel } from "./home-path-label.ts";
-import { IndicatorRefresher } from "./indicator-refresher.ts";
+import { IndicatorStoreObserver } from "./indicator-store-observer.ts";
 import { KeyRegistration } from "./key-registration.ts";
 import { LabelChipDetector } from "./label-chip-detector.ts";
 import { NotifyingDraftWriter } from "./notifying-draft-writer.ts";
@@ -100,7 +100,7 @@ export async function ompStashWith(outside: Outside): Promise<void> {
   const autoRestore = new SessionSwitch(settings);
   const age = new RelativeAge(outside.clock);
   const labels = new ProjectContextLabel(new HomePathLabel(outside.environment));
-  const indicator = new IndicatorRefresher(
+  const indicator = new IndicatorStoreObserver(
     reader,
     reader,
     scope,

@@ -2,7 +2,7 @@ import { expect, test } from "bun:test";
 import type { ChangeMarker } from "../../src/change-marker.ts";
 import type { CurrentScope } from "../../src/current-scope.ts";
 import type { Draft } from "../../src/draft.ts";
-import { IndicatorRefresher } from "../../src/indicator-refresher.ts";
+import { IndicatorStoreObserver } from "../../src/indicator-store-observer.ts";
 import type { IndicatorRow, IndicatorSnapshot } from "../../src/indicator.ts";
 import type { IndicatorRows } from "../../src/indicator-rows.ts";
 import type { IndicatorSurface } from "../../src/indicator-surface.ts";
@@ -294,7 +294,7 @@ function makeSUT({
   const surface = new IndicatorSurfaceSpy();
   const ticker = new TickerSpy();
   const kind = new SessionKindStub(interactiveMain);
-  const sut = new IndicatorRefresher(
+  const sut = new IndicatorStoreObserver(
     reader,
     marker,
     scope,
@@ -305,7 +305,7 @@ function makeSUT({
     ticker,
     kind,
   );
-  trackForMemoryLeaks(sut, "IndicatorRefresher");
+  trackForMemoryLeaks(sut, "IndicatorStoreObserver");
   trackForMemoryLeaks(reader, "DraftReaderStub");
   trackForMemoryLeaks(marker, "ChangeMarkerStub");
   trackForMemoryLeaks(scope, "ScopeStub");
