@@ -1,0 +1,48 @@
+import { expect, test } from "bun:test";
+import { ConfiguredDatabaseOpener } from "../../src/configured-database-opener.ts";
+import type { Database } from "../../src/database.ts";
+import type { DatabaseOpener } from "../../src/database-opener.ts";
+import { DatabaseSpy } from "../helpers/database-spy.ts";
+import { trackForMemoryLeaks } from "../helpers/track-for-memory-leaks.ts";
+
+const READ_MODE = "PRAGMA journal_mode";
+const SET_WAL = "PRAGMA journal_mode=WAL";
+
+test("constructing it does not open the database", () => {
+  const { opener } = makeSUT();
+
+  expect(opener.opened).toBe(0);
+});
+
+test("switches to WAL when the database is not in it", () => {
+  const { sut, database } = makeSUT({ mode: "delete" });
+
+  sut.open();
+
+  expect(database.messages).toContain(SET_WAL);
+});
+
+class DatabaseOpenerStub implements DatabaseOpener {
+  opened = 0;
+
+  constructor(private readonly database: Database) {}
+
+  open(): Database {
+    this.opened += 1;
+    return this.database;
+  }
+}
+
+function makeSUT({ mode = "delete", failOn }: { mode?: string; failOn?: string } = {}) {
+  const database = new DatabaseSpy({
+    failure: failOn ? { code: "SQLITE_ERROR" } : undefined,
+    failOn,
+    answers: { [READ_MODE]: [{ journal_mode: mode }], [SET_WAL]: [{ journal_mode: "wal" }] },
+  });
+  const opener = new DatabaseOpenerStub(database);
+  const sut = new ConfiguredDatabaseOpener(opener);
+  trackForMemoryLeaks(sut, "ConfiguredDatabaseOpener");
+  trackForMemoryLeaks(opener, "DatabaseOpenerStub");
+  trackForMemoryLeaks(database, "DatabaseSpy");
+  return { sut, opener, database };
+}
