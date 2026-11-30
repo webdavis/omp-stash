@@ -1,0 +1,37 @@
+import { BunDatabaseOpener } from "../../../src/bun-database-opener.ts";
+import { CheckpointingDatabase } from "../../../src/checkpointing-database.ts";
+import { ConfiguredDatabaseOpener } from "../../../src/configured-database-opener.ts";
+import type { Database } from "../../../src/database.ts";
+import { DiskStashFile } from "../../../src/disk-stash-file.ts";
+import { MigratedDatabaseOpener } from "../../../src/migrated-database-opener.ts";
+import { ReopeningDatabase } from "../../../src/reopening-database.ts";
+import { RetryingDatabaseOpener } from "../../../src/retrying-database-opener.ts";
+import { SqliteDraftStore } from "../../../src/sqlite-draft-store.ts";
+import { UserVersionSchema } from "../../../src/user-version-schema.ts";
+import { RealFileSystem } from "./real-file-system.ts";
+import { RealSleeper } from "./real-sleeper.ts";
+import { SilentSetupNotices } from "./silent-setup-notices.ts";
+
+const WRITES_PER_CHECKPOINT = 50;
+
+function bareOpener(databasePath: string) {
+  const path = { get: () => databasePath };
+  return new ConfiguredDatabaseOpener(new BunDatabaseOpener(path, new DiskStashFile(new RealFileSystem())));
+}
+
+export function openWithoutSchema(databasePath: string): Database {
+  return new RetryingDatabaseOpener(bareOpener(databasePath), new RealSleeper()).open();
+}
+
+export function openStack(databasePath: string): { store: SqliteDraftStore; database: Database } {
+  const migrated = new MigratedDatabaseOpener(
+    bareOpener(databasePath),
+    new UserVersionSchema(),
+    new SilentSetupNotices(),
+  );
+  const database = new CheckpointingDatabase(
+    new ReopeningDatabase(new RetryingDatabaseOpener(migrated, new RealSleeper())),
+    WRITES_PER_CHECKPOINT,
+  );
+  return { store: new SqliteDraftStore(database), database };
+}
