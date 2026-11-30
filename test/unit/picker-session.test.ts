@@ -180,6 +180,14 @@ test("an ignored key leaves the picker open", () => {
   expect(writer.messages).toEqual([]);
 });
 
+test("the snapshot shows the scope, the query, the rows and the selection", () => {
+  const { sut } = makeSUT();
+
+  const snapshot = sut.snapshot();
+
+  expect(snapshot).toEqual(SNAPSHOT);
+});
+
 class PickerListSpy implements PickerList {
   readonly messages: string[] = [];
 

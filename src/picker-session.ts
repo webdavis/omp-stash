@@ -1,11 +1,12 @@
 import type { DraftWriter } from "./draft-writer.ts";
 import type { PendingDeletes } from "./pending-deletes.ts";
-import type { PickerKey } from "./picker.ts";
+import type { PickerKey, PickerSnapshot } from "./picker.ts";
+import type { PickerModel } from "./picker-model.ts";
 import type { PickerKeys } from "./picker-keys.ts";
 import type { PickerList } from "./picker-list.ts";
 import type { Restorer } from "./restorer.ts";
 
-export class PickerSession {
+export class PickerSession implements PickerModel {
   constructor(
     private readonly list: PickerList,
     private readonly deletes: PendingDeletes,
@@ -13,6 +14,10 @@ export class PickerSession {
     private readonly restorer: Restorer,
     private readonly writer: DraftWriter,
   ) {}
+
+  snapshot(): PickerSnapshot {
+    return this.list.snapshot();
+  }
 
   press(key: PickerKey): "open" | "closed" {
     const command = this.keys.commandFor(key);
