@@ -30,6 +30,15 @@ test("ctrl+p moves up", () => {
   expect(command).toEqual({ do: "move", by: -1 });
 });
 
+test("ctrl+n moves down", () => {
+  const { sut } = makeSUT();
+  const key: PickerKey = { id: "ctrl+n" };
+
+  const command = sut.commandFor(key);
+
+  expect(command).toEqual({ do: "move", by: 1 });
+});
+
 function makeSUT() {
   const sut = new FixedPickerKeys();
   trackForMemoryLeaks(sut, "FixedPickerKeys");
