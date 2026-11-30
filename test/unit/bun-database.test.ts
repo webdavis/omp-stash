@@ -67,6 +67,14 @@ test("inTransaction takes the write lock first", () => {
   expect(handle.statements[0]).toBe("BEGIN IMMEDIATE");
 });
 
+test("dataVersion reads the pragma", () => {
+  const { sut, handle } = makeSUT();
+
+  const version = sut.dataVersion();
+
+  expect(version).toBe((handle.query("PRAGMA data_version").get() as { data_version: number }).data_version);
+});
+
 class RecordingHandle extends Database {
   readonly statements: string[] = [];
 

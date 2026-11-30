@@ -1,7 +1,7 @@
 import type { Database as BunHandle, SQLQueryBindings } from "bun:sqlite";
-import type { SqlRunner } from "./sql-runner.ts";
+import type { Database } from "./database.ts";
 
-export class BunDatabase implements SqlRunner {
+export class BunDatabase implements Pick<Database, "run" | "all" | "inTransaction" | "dataVersion"> {
   constructor(private readonly handle: Pick<BunHandle, "run" | "query">) {}
 
   run(sql: string, params: unknown[] = []): void {
@@ -22,5 +22,10 @@ export class BunDatabase implements SqlRunner {
       this.run("ROLLBACK");
       throw error;
     }
+  }
+
+  dataVersion(): number {
+    const row = this.handle.query("PRAGMA data_version").get() as { data_version: number };
+    return row.data_version;
   }
 }
