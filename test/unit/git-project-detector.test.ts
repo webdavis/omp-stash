@@ -42,6 +42,14 @@ test("a branch is part of the project", async () => {
   expect(project).toEqual({ root: ROOT, name: "omp-stash", branch: "feat/stash" });
 });
 
+test("an empty branch answer gives no branch", async () => {
+  const { sut } = makeSUT({ [TOPLEVEL]: said(ROOT), [BRANCH]: said("\n") });
+
+  const project = await sut.detect(ROOT);
+
+  expect(project).toEqual({ root: ROOT, name: "omp-stash" });
+});
+
 class CommandRunnerSpy implements CommandRunner {
   readonly messages: string[] = [];
 
