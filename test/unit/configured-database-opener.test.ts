@@ -51,6 +51,14 @@ test("sets a 5000 ms lock wait", () => {
   expect(database.messages).toContain("PRAGMA busy_timeout=5000");
 });
 
+test("sets the lock wait before it switches to WAL", () => {
+  const { sut, database } = makeSUT({ mode: "delete" });
+
+  sut.open();
+
+  expect(database.messages.indexOf("PRAGMA busy_timeout=5000")).toBeLessThan(database.messages.indexOf(SET_WAL));
+});
+
 test("turns secure_delete on", () => {
   const { sut, database } = makeSUT();
 

@@ -25,6 +25,7 @@ export class ConfiguredDatabaseOpener implements DatabaseOpener {
 }
 
 function configure(database: Database): void {
+  database.run(SET_BUSY_TIMEOUT);
   const [{ journal_mode: mode }] = database.all<{ journal_mode: string }>(READ_JOURNAL_MODE) as [
     { journal_mode: string },
   ];
@@ -33,6 +34,5 @@ function configure(database: Database): void {
     if (switched !== WAL) throw new Error(`the database stayed in ${switched} mode`);
   }
   database.run(SET_SYNCHRONOUS);
-  database.run(SET_BUSY_TIMEOUT);
   database.run(SET_SECURE_DELETE);
 }
