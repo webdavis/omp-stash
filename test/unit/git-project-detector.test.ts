@@ -77,6 +77,14 @@ test("a worktree shares its repository identity with the main checkout", async (
   expect(worktreeProject?.repo).toBe(mainProject?.repo);
 });
 
+test("the origin is part of the project", async () => {
+  const { sut } = makeSUT({ [TOPLEVEL]: said(ROOT), [REMOTE]: said("https://github.com/webdavis/omp-stash.git\n") });
+
+  const project = await sut.detect(ROOT);
+
+  expect(project).toEqual({ root: ROOT, name: "omp-stash", remote: "https://github.com/webdavis/omp-stash.git" });
+});
+
 class CommandRunnerSpy implements CommandRunner {
   readonly messages: string[] = [];
 

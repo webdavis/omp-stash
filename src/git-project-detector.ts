@@ -5,6 +5,7 @@ import type { ProjectDetector } from "./project-detector.ts";
 const TOPLEVEL_ARGS = ["rev-parse", "--show-toplevel"];
 const BRANCH_ARGS = ["symbolic-ref", "--short", "-q", "HEAD"];
 const COMMON_ARGS = ["rev-parse", "--path-format=absolute", "--git-common-dir"];
+const REMOTE_ARGS = ["config", "--get", "remote.origin.url"];
 
 export class GitProjectDetector implements ProjectDetector {
   constructor(
@@ -16,11 +17,13 @@ export class GitProjectDetector implements ProjectDetector {
     const root = await this.git(path, TOPLEVEL_ARGS);
     const branch = await this.git(path, BRANCH_ARGS);
     const repo = await this.git(path, COMMON_ARGS);
+    const remote = await this.git(path, REMOTE_ARGS);
     return {
       root,
       name: root.split("/").at(-1)!,
       ...(branch && { branch }),
       ...(repo && { repo }),
+      ...(remote && { remote: remote }),
     };
   }
 
