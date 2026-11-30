@@ -43,3 +43,16 @@ test.skipIf(!Bun.which("python3"))("a row with only text inserted by Python show
 
   expect(drafts).toMatchObject([{ text: "from python", origin: {} }]);
 });
+
+test.skipIf(!Bun.which("bun"))("a row with only text inserted by a Bun script shows", () => {
+  const script = [
+    'import { Database } from "bun:sqlite";',
+    "const database = new Database(process.argv[1]);",
+    `database.run("PRAGMA busy_timeout=${LOCK_WAIT_SECONDS * 1000}");`,
+    "database.run(\"insert into drafts (text) values ('from bun')\");",
+  ].join("\n");
+
+  const drafts = listAfterForeignInsert((databasePath) => succeeds([process.execPath, "-e", script, databasePath]));
+
+  expect(drafts).toMatchObject([{ text: "from bun", origin: {} }]);
+});
