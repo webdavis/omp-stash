@@ -54,6 +54,17 @@ test("the count starts again after a checkpoint", () => {
   expect(database.messages).toEqual(["a", "b", CHECKPOINT, "c"]);
 });
 
+test("a checkpoint waits for the transaction to end", () => {
+  const { sut, database } = makeSUT(1);
+
+  sut.inTransaction(() => {
+    sut.run("a");
+    sut.run("b");
+  });
+
+  expect(database.messages).toEqual(["a", "b", CHECKPOINT]);
+});
+
 function makeSUT(writesPerCheckpoint: number) {
   const database = new DatabaseSpy({ answers: { "select rows": [{ value: 1 }] } });
   const sut = new CheckpointingDatabase(database, writesPerCheckpoint);
