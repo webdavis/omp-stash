@@ -27,6 +27,10 @@ export class DraftList {
     this.query += text;
   }
 
+  backspace(): void {
+    this.query = this.query.slice(0, -1);
+  }
+
   move(by: -1 | 1): void {
     this.index = Math.max(0, Math.min(this.index + by, this.rows().length - 1));
   }

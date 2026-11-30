@@ -93,6 +93,18 @@ test("typing narrows the rows by rank", () => {
   expect(rows.map((row) => row.text)).toEqual(["fix the retry loop"]);
 });
 
+test("backspace widens the rows again", () => {
+  const { sut } = makeSUT({ byScopeKey: { "path /work/a": [NEWER, OLDER] } });
+
+  sut.type("zz");
+  sut.backspace();
+  sut.backspace();
+
+  const { query, rows } = sut.snapshot();
+  expect(query).toBe("");
+  expect(rows.map((row) => row.text)).toEqual(["fix the retry loop", "write the readme"]);
+});
+
 class DraftRankerStub implements DraftRanker {
   rank(drafts: Draft[], query: string): Draft[] {
     return drafts.filter((draft) => draft.text.includes(query));
