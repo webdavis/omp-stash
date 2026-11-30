@@ -28,6 +28,15 @@ test("list passes through", () => {
   expect(reader.messages).toEqual(["list all 2"]);
 });
 
+test("a failing list returns nothing and reports unavailable", () => {
+  const { sut, notices } = makeSUT({ failing: true });
+
+  const drafts = sut.list(EVERYTHING);
+
+  expect(drafts).toEqual([]);
+  expect(notices.messages).toEqual(["failed unavailable"]);
+});
+
 class DraftReaderStub implements DraftReader {
   readonly messages: string[] = [];
 

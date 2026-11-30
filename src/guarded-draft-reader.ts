@@ -12,6 +12,11 @@ export class GuardedDraftReader implements Pick<DraftReader, "list"> {
   ) {}
 
   list(filter: ScopeFilter, limit?: number): Draft[] {
-    return this.reader.list(filter, limit);
+    try {
+      return this.reader.list(filter, limit);
+    } catch {
+      this.notices.failed("unavailable");
+      return [];
+    }
   }
 }
