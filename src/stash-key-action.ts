@@ -31,7 +31,8 @@ export class StashKeyAction implements KeyAction {
         return;
       }
       this.restorer.intoBlankPrompt(draft.text);
-      this.writer.remove([draft.id]);
+      const removal = this.writer.remove([draft.id]);
+      if ("failed" in removal) this.notices.notRemoved(removal.failed);
       return;
     }
     const origin = await this.origins.now();

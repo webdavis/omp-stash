@@ -90,6 +90,15 @@ test("text typed while the scope was worked out is not overwritten", async () =>
   expect(writer.messages).toEqual([]);
 });
 
+test("a failed remove leaves the draft in the prompt and says so", async () => {
+  const { sut, notices, restorer } = makeSUT({ prompt: "", drafts: [NEWEST], removed: { failed: "locked" } });
+
+  await sut.run();
+
+  expect(restorer.messages).toEqual(["intoBlankPrompt older thought"]);
+  expect(notices.messages).toEqual(["notRemoved locked"]);
+});
+
 class OriginsStub implements Origins {
   async now(): Promise<Origin> {
     return ORIGIN;
