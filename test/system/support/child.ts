@@ -1,0 +1,23 @@
+import { openStack, openWithoutSchema } from "./stack.ts";
+
+const [mode, databasePath, label, count] = process.argv.slice(2);
+
+if (mode === "open") {
+  openWithoutSchema(databasePath).close();
+  console.log("opened");
+} else if (mode === "migrate") {
+  const { database } = openStack(databasePath);
+  const [{ user_version: version }] = database.all<{ user_version: number }>("PRAGMA user_version") as [
+    { user_version: number },
+  ];
+  database.close();
+  console.log(version);
+} else if (mode === "stash") {
+  const { store, database } = openStack(databasePath);
+  let failures = 0;
+  for (let index = 0; index < Number(count); index += 1) {
+    if ("failed" in store.add({ text: `${label}-${index}`, origin: {} })) failures += 1;
+  }
+  database.close();
+  console.log(failures);
+}
