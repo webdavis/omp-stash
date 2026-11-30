@@ -10,5 +10,7 @@ export class OmpPrompt implements Prompt {
     return this.context().ui.getEditorText();
   }
 
-  replace(_text: string): void {}
+  replace(text: string): void {
+    this.context().ui.setEditorText(text);
+  }
 }

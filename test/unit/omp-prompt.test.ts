@@ -15,6 +15,14 @@ test("text reads the editor text", () => {
   expect(sut.text()).toBe("half a thought");
 });
 
+test("replace sets the editor text", () => {
+  const { sut, editor } = makeSUT();
+
+  sut.replace("new text");
+
+  expect(editor.messages).toEqual(["setEditorText new text"]);
+});
+
 class EditorSpy {
   readonly messages: string[] = [];
   editorText = "";
