@@ -1,4 +1,7 @@
 import type { ExtensionUIContext } from "@oh-my-pi/pi-coding-agent";
+import type { CommandNotices } from "./command-notices.ts";
+import type { SetupNotices } from "./setup-notices.ts";
+import type { StashNotices } from "./stash-notices.ts";
 import type { StoreFailure } from "./store-result.ts";
 import type { Scope } from "./scope.ts";
 
@@ -11,7 +14,7 @@ const STASH_FAILURE_TEXT: Record<StoreFailure, string> = {
   unavailable: "the database is unavailable",
 };
 
-export class OmpNotifier {
+export class OmpNotifier implements StashNotices, SetupNotices, CommandNotices {
   constructor(private readonly context: () => NotifierContext) {}
 
   nothingStashed(): void {
