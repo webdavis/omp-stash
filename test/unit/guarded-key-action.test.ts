@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import { GuardedKeyAction } from "../../src/guarded-key-action.ts";
 import type { KeyAction } from "../../src/key-action.ts";
-import type { SessionKind } from "../../src/session-kind.ts";
+import { SessionKindStub } from "../helpers/session-kind-stub.ts";
 import { trackForMemoryLeaks } from "../helpers/track-for-memory-leaks.ts";
 
 test("constructing it does not message its collaborators", () => {
@@ -31,14 +31,6 @@ class KeyActionSpy implements KeyAction {
 
   async run(): Promise<void> {
     this.messages.push("run");
-  }
-}
-
-class SessionKindStub implements SessionKind {
-  constructor(private readonly interactiveMain: boolean) {}
-
-  isInteractiveMain(): boolean {
-    return this.interactiveMain;
   }
 }
 
