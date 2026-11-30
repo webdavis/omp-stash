@@ -116,6 +116,14 @@ test("a taken key is warned with its holder", () => {
   expect(omp.messages).toEqual([`warning omp-stash: alt+s is already used by omp app.clear, so it will not stash`]);
 });
 
+test("auto-restore on is told as info", () => {
+  const { sut, omp } = makeSUT();
+
+  sut.autoRestore(true);
+
+  expect(omp.messages).toEqual([`info omp-stash: ✓ auto-restore on`]);
+});
+
 class OmpSpy {
   readonly messages: string[] = [];
 
