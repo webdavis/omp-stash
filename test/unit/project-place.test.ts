@@ -30,6 +30,14 @@ test("the key is the project root", async () => {
   expect(place.projectKey).toBe("/work/omp-stash");
 });
 
+test("without a project the key is the path", async () => {
+  const { sut } = makeSUT();
+
+  const place = await sut.now();
+
+  expect(place.projectKey).toBe(PATH);
+});
+
 function makeSUT({ asked = true, project = undefined as Project | undefined } = {}) {
   const workplace = new WorkplaceStub(asked ? { path: PATH } : undefined);
   const detector = new ProjectDetectorSpy({ [PATH]: project });
