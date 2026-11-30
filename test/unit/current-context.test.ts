@@ -29,13 +29,13 @@ test("tracking remembers the context before the handler runs", () => {
   expect(seen).toEqual({ name: "current" });
 });
 
-test("tracking returns the result of the handler", () => {
+test("tracking returns the result of the handler", async () => {
   const { sut } = makeSUT();
   const handler = sut.tracking(async (_event: string, _context: FakeContext) => "done");
 
   const result = handler("event", { name: "current" });
 
-  expect(result).resolves.toBe("done");
+  await expect(result).resolves.toBe("done");
 });
 
 function makeSUT() {
