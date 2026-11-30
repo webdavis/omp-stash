@@ -58,6 +58,18 @@ test("a row that is not selected has a blank marker", () => {
   expect(omp.mount().paint(80)[1]).toBe("  other · 1d · x");
 });
 
+test("a row shows only the first line of its text", () => {
+  const { sut, omp, model } = makeSUT();
+  model.shown = {
+    scope: "path",
+    query: "",
+    rows: [{ text: "first\nsecond", age: "1d", context: "x", selected: false }],
+  };
+  void sut.show(model);
+
+  expect(omp.mount().paint(80)[1]).toBe("  first · 1d · x");
+});
+
 class OmpSpy {
   readonly messages: string[] = [];
   private factory:

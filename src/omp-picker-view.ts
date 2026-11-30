@@ -20,11 +20,15 @@ const SEPARATOR = " · ";
 const SELECTED_MARKER = "›";
 const IDLE_MARKER = " ";
 
+function firstLineOf(text: string): string {
+  return text.split("\n")[0] ?? "";
+}
+
 function linesOf(snapshot: PickerSnapshot): string[] {
   const filter = [HEADING, snapshot.scope, snapshot.query].join(SEPARATOR);
   const rows = snapshot.rows.map(
     (row) =>
-      [row.selected ? SELECTED_MARKER : IDLE_MARKER, row.text].join(" ") +
+      [row.selected ? SELECTED_MARKER : IDLE_MARKER, firstLineOf(row.text)].join(" ") +
       [SEPARATOR, row.age, SEPARATOR, row.context].join(""),
   );
   return [filter, ...rows];
