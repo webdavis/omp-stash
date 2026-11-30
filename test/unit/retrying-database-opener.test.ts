@@ -1,0 +1,46 @@
+import { expect, test } from "bun:test";
+import type { Sleeper } from "../../src/sleeper.ts";
+import { RetryingDatabaseOpener } from "../../src/retrying-database-opener.ts";
+import { DatabaseOpenerStub } from "../helpers/database-opener-stub.ts";
+import { DatabaseSpy } from "../helpers/database-spy.ts";
+import { trackForMemoryLeaks } from "../helpers/track-for-memory-leaks.ts";
+
+test("constructing it does not message its collaborators", () => {
+  const { opener, sleeper } = makeSUT(new DatabaseSpy());
+
+  expect(opener.opened).toBe(0);
+  expect(sleeper.messages).toEqual([]);
+});
+
+test("an open that works is returned at once", () => {
+  const database = new DatabaseSpy();
+  const { sut, opener, sleeper } = makeSUT(database);
+
+  const opened = sut.open();
+
+  expect(opened).toBe(database);
+  expect(opener.opened).toBe(1);
+  expect(sleeper.messages).toEqual([]);
+});
+
+class SleeperSpy implements Sleeper {
+  readonly messages: number[] = [];
+
+  sleep(milliseconds: number): void {
+    this.messages.push(milliseconds);
+  }
+}
+
+function busy(attempt: number): Error {
+  return Object.assign(new Error(`busy ${attempt}`), { code: "SQLITE_BUSY" });
+}
+
+function makeSUT(...outcomes: (DatabaseSpy | Error)[]) {
+  const opener = new DatabaseOpenerStub(...outcomes);
+  const sleeper = new SleeperSpy();
+  const sut = new RetryingDatabaseOpener(opener, sleeper);
+  trackForMemoryLeaks(sut, "RetryingDatabaseOpener");
+  trackForMemoryLeaks(opener, "DatabaseOpenerStub");
+  trackForMemoryLeaks(sleeper, "SleeperSpy");
+  return { sut, opener, sleeper };
+}
