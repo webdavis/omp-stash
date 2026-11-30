@@ -1,7 +1,6 @@
 import { expect, test } from "bun:test";
 import { ViewIndicatorRows } from "../../src/view-indicator-rows.ts";
 import type { Age } from "../../src/age.ts";
-import type { ContextLabel } from "../../src/context-label.ts";
 import type { Draft } from "../../src/draft.ts";
 import type { IndicatorSnapshot } from "../../src/indicator.ts";
 import { trackForMemoryLeaks } from "../helpers/track-for-memory-leaks.ts";
@@ -129,15 +128,6 @@ class AgeStub implements Age {
   }
 }
 
-class ContextLabelStub implements ContextLabel {
-  constructor(private readonly allowed: boolean) {}
-
-  of(): string {
-    if (!this.allowed) throw new Error("the context label was asked");
-    return "context";
-  }
-}
-
 function draft(id: number, text: string): Draft {
   return { id, text, stashedAt: new Date(0), origin: {} };
 }
@@ -148,10 +138,8 @@ function snapshotOf(drafts: Draft[], overrides: Partial<IndicatorSnapshot> = {})
 
 function makeSUT({ asked = true }: { asked?: boolean } = {}) {
   const age = new AgeStub(asked);
-  const context = new ContextLabelStub(asked);
-  const sut = new ViewIndicatorRows(age, context);
+  const sut = new ViewIndicatorRows(age);
   trackForMemoryLeaks(sut, "ViewIndicatorRows");
   trackForMemoryLeaks(age, "AgeStub");
-  trackForMemoryLeaks(context, "ContextLabelStub");
-  return { sut, age, context };
+  return { sut, age };
 }
