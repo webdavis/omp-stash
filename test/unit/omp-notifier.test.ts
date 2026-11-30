@@ -34,6 +34,14 @@ test("a refused long prompt is warned", () => {
   expect(omp.messages).toEqual([`warning omp-stash: couldn't stash: the prompt is over 1,000,000 characters`]);
 });
 
+test("a locked database is warned on stash", () => {
+  const { sut, omp } = makeSUT();
+
+  sut.failed("locked");
+
+  expect(omp.messages).toEqual([`warning omp-stash: couldn't stash: the database is locked`]);
+});
+
 class OmpSpy {
   readonly messages: string[] = [];
 
