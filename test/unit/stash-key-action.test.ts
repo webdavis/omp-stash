@@ -1,6 +1,5 @@
 import { expect, test } from "bun:test";
 import type { Admission } from "../../src/admission.ts";
-import type { CurrentScope } from "../../src/current-scope.ts";
 import type { Draft, Origin } from "../../src/draft.ts";
 import type { Origins } from "../../src/origins.ts";
 import type { ScopeFilter } from "../../src/scope.ts";
@@ -11,6 +10,7 @@ import { DraftWriterSpy } from "../helpers/draft-writer-spy.ts";
 import { PromptSpy } from "../helpers/prompt-spy.ts";
 import { RestorerSpy } from "../helpers/restorer-spy.ts";
 import { StashNoticesSpy } from "../helpers/stash-notices-spy.ts";
+import { CurrentScopeStub } from "../helpers/current-scope-stub.ts";
 import { DraftReaderStub } from "../helpers/draft-reader-stub.ts";
 import { trackForMemoryLeaks } from "../helpers/track-for-memory-leaks.ts";
 
@@ -150,12 +150,6 @@ class AdmissionStub implements Admission {
   }
 }
 
-class CurrentScopeStub implements CurrentScope {
-  async filter(): Promise<ScopeFilter> {
-    return IN_SCOPE;
-  }
-}
-
 function makeSUT({
   prompt: current = "a thought" as string | string[],
   verdict = ADMITTED,
@@ -169,7 +163,7 @@ function makeSUT({
   const admission = new AdmissionStub(verdict);
   const reader = new DraftReaderStub(drafts);
   const writer = new DraftWriterSpy(added, removed, journal);
-  const scope = new CurrentScopeStub();
+  const scope = new CurrentScopeStub(IN_SCOPE);
   const restorer = new RestorerSpy(journal);
   const notices = new StashNoticesSpy();
   const sut = new StashKeyAction(prompt, origins, admission, reader, writer, scope, restorer, notices);
