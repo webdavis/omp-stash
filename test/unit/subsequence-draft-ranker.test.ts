@@ -12,6 +12,15 @@ test("an empty query keeps the order", () => {
   expect(ranked.map(({ id }) => id)).toEqual([1, 2]);
 });
 
+test("a draft that does not match is dropped", () => {
+  const { sut } = makeSUT();
+  const drafts = [draft(1, "fix bug"), draft(2, "other")];
+
+  const ranked = sut.rank(drafts, "fb");
+
+  expect(ranked.map(({ id }) => id)).toEqual([1]);
+});
+
 function draft(id: number, text: string): Draft {
   return { id, text, origin: {} };
 }

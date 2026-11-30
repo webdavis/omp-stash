@@ -3,6 +3,16 @@ import type { Draft } from "./draft.ts";
 
 export class SubsequenceDraftRanker implements DraftRanker {
   rank(drafts: Draft[], query: string): Draft[] {
-    return drafts;
+    return drafts.filter((draft) => inOrder(draft.text, query));
   }
+}
+
+function inOrder(text: string, word: string): boolean {
+  let from = 0;
+  for (const letter of word) {
+    const at = text.indexOf(letter, from);
+    if (at < 0) return false;
+    from = at + 1;
+  }
+  return true;
 }
