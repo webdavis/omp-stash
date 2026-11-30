@@ -55,6 +55,16 @@ test("different paths are remembered apart", async () => {
   expect(detector.messages).toEqual(["detect /work/omp-stash", "detect /work/other"]);
 });
 
+test("a missing project is remembered too", async () => {
+  const { sut, detector } = makeSUT();
+
+  await sut.detect("/tmp/nowhere");
+  const project = await sut.detect("/tmp/nowhere");
+
+  expect(project).toBeUndefined();
+  expect(detector.messages).toEqual(["detect /tmp/nowhere"]);
+});
+
 class ProjectDetectorSpy implements ProjectDetector {
   readonly messages: string[] = [];
 
