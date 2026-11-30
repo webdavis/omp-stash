@@ -1,6 +1,5 @@
 import { closeSync, mkdirSync, openSync, realpathSync } from "node:fs";
 import type { ExtensionAPI } from "@oh-my-pi/pi-coding-agent";
-import { jsx } from "@oh-my-pi/pi-tui/jsx-runtime";
 import { BunDatabaseOpener } from "./bun-database-opener.ts";
 import { BunSleeper } from "./bun-sleeper.ts";
 import { ConfiguredDatabaseOpener } from "./configured-database-opener.ts";
@@ -10,6 +9,7 @@ import { NodeFileSystem } from "./node-file-system.ts";
 import { NodeRealPaths } from "./node-real-paths.ts";
 import type { Outside } from "./omp-stash-with.ts";
 import { ProcessEnvironment } from "./process-environment.ts";
+import { reactiveCanvas } from "./reactive-canvas.ts";
 import { RetryingDatabaseOpener } from "./retrying-database-opener.ts";
 import { SystemClock } from "./system-clock.ts";
 import { UserVersionSchema } from "./user-version-schema.ts";
@@ -43,6 +43,6 @@ export function realOutside(omp: ExtensionAPI): Outside {
         ),
         new BunSleeper(Bun.sleepSync),
       ),
-    canvas: (props) => jsx("canvas", props),
+    canvas: reactiveCanvas,
   };
 }
