@@ -49,6 +49,14 @@ test("four busy opens in a row throw the last error", () => {
   expect(opener.opened).toBe(4);
 });
 
+test("an error that is not busy is thrown at once", () => {
+  const { sut, opener, sleeper } = makeSUT(new Error("cannot open"));
+
+  expect(() => sut.open()).toThrow("cannot open");
+  expect(opener.opened).toBe(1);
+  expect(sleeper.messages).toEqual([]);
+});
+
 class SleeperSpy implements Sleeper {
   readonly messages: number[] = [];
 
