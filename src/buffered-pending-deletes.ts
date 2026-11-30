@@ -1,7 +1,7 @@
 import type { Draft } from "./draft.ts";
 import type { PendingDeletes } from "./pending-deletes.ts";
 
-export class DeleteBuffer implements PendingDeletes {
+export class BufferedPendingDeletes implements PendingDeletes {
   private readonly pending: Draft[] = [];
 
   ids(): number[] {

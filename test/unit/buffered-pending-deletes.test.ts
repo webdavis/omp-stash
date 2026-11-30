@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { DeleteBuffer } from "../../src/delete-buffer.ts";
+import { BufferedPendingDeletes } from "../../src/buffered-pending-deletes.ts";
 import type { Draft } from "../../src/draft.ts";
 import { trackForMemoryLeaks } from "../helpers/track-for-memory-leaks.ts";
 
@@ -62,7 +62,7 @@ function draft(id: number): Draft {
 }
 
 function makeSUT() {
-  const sut = new DeleteBuffer();
-  trackForMemoryLeaks(sut, "DeleteBuffer");
+  const sut = new BufferedPendingDeletes();
+  trackForMemoryLeaks(sut, "BufferedPendingDeletes");
   return { sut };
 }

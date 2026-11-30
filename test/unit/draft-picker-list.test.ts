@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import type { ContextLabel } from "../../src/context-label.ts";
-import { DeleteBuffer } from "../../src/delete-buffer.ts";
+import { BufferedPendingDeletes } from "../../src/buffered-pending-deletes.ts";
 import { DraftPickerList } from "../../src/draft-picker-list.ts";
 import type { DraftRanker } from "../../src/draft-ranker.ts";
 import type { Draft, Origin } from "../../src/draft.ts";
@@ -267,7 +267,7 @@ function makeSUT({ scope = "path" as Scope, byScopeKey = {} as Record<string, Dr
   const reader = new DraftReaderStub((filter) => (filter.kind === "project" ? (byScopeKey[filter.key] ?? []) : []));
   const ranker = new DraftRankerStub();
   const filters = new ScopeFiltersSpy();
-  const deletes = new DeleteBuffer();
+  const deletes = new BufferedPendingDeletes();
   const age = new AgeStub(true);
   const labels = new ContextLabelStub();
   const sut = new DraftPickerList(reader, ranker, filters, deletes, age, labels, PLACE, scope);
@@ -275,7 +275,7 @@ function makeSUT({ scope = "path" as Scope, byScopeKey = {} as Record<string, Dr
   trackForMemoryLeaks(reader, "DraftReaderStub");
   trackForMemoryLeaks(ranker, "DraftRankerStub");
   trackForMemoryLeaks(filters, "ScopeFiltersSpy");
-  trackForMemoryLeaks(deletes, "DeleteBuffer");
+  trackForMemoryLeaks(deletes, "BufferedPendingDeletes");
   trackForMemoryLeaks(age, "AgeStub");
   trackForMemoryLeaks(labels, "ContextLabelStub");
   return { sut, reader, filters, deletes };

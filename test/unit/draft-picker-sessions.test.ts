@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { DeleteBuffer } from "../../src/delete-buffer.ts";
+import { BufferedPendingDeletes } from "../../src/buffered-pending-deletes.ts";
 import type { Draft } from "../../src/draft.ts";
 import { DraftPickerSessions } from "../../src/draft-picker-sessions.ts";
 import type { PendingDeletes } from "../../src/pending-deletes.ts";
@@ -44,11 +44,11 @@ test("the session and the list share one set of pending deletes", () => {
 
 function makeSUT() {
   const made: string[] = [];
-  const buffers: DeleteBuffer[] = [];
+  const buffers: BufferedPendingDeletes[] = [];
   const handed: PendingDeletes[] = [];
   const makeDeletes = () => {
     made.push("deletes");
-    const buffer = new DeleteBuffer();
+    const buffer = new BufferedPendingDeletes();
     buffers.push(buffer);
     return buffer;
   };

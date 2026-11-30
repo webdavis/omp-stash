@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { DeleteBuffer } from "../../src/delete-buffer.ts";
+import { BufferedPendingDeletes } from "../../src/buffered-pending-deletes.ts";
 import type { Draft } from "../../src/draft.ts";
 import type { PickerCommand, PickerKey, PickerSnapshot } from "../../src/picker.ts";
 import { OpenPickerModel } from "../../src/open-picker-model.ts";
@@ -190,14 +190,14 @@ test("the snapshot shows the scope, the query, the rows and the selection", () =
 
 function makeSUT({ withRows = true } = {}) {
   const list = new PickerListSpy(withRows ? SELECTED : undefined, SNAPSHOT);
-  const deletes = new DeleteBuffer();
+  const deletes = new BufferedPendingDeletes();
   const keys = new PickerKeysStub(COMMANDS);
   const restorer = new RestorerSpy();
   const writer = new DraftWriterSpy({ stashed: 1 }, { removed: 1 });
   const sut = new OpenPickerModel(list, deletes, keys, restorer, writer);
   trackForMemoryLeaks(sut, "OpenPickerModel");
   trackForMemoryLeaks(list, "PickerListSpy");
-  trackForMemoryLeaks(deletes, "DeleteBuffer");
+  trackForMemoryLeaks(deletes, "BufferedPendingDeletes");
   trackForMemoryLeaks(keys, "PickerKeysStub");
   trackForMemoryLeaks(restorer, "RestorerSpy");
   trackForMemoryLeaks(writer, "DraftWriterSpy");

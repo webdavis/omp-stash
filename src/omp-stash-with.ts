@@ -4,7 +4,7 @@ import { CheckpointingDatabase } from "./checkpointing-database.ts";
 import type { Clock } from "./clock.ts";
 import { CurrentContext } from "./current-context.ts";
 import type { DatabaseOpener } from "./database-opener.ts";
-import { DeleteBuffer } from "./delete-buffer.ts";
+import { BufferedPendingDeletes } from "./buffered-pending-deletes.ts";
 import { DetectedOrigins } from "./detected-origins.ts";
 import { DraftPickerList } from "./draft-picker-list.ts";
 import { DraftPickerSessions } from "./draft-picker-sessions.ts";
@@ -120,7 +120,7 @@ export async function ompStashWith(outside: Outside): Promise<void> {
     session,
   );
   const sessions = new DraftPickerSessions(
-    () => new DeleteBuffer(),
+    () => new BufferedPendingDeletes(),
     (deletes, place, pickerScope) =>
       new DraftPickerList(reader, new SubsequenceDraftRanker(), filters, deletes, age, labels, place, pickerScope),
     new FixedPickerKeys(),
