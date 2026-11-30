@@ -160,6 +160,15 @@ test("the ticker's run checks for a change", async () => {
   expect(surface.messages).toEqual(["show fix the retry loop above", "show from another program above"]);
 });
 
+test("starting again stops the previous ticker", async () => {
+  const { sut, ticker } = makeSUT();
+
+  await sut.start();
+  await sut.start();
+
+  expect(ticker.messages).toEqual(["every 250", "stop", "every 250"]);
+});
+
 class ChangeMarkerStub implements ChangeMarker {
   constructor(public value: number) {}
 
