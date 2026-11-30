@@ -21,3 +21,18 @@ test("a draft added on one connection is listed by a second", () => {
 
   expect(second.store.list(EVERYTHING).map((draft) => draft.text)).toEqual(["shared"]);
 });
+
+test("the data version moves when another connection commits and not on the connection's own commit", () => {
+  const databasePath = scratchDatabasePath();
+  const watcher = openClosingAfterTest(databasePath);
+  const writer = openClosingAfterTest(databasePath);
+  const before = watcher.store.changeMarker();
+
+  watcher.store.add({ text: "own", origin: {} });
+  const afterOwn = watcher.store.changeMarker();
+  writer.store.add({ text: "other", origin: {} });
+  const afterOther = watcher.store.changeMarker();
+
+  expect(afterOwn).toBe(before);
+  expect(afterOther).not.toBe(afterOwn);
+});
