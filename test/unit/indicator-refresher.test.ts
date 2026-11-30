@@ -110,6 +110,14 @@ test("emptying the stack hides the indicator", async () => {
   expect(surface.messages).toEqual(["show fix the retry loop above", "hide"]);
 });
 
+test("the ticker runs every 250 milliseconds", async () => {
+  const { sut, ticker } = makeSUT();
+
+  await sut.start();
+
+  expect(ticker.messages).toEqual(["every 250"]);
+});
+
 class ChangeMarkerStub implements ChangeMarker {
   constructor(public value: number) {}
 

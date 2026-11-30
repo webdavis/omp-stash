@@ -9,6 +9,8 @@ import type { StoreObserver } from "./store-observer.ts";
 import type { Switch } from "./switch.ts";
 import type { Ticker } from "./ticker.ts";
 
+const POLL_INTERVAL_MS = 250;
+
 export class IndicatorRefresher implements StoreObserver {
   constructor(
     private readonly reader: DraftReader,
@@ -24,6 +26,7 @@ export class IndicatorRefresher implements StoreObserver {
 
   async start(): Promise<void> {
     await this.draw();
+    this.ticker.every(POLL_INTERVAL_MS, () => undefined);
   }
 
   async changed(): Promise<void> {
