@@ -26,6 +26,14 @@ test("an image label is a chip", () => {
   expect(result).toBe(true);
 });
 
+test("a video label is a chip", () => {
+  const { sut } = makeSUT();
+
+  const result = sut.holdsChip("🎬 #2");
+
+  expect(result).toBe(true);
+});
+
 function makeSUT() {
   const sut = new LabelChipDetector(["📄", "📷", "🎬"]);
   trackForMemoryLeaks(sut, "LabelChipDetector");

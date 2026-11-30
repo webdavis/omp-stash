@@ -1,9 +1,13 @@
 import type { ChipDetector } from "./chip-detector.ts";
 
 export class LabelChipDetector implements ChipDetector {
-  constructor(private readonly glyphs: string[]) {}
+  private readonly pattern: RegExp;
+
+  constructor(glyphs: string[]) {
+    this.pattern = new RegExp(`(?:${glyphs.join("|")}) #\\d+`);
+  }
 
   holdsChip(text: string): boolean {
-    return this.glyphs.some((glyph) => text.includes(`${glyph} #1`));
+    return this.pattern.test(text);
   }
 }
