@@ -1,0 +1,26 @@
+import { expect, test } from "bun:test";
+import { OmpPluginSettingsStore } from "../../src/omp-plugin-settings-store.ts";
+import { trackForMemoryLeaks } from "../helpers/track-for-memory-leaks.ts";
+
+test("constructing it does not message its collaborators", () => {
+  const { omp } = makeSUT();
+
+  expect(omp.messages).toEqual([]);
+});
+
+class OmpSpy {
+  readonly messages: string[] = [];
+
+  getPluginSettings = async (plugin: string, cwd: string): Promise<Record<string, unknown>> => {
+    this.messages.push(`getPluginSettings ${plugin} ${cwd}`);
+    return { stashKey: "alt+s" };
+  };
+}
+
+function makeSUT() {
+  const omp = new OmpSpy();
+  const sut = new OmpPluginSettingsStore(omp.getPluginSettings);
+  trackForMemoryLeaks(sut, "OmpPluginSettingsStore");
+  trackForMemoryLeaks(omp, "OmpSpy");
+  return { sut, omp };
+}
