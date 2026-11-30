@@ -1,0 +1,51 @@
+import { expect, test } from "bun:test";
+import type { IndicatorRow } from "../../src/indicator.ts";
+import { OmpIndicatorSurface } from "../../src/omp-indicator-surface.ts";
+import { trackForMemoryLeaks } from "../helpers/track-for-memory-leaks.ts";
+
+test("constructing it does not message its collaborators", () => {
+  const { omp } = makeSUT();
+
+  expect(omp.messages).toEqual([]);
+});
+
+type Factory = (
+  host: { requestRender(): void },
+  theme: { fg(token: string, text: string): string },
+) => { render(width: number): readonly string[] };
+
+class OmpSpy {
+  readonly messages: string[] = [];
+  private factory: Factory | undefined;
+
+  context = () => ({
+    ui: {
+      setWidget: (
+        key: string,
+        content: Factory | undefined,
+        options?: { placement: "aboveEditor" | "belowEditor" },
+      ): void => {
+        this.messages.push(content ? `setWidget ${key} ${options?.placement}` : `setWidget ${key} removed`);
+        this.factory = content;
+      },
+    },
+  });
+
+  drawn(width: number): readonly string[] {
+    const host = { requestRender: () => this.messages.push("requestRender") };
+    const theme = { fg: (token: string, text: string) => `<${token}>${text}</${token}>` };
+    return this.factory!(host, theme).render(width);
+  }
+}
+
+function rows(...texts: string[]): IndicatorRow[] {
+  return texts.map((text) => ({ kind: "draft", text }));
+}
+
+function makeSUT() {
+  const omp = new OmpSpy();
+  const sut = new OmpIndicatorSurface(omp.context);
+  trackForMemoryLeaks(sut, "OmpIndicatorSurface");
+  trackForMemoryLeaks(omp, "OmpSpy");
+  return { sut, omp };
+}
