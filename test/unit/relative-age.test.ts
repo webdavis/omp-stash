@@ -7,6 +7,14 @@ test("constructing it does not ask the clock", () => {
   expect(() => makeSUT({ asked: false })).not.toThrow();
 });
 
+test("under a minute reads now", () => {
+  const { sut } = makeSUT();
+
+  const age = sut.since(ago(30_000));
+
+  expect(age).toBe("now");
+});
+
 const NOW = new Date("2026-01-10T12:00:00.000Z");
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
