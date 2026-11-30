@@ -1,10 +1,10 @@
 import { Database as BunHandle } from "bun:sqlite";
 import { expect, test } from "bun:test";
 import { BunDatabase } from "../../src/bun-database.ts";
-import type { Database } from "../../src/database.ts";
 import type { NewDraft, Origin } from "../../src/draft.ts";
 import { SqliteDraftStore } from "../../src/sqlite-draft-store.ts";
 import { UserVersionSchema } from "../../src/user-version-schema.ts";
+import { DatabaseSpy } from "../helpers/database-spy.ts";
 import { trackForMemoryLeaks } from "../helpers/track-for-memory-leaks.ts";
 
 test("constructing it does not message the database", () => {
@@ -242,41 +242,6 @@ const UNCHECKED_TABLE =
   "CREATE TABLE drafts (id INTEGER PRIMARY KEY AUTOINCREMENT, text, stashed_at, path, project_root, project_name, branch, repo, remote, session, profile)";
 const EVERYTHING = { kind: "all" } as const;
 
-class DatabaseSpy implements Database {
-  readonly messages: string[] = [];
-
-  constructor(private readonly failure: { code: string } | undefined) {}
-
-  run(sql: string): void {
-    this.messages.push(sql);
-    this.failIfAsked();
-  }
-
-  all<Row>(sql: string): Row[] {
-    this.messages.push(sql);
-    this.failIfAsked();
-    return [{ id: 1 }] as Row[];
-  }
-
-  inTransaction<Result>(work: () => Result): Result {
-    return work();
-  }
-
-  dataVersion(): number {
-    this.messages.push("dataVersion");
-    this.failIfAsked();
-    return 42;
-  }
-
-  close(): void {
-    this.messages.push("close");
-  }
-
-  private failIfAsked(): void {
-    if (this.failure) throw Object.assign(new Error("database failed"), { code: this.failure.code });
-  }
-}
-
 function makeSUT({ unchecked = false }: { unchecked?: boolean } = {}) {
   const handle = new BunHandle(":memory:");
   const database = new BunDatabase(handle);
@@ -295,7 +260,7 @@ function makeSUT({ unchecked = false }: { unchecked?: boolean } = {}) {
 }
 
 function makeSpiedSUT(failure?: { code: string }) {
-  const database = new DatabaseSpy(failure);
+  const database = new DatabaseSpy({ failure });
   const sut = new SqliteDraftStore(database);
   trackForMemoryLeaks(sut, "SqliteDraftStore");
   trackForMemoryLeaks(database, "DatabaseSpy");

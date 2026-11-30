@@ -1,0 +1,41 @@
+import type { Database } from "../../src/database.ts";
+
+type Options = { failure?: { code: string }; failOn?: string; answers?: Record<string, unknown[]> };
+
+export class DatabaseSpy implements Database {
+  readonly messages: string[] = [];
+
+  constructor(private readonly options: Options = {}) {}
+
+  run(sql: string): void {
+    this.messages.push(sql);
+    this.failIfAsked(sql);
+  }
+
+  all<Row>(sql: string): Row[] {
+    this.messages.push(sql);
+    this.failIfAsked(sql);
+    return (this.options.answers?.[sql] ?? [{ id: 1 }]) as Row[];
+  }
+
+  inTransaction<Result>(work: () => Result): Result {
+    return work();
+  }
+
+  dataVersion(): number {
+    this.messages.push("dataVersion");
+    this.failIfAsked("dataVersion");
+    return 42;
+  }
+
+  close(): void {
+    this.messages.push("close");
+  }
+
+  private failIfAsked(sql: string): void {
+    const { failure, failOn } = this.options;
+    if (failure && (failOn === undefined || sql.includes(failOn))) {
+      throw Object.assign(new Error("database failed"), { code: failure.code });
+    }
+  }
+}
