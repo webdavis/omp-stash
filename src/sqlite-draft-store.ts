@@ -1,16 +1,64 @@
 import type { Database } from "./database.ts";
-import type { NewDraft } from "./draft.ts";
+import type { Draft, NewDraft } from "./draft.ts";
+import type { DraftReader } from "./draft-reader.ts";
 import type { DraftWriter } from "./draft-writer.ts";
+import type { ScopeFilter } from "./scope.ts";
 import type { AddResult } from "./store-result.ts";
 
-export class SqliteDraftStore implements Pick<DraftWriter, "add"> {
+const INSERT_DRAFT =
+  "INSERT INTO drafts (text, path, project_root, project_name, branch, repo, remote, session, profile) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
+const SELECT_DRAFTS =
+  "SELECT id, text, stashed_at, path, project_root, project_name, branch, repo, remote, session, profile FROM drafts";
+
+type Row = {
+  id: number;
+  text: string;
+  stashed_at: string;
+  path: string;
+  project_root: string;
+  project_name: string;
+  branch: string;
+  repo: string;
+  remote: string;
+  session: string;
+  profile: string;
+};
+
+export class SqliteDraftStore implements Pick<DraftWriter, "add">, Pick<DraftReader, "list"> {
   constructor(private readonly database: Database) {}
 
   add(draft: NewDraft): AddResult {
+    const { origin } = draft;
+    const project = origin.project;
     const stashed = this.database.inTransaction(() => {
-      this.database.run("INSERT INTO drafts (text) VALUES (?)", [draft.text]);
+      this.database.run(INSERT_DRAFT, [
+        draft.text,
+        origin.path ?? null,
+        project?.root ?? null,
+        project?.name ?? null,
+        project?.branch ?? null,
+        project?.repo ?? null,
+        project?.remote ?? null,
+        origin.session ?? null,
+        origin.profile ?? null,
+      ]);
       return this.database.all<{ id: number }>("SELECT last_insert_rowid() AS id")[0].id;
     });
     return { stashed };
   }
+
+  list(filter: ScopeFilter): Draft[] {
+    return this.database.all<Row>(SELECT_DRAFTS).map(draftOf);
+  }
+}
+
+function draftOf(row: Row): Draft {
+  const project = row.project_root
+    ? { root: row.project_root, name: row.project_name, branch: row.branch, repo: row.repo, remote: row.remote }
+    : undefined;
+  return {
+    id: row.id,
+    text: row.text,
+    origin: { path: row.path, project, session: row.session, profile: row.profile },
+  };
 }

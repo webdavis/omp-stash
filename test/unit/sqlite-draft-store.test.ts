@@ -23,6 +23,27 @@ test("add returns the new id", () => {
   expect(second).toEqual({ stashed: 2 });
 });
 
+test("a stored draft reads back with its text and origin", () => {
+  const { sut } = makeSUT();
+  const origin = {
+    path: "/work/app/src",
+    project: {
+      root: "/work/app",
+      name: "app",
+      branch: "feat/x",
+      repo: "abc123",
+      remote: "https://example.com/app.git",
+    },
+    session: "session-1",
+    profile: "work",
+  };
+  sut.add(draftOf("half a thought", origin));
+
+  const drafts = sut.list(EVERYTHING);
+
+  expect(drafts).toMatchObject([{ id: 1, text: "half a thought", origin }]);
+});
+
 const EVERYTHING = { kind: "all" } as const;
 
 class DatabaseSpy implements Database {
