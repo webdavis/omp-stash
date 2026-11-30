@@ -129,6 +129,15 @@ test("a tick with a moved marker redraws", async () => {
   expect(surface.messages).toEqual(["show fix the retry loop above", "show from another program above"]);
 });
 
+test("a tick with the same marker does nothing", async () => {
+  const { sut, surface } = makeSUT();
+
+  await sut.start();
+  await sut.tick();
+
+  expect(surface.messages).toEqual(["show fix the retry loop above"]);
+});
+
 class ChangeMarkerStub implements ChangeMarker {
   constructor(public value: number) {}
 
