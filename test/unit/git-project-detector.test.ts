@@ -85,6 +85,14 @@ test("the origin is part of the project", async () => {
   expect(project).toEqual({ root: ROOT, name: "omp-stash", remote: "https://github.com/webdavis/omp-stash.git" });
 });
 
+test("a repository without an origin gives no remote", async () => {
+  const { sut } = makeSUT({ [TOPLEVEL]: said(ROOT), [REMOTE]: failed("stale") });
+
+  const project = await sut.detect(ROOT);
+
+  expect(project).toEqual({ root: ROOT, name: "omp-stash" });
+});
+
 class CommandRunnerSpy implements CommandRunner {
   readonly messages: string[] = [];
 
