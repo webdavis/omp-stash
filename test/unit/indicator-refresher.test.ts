@@ -1,0 +1,139 @@
+import { expect, test } from "bun:test";
+import type { ChangeMarker } from "../../src/change-marker.ts";
+import type { CurrentScope } from "../../src/current-scope.ts";
+import type { Draft } from "../../src/draft.ts";
+import { IndicatorRefresher } from "../../src/indicator-refresher.ts";
+import type { IndicatorRow, IndicatorSnapshot } from "../../src/indicator.ts";
+import type { IndicatorRows } from "../../src/indicator-rows.ts";
+import type { IndicatorSurface } from "../../src/indicator-surface.ts";
+import type { ScopeFilter } from "../../src/scope.ts";
+import type { Placement, StashSettings, View } from "../../src/stash-settings.ts";
+import type { Ticker } from "../../src/ticker.ts";
+import { DraftReaderStub } from "../helpers/draft-reader-stub.ts";
+import { SessionKindStub } from "../helpers/session-kind-stub.ts";
+import { SettingsStub } from "../helpers/settings-stub.ts";
+import { SwitchStub } from "../helpers/switch-stub.ts";
+import { trackForMemoryLeaks } from "../helpers/track-for-memory-leaks.ts";
+
+const IN_SCOPE: ScopeFilter = { kind: "path", path: "/work/a" };
+const ELSEWHERE: ScopeFilter = { kind: "path", path: "/work/b" };
+const NEWEST: Draft = { id: 9, text: "fix the retry loop", origin: {} };
+const OLDER: Draft = { id: 8, text: "write the readme", origin: {} };
+const ROW: IndicatorRow = { kind: "draft", text: "fix the retry loop" };
+
+test("constructing it does not message its collaborators", () => {
+  const { reader, indicatorRows, surface, ticker } = makeSUT();
+
+  expect(reader.messages).toEqual([]);
+  expect(indicatorRows.snapshots).toEqual([]);
+  expect(surface.messages).toEqual([]);
+  expect(ticker.messages).toEqual([]);
+});
+
+test("start draws the rows for the scope", async () => {
+  const { sut, reader, surface } = makeSUT();
+
+  await sut.start();
+
+  expect(reader.filters[0]).toEqual(IN_SCOPE);
+  expect(surface.messages).toEqual(["show fix the retry loop above"]);
+});
+
+class ChangeMarkerStub implements ChangeMarker {
+  constructor(public value: number) {}
+
+  changeMarker(): number {
+    return this.value;
+  }
+}
+
+class ScopeStub implements CurrentScope {
+  constructor(public scope: ScopeFilter) {}
+
+  async filter(): Promise<ScopeFilter> {
+    return this.scope;
+  }
+}
+
+class IndicatorRowsSpy implements IndicatorRows {
+  readonly snapshots: IndicatorSnapshot[] = [];
+  readonly options: { view: View; placement: Placement; listSize: number }[] = [];
+
+  constructor(public rows: IndicatorRow[]) {}
+
+  rowsFor(
+    snapshot: IndicatorSnapshot,
+    options: { view: View; placement: Placement; listSize: number },
+  ): IndicatorRow[] {
+    this.snapshots.push(snapshot);
+    this.options.push(options);
+    return this.rows;
+  }
+}
+
+class IndicatorSurfaceSpy implements IndicatorSurface {
+  readonly messages: string[] = [];
+
+  show(rows: IndicatorRow[], placement: Placement): void {
+    this.messages.push(`show ${rows.map((row) => row.text).join("|")} ${placement}`);
+  }
+
+  hide(): void {
+    this.messages.push("hide");
+  }
+}
+
+class TickerSpy implements Ticker {
+  readonly messages: string[] = [];
+  private run: (() => void) | undefined;
+
+  every(milliseconds: number, run: () => void): () => void {
+    this.messages.push(`every ${milliseconds}`);
+    this.run = run;
+    return () => this.messages.push("stop");
+  }
+
+  fire(): void {
+    this.run?.();
+  }
+}
+
+function makeSUT({
+  drafts = [NEWEST, OLDER] as Draft[],
+  rows = [ROW] as IndicatorRow[],
+  settings: overrides = {} as Partial<StashSettings>,
+  autoRestore = false,
+  interactiveMain = true,
+} = {}) {
+  const reader = new DraftReaderStub(drafts);
+  const marker = new ChangeMarkerStub(1);
+  const scope = new ScopeStub(IN_SCOPE);
+  const settings = new SettingsStub(overrides);
+  const autoRestoreSwitch = new SwitchStub(autoRestore);
+  const indicatorRows = new IndicatorRowsSpy(rows);
+  const surface = new IndicatorSurfaceSpy();
+  const ticker = new TickerSpy();
+  const kind = new SessionKindStub(interactiveMain);
+  const sut = new IndicatorRefresher(
+    reader,
+    marker,
+    scope,
+    settings,
+    autoRestoreSwitch,
+    indicatorRows,
+    surface,
+    ticker,
+    kind,
+  );
+  trackForMemoryLeaks(sut, "IndicatorRefresher");
+  trackForMemoryLeaks(reader, "DraftReaderStub");
+  trackForMemoryLeaks(marker, "ChangeMarkerStub");
+  trackForMemoryLeaks(scope, "ScopeStub");
+  trackForMemoryLeaks(settings, "SettingsStub");
+  trackForMemoryLeaks(autoRestoreSwitch, "SwitchStub");
+  trackForMemoryLeaks(indicatorRows, "IndicatorRowsSpy");
+  trackForMemoryLeaks(surface, "IndicatorSurfaceSpy");
+  trackForMemoryLeaks(ticker, "TickerSpy");
+  trackForMemoryLeaks(kind, "SessionKindStub");
+  return { sut, reader, marker, scope, settings, indicatorRows, surface, ticker };
+}
