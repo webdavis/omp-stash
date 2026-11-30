@@ -1,8 +1,14 @@
 import type { PickerCommand, PickerKey } from "./picker.ts";
 import type { PickerKeys } from "./picker-keys.ts";
 
+const COMMANDS: Record<string, PickerCommand> = {
+  up: { do: "move", by: -1 },
+  down: { do: "move", by: 1 },
+};
+
 export class FixedPickerKeys implements PickerKeys {
   commandFor(key: PickerKey): PickerCommand {
-    return { do: "move", by: -1 };
+    const command = COMMANDS[key.id];
+    return command;
   }
 }
