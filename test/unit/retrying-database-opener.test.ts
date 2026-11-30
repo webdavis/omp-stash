@@ -33,6 +33,15 @@ test("a busy open is retried after a pause", () => {
   expect(sleeper.messages).toEqual([100]);
 });
 
+test("a busy open is retried after 100 ms, then 200, then 400", () => {
+  const database = new DatabaseSpy();
+  const { sut, sleeper } = makeSUT(busy(1), busy(2), busy(3), database);
+
+  sut.open();
+
+  expect(sleeper.messages).toEqual([100, 200, 400]);
+});
+
 class SleeperSpy implements Sleeper {
   readonly messages: number[] = [];
 
