@@ -66,6 +66,17 @@ test("the repository identity is part of the project", async () => {
   expect(project).toEqual({ root: ROOT, name: "omp-stash", repo: `${ROOT}/.git` });
 });
 
+test("a worktree shares its repository identity with the main checkout", async () => {
+  const common = said(`${ROOT}/.git`);
+  const main = makeSUT({ [TOPLEVEL]: said(ROOT), [COMMON]: common });
+  const worktree = makeSUT({ [TOPLEVEL]: said("/work/omp-stash.feat"), [COMMON]: common });
+
+  const mainProject = await main.sut.detect(ROOT);
+  const worktreeProject = await worktree.sut.detect("/work/omp-stash.feat");
+
+  expect(worktreeProject?.repo).toBe(mainProject?.repo);
+});
+
 class CommandRunnerSpy implements CommandRunner {
   readonly messages: string[] = [];
 
