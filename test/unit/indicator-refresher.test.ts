@@ -149,6 +149,17 @@ test("a tick after a change of scope redraws", async () => {
   expect(surface.messages).toEqual(["show fix the retry loop above", "show from another folder above"]);
 });
 
+test("the ticker's run checks for a change", async () => {
+  const { sut, marker, ticker, indicatorRows, surface } = makeSUT();
+
+  await sut.start();
+  marker.value = 2;
+  indicatorRows.rows = [{ kind: "draft", text: "from another program" }];
+  await ticker.fire();
+
+  expect(surface.messages).toEqual(["show fix the retry loop above", "show from another program above"]);
+});
+
 class ChangeMarkerStub implements ChangeMarker {
   constructor(public value: number) {}
 
@@ -204,7 +215,7 @@ class TickerSpy implements Ticker {
   }
 
   fire(): void {
-    this.run?.();
+    return this.run?.();
   }
 }
 
