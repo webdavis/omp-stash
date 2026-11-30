@@ -21,6 +21,15 @@ test("a draft that does not match is dropped", () => {
   expect(ranked.map(({ id }) => id)).toEqual([1]);
 });
 
+test("a query matches its letters in order", () => {
+  const { sut } = makeSUT();
+  const drafts = [draft(1, "bug fix"), draft(2, "fix bug")];
+
+  const ranked = sut.rank(drafts, "fb");
+
+  expect(ranked.map(({ id }) => id)).toEqual([2]);
+});
+
 function draft(id: number, text: string): Draft {
   return { id, text, origin: {} };
 }
