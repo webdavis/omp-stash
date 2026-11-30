@@ -8,3 +8,7 @@ test("the empty text is blank", () => {
 test("a letter makes a text not blank", () => {
   expect(isBlank("a")).toBe(false);
 });
+
+test("spaces, tabs and newlines are blank", () => {
+  expect(isBlank(" \t\n\r ")).toBe(true);
+});

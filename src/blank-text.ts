@@ -1,3 +1,3 @@
 export function isBlank(text: string): boolean {
-  return text === "";
+  return /^[ \t\n\r]*$/.test(text);
 }
