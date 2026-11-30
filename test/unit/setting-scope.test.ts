@@ -35,6 +35,16 @@ test("it follows a change of path", async () => {
   expect(filter).toEqual({ kind: "project", key: "path /work/b" });
 });
 
+test("it follows a reloaded setting", async () => {
+  const { sut, settings } = makeSUT();
+
+  await sut.filter();
+  settings.scope = "all";
+  const filter = await sut.filter();
+
+  expect(filter).toEqual({ kind: "project", key: "all /work/a" });
+});
+
 class SettingsStub implements Settings {
   constructor(public scope: Scope | undefined) {}
 
