@@ -4,6 +4,7 @@ import type { DatabaseOpener } from "./database-opener.ts";
 const READ_JOURNAL_MODE = "PRAGMA journal_mode";
 const SET_WAL = "PRAGMA journal_mode=WAL";
 const WAL = "wal";
+const SET_SYNCHRONOUS = "PRAGMA synchronous=NORMAL";
 export class ConfiguredDatabaseOpener implements DatabaseOpener {
   constructor(private readonly opener: DatabaseOpener) {}
 
@@ -18,6 +19,7 @@ export class ConfiguredDatabaseOpener implements DatabaseOpener {
       ];
       if (switched !== WAL) throw new Error(`the database stayed in ${switched} mode`);
     }
+    database.run(SET_SYNCHRONOUS);
     return database;
   }
 }

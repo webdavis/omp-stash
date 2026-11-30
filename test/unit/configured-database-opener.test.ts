@@ -36,6 +36,14 @@ test("fails when the database cannot switch to WAL", () => {
   expect(() => sut.open()).toThrow("the database stayed in delete mode");
 });
 
+test("sets synchronous to NORMAL", () => {
+  const { sut, database } = makeSUT();
+
+  sut.open();
+
+  expect(database.messages).toContain("PRAGMA synchronous=NORMAL");
+});
+
 class DatabaseOpenerStub implements DatabaseOpener {
   opened = 0;
 
