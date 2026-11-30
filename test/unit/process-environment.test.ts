@@ -8,6 +8,12 @@ test("gives the value of a variable", () => {
   expect(sut.get("OMP_PROFILE")).toBe("work");
 });
 
+test("gives nothing for a variable that is not set", () => {
+  const { sut } = makeSUT({});
+
+  expect(sut.get("OMP_PROFILE")).toBeUndefined();
+});
+
 function makeSUT(variables: Record<string, string | undefined>) {
   const sut = new ProcessEnvironment(variables);
   trackForMemoryLeaks(sut, "ProcessEnvironment");
