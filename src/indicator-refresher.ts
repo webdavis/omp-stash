@@ -47,6 +47,7 @@ export class IndicatorRefresher implements StoreObserver {
   }
 
   private async draw(): Promise<void> {
+    if (!this.kind.isInteractiveMain()) return;
     this.lastMarker = this.marker.changeMarker();
     const filter = await this.scope.filter();
     this.lastFilter = filter;

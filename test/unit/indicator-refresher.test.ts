@@ -179,6 +179,14 @@ test("start with no screen or in a subagent draws nothing", async () => {
   expect(ticker.messages).toEqual([]);
 });
 
+test("a store change with no screen draws nothing", async () => {
+  const { sut, surface } = makeSUT({ interactiveMain: false });
+
+  await sut.changed();
+
+  expect(surface.messages).toEqual([]);
+});
+
 class ChangeMarkerStub implements ChangeMarker {
   constructor(public value: number) {}
 
