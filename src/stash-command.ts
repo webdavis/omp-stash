@@ -1,0 +1,21 @@
+import type { CommandNotices } from "./command-notices.ts";
+import type { CurrentScope } from "./current-scope.ts";
+import type { DraftReader } from "./draft-reader.ts";
+import type { Settings } from "./settings.ts";
+import type { StashPath } from "./stash-path.ts";
+import type { Switch } from "./switch.ts";
+
+export class StashCommand {
+  constructor(
+    private readonly autoRestore: Switch,
+    private readonly settings: Settings,
+    private readonly reader: DraftReader,
+    private readonly scope: CurrentScope,
+    private readonly path: StashPath,
+    private readonly notices: CommandNotices,
+  ) {}
+
+  async run(args: string): Promise<void> {
+    this.notices.autoRestore(this.autoRestore.toggle());
+  }
+}

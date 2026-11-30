@@ -1,0 +1,65 @@
+import { expect, test } from "bun:test";
+import type { CommandNotices } from "../../src/command-notices.ts";
+import type { Draft } from "../../src/draft.ts";
+import type { Scope, ScopeFilter } from "../../src/scope.ts";
+import { StashCommand } from "../../src/stash-command.ts";
+import { CurrentScopeStub } from "../helpers/current-scope-stub.ts";
+import { DraftReaderStub } from "../helpers/draft-reader-stub.ts";
+import { SettingsStub } from "../helpers/settings-stub.ts";
+import { StashPathStub } from "../helpers/stash-path-stub.ts";
+import { SwitchStub } from "../helpers/switch-stub.ts";
+import { trackForMemoryLeaks } from "../helpers/track-for-memory-leaks.ts";
+
+const IN_SCOPE: ScopeFilter = { kind: "path", path: "/work/a" };
+const DATABASE_PATH = "/data/omp-stash/stash.db";
+const DRAFT: Draft = { id: 1, text: "a thought", origin: {} };
+
+test("constructing it does not message its collaborators", () => {
+  const { reader, notices } = makeSUT();
+
+  expect(reader.messages).toEqual([]);
+  expect(notices.messages).toEqual([]);
+});
+
+test("auto turns auto-restore on when it is off and says so", async () => {
+  const { sut, autoRestore, notices } = makeSUT({ on: false });
+
+  await sut.run("auto");
+
+  expect(autoRestore.isOn()).toBe(true);
+  expect(notices.messages).toEqual(["autoRestore true"]);
+});
+
+class CommandNoticesSpy implements CommandNotices {
+  readonly messages: string[] = [];
+
+  autoRestore(on: boolean): void {
+    this.messages.push(`autoRestore ${on}`);
+  }
+
+  summary(summary: { count: number; scope: Scope; autoRestore: boolean; databasePath: string }): void {
+    this.messages.push(`summary ${JSON.stringify(summary)}`);
+  }
+
+  usage(): void {
+    this.messages.push("usage");
+  }
+}
+
+function makeSUT({ on = false, scope = "path" as Scope, drafts = [] as Draft[] } = {}) {
+  const autoRestore = new SwitchStub(on);
+  const settings = new SettingsStub({ scope });
+  const reader = new DraftReaderStub(drafts);
+  const filter = new CurrentScopeStub(IN_SCOPE);
+  const path = new StashPathStub(DATABASE_PATH);
+  const notices = new CommandNoticesSpy();
+  const sut = new StashCommand(autoRestore, settings, reader, filter, path, notices);
+  trackForMemoryLeaks(sut, "StashCommand");
+  trackForMemoryLeaks(autoRestore, "SwitchStub");
+  trackForMemoryLeaks(settings, "SettingsStub");
+  trackForMemoryLeaks(reader, "DraftReaderStub");
+  trackForMemoryLeaks(filter, "CurrentScopeStub");
+  trackForMemoryLeaks(path, "StashPathStub");
+  trackForMemoryLeaks(notices, "CommandNoticesSpy");
+  return { sut, autoRestore, reader, notices };
+}
