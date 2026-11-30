@@ -117,6 +117,16 @@ test("a prompt holding a chip is refused, left alone and reported", async () => 
   expect(prompt.messages).toEqual([]);
 });
 
+test("a prompt over the cap is refused, left alone and reported", async () => {
+  const { sut, notices, writer, prompt } = makeSUT({ verdict: { admitted: false, reason: "too long" } });
+
+  await sut.run();
+
+  expect(notices.messages).toEqual(["refused too long"]);
+  expect(writer.messages).toEqual([]);
+  expect(prompt.messages).toEqual([]);
+});
+
 class OriginsStub implements Origins {
   async now(): Promise<Origin> {
     return ORIGIN;
