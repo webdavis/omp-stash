@@ -222,6 +222,14 @@ test("any other failure is reported unavailable", () => {
   expect(result).toEqual({ failed: "unavailable" });
 });
 
+test("remove on a locked database is reported locked", () => {
+  const { sut } = makeSpiedSUT({ code: "SQLITE_LOCKED" });
+
+  const result = sut.remove([1]);
+
+  expect(result).toEqual({ failed: "locked" });
+});
+
 const UNCHECKED_TABLE =
   "CREATE TABLE drafts (id INTEGER PRIMARY KEY AUTOINCREMENT, text, stashed_at, path, project_root, project_name, branch, repo, remote, session, profile)";
 const EVERYTHING = { kind: "all" } as const;

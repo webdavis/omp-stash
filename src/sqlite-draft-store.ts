@@ -48,11 +48,15 @@ export class SqliteDraftStore implements DraftWriter, Pick<DraftReader, "list" |
 
   remove(ids: number[]): RemoveResult {
     const placeholders = ids.map(() => "?").join(", ");
-    const removed = this.database.inTransaction(() => {
-      this.database.run(`DELETE FROM drafts WHERE id IN (${placeholders})`, ids);
-      return this.database.all<{ total: number }>("SELECT changes() AS total")[0].total;
-    });
-    return { removed };
+    try {
+      const removed = this.database.inTransaction(() => {
+        this.database.run(`DELETE FROM drafts WHERE id IN (${placeholders})`, ids);
+        return this.database.all<{ total: number }>("SELECT changes() AS total")[0].total;
+      });
+      return { removed };
+    } catch (error) {
+      return { failed: failureOf(error) };
+    }
   }
 
   count(filter: ScopeFilter): number {
