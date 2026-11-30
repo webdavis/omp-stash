@@ -27,6 +27,14 @@ test("register binds the stash key and the pick key from the settings", () => {
   expect(binder.actions).toEqual([stash, pick]);
 });
 
+test("warnOfConflicts tells the user when omp already uses the stash key", () => {
+  const { sut, notices } = makeSUT({ holders: { "alt+s": "app.agent.hub" } });
+
+  sut.warnOfConflicts();
+
+  expect(notices.messages).toEqual(["keyTaken alt+s app.agent.hub"]);
+});
+
 class KeyBinderSpy implements KeyBinder {
   readonly messages: string[] = [];
   readonly actions: KeyAction[] = [];

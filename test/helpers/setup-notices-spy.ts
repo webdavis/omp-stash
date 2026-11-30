@@ -15,7 +15,7 @@ export class SetupNoticesSpy implements SetupNotices {
     this.messages.push("databaseNewer");
   }
 
-  keyTaken(key: string): void {
-    this.messages.push(`keyTaken ${key}`);
+  keyTaken(key: string, holder: string): void {
+    this.messages.push(`keyTaken ${key} ${holder}`);
   }
 }

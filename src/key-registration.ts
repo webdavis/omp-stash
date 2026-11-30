@@ -19,4 +19,10 @@ export class KeyRegistration {
     this.binder.bind(stashKey, this.stash);
     this.binder.bind(pickKey, this.pick);
   }
+
+  warnOfConflicts(): void {
+    const { stashKey } = this.settings.current();
+    const holder = this.conflicts.holderOf(stashKey);
+    if (holder !== undefined) this.notices.keyTaken(stashKey, holder);
+  }
 }
