@@ -1,8 +1,8 @@
 import { expect, test } from "bun:test";
 import { ViewIndicatorRows } from "../../src/view-indicator-rows.ts";
-import type { Age } from "../../src/age.ts";
 import type { Draft } from "../../src/draft.ts";
 import type { IndicatorSnapshot } from "../../src/indicator.ts";
+import { AgeStub } from "../helpers/age-stub.ts";
 import { trackForMemoryLeaks } from "../helpers/track-for-memory-leaks.ts";
 
 test("constructing it does not ask its collaborators", () => {
@@ -118,15 +118,6 @@ test("preview adds the first words of the newest draft", () => {
     { kind: "preview", text: "stash: 3 · newest 4m: fix the retry loop · alt+s stash · alt+shift+s pick · auto off" },
   ]);
 });
-
-class AgeStub implements Age {
-  constructor(private readonly allowed: boolean) {}
-
-  since(): string {
-    if (!this.allowed) throw new Error("the age was asked");
-    return "4m";
-  }
-}
 
 function draft(id: number, text: string): Draft {
   return { id, text, stashedAt: new Date(0), origin: {} };
