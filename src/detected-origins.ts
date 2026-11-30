@@ -1,9 +1,17 @@
+import type { Origin } from "./draft.ts";
+import type { Origins } from "./origins.ts";
 import type { ProjectDetector } from "./project-detector.ts";
 import type { Workplace } from "./workplace.ts";
 
-export class DetectedOrigins {
+export class DetectedOrigins implements Origins {
   constructor(
     private readonly workplace: Workplace,
     private readonly detector: ProjectDetector,
   ) {}
+
+  async now(): Promise<Origin> {
+    const path = this.workplace.path();
+    const project = await this.detector.detect(path);
+    return { path, project, session: this.workplace.sessionId(), profile: this.workplace.profile() };
+  }
 }

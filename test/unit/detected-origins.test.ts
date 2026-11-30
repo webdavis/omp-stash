@@ -16,6 +16,14 @@ test("constructing it does not message its collaborators", () => {
   expect(detector.messages).toEqual([]);
 });
 
+test("it joins the path, project, session and profile", async () => {
+  const { sut } = makeSUT({ fields: { path: PATH, session: "s1", profile: "work" }, project: PROJECT });
+
+  const origin = await sut.now();
+
+  expect(origin).toStrictEqual({ path: PATH, project: PROJECT, session: "s1", profile: "work" });
+});
+
 class WorkplaceStub implements Workplace {
   constructor(private readonly fields: Fields | undefined) {}
 
