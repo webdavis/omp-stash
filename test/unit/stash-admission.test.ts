@@ -1,0 +1,25 @@
+import { expect, test } from "bun:test";
+import { StashAdmission } from "../../src/stash-admission.ts";
+import type { ChipDetector } from "../../src/chip-detector.ts";
+import { trackForMemoryLeaks } from "../helpers/track-for-memory-leaks.ts";
+
+test("constructing it does not ask the detector", () => {
+  expect(() => makeSUT()).not.toThrow();
+});
+
+class ChipDetectorStub implements ChipDetector {
+  constructor(private readonly answer: boolean | undefined) {}
+
+  holdsChip(): boolean {
+    if (this.answer === undefined) throw new Error("the detector was asked");
+    return this.answer;
+  }
+}
+
+function makeSUT({ chip, cap = 10 }: { chip?: boolean; cap?: number } = {}) {
+  const detector = new ChipDetectorStub(chip);
+  const sut = new StashAdmission(detector, cap);
+  trackForMemoryLeaks(sut, "StashAdmission");
+  trackForMemoryLeaks(detector, "ChipDetectorStub");
+  return { sut, detector };
+}
