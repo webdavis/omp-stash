@@ -27,6 +27,14 @@ test("insert goes in at the cursor", () => {
   expect(insertion.messages).toEqual([{ insertAtCursor: "draft" }]);
 });
 
+test("prepend puts the draft before the text with one newline", () => {
+  const { sut, prompt } = makeSUT({ prompt: "typed" });
+
+  sut.prepend("draft");
+
+  expect(prompt.messages).toEqual([{ replace: "draft\ntyped" }]);
+});
+
 class PromptSpy implements Prompt {
   readonly messages: { replace: string }[] = [];
 

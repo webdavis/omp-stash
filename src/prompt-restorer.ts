@@ -14,4 +14,8 @@ export class PromptRestorer {
   insert(text: string): void {
     this.insertion.insertAtCursor(text);
   }
+
+  prepend(text: string): void {
+    this.prompt.replace(`${text}\n${this.prompt.text()}`);
+  }
 }
