@@ -22,6 +22,14 @@ test("switches to WAL when the database is not in it", () => {
   expect(database.messages).toContain(SET_WAL);
 });
 
+test("leaves WAL alone when the database is in it", () => {
+  const { sut, database } = makeSUT({ mode: "wal" });
+
+  sut.open();
+
+  expect(database.messages).not.toContain(SET_WAL);
+});
+
 class DatabaseOpenerStub implements DatabaseOpener {
   opened = 0;
 
