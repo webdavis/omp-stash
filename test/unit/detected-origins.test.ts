@@ -24,6 +24,14 @@ test("it joins the path, project, session and profile", async () => {
   expect(origin).toStrictEqual({ path: PATH, project: PROJECT, session: "s1", profile: "work" });
 });
 
+test("a missing project is left out", async () => {
+  const { sut } = makeSUT({ fields: { path: PATH, session: "s1", profile: "work" } });
+
+  const origin = await sut.now();
+
+  expect(origin).toStrictEqual({ path: PATH, session: "s1", profile: "work" });
+});
+
 class WorkplaceStub implements Workplace {
   constructor(private readonly fields: Fields | undefined) {}
 
