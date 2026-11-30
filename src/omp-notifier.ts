@@ -35,4 +35,8 @@ export class OmpNotifier {
       "warning",
     );
   }
+
+  databaseNewer(): void {
+    this.context().ui.notify("omp-stash: the database is from a newer version, so it is read only", "warning");
+  }
 }

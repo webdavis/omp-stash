@@ -84,6 +84,14 @@ test("a read-only reason is worded read only when a draft is not removed", () =>
   ]);
 });
 
+test("a newer database is warned", () => {
+  const { sut, omp } = makeSUT();
+
+  sut.databaseNewer();
+
+  expect(omp.messages).toEqual([`warning omp-stash: the database is from a newer version, so it is read only`]);
+});
+
 class OmpSpy {
   readonly messages: string[] = [];
 
