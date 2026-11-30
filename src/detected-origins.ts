@@ -13,6 +13,7 @@ export class DetectedOrigins implements Origins {
     const path = this.workplace.path();
     const project = await this.detector.detect(path);
     const session = this.workplace.sessionId();
-    return { path, ...(project && { project }), ...(session && { session }), profile: this.workplace.profile() };
+    const profile = this.workplace.profile();
+    return { path, ...(project && { project }), ...(session && { session }), ...(profile && { profile }) };
   }
 }

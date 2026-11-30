@@ -40,6 +40,14 @@ test("a missing session is left out", async () => {
   expect(origin).toStrictEqual({ path: PATH, project: PROJECT, profile: "work" });
 });
 
+test("a missing profile is left out", async () => {
+  const { sut } = makeSUT({ fields: { path: PATH, session: "s1" }, project: PROJECT });
+
+  const origin = await sut.now();
+
+  expect(origin).toStrictEqual({ path: PATH, project: PROJECT, session: "s1" });
+});
+
 class WorkplaceStub implements Workplace {
   constructor(private readonly fields: Fields | undefined) {}
 
