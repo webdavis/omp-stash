@@ -9,6 +9,14 @@ test("constructing it does not message its collaborators", () => {
   expect(files.messages).toEqual([]);
 });
 
+test("makes a folder with its parents, giving every new folder the mode", () => {
+  const { sut, folders } = makeSUT();
+
+  sut.makeFolder("/data/omp-stash", 0o700);
+
+  expect(folders.messages).toEqual(["makeFolder /data/omp-stash recursive true mode 448"]);
+});
+
 class FoldersSpy {
   readonly messages: string[] = [];
 
