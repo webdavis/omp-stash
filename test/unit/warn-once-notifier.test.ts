@@ -13,6 +13,15 @@ test("constructing it does not message its collaborators", () => {
   expect(notices.messages).toEqual([]);
 });
 
+test("nothing stashed passes every time", () => {
+  const { sut, notices } = makeSUT();
+
+  sut.nothingStashed();
+  sut.nothingStashed();
+
+  expect(notices.messages).toEqual(["nothingStashed", "nothingStashed"]);
+});
+
 class NoticesSpy implements StashNotices, SetupNotices, CommandNotices {
   readonly messages: string[] = [];
 

@@ -4,4 +4,8 @@ import type { StashNotices } from "./stash-notices.ts";
 
 export class WarnOnceNotifier {
   constructor(private readonly notices: StashNotices & SetupNotices & CommandNotices) {}
+
+  nothingStashed(): void {
+    this.notices.nothingStashed();
+  }
 }
