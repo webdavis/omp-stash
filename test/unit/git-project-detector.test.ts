@@ -50,6 +50,14 @@ test("an empty branch answer gives no branch", async () => {
   expect(project).toEqual({ root: ROOT, name: "omp-stash" });
 });
 
+test("a detached head gives no branch", async () => {
+  const { sut } = makeSUT({ [TOPLEVEL]: said(ROOT), [BRANCH]: failed("stale") });
+
+  const project = await sut.detect(ROOT);
+
+  expect(project).toEqual({ root: ROOT, name: "omp-stash" });
+});
+
 class CommandRunnerSpy implements CommandRunner {
   readonly messages: string[] = [];
 

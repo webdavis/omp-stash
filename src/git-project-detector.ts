@@ -23,6 +23,6 @@ export class GitProjectDetector implements ProjectDetector {
 
   private async git(cwd: string, args: string[]): Promise<string> {
     const result = await this.runner.run("git", args, { cwd, timeoutMs: this.timeoutMs });
-    return result.stdout.trim();
+    return result.ok ? result.stdout.trim() : "";
   }
 }
