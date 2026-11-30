@@ -6,6 +6,7 @@ const TOPLEVEL_ARGS = ["rev-parse", "--show-toplevel"];
 const BRANCH_ARGS = ["symbolic-ref", "--short", "-q", "HEAD"];
 const COMMON_ARGS = ["rev-parse", "--path-format=absolute", "--git-common-dir"];
 const REMOTE_ARGS = ["config", "--get", "remote.origin.url"];
+const PASSWORD = /\/\/([^/@:]*):[^/@]*@/;
 
 export class GitProjectDetector implements ProjectDetector {
   constructor(
@@ -23,7 +24,7 @@ export class GitProjectDetector implements ProjectDetector {
       name: root.split("/").at(-1)!,
       ...(branch && { branch }),
       ...(repo && { repo }),
-      ...(remote && { remote: remote }),
+      ...(remote && { remote: remote.replace(PASSWORD, "//$1@") }),
     };
   }
 
