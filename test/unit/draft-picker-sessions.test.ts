@@ -32,6 +32,16 @@ test("it opens a session on a list made for the place and scope it was given", (
   expect(session.snapshot()).toEqual(SNAPSHOT);
 });
 
+test("the session and the list share one set of pending deletes", () => {
+  const { sut, buffers, handed } = makeSUT();
+
+  const session = sut.open(PLACE, "path");
+  session.press({ id: "ctrl+x" });
+
+  expect(handed).toEqual(buffers);
+  expect(buffers[0].ids()).toEqual([9]);
+});
+
 function makeSUT() {
   const made: string[] = [];
   const buffers: DeleteBuffer[] = [];
