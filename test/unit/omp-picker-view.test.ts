@@ -13,6 +13,14 @@ test("constructing it does not message its collaborators", () => {
   expect(model.messages).toEqual([]);
 });
 
+test("show opens an overlay", () => {
+  const { sut, omp, model } = makeSUT();
+
+  void sut.show(model);
+
+  expect(omp.messages).toEqual(["custom overlay true"]);
+});
+
 class OmpSpy {
   readonly messages: string[] = [];
   private factory:

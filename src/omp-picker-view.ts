@@ -1,3 +1,4 @@
+import type { PickerModel } from "./picker-model.ts";
 import type { ExtensionRender, ExtensionUiHost } from "@oh-my-pi/pi-coding-agent";
 
 type PickerKeyEvent = { id: string; text?: string };
@@ -18,4 +19,13 @@ export class OmpPickerView<Render = ExtensionRender> {
     private readonly context: () => PickerContext<Render>,
     private readonly canvas: (props: PickerCanvas) => Render,
   ) {}
+
+  show(_model: PickerModel): Promise<void> {
+    return this.context().ui.custom(
+      (_host, _theme, _keybindings, _done) => this.canvas({ paint: () => [], onKey: () => true }),
+      {
+        overlay: true,
+      },
+    );
+  }
 }
