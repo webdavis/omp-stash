@@ -49,6 +49,14 @@ test("the selection starts on the first row", () => {
   expect(rows.map((row) => row.selected)).toEqual([true, false]);
 });
 
+test("moving down selects the next row", () => {
+  const { sut } = makeSUT({ byScopeKey: { "path /work/a": [NEWER, OLDER] } });
+
+  sut.move(1);
+
+  expect(sut.snapshot().rows.map((row) => row.selected)).toEqual([false, true]);
+});
+
 class DraftRankerStub implements DraftRanker {
   rank(drafts: Draft[], query: string): Draft[] {
     return drafts.filter((draft) => draft.text.includes(query));

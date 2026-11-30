@@ -8,6 +8,8 @@ import type { Place, Scope } from "./scope.ts";
 import type { ScopeFilters } from "./scope-filters.ts";
 
 export class DraftList {
+  private index = 0;
+
   constructor(
     private readonly reader: DraftReader,
     private readonly ranker: DraftRanker,
@@ -19,6 +21,10 @@ export class DraftList {
     private readonly scope: Scope,
   ) {}
 
+  move(by: -1 | 1): void {
+    this.index += by;
+  }
+
   snapshot(): PickerSnapshot {
     const drafts = this.reader.list(this.filters.filterFor(this.scope, this.place));
     return {
@@ -28,7 +34,7 @@ export class DraftList {
         text: draft.text,
         age: this.age.since(draft.stashedAt),
         context: this.labels.of(draft.origin),
-        selected: index === 0,
+        selected: index === this.index,
       })),
     };
   }
