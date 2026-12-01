@@ -31,7 +31,7 @@ test("a failing list returns nothing and reports unavailable", () => {
   const drafts = sut.list(EVERYTHING);
 
   expect(drafts).toEqual([]);
-  expect(notices.messages).toEqual(["failed unavailable"]);
+  expect(notices.messages).toEqual(["unreadable unavailable"]);
 });
 
 test("a failing count returns zero and reports it", () => {
@@ -40,7 +40,7 @@ test("a failing count returns zero and reports it", () => {
   const count = sut.count(EVERYTHING);
 
   expect(count).toBe(0);
-  expect(notices.messages).toEqual(["failed unavailable"]);
+  expect(notices.messages).toEqual(["unreadable unavailable"]);
 });
 
 class DraftReaderStub implements DraftReader {

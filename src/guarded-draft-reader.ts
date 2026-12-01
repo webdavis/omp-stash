@@ -6,14 +6,14 @@ import type { StashNotices } from "./stash-notices.ts";
 export class GuardedDraftReader implements DraftReader {
   constructor(
     private readonly reader: DraftReader,
-    private readonly notices: Pick<StashNotices, "failed">,
+    private readonly notices: Pick<StashNotices, "unreadable">,
   ) {}
 
   list(filter: ScopeFilter, limit?: number): Draft[] {
     try {
       return this.reader.list(filter, limit);
     } catch {
-      this.notices.failed("unavailable");
+      this.notices.unreadable("unavailable");
       return [];
     }
   }
@@ -22,7 +22,7 @@ export class GuardedDraftReader implements DraftReader {
     try {
       return this.reader.count(filter);
     } catch {
-      this.notices.failed("unavailable");
+      this.notices.unreadable("unavailable");
       return 0;
     }
   }
