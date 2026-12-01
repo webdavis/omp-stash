@@ -1,7 +1,6 @@
 import { expect, test } from "bun:test";
 import { MigratedDatabaseOpener } from "../../src/migrated-database-opener.ts";
 import type { Schema } from "../../src/schema.ts";
-import type { SqlRunner } from "../../src/sql-runner.ts";
 import { DatabaseOpenerSpy } from "../helpers/database-opener-spy.ts";
 import { DatabaseSpy } from "../helpers/database-spy.ts";
 import { SetupNoticesSpy } from "../helpers/setup-notices-spy.ts";
@@ -53,7 +52,7 @@ class SchemaSpy implements Schema {
 
   constructor(private readonly outcome: "current" | "newer" | Error) {}
 
-  ensure(sql: SqlRunner): "current" | "newer" {
+  ensure(): "current" | "newer" {
     this.messages.push("ensure");
     if (this.outcome instanceof Error) throw this.outcome;
     return this.outcome;

@@ -1,7 +1,5 @@
 import { expect, test } from "bun:test";
 import { MeasuredTextCutter } from "../../src/measured-text-cutter.ts";
-import type { PickerModel } from "../../src/picker-model.ts";
-import type { PickerKey, PickerSnapshot } from "../../src/picker.ts";
 import { OmpPickerView } from "../../src/omp-picker-view.ts";
 import { PickerModelSpy } from "../helpers/picker-model-spy.ts";
 import { trackForMemoryLeaks } from "../helpers/track-for-memory-leaks.ts";

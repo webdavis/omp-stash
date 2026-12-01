@@ -1,7 +1,6 @@
 import { expect, test } from "bun:test";
 import type { PickerModel } from "../../src/picker-model.ts";
 import type { PickerSessions } from "../../src/picker-sessions.ts";
-import type { PickerSnapshot } from "../../src/picker.ts";
 import type { PickerView } from "../../src/picker-view.ts";
 import { PickKeyAction } from "../../src/pick-key-action.ts";
 import type { Place, Scope } from "../../src/scope.ts";
@@ -11,7 +10,6 @@ import { SettingsStub } from "../helpers/settings-stub.ts";
 import { trackForMemoryLeaks } from "../helpers/track-for-memory-leaks.ts";
 
 const PLACE: Place = { path: "/work/a", projectKey: "/work" };
-const EMPTY: PickerSnapshot = { scope: "path", query: "", rows: [], empty: "nothing stashed" };
 
 test("constructing it does not message its collaborators", () => {
   const { sessions, view } = makeSUT({ asked: false });

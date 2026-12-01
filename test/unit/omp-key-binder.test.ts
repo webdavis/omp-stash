@@ -1,5 +1,4 @@
 import { expect, test } from "bun:test";
-import type { KeyAction } from "../../src/key-action.ts";
 import { OmpKeyBinder } from "../../src/omp-key-binder.ts";
 import { KeyActionSpy } from "../helpers/key-action-spy.ts";
 import { trackForMemoryLeaks } from "../helpers/track-for-memory-leaks.ts";
