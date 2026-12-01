@@ -1,0 +1,92 @@
+import { expect, test } from "bun:test";
+import { EnglishStashNotices } from "../../src/english-stash-notices.ts";
+import { NotifierSpy } from "../helpers/notifier-spy.ts";
+import { trackForMemoryLeaks } from "../helpers/track-for-memory-leaks.ts";
+
+test("constructing it does not message its collaborators", () => {
+  const { notifier } = makeSUT();
+
+  expect(notifier.messages).toEqual([]);
+});
+
+test("nothing stashed is told as info", () => {
+  const { sut, notifier } = makeSUT();
+
+  sut.nothingStashed();
+
+  expect(notifier.messages).toEqual([`info nothing stashed`]);
+});
+
+test("a refused chip is warned", () => {
+  const { sut, notifier } = makeSUT();
+
+  sut.refused("chip");
+
+  expect(notifier.messages).toEqual([
+    `warning couldn't stash: the prompt holds a pasted chip. ctrl+shift+v pastes plain text`,
+  ]);
+});
+
+test("a refused long prompt is warned", () => {
+  const { sut, notifier } = makeSUT();
+
+  sut.refused("too long");
+
+  expect(notifier.messages).toEqual([`warning couldn't stash: the prompt is over 1,000,000 characters`]);
+});
+
+test("a locked database is warned on stash", () => {
+  const { sut, notifier } = makeSUT();
+
+  sut.failed("locked");
+
+  expect(notifier.messages).toEqual([`warning couldn't stash: the database is locked`]);
+});
+
+test("a read-only database is warned on stash", () => {
+  const { sut, notifier } = makeSUT();
+
+  sut.failed("read-only");
+
+  expect(notifier.messages).toEqual([`warning couldn't stash: the database is read only`]);
+});
+
+test("a rejected draft is warned on stash", () => {
+  const { sut, notifier } = makeSUT();
+
+  sut.failed("rejected");
+
+  expect(notifier.messages).toEqual([`warning couldn't stash: the database rejected the draft`]);
+});
+
+test("an unavailable database is warned on stash", () => {
+  const { sut, notifier } = makeSUT();
+
+  sut.failed("unavailable");
+
+  expect(notifier.messages).toEqual([`warning couldn't stash: the database is unavailable`]);
+});
+
+test("a draft not removed after restoring is warned with the reason", () => {
+  const { sut, notifier } = makeSUT();
+
+  sut.notRemoved("locked");
+
+  expect(notifier.messages).toEqual([`warning restored, but couldn't remove the draft: the database is locked`]);
+});
+
+test("a read-only reason is worded read only when a draft is not removed", () => {
+  const { sut, notifier } = makeSUT();
+
+  sut.notRemoved("read-only");
+
+  expect(notifier.messages).toEqual([`warning restored, but couldn't remove the draft: the database is read only`]);
+});
+
+function makeSUT() {
+  const notifier = new NotifierSpy();
+  const sut = new EnglishStashNotices(notifier);
+  trackForMemoryLeaks(sut, "EnglishStashNotices");
+  trackForMemoryLeaks(notifier, "NotifierSpy");
+  return { sut, notifier };
+}

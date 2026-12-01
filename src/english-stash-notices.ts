@@ -1,8 +1,6 @@
-import type { ExtensionUIContext } from "@oh-my-pi/pi-coding-agent";
+import type { Notifier } from "./notifier.ts";
 import type { StashNotices } from "./stash-notices.ts";
 import type { StoreFailure } from "./store-result.ts";
-
-type NoticeContext = { ui: Pick<ExtensionUIContext, "notify"> };
 
 const STASH_FAILURE_TEXT: Record<StoreFailure, string> = {
   locked: "the database is locked",
@@ -11,11 +9,11 @@ const STASH_FAILURE_TEXT: Record<StoreFailure, string> = {
   unavailable: "the database is unavailable",
 };
 
-export class OmpStashNotices implements StashNotices {
-  constructor(private readonly context: () => NoticeContext) {}
+export class EnglishStashNotices implements StashNotices {
+  constructor(private readonly notifier: Notifier) {}
 
   nothingStashed(): void {
-    this.context().ui.notify("omp-stash: nothing stashed", "info");
+    this.notifier.info("nothing stashed");
   }
 
   refused(reason: "chip" | "too long"): void {
@@ -23,17 +21,14 @@ export class OmpStashNotices implements StashNotices {
       reason === "chip"
         ? "the prompt holds a pasted chip. ctrl+shift+v pastes plain text"
         : "the prompt is over 1,000,000 characters";
-    this.context().ui.notify(`omp-stash: couldn't stash: ${text}`, "warning");
+    this.notifier.warning(`couldn't stash: ${text}`);
   }
 
   failed(reason: StoreFailure): void {
-    this.context().ui.notify(`omp-stash: couldn't stash: ${STASH_FAILURE_TEXT[reason]}`, "warning");
+    this.notifier.warning(`couldn't stash: ${STASH_FAILURE_TEXT[reason]}`);
   }
 
   notRemoved(reason: StoreFailure): void {
-    this.context().ui.notify(
-      `omp-stash: restored, but couldn't remove the draft: the database is ${reason.replace("-", " ")}`,
-      "warning",
-    );
+    this.notifier.warning(`restored, but couldn't remove the draft: the database is ${reason.replace("-", " ")}`);
   }
 }

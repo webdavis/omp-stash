@@ -8,6 +8,9 @@ import { BufferedPendingDeletes } from "./buffered-pending-deletes.ts";
 import { DetectedOrigins } from "./detected-origins.ts";
 import { DraftPickerList } from "./draft-picker-list.ts";
 import { DraftPickerSessions } from "./draft-picker-sessions.ts";
+import { EnglishCommandNotices } from "./english-command-notices.ts";
+import { EnglishSetupNotices } from "./english-setup-notices.ts";
+import { EnglishStashNotices } from "./english-stash-notices.ts";
 import type { Environment } from "./environment.ts";
 import type { FileIdentity } from "./file-identity.ts";
 import { FixedPickerKeys } from "./fixed-picker-keys.ts";
@@ -20,19 +23,17 @@ import { KeyRegistration } from "./key-registration.ts";
 import { LabelChipDetector } from "./label-chip-detector.ts";
 import { LastKnownChangeMarker } from "./last-known-change-marker.ts";
 import { NotifyingDraftWriter } from "./notifying-draft-writer.ts";
-import { OmpCommandNotices } from "./omp-command-notices.ts";
 import { OmpCommandRunner } from "./omp-command-runner.ts";
 import { OmpIndicatorSurface } from "./omp-indicator-surface.ts";
 import { OmpKeyBinder } from "./omp-key-binder.ts";
 import { OmpKeyConflicts } from "./omp-key-conflicts.ts";
+import { OmpNotifier } from "./omp-notifier.ts";
 import { OmpPickerView, type PickerCanvas } from "./omp-picker-view.ts";
 import { OmpPluginSettingsStore } from "./omp-plugin-settings-store.ts";
 import { OmpPrompt } from "./omp-prompt.ts";
 import { OmpPromptInsertion } from "./omp-prompt-insertion.ts";
 import { OmpSessionKind } from "./omp-session-kind.ts";
 import { OmpSettings } from "./omp-settings.ts";
-import { OmpSetupNotices } from "./omp-setup-notices.ts";
-import { OmpStashNotices } from "./omp-stash-notices.ts";
 import { OmpTicker } from "./omp-ticker.ts";
 import { OmpWorkplace } from "./omp-workplace.ts";
 import { PickKeyAction } from "./pick-key-action.ts";
@@ -84,8 +85,9 @@ export type Outside = {
 export async function ompStashWith(outside: Outside): Promise<void> {
   const { omp } = outside;
   const current = new CurrentContext<ExtensionContext>();
-  const stashNotices = new WarnOnceStashNotices(new OmpStashNotices(current.get));
-  const setupNotices = new WarnOnceSetupNotices(new OmpSetupNotices(current.get));
+  const notifier = new OmpNotifier(current.get);
+  const stashNotices = new WarnOnceStashNotices(new EnglishStashNotices(notifier));
+  const setupNotices = new WarnOnceSetupNotices(new EnglishSetupNotices(notifier));
   const settings = new OmpSettings(new OmpPluginSettingsStore(outside.pluginSettings), setupNotices);
   const session = new OmpSessionKind(current.get);
   const prompt = new OmpPrompt(current.get);
@@ -156,7 +158,7 @@ export async function ompStashWith(outside: Outside): Promise<void> {
     reader,
     scope,
     outside.stashPath,
-    new OmpCommandNotices(current.get),
+    new EnglishCommandNotices(notifier),
   );
 
   await settings.load(outside.startupFolder);
