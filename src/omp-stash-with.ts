@@ -1,9 +1,8 @@
 import type { ExtensionAPI, ExtensionContext, ExtensionRender } from "@oh-my-pi/pi-coding-agent";
 import { AutoRestore } from "./auto-restore.ts";
-import { CheckpointingDatabase } from "./checkpointing-database.ts";
 import type { Clock } from "./clock.ts";
 import { CurrentContext } from "./current-context.ts";
-import type { DatabaseOpener } from "./database-opener.ts";
+import type { Database } from "./database.ts";
 import { BufferedPendingDeletes } from "./buffered-pending-deletes.ts";
 import { DetectedOrigins } from "./detected-origins.ts";
 import { DraftPickerList } from "./draft-picker-list.ts";
@@ -12,7 +11,6 @@ import { EnglishCommandNotices } from "./english-command-notices.ts";
 import { EnglishSetupNotices } from "./english-setup-notices.ts";
 import { EnglishStashNotices } from "./english-stash-notices.ts";
 import type { Environment } from "./environment.ts";
-import type { FileIdentity } from "./file-identity.ts";
 import { FixedPickerKeys } from "./fixed-picker-keys.ts";
 import { GitProjectDetector } from "./git-project-detector.ts";
 import { GuardedDraftReader } from "./guarded-draft-reader.ts";
@@ -46,7 +44,6 @@ import { ProjectCurrentPlace } from "./project-current-place.ts";
 import { PromptRestorer } from "./prompt-restorer.ts";
 import type { RealPaths } from "./real-paths.ts";
 import { RelativeAge } from "./relative-age.ts";
-import { ReopeningDatabase } from "./reopening-database.ts";
 import { ScopedNewestRestore } from "./scoped-newest-restore.ts";
 import { AutoRestoreSwitch } from "./auto-restore-switch.ts";
 import { SettingCurrentScope } from "./setting-current-scope.ts";
@@ -56,13 +53,7 @@ import { SqliteDraftReader } from "./sqlite-draft-reader.ts";
 import { SqliteDraftWriter } from "./sqlite-draft-writer.ts";
 import { StashAdmission } from "./stash-admission.ts";
 import { StashCommand } from "./stash-command.ts";
-import {
-  CHECKPOINT_EVERY_WRITES,
-  CHIP_GLYPHS,
-  GIT_TIMEOUT_MS,
-  MAX_DRAFT_CHARACTERS,
-  PROJECT_CACHE_MS,
-} from "./stash-constants.ts";
+import { CHIP_GLYPHS, GIT_TIMEOUT_MS, MAX_DRAFT_CHARACTERS, PROJECT_CACHE_MS } from "./stash-constants.ts";
 import { StashKeyAction } from "./stash-key-action.ts";
 import { StoreChangePoller } from "./store-change-poller.ts";
 import type { StashPath } from "./stash-path.ts";
@@ -83,8 +74,7 @@ export type Outside = {
   realPaths: RealPaths;
   stashPath: StashPath;
   pluginSettings: (plugin: string, cwd: string) => Promise<Record<string, unknown>>;
-  databaseOpener: (notices: SetupNotices) => DatabaseOpener;
-  fileIdentity: FileIdentity;
+  database: (notices: SetupNotices) => Database;
   canvas: (props: PickerCanvas) => ExtensionRender;
   textCutter: TextCutter;
 };
@@ -112,10 +102,7 @@ export async function ompStashWith(outside: Outside): Promise<void> {
   const scope = new SettingCurrentScope(settings, places, filters);
   const origins = new DetectedOrigins(workplace, git);
 
-  const database = new CheckpointingDatabase(
-    new ReopeningDatabase(outside.databaseOpener(setupNotices), outside.fileIdentity),
-    CHECKPOINT_EVERY_WRITES,
-  );
+  const database = outside.database(setupNotices);
   const reader = new GuardedDraftReader(new SqliteDraftReader(database), stashNotices);
   const marker = new LastKnownChangeMarker(new SqliteChangeMarker(database));
 

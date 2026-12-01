@@ -2,8 +2,6 @@ import { Database as BunHandle } from "bun:sqlite";
 import { expect, test } from "bun:test";
 import type { ExecResult } from "@oh-my-pi/pi-coding-agent";
 import { BunDatabase } from "../../src/bun-database.ts";
-import type { Database } from "../../src/database.ts";
-import type { DatabaseOpener } from "../../src/database-opener.ts";
 import { MeasuredTextCutter } from "../../src/measured-text-cutter.ts";
 import { MigratedDatabaseOpener } from "../../src/migrated-database-opener.ts";
 import { ompStashWith, type Outside } from "../../src/omp-stash-with.ts";
@@ -12,7 +10,7 @@ import type { RealPaths } from "../../src/real-paths.ts";
 import type { SetupNotices } from "../../src/setup-notices.ts";
 import { UserVersionSchema } from "../../src/user-version-schema.ts";
 import { ClockStub } from "../helpers/clock-stub.ts";
-import { FileIdentityStub } from "../helpers/file-identity-stub.ts";
+import { DatabaseOpenerStub } from "../helpers/database-opener-stub.ts";
 import { StashPathStub } from "../helpers/stash-path-stub.ts";
 import { trackForMemoryLeaks } from "../helpers/track-for-memory-leaks.ts";
 
@@ -67,14 +65,6 @@ test("a rejected setting found at startup is warned once the session starts", as
 
   expect(omp.notices).toEqual(['warning omp-stash: view "grid" is not allowed, using list']);
 });
-
-class MemoryDatabaseOpener implements DatabaseOpener {
-  private readonly database = new BunDatabase(new BunHandle(":memory:"));
-
-  open(): Database {
-    return this.database;
-  }
-}
 
 class IdentityRealPaths implements RealPaths {
   realPath(path: string): string {
@@ -167,6 +157,7 @@ class OmpFake {
 
 async function makeSUT({ settings = {} }: { settings?: Record<string, unknown> } = {}) {
   const omp = new OmpFake();
+  const memory = new BunDatabase(new BunHandle(":memory:"));
   const outside: Outside = {
     omp,
     startupFolder: "/work",
@@ -175,9 +166,8 @@ async function makeSUT({ settings = {} }: { settings?: Record<string, unknown> }
     realPaths: new IdentityRealPaths(),
     stashPath: new StashPathStub("/stash.db"),
     pluginSettings: async () => settings,
-    databaseOpener: (notices: SetupNotices) =>
-      new MigratedDatabaseOpener(new MemoryDatabaseOpener(), new UserVersionSchema(), notices),
-    fileIdentity: new FileIdentityStub(),
+    database: (notices: SetupNotices) =>
+      new MigratedDatabaseOpener(new DatabaseOpenerStub(memory), new UserVersionSchema(), notices).open(),
     canvas: omp.canvas,
     textCutter: new MeasuredTextCutter(Bun.stringWidth),
   };

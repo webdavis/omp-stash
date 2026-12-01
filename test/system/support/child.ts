@@ -1,10 +1,12 @@
-import { openStack, openWithoutSchema } from "./stack.ts";
+import { openStack } from "./stack.ts";
 
 const GIVE_UP_AFTER_ATTEMPTS = 100_000;
 const [mode, databasePath, label, otherLabel, atLeast] = process.argv.slice(2);
 
 if (mode === "open") {
-  openWithoutSchema(databasePath).close();
+  const { database } = openStack(databasePath);
+  database.dataVersion();
+  database.close();
   console.log("opened");
 } else if (mode === "migrate") {
   const { database } = openStack(databasePath);
