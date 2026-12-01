@@ -3,6 +3,7 @@ import { cutToWidth } from "./cut-to-width.ts";
 import type { PickerModel } from "./picker-model.ts";
 import type { PickerView } from "./picker-view.ts";
 import type { PickerSnapshot } from "./picker.ts";
+import { SEPARATOR, firstLineOf } from "./row-text.ts";
 
 type PickerKeyEvent = { id: string; text?: string; kind?: "press" | "repeat" | "release" };
 export type PickerCanvas = { paint(width: number): readonly string[]; onKey(key: PickerKeyEvent): boolean };
@@ -19,13 +20,8 @@ type PickerContext<Render> = {
 
 const KEY_RELEASE = "release";
 const HEADING = "omp-stash";
-const SEPARATOR = " · ";
 const SELECTED_MARKER = "›";
 const IDLE_MARKER = " ";
-
-function firstLineOf(text: string): string {
-  return text.split("\n")[0] ?? "";
-}
 
 function linesOf(snapshot: PickerSnapshot): string[] {
   const filter = [HEADING, snapshot.scope, snapshot.query].join(SEPARATOR);

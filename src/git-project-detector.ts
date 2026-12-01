@@ -1,5 +1,6 @@
 import type { CommandRunner } from "./command-runner.ts";
 import type { Project } from "./draft.ts";
+import { folderNameOf } from "./folder-name.ts";
 import type { ProjectDetector } from "./project-detector.ts";
 
 const TOPLEVEL_ARGS = ["rev-parse", "--show-toplevel"];
@@ -24,7 +25,7 @@ export class GitProjectDetector implements ProjectDetector {
     if (!root) return undefined;
     return {
       root,
-      name: root.split("/").at(-1)!,
+      name: folderNameOf(root),
       ...(branch && { branch }),
       ...(repo && { repo }),
       ...(remote && { remote: remote.replace(PASSWORD, "//$1@") }),

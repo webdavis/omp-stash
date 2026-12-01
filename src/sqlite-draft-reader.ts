@@ -1,6 +1,7 @@
 import type { Database } from "./database.ts";
 import type { Draft } from "./draft.ts";
 import type { DraftReader } from "./draft-reader.ts";
+import { folderNameOf } from "./folder-name.ts";
 import type { ScopeFilter } from "./scope.ts";
 
 const NO_LIMIT = -1;
@@ -43,7 +44,7 @@ function draftOf(row: Row): Draft | undefined {
   const project = root
     ? {
         root,
-        name: optional(row.project_name) ?? root.slice(root.lastIndexOf("/") + 1),
+        name: optional(row.project_name) ?? folderNameOf(root),
         branch: optional(row.branch),
         repo: optional(row.repo),
         remote: optional(row.remote),

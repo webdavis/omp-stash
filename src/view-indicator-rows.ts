@@ -2,19 +2,15 @@ import type { Age } from "./age.ts";
 import type { Draft } from "./draft.ts";
 import type { IndicatorOptions, IndicatorRows } from "./indicator-rows.ts";
 import type { IndicatorRow, IndicatorSnapshot } from "./indicator.ts";
+import { SEPARATOR, firstLineOf } from "./row-text.ts";
 import type { View } from "./stash-settings.ts";
 
-const SEPARATOR = " · ";
 const BLANK_ROW: IndicatorRow = { kind: "blank", text: "" };
 
 type ViewRows = {
   draftsNeeded(listSize: number): number;
   rows(snapshot: IndicatorSnapshot, listSize: number): IndicatorRow[];
 };
-
-function firstLineOf(text: string): string {
-  return text.split("\n", 1)[0];
-}
 
 function keysOf(snapshot: IndicatorSnapshot): string {
   return `${snapshot.stashKey} stash${SEPARATOR}${snapshot.pickKey} pick`;
