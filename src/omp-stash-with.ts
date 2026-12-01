@@ -176,11 +176,10 @@ export async function ompStashWith(outside: Outside): Promise<void> {
   omp.on("session_branch", restartIndicator);
   omp.on(
     "message_start",
-    current.tracking((event, ctx) =>
+    current.tracking((event) =>
       accepted.afterMessage({
         role: event.message.role,
         fromAgent: "attribution" in event.message && event.message.attribution === "agent",
-        mainAgent: ctx.agent.kind === "main",
       }),
     ),
   );

@@ -1,1 +1,1 @@
-export type AcceptedMessage = { role: string; fromAgent: boolean; mainAgent: boolean };
+export type AcceptedMessage = { role: string; fromAgent: boolean };

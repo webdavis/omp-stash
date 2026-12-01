@@ -7,7 +7,7 @@ import { SessionKindStub } from "../helpers/session-kind-stub.ts";
 import { SwitchStub } from "../helpers/switch-stub.ts";
 import { trackForMemoryLeaks } from "../helpers/track-for-memory-leaks.ts";
 
-const FROM_USER: AcceptedMessage = { role: "user", fromAgent: false, mainAgent: true };
+const FROM_USER: AcceptedMessage = { role: "user", fromAgent: false };
 
 test("constructing it does not message its collaborators", () => {
   const { prompt, newest } = makeSUT();
@@ -56,15 +56,7 @@ test("a message that is not from the user does not count", async () => {
   expect(newest.asked).toBe(0);
 });
 
-test("a subagent's message does not count", async () => {
-  const { sut, newest } = makeSUT();
-
-  await sut.afterMessage({ ...FROM_USER, mainAgent: false });
-
-  expect(newest.asked).toBe(0);
-});
-
-test("no screen does nothing", async () => {
+test("no screen or a subagent does nothing", async () => {
   const { sut, newest } = makeSUT({ interactiveMain: false });
 
   await sut.afterMessage(FROM_USER);

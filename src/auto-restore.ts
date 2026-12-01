@@ -18,7 +18,6 @@ export class AutoRestore {
     if (!this.kind.isInteractiveMain()) return;
     if (message.role !== "user") return;
     if (message.fromAgent) return;
-    if (!message.mainAgent) return;
     if (!isBlank(this.prompt.text())) return;
     await this.newest.intoBlankPrompt();
   }
