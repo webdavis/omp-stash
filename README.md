@@ -28,7 +28,7 @@ The newest draft is the last one you stashed. Bringing a draft back removes it f
 
 A standing indicator shows what is stashed, above the prompt. The yellow edge mark is part of it.
 
-Run `/stash` to see how many drafts are stashed. Run `/stash auto` to turn auto-restore on or off for the current session. With auto-restore on, the newest draft comes back into the empty prompt after you send your next prompt.
+Run `/stash` to see how many drafts are stashed. Run `/stash auto` to turn auto-restore on or off for the current session. With auto-restore on, the newest draft comes back into the empty prompt after you send your next prompt. A `!` shell command doesn't count as a prompt.
 
 ## The picker
 
@@ -67,7 +67,8 @@ omp plugin config set @webdavis/omp-stash view summary
 ## Limits
 
 - A restored draft doesn't bring back the cursor position, the Vim mode or image attachments.
-- A prompt holding a pasted chip, such as `📄 #1`, isn't stashed, because omp doesn't let an extension read the pasted text. The extension says so. Paste with `Ctrl+Shift+V` to paste plain text.
+- In Vim Visual mode, the picker inserts the draft at the cursor and leaves the selection as it is.
+- A prompt holding a pasted chip or an attached image, such as `📄 #1` or `📷 #1`, isn't stashed, because omp doesn't let an extension read what the label stands for. The extension says so. Paste with `Ctrl+Shift+V` to paste plain text.
 - A draft can hold at most 1,000,000 characters.
 - The picker and the indicator draw only in an interactive session. Subagents never use the stash.
 
