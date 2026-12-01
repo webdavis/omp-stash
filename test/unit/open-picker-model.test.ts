@@ -22,7 +22,7 @@ const COMMANDS: Record<string, PickerCommand> = {
   "ctrl+a": { do: "prepend" },
   "ctrl+e": { do: "append" },
   "ctrl+x": { do: "delete" },
-  "ctrl+z": { do: "undo" },
+  "ctrl+-": { do: "undo" },
   escape: { do: "close" },
   "ctrl+c": { do: "close" },
   down: { do: "move", by: 1 },
@@ -96,7 +96,7 @@ test("undo brings the last delete back", () => {
   const { sut, deletes } = makeSUT();
 
   sut.press(press("ctrl+x"));
-  const state = sut.press(press("ctrl+z"));
+  const state = sut.press(press("ctrl+-"));
 
   expect(deletes.ids()).toEqual([]);
   expect(state).toBe("open");
@@ -116,7 +116,7 @@ test("undone deletes are not committed", () => {
   const { sut, writer } = makeSUT();
 
   sut.press(press("ctrl+x"));
-  sut.press(press("ctrl+z"));
+  sut.press(press("ctrl+-"));
   sut.press(press("escape"));
 
   expect(writer.messages).toEqual([]);
