@@ -1,7 +1,5 @@
-import { Database as BunHandle } from "bun:sqlite";
 import { expect, test } from "bun:test";
 import type { ExecResult } from "@oh-my-pi/pi-coding-agent";
-import { BunDatabase } from "../../src/bun-database.ts";
 import { MeasuredTextCutter } from "../../src/measured-text-cutter.ts";
 import { MigratedDatabaseOpener } from "../../src/migrated-database-opener.ts";
 import { ompStashWith, type Outside } from "../../src/omp-stash-with.ts";
@@ -10,6 +8,7 @@ import type { SetupNotices } from "../../src/setup-notices.ts";
 import { UserVersionSchema } from "../../src/user-version-schema.ts";
 import { ClockStub } from "../helpers/clock-stub.ts";
 import { DatabaseOpenerStub } from "../helpers/database-opener-stub.ts";
+import { memoryDatabase } from "../helpers/memory-database.ts";
 import { RealPathsSpy } from "../helpers/real-paths-spy.ts";
 import { StashPathStub } from "../helpers/stash-path-stub.ts";
 import { trackForMemoryLeaks } from "../helpers/track-for-memory-leaks.ts";
@@ -230,7 +229,7 @@ class OmpFake {
 
 async function makeSUT({ settings = {} }: { settings?: Record<string, unknown> } = {}) {
   const omp = new OmpFake();
-  const memory = new BunDatabase(new BunHandle(":memory:"));
+  const { database: memory } = memoryDatabase();
   const outside: Outside = {
     omp,
     startupFolder: "/work",

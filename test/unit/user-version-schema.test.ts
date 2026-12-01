@@ -1,8 +1,8 @@
-import { Database } from "bun:sqlite";
+import type { Database } from "bun:sqlite";
 import { expect, test } from "bun:test";
-import { BunDatabase } from "../../src/bun-database.ts";
 import { UserVersionSchema } from "../../src/user-version-schema.ts";
 import { DatabaseSpy } from "../helpers/database-spy.ts";
+import { memoryDatabase } from "../helpers/memory-database.ts";
 import { trackForMemoryLeaks } from "../helpers/track-for-memory-leaks.ts";
 
 test("an empty database gets the table, the index and version 1", () => {
@@ -56,12 +56,9 @@ test("the write lock is taken before the version is read", () => {
 });
 
 function makeSUT() {
-  const handle = new Database(":memory:");
-  const database = new BunDatabase(handle);
+  const { handle, database } = memoryDatabase();
   const sut = new UserVersionSchema();
   trackForMemoryLeaks(sut, "UserVersionSchema");
-  trackForMemoryLeaks(handle, "Database");
-  trackForMemoryLeaks(database, "BunDatabase");
   return { sut, handle, database };
 }
 

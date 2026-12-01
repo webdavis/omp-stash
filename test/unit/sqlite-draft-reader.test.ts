@@ -1,11 +1,10 @@
-import { Database as BunHandle } from "bun:sqlite";
 import { expect, test } from "bun:test";
-import { BunDatabase } from "../../src/bun-database.ts";
 import type { NewDraft, Origin } from "../../src/draft.ts";
 import { SqliteDraftReader } from "../../src/sqlite-draft-reader.ts";
 import { SqliteDraftWriter } from "../../src/sqlite-draft-writer.ts";
 import { UserVersionSchema } from "../../src/user-version-schema.ts";
 import { DatabaseSpy } from "../helpers/database-spy.ts";
+import { memoryDatabase } from "../helpers/memory-database.ts";
 import { trackForMemoryLeaks } from "../helpers/track-for-memory-leaks.ts";
 
 test("constructing it does not message the database", () => {
@@ -174,10 +173,8 @@ const UNCHECKED_TABLE =
 const EVERYTHING = { kind: "all" } as const;
 
 function makeSUT({ unchecked = false }: { unchecked?: boolean } = {}) {
-  const handle = new BunHandle(":memory:");
-  const database = new BunDatabase(handle);
   const schema = new UserVersionSchema();
-  schema.ensure(database);
+  const { handle, database } = memoryDatabase(schema);
   if (unchecked) {
     handle.run("DROP TABLE drafts");
     handle.run(UNCHECKED_TABLE);
@@ -186,8 +183,6 @@ function makeSUT({ unchecked = false }: { unchecked?: boolean } = {}) {
   const writer = new SqliteDraftWriter(database);
   trackForMemoryLeaks(sut, "SqliteDraftReader");
   trackForMemoryLeaks(writer, "SqliteDraftWriter");
-  trackForMemoryLeaks(handle, "BunHandle");
-  trackForMemoryLeaks(database, "BunDatabase");
   trackForMemoryLeaks(schema, "UserVersionSchema");
   return { sut, writer, handle };
 }

@@ -1,10 +1,9 @@
-import { Database as BunHandle } from "bun:sqlite";
 import { expect, test } from "bun:test";
-import { BunDatabase } from "../../src/bun-database.ts";
 import type { NewDraft, Origin } from "../../src/draft.ts";
 import { SqliteDraftWriter } from "../../src/sqlite-draft-writer.ts";
 import { UserVersionSchema } from "../../src/user-version-schema.ts";
 import { DatabaseSpy } from "../helpers/database-spy.ts";
+import { memoryDatabase } from "../helpers/memory-database.ts";
 import { trackForMemoryLeaks } from "../helpers/track-for-memory-leaks.ts";
 
 test("constructing it does not message the database", () => {
@@ -76,14 +75,10 @@ test("remove on a locked database is reported locked", () => {
 });
 
 function makeSUT() {
-  const handle = new BunHandle(":memory:");
-  const database = new BunDatabase(handle);
   const schema = new UserVersionSchema();
-  schema.ensure(database);
+  const { handle, database } = memoryDatabase(schema);
   const sut = new SqliteDraftWriter(database);
   trackForMemoryLeaks(sut, "SqliteDraftWriter");
-  trackForMemoryLeaks(handle, "BunHandle");
-  trackForMemoryLeaks(database, "BunDatabase");
   trackForMemoryLeaks(schema, "UserVersionSchema");
   return { sut, handle };
 }
