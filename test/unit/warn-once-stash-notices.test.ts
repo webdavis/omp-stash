@@ -65,6 +65,16 @@ test("a failed delete passes once per reason", () => {
   expect(notices.messages).toEqual(["notDeleted locked", "notDeleted read-only"]);
 });
 
+test("an unreadable stash passes once per reason", () => {
+  const { sut, notices } = makeSUT();
+
+  sut.unreadable("locked");
+  sut.unreadable("locked");
+  sut.unreadable("read-only");
+
+  expect(notices.messages).toEqual(["unreadable locked", "unreadable read-only"]);
+});
+
 function makeSUT() {
   const notices = new StashNoticesSpy();
   const sut = new WarnOnceStashNotices(notices);

@@ -23,7 +23,7 @@ export class WarnOnceStashNotices implements StashNotices {
   }
 
   unreadable(reason: StoreFailure): void {
-    this.notices.unreadable(reason);
+    this.once(`unreadable ${reason}`, () => this.notices.unreadable(reason));
   }
 
   notRemoved(reason: StoreFailure): void {
