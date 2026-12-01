@@ -102,6 +102,15 @@ test("ctrl+_ undoes", () => {
   expect(command).toEqual({ do: "undo" });
 });
 
+test("ctrl+shift+-, which is ctrl+_ in a terminal that reports the shift, undoes", () => {
+  const { sut } = makeSUT();
+  const key: PickerKey = { id: "ctrl+shift+-" };
+
+  const command = sut.commandFor(key);
+
+  expect(command).toEqual({ do: "undo" });
+});
+
 test("ctrl+z, which suspends omp from the prompt, is ignored", () => {
   const { sut } = makeSUT();
   const key: PickerKey = { id: "ctrl+z" };
