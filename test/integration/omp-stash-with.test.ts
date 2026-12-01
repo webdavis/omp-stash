@@ -92,6 +92,19 @@ test("the stash command reports the count, the scope, auto-restore and the datab
   expect(omp.notices).toEqual(["info omp-stash: 1 stashed (path), auto-restore off, database /stash.db"]);
 });
 
+test("with auto-restore turned on by the stash command, the draft comes back after the next accepted prompt", async () => {
+  const { omp } = await makeSUT();
+  omp.promptText = "half a thought";
+  await omp.startSession();
+  await omp.press(STASH_KEY);
+
+  await omp.run("stash", "auto");
+  await omp.fire("message_start", { message: { role: "user" } });
+
+  expect(omp.notices).toEqual(["info omp-stash: ✓ auto-restore on"]);
+  expect(omp.promptText).toBe("half a thought");
+});
+
 class IdentityRealPaths implements RealPaths {
   realPath(path: string): string {
     return path;
