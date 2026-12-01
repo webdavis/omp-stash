@@ -151,7 +151,7 @@ export async function ompStashWith(outside: Outside): Promise<void> {
     pick,
     setupNotices,
   );
-  const accepted = new AutoRestore(autoRestore, prompt, restorer, reader, writer, scope, session);
+  const accepted = new AutoRestore(autoRestore, prompt, restorer, reader, writer, scope, session, stashNotices);
   const command = new StashCommand(
     autoRestore,
     settings,

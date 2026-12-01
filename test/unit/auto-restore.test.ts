@@ -3,12 +3,14 @@ import type { AcceptedMessage } from "../../src/accepted-message.ts";
 import { AutoRestore } from "../../src/auto-restore.ts";
 import type { Draft } from "../../src/draft.ts";
 import type { ScopeFilter } from "../../src/scope.ts";
+import type { RemoveResult } from "../../src/store-result.ts";
 import { CurrentScopeStub } from "../helpers/current-scope-stub.ts";
 import { DraftReaderStub } from "../helpers/draft-reader-stub.ts";
 import { DraftWriterSpy } from "../helpers/draft-writer-spy.ts";
 import { PromptSpy } from "../helpers/prompt-spy.ts";
 import { RestorerSpy } from "../helpers/restorer-spy.ts";
 import { SessionKindStub } from "../helpers/session-kind-stub.ts";
+import { StashNoticesSpy } from "../helpers/stash-notices-spy.ts";
 import { SwitchStub } from "../helpers/switch-stub.ts";
 import { trackForMemoryLeaks } from "../helpers/track-for-memory-leaks.ts";
 
@@ -107,20 +109,30 @@ test("text typed while the scope was worked out is not overwritten", async () =>
   expect(writer.messages).toEqual([]);
 });
 
+test("a draft that could not be removed after returning is reported", async () => {
+  const { sut, notices } = makeSUT({ removed: { failed: "locked" } });
+
+  await sut.afterMessage(FROM_USER);
+
+  expect(notices.messages).toEqual(["notRemoved locked"]);
+});
+
 function makeSUT({
   on = true,
   prompt: current = "" as string | string[],
   drafts = [NEWEST] as Draft[],
   interactiveMain = true,
+  removed = { removed: 1 } as RemoveResult,
 } = {}) {
   const autoRestore = new SwitchStub(on);
   const prompt = new PromptSpy(current);
   const restorer = new RestorerSpy();
   const reader = new DraftReaderStub(drafts);
-  const writer = new DraftWriterSpy({ stashed: 1 }, { removed: 1 });
+  const writer = new DraftWriterSpy({ stashed: 1 }, removed);
   const scope = new CurrentScopeStub(IN_SCOPE);
   const kind = new SessionKindStub(interactiveMain);
-  const sut = new AutoRestore(autoRestore, prompt, restorer, reader, writer, scope, kind);
+  const notices = new StashNoticesSpy();
+  const sut = new AutoRestore(autoRestore, prompt, restorer, reader, writer, scope, kind, notices);
   trackForMemoryLeaks(sut, "AutoRestore");
   trackForMemoryLeaks(autoRestore, "SwitchStub");
   trackForMemoryLeaks(prompt, "PromptSpy");
@@ -129,5 +141,6 @@ function makeSUT({
   trackForMemoryLeaks(writer, "DraftWriterSpy");
   trackForMemoryLeaks(scope, "CurrentScopeStub");
   trackForMemoryLeaks(kind, "SessionKindStub");
-  return { sut, prompt, restorer, reader, writer };
+  trackForMemoryLeaks(notices, "StashNoticesSpy");
+  return { sut, prompt, restorer, reader, writer, notices };
 }

@@ -6,6 +6,7 @@ import type { DraftWriter } from "./draft-writer.ts";
 import type { Prompt } from "./prompt.ts";
 import type { Restorer } from "./restorer.ts";
 import type { SessionKind } from "./session-kind.ts";
+import type { StashNotices } from "./stash-notices.ts";
 import type { Switch } from "./switch.ts";
 
 export class AutoRestore {
@@ -17,6 +18,7 @@ export class AutoRestore {
     private readonly writer: DraftWriter,
     private readonly scope: CurrentScope,
     private readonly kind: SessionKind,
+    private readonly notices: Pick<StashNotices, "notRemoved">,
   ) {}
 
   async afterMessage(message: AcceptedMessage): Promise<void> {
@@ -31,6 +33,7 @@ export class AutoRestore {
     const [draft] = this.reader.list(filter, 1);
     if (draft === undefined) return;
     this.restorer.intoBlankPrompt(draft.text);
-    this.writer.remove([draft.id]);
+    const removal = this.writer.remove([draft.id]);
+    if ("failed" in removal) this.notices.notRemoved(removal.failed);
   }
 }
