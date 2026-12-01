@@ -16,6 +16,10 @@ export class StashNoticesSpy implements StashNotices {
     this.messages.push(`failed ${reason}`);
   }
 
+  notDeleted(reason: StoreFailure): void {
+    this.messages.push(`notDeleted ${reason}`);
+  }
+
   notRemoved(reason: StoreFailure): void {
     this.messages.push(`notRemoved ${reason}`);
   }

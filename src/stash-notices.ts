@@ -5,4 +5,5 @@ export interface StashNotices {
   refused(reason: "chip" | "too long"): void;
   failed(reason: StoreFailure): void;
   notRemoved(reason: StoreFailure): void;
+  notDeleted(reason: StoreFailure): void;
 }

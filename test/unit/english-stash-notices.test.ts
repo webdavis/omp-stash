@@ -83,6 +83,14 @@ test("a read-only reason is worded read only when a draft is not removed", () =>
   expect(notifier.messages).toEqual([`warning restored, but couldn't remove the draft: the database is read only`]);
 });
 
+test("drafts not deleted are warned with the reason", () => {
+  const { sut, notifier } = makeSUT();
+
+  sut.notDeleted("locked");
+
+  expect(notifier.messages).toEqual([`warning couldn't delete the drafts: the database is locked`]);
+});
+
 function makeSUT() {
   const notifier = new NotifierSpy();
   const sut = new EnglishStashNotices(notifier);
