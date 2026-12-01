@@ -39,9 +39,18 @@ test("ctrl+n moves down", () => {
   expect(command).toEqual({ do: "move", by: 1 });
 });
 
-test("tab cycles the scope", () => {
+test("tab is ignored", () => {
   const { sut } = makeSUT();
   const key: PickerKey = { id: "tab" };
+
+  const command = sut.commandFor(key);
+
+  expect(command).toEqual({ do: "ignore" });
+});
+
+test("ctrl+space cycles the scope", () => {
+  const { sut } = makeSUT();
+  const key: PickerKey = { id: "ctrl+space" };
 
   const command = sut.commandFor(key);
 
@@ -178,7 +187,7 @@ test("the hints name typing and then each action after the first key that does i
     "ctrl+e at end",
     "ctrl+x delete",
     "ctrl+- undo",
-    "tab scope",
+    "ctrl+space scope",
     "esc close",
   ]);
 });

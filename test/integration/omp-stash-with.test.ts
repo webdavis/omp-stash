@@ -149,7 +149,7 @@ test("the picker shows how to use it under the drafts", async () => {
 
   expect(omp.picker?.paint(80).slice(2)).toEqual([
     "type to filter · ↑↓ move · enter insert · ctrl+a at start · ctrl+e at end",
-    "ctrl+x delete · ctrl+- undo · tab scope · esc close",
+    "ctrl+x delete · ctrl+- undo · ctrl+space scope · esc close",
   ]);
 });
 

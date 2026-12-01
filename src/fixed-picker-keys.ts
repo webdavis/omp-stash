@@ -12,7 +12,7 @@ const BINDINGS: Binding[] = [
   { keys: ["ctrl+e"], command: { do: "append" }, hint: "at end" },
   { keys: ["ctrl+x"], command: { do: "delete" }, hint: "delete" },
   { keys: ["ctrl+-", "ctrl+_", "ctrl+shift+-"], command: { do: "undo" }, hint: "undo" },
-  { keys: ["tab"], command: { do: "cycle-scope" }, hint: "scope" },
+  { keys: ["ctrl+space"], command: { do: "cycle-scope" }, hint: "scope" },
   { keys: ["escape", "ctrl+c"], command: { do: "close" }, hint: "close", shown: "esc" },
   { keys: ["backspace"], command: { do: "backspace" } },
 ];
