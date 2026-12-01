@@ -19,7 +19,12 @@ export class DatabaseSpy implements Database {
   }
 
   inTransaction<Result>(work: () => Result): Result {
-    return work();
+    this.messages.push("begin");
+    try {
+      return work();
+    } finally {
+      this.messages.push("end");
+    }
   }
 
   dataVersion(): number {

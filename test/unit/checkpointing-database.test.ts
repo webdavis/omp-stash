@@ -23,7 +23,7 @@ test("calls pass through", () => {
   expect(rows).toEqual([{ value: 1 }]);
   expect(result).toBe("worked");
   expect(version).toBe(42);
-  expect(database.messages).toEqual(["insert", "select rows", "dataVersion", "close"]);
+  expect(database.messages).toEqual(["insert", "select rows", "begin", "end", "dataVersion", "close"]);
 });
 
 test("a checkpoint runs after N writes", () => {
@@ -62,7 +62,7 @@ test("a checkpoint waits for the transaction to end", () => {
     sut.run("b");
   });
 
-  expect(database.messages).toEqual(["a", "b", CHECKPOINT]);
+  expect(database.messages).toEqual(["begin", "a", "b", "end", CHECKPOINT]);
 });
 
 function makeSUT(writesPerCheckpoint: number) {

@@ -36,7 +36,7 @@ test("calls pass through", () => {
   expect(rows).toEqual([{ value: 1 }]);
   expect(result).toBe("worked");
   expect(version).toBe(42);
-  expect(database.messages).toEqual(["insert", "select rows", "dataVersion", "close"]);
+  expect(database.messages).toEqual(["insert", "select rows", "begin", "end", "dataVersion", "close"]);
 });
 
 test("after a vnode error it closes, reopens and repeats the call once", () => {
