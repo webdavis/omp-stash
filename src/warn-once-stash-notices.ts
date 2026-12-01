@@ -1,6 +1,7 @@
 import type { OnceGuard } from "./once-guard.ts";
 import type { StashNotices } from "./stash-notices.ts";
 import type { StoreFailure } from "./store-result.ts";
+import type { Refusal } from "./verdict.ts";
 
 export class WarnOnceStashNotices implements StashNotices {
   constructor(
@@ -12,7 +13,7 @@ export class WarnOnceStashNotices implements StashNotices {
     this.notices.nothingStashed();
   }
 
-  refused(reason: "chip" | "too long"): void {
+  refused(reason: Refusal): void {
     this.notices.refused(reason);
   }
 

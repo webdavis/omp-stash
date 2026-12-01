@@ -1,5 +1,6 @@
 import type { StashNotices } from "../../src/stash-notices.ts";
 import type { StoreFailure } from "../../src/store-result.ts";
+import type { Refusal } from "../../src/verdict.ts";
 
 export class StashNoticesSpy implements StashNotices {
   readonly messages: string[] = [];
@@ -8,7 +9,7 @@ export class StashNoticesSpy implements StashNotices {
     this.messages.push("nothingStashed");
   }
 
-  refused(reason: "chip" | "too long"): void {
+  refused(reason: Refusal): void {
     this.messages.push(`refused ${reason}`);
   }
 

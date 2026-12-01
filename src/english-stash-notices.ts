@@ -1,6 +1,7 @@
 import type { Notifier } from "./notifier.ts";
 import type { StashNotices } from "./stash-notices.ts";
 import type { StoreFailure } from "./store-result.ts";
+import type { Refusal } from "./verdict.ts";
 
 const STASH_FAILURE_TEXT: Record<StoreFailure, string> = {
   locked: "the database is locked",
@@ -16,7 +17,7 @@ export class EnglishStashNotices implements StashNotices {
     this.notifier.info("nothing stashed");
   }
 
-  refused(reason: "chip" | "too long"): void {
+  refused(reason: Refusal): void {
     const text =
       reason === "chip"
         ? "the prompt holds a pasted chip. ctrl+shift+v pastes plain text"
