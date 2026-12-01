@@ -32,7 +32,7 @@ Run `/stash` to see how many drafts are stashed. Run `/stash auto` to turn auto-
 
 ## The picker
 
-Type to filter the drafts. Every other action is a key:
+Type to filter the drafts. Every other action is a key, and the picker lists the keys under the drafts:
 
 | Key                        | What it does                                                         |
 | -------------------------- | -------------------------------------------------------------------- |
