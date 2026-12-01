@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { SCOPES } from "../../src/scope.ts";
-import { DEFAULT_SETTINGS, PLACEMENTS, VIEWS } from "../../src/stash-settings.ts";
+import { DEFAULT_SETTINGS, LIST_SIZES, PLACEMENTS, VIEWS } from "../../src/stash-settings.ts";
 
 const { settings } = (await Bun.file(new URL("../../package.json", import.meta.url)).json()).omp;
 
@@ -24,4 +24,12 @@ test("the manifest offers the views the extension allows", () => {
 
 test("the manifest offers the scopes the extension allows", () => {
   expect(settings.scope.values).toEqual([...SCOPES]);
+});
+
+test("the manifest's list size range covers the sizes the extension allows", () => {
+  const { min, max, step } = settings.listSize;
+
+  const offered = Array.from({ length: (max - min) / step + 1 }, (_, index) => min + index * step);
+
+  expect(offered).toEqual([...LIST_SIZES]);
 });
