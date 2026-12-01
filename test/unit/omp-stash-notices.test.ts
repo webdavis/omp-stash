@@ -1,5 +1,6 @@
 import { expect, test } from "bun:test";
-import { OmpNotifier } from "../../src/omp-notifier.ts";
+import { OmpStashNotices } from "../../src/omp-stash-notices.ts";
+import { OmpNotifySpy } from "../helpers/omp-notify-spy.ts";
 import { trackForMemoryLeaks } from "../helpers/track-for-memory-leaks.ts";
 
 test("constructing it does not message its collaborators", () => {
@@ -84,93 +85,10 @@ test("a read-only reason is worded read only when a draft is not removed", () =>
   ]);
 });
 
-test("a newer database is warned", () => {
-  const { sut, omp } = makeSUT();
-
-  sut.databaseNewer();
-
-  expect(omp.messages).toEqual([`warning omp-stash: the database is from a newer version, so it is read only`]);
-});
-
-test("a rejected setting is warned with its value and the one used", () => {
-  const { sut, omp } = makeSUT();
-
-  sut.settingRejected("view", "grid", "list");
-
-  expect(omp.messages).toEqual([`warning omp-stash: view "grid" is not allowed, using list`]);
-});
-
-test("unreadable settings are warned", () => {
-  const { sut, omp } = makeSUT();
-
-  sut.settingsUnreadable();
-
-  expect(omp.messages).toEqual([`warning omp-stash: couldn't read the settings, using the defaults`]);
-});
-
-test("a taken key is warned with its holder", () => {
-  const { sut, omp } = makeSUT();
-
-  sut.keyTaken("alt+s", "omp app.clear");
-
-  expect(omp.messages).toEqual([`warning omp-stash: alt+s is already used by omp app.clear, so it will not stash`]);
-});
-
-test("auto-restore on is told as info", () => {
-  const { sut, omp } = makeSUT();
-
-  sut.autoRestore(true);
-
-  expect(omp.messages).toEqual([`info omp-stash: ✓ auto-restore on`]);
-});
-
-test("auto-restore off is told as info", () => {
-  const { sut, omp } = makeSUT();
-
-  sut.autoRestore(false);
-
-  expect(omp.messages).toEqual([`info omp-stash: auto-restore off`]);
-});
-
-test("the summary names the count, scope, auto-restore and database", () => {
-  const { sut, omp } = makeSUT();
-
-  sut.summary({
-    count: 3,
-    scope: "path",
-    autoRestore: false,
-    databasePath: "/Users/me/.local/share/omp-stash/stash.db",
-  });
-
-  expect(omp.messages).toEqual([
-    `info omp-stash: 3 stashed (path), auto-restore off, database /Users/me/.local/share/omp-stash/stash.db`,
-  ]);
-});
-
-test("the usage is told as info", () => {
-  const { sut, omp } = makeSUT();
-
-  sut.usage();
-
-  expect(omp.messages).toEqual([`info omp-stash: usage: /stash [auto]`]);
-});
-
-class OmpSpy {
-  readonly messages: string[] = [];
-
-  context = () => ({
-    ui: {
-      notify: (message: string, type?: "info" | "warning" | "error"): void => {
-        this.messages.push(`${type} ${message}`);
-      },
-    },
-  });
-}
-
 function makeSUT() {
-  const omp = new OmpSpy();
-  const sut = new OmpNotifier(omp.context);
-  trackForMemoryLeaks(sut, "OmpNotifier");
-  trackForMemoryLeaks(omp, "OmpSpy");
+  const omp = new OmpNotifySpy();
+  const sut = new OmpStashNotices(omp.context);
+  trackForMemoryLeaks(sut, "OmpStashNotices");
+  trackForMemoryLeaks(omp, "OmpNotifySpy");
   return { sut, omp };
 }

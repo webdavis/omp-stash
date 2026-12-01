@@ -18,16 +18,18 @@ import { IndicatorStoreObserver } from "./indicator-store-observer.ts";
 import { KeyRegistration } from "./key-registration.ts";
 import { LabelChipDetector } from "./label-chip-detector.ts";
 import { NotifyingDraftWriter } from "./notifying-draft-writer.ts";
+import { OmpCommandNotices } from "./omp-command-notices.ts";
 import { OmpCommandRunner } from "./omp-command-runner.ts";
 import { OmpIndicatorSurface } from "./omp-indicator-surface.ts";
 import { OmpKeyBinder } from "./omp-key-binder.ts";
 import { OmpKeyConflicts } from "./omp-key-conflicts.ts";
-import { OmpNotifier } from "./omp-notifier.ts";
 import { OmpPickerView, type PickerCanvas } from "./omp-picker-view.ts";
 import { OmpPluginSettingsStore } from "./omp-plugin-settings-store.ts";
 import { OmpPrompt } from "./omp-prompt.ts";
 import { OmpSessionKind } from "./omp-session-kind.ts";
 import { OmpSettings } from "./omp-settings.ts";
+import { OmpSetupNotices } from "./omp-setup-notices.ts";
+import { OmpStashNotices } from "./omp-stash-notices.ts";
 import { OmpTicker } from "./omp-ticker.ts";
 import { OmpWorkplace } from "./omp-workplace.ts";
 import { PickKeyAction } from "./pick-key-action.ts";
@@ -76,9 +78,8 @@ export type Outside = {
 export async function ompStashWith(outside: Outside): Promise<void> {
   const { omp } = outside;
   const current = new CurrentContext<ExtensionContext>();
-  const commandNotices = new OmpNotifier(current.get);
-  const stashNotices = new WarnOnceStashNotices(commandNotices);
-  const setupNotices = new WarnOnceSetupNotices(commandNotices);
+  const stashNotices = new WarnOnceStashNotices(new OmpStashNotices(current.get));
+  const setupNotices = new WarnOnceSetupNotices(new OmpSetupNotices(current.get));
   const settings = new OmpSettings(new OmpPluginSettingsStore(outside.pluginSettings), setupNotices);
   const session = new OmpSessionKind(current.get);
   const prompt = new OmpPrompt(current.get);
@@ -143,7 +144,14 @@ export async function ompStashWith(outside: Outside): Promise<void> {
     setupNotices,
   );
   const accepted = new AutoRestore(autoRestore, prompt, restorer, reader, writer, scope, session);
-  const command = new StashCommand(autoRestore, settings, reader, scope, outside.stashPath, commandNotices);
+  const command = new StashCommand(
+    autoRestore,
+    settings,
+    reader,
+    scope,
+    outside.stashPath,
+    new OmpCommandNotices(current.get),
+  );
 
   await settings.load(outside.startupFolder);
   registration.register();
