@@ -75,6 +75,16 @@ test("a change is told once", async () => {
   expect(observer.messages).toEqual(["changed", "changed"]);
 });
 
+test("a tick that fails is ignored", async () => {
+  const { sut, marker, ticker, observer } = makeSUT();
+  await sut.start();
+  marker.value = new Error("no database");
+
+  await ticker.fire();
+
+  expect(observer.messages).toEqual(["changed"]);
+});
+
 test("starting again stops the previous ticker", async () => {
   const { sut, ticker } = makeSUT();
 

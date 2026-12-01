@@ -23,7 +23,7 @@ export class StoreChangePoller {
     if (!this.kind.isInteractiveMain()) return;
     this.seen = await this.state();
     await this.observer.changed();
-    this.stopTicker = this.ticker.every(POLL_INTERVAL_MS, () => this.poll());
+    this.stopTicker = this.ticker.every(POLL_INTERVAL_MS, () => this.poll().catch(() => {}));
   }
 
   private async poll(): Promise<void> {
