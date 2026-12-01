@@ -1,13 +1,16 @@
 import { expect, test } from "bun:test";
 import type { Draft } from "../../src/draft.ts";
-import type { DraftReader } from "../../src/draft-reader.ts";
 import { GuardedDraftReader } from "../../src/guarded-draft-reader.ts";
 import type { ScopeFilter } from "../../src/scope.ts";
+import { DraftReaderStub } from "../helpers/draft-reader-stub.ts";
 import { StashNoticesSpy } from "../helpers/stash-notices-spy.ts";
 import { trackForMemoryLeaks } from "../helpers/track-for-memory-leaks.ts";
 
 const EVERYTHING: ScopeFilter = { kind: "all" };
 const DRAFT: Draft = { id: 4, text: "kept", origin: {} };
+const FAILING = (): Draft[] => {
+  throw new Error("read failed");
+};
 
 test("constructing it does not message its collaborators", () => {
   const { reader, notices } = makeSUT();
@@ -17,7 +20,7 @@ test("constructing it does not message its collaborators", () => {
 });
 
 test("list passes through", () => {
-  const { sut, reader } = makeSUT();
+  const { sut, reader } = makeSUT([DRAFT]);
 
   const drafts = sut.list(EVERYTHING, 2);
 
@@ -26,7 +29,7 @@ test("list passes through", () => {
 });
 
 test("a failing list returns nothing and reports unavailable", () => {
-  const { sut, notices } = makeSUT({ failing: true });
+  const { sut, notices } = makeSUT(FAILING);
 
   const drafts = sut.list(EVERYTHING);
 
@@ -35,7 +38,7 @@ test("a failing list returns nothing and reports unavailable", () => {
 });
 
 test("count passes through", () => {
-  const { sut, reader } = makeSUT();
+  const { sut, reader } = makeSUT([DRAFT, DRAFT, DRAFT]);
 
   const count = sut.count(EVERYTHING);
 
@@ -44,7 +47,7 @@ test("count passes through", () => {
 });
 
 test("a failing count returns zero and reports it", () => {
-  const { sut, notices } = makeSUT({ failing: true });
+  const { sut, notices } = makeSUT(FAILING);
 
   const count = sut.count(EVERYTHING);
 
@@ -52,26 +55,8 @@ test("a failing count returns zero and reports it", () => {
   expect(notices.messages).toEqual(["unreadable unavailable"]);
 });
 
-class DraftReaderStub implements DraftReader {
-  readonly messages: string[] = [];
-
-  constructor(private readonly failing: boolean) {}
-
-  list(filter: ScopeFilter, limit?: number): Draft[] {
-    this.messages.push(`list ${filter.kind} ${limit}`);
-    if (this.failing) throw new Error("read failed");
-    return [DRAFT];
-  }
-
-  count(filter: ScopeFilter): number {
-    this.messages.push(`count ${filter.kind}`);
-    if (this.failing) throw new Error("read failed");
-    return 3;
-  }
-}
-
-function makeSUT({ failing = false } = {}) {
-  const reader = new DraftReaderStub(failing);
+function makeSUT(drafts: Draft[] | (() => Draft[]) = []) {
+  const reader = new DraftReaderStub(drafts);
   const notices = new StashNoticesSpy();
   const sut = new GuardedDraftReader(reader, notices);
   trackForMemoryLeaks(sut, "GuardedDraftReader");
