@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { DEFAULT_SETTINGS } from "../../src/stash-settings.ts";
+import { DEFAULT_SETTINGS, PLACEMENTS } from "../../src/stash-settings.ts";
 
 const { settings } = (await Bun.file(new URL("../../package.json", import.meta.url)).json()).omp;
 
@@ -11,4 +11,8 @@ test("the manifest gives each setting the default the extension falls back to", 
   const defaults = Object.fromEntries(Object.keys(settings).map((name) => [name, settings[name].default]));
 
   expect(defaults).toEqual(DEFAULT_SETTINGS);
+});
+
+test("the manifest offers the placements the extension allows", () => {
+  expect(settings.placement.values).toEqual([...PLACEMENTS]);
 });
