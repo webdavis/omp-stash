@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { SessionSwitch } from "../../src/session-switch.ts";
+import { AutoRestoreSwitch } from "../../src/auto-restore-switch.ts";
 import { SettingsStub } from "../helpers/settings-stub.ts";
 import { trackForMemoryLeaks } from "../helpers/track-for-memory-leaks.ts";
 
@@ -45,8 +45,8 @@ test("a reloaded setting does not undo a toggle", () => {
 
 function makeSUT({ asked = true, autoRestore = false } = {}) {
   const settings = new SettingsStub(asked ? { autoRestore } : undefined);
-  const sut = new SessionSwitch(settings);
-  trackForMemoryLeaks(sut, "SessionSwitch");
+  const sut = new AutoRestoreSwitch(settings);
+  trackForMemoryLeaks(sut, "AutoRestoreSwitch");
   trackForMemoryLeaks(settings, "SettingsStub");
   return { sut, settings };
 }

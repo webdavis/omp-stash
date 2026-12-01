@@ -48,7 +48,7 @@ import type { RealPaths } from "./real-paths.ts";
 import { RelativeAge } from "./relative-age.ts";
 import { ReopeningDatabase } from "./reopening-database.ts";
 import { ScopedNewestRestore } from "./scoped-newest-restore.ts";
-import { SessionSwitch } from "./session-switch.ts";
+import { AutoRestoreSwitch } from "./auto-restore-switch.ts";
 import { SettingCurrentScope } from "./setting-current-scope.ts";
 import type { SetupNotices } from "./setup-notices.ts";
 import { SqliteChangeMarker } from "./sqlite-change-marker.ts";
@@ -119,7 +119,7 @@ export async function ompStashWith(outside: Outside): Promise<void> {
   const reader = new GuardedDraftReader(new SqliteDraftReader(database), stashNotices);
   const marker = new LastKnownChangeMarker(new SqliteChangeMarker(database));
 
-  const autoRestore = new SessionSwitch(settings);
+  const autoRestore = new AutoRestoreSwitch(settings);
   const age = new RelativeAge(outside.clock);
   const labels = new ProjectContextLabel(new HomePathLabel(outside.environment));
   const indicator = new IndicatorStoreObserver(

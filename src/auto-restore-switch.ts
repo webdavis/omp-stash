@@ -1,7 +1,7 @@
 import type { Settings } from "./settings.ts";
 import type { Switch } from "./switch.ts";
 
-export class SessionSwitch implements Switch {
+export class AutoRestoreSwitch implements Switch {
   private toggled: boolean | undefined;
 
   constructor(private readonly settings: Settings) {}
