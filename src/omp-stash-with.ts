@@ -67,6 +67,7 @@ import { StashKeyAction } from "./stash-key-action.ts";
 import { StoreChangePoller } from "./store-change-poller.ts";
 import type { StashPath } from "./stash-path.ts";
 import { SubsequenceDraftRanker } from "./subsequence-draft-ranker.ts";
+import type { TextCutter } from "./text-cutter.ts";
 import { ViewIndicatorRows } from "./view-indicator-rows.ts";
 import { WarnOnceSetupNotices } from "./warn-once-setup-notices.ts";
 import { WarnOnceStashNotices } from "./warn-once-stash-notices.ts";
@@ -85,6 +86,7 @@ export type Outside = {
   databaseOpener: (notices: SetupNotices) => DatabaseOpener;
   fileIdentity: FileIdentity;
   canvas: (props: PickerCanvas) => ExtensionRender;
+  textCutter: TextCutter;
 };
 
 export async function ompStashWith(outside: Outside): Promise<void> {
@@ -126,7 +128,7 @@ export async function ompStashWith(outside: Outside): Promise<void> {
     settings,
     autoRestore,
     new ViewIndicatorRows(age),
-    new OmpIndicatorSurface(current.get),
+    new OmpIndicatorSurface(current.get, outside.textCutter),
     session,
   );
   const poller = new StoreChangePoller(marker, scope, indicator, new OmpTicker(current.get), session);
@@ -146,7 +148,7 @@ export async function ompStashWith(outside: Outside): Promise<void> {
     (list, deletes) => new OpenPickerModel(list, deletes, new FixedPickerKeys(), restorer, writer, stashNotices),
   );
   const pick = new GuardedKeyAction(
-    new PickKeyAction(places, settings, sessions, new OmpPickerView(current.get, outside.canvas)),
+    new PickKeyAction(places, settings, sessions, new OmpPickerView(current.get, outside.canvas, outside.textCutter)),
     session,
   );
   const registration = new KeyRegistration(

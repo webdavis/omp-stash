@@ -4,6 +4,7 @@ import { BunDatabaseOpener } from "./bun-database-opener.ts";
 import { BunSleeper } from "./bun-sleeper.ts";
 import { ConfiguredDatabaseOpener } from "./configured-database-opener.ts";
 import { DiskStashFile } from "./disk-stash-file.ts";
+import { MeasuredTextCutter } from "./measured-text-cutter.ts";
 import { MigratedDatabaseOpener } from "./migrated-database-opener.ts";
 import { NodeFileIdentity } from "./node-file-identity.ts";
 import { NodeFileSystem } from "./node-file-system.ts";
@@ -46,5 +47,6 @@ export function realOutside(omp: ExtensionAPI): Outside {
       ),
     fileIdentity: new NodeFileIdentity(stashPath, (path) => statSync(path, { throwIfNoEntry: false })),
     canvas: reactiveCanvas,
+    textCutter: new MeasuredTextCutter(Bun.stringWidth),
   };
 }

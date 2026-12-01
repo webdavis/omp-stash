@@ -1,9 +1,9 @@
 import type { ExtensionRender, ExtensionUiHost } from "@oh-my-pi/pi-coding-agent";
-import { cutToWidth } from "./cut-to-width.ts";
 import type { PickerModel } from "./picker-model.ts";
 import type { PickerView } from "./picker-view.ts";
 import type { PickerSnapshot } from "./picker.ts";
 import { SEPARATOR, firstLineOf } from "./row-text.ts";
+import type { TextCutter } from "./text-cutter.ts";
 
 type PickerKeyEvent = { id: string; text?: string; kind?: "press" | "repeat" | "release" };
 export type PickerCanvas = { paint(width: number): readonly string[]; onKey(key: PickerKeyEvent): boolean };
@@ -36,13 +36,14 @@ export class OmpPickerView<Render = ExtensionRender> implements PickerView {
   constructor(
     private readonly context: () => PickerContext<Render>,
     private readonly canvas: (props: PickerCanvas) => Render,
+    private readonly cutter: TextCutter,
   ) {}
 
   show(model: PickerModel): Promise<void> {
     return this.context().ui.custom(
       (host, _theme, _keybindings, done) =>
         this.canvas({
-          paint: (width) => linesOf(model.snapshot()).map((line) => cutToWidth(line, width)),
+          paint: (width) => linesOf(model.snapshot()).map((line) => this.cutter.cut(line, width)),
           onKey: (key) => {
             if (key.kind === KEY_RELEASE) return true;
             if (model.press({ id: key.id, printable: key.text }) === "closed") done();

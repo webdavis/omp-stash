@@ -1,5 +1,6 @@
 import { expect, test } from "bun:test";
 import type { IndicatorRow } from "../../src/indicator.ts";
+import { MeasuredTextCutter } from "../../src/measured-text-cutter.ts";
 import { OmpIndicatorSurface } from "../../src/omp-indicator-surface.ts";
 import { trackForMemoryLeaks } from "../helpers/track-for-memory-leaks.ts";
 
@@ -145,7 +146,7 @@ function rows(...texts: string[]): IndicatorRow[] {
 
 function makeSUT() {
   const omp = new OmpSpy();
-  const sut = new OmpIndicatorSurface(omp.context);
+  const sut = new OmpIndicatorSurface(omp.context, new MeasuredTextCutter(Bun.stringWidth));
   trackForMemoryLeaks(sut, "OmpIndicatorSurface");
   trackForMemoryLeaks(omp, "OmpSpy");
   return { sut, omp };

@@ -4,6 +4,7 @@ import type { ExecResult } from "@oh-my-pi/pi-coding-agent";
 import { BunDatabase } from "../../src/bun-database.ts";
 import type { Database } from "../../src/database.ts";
 import type { DatabaseOpener } from "../../src/database-opener.ts";
+import { MeasuredTextCutter } from "../../src/measured-text-cutter.ts";
 import { MigratedDatabaseOpener } from "../../src/migrated-database-opener.ts";
 import { ompStashWith, type Outside } from "../../src/omp-stash-with.ts";
 import { ProcessEnvironment } from "../../src/process-environment.ts";
@@ -178,6 +179,7 @@ async function makeSUT({ settings = {} }: { settings?: Record<string, unknown> }
       new MigratedDatabaseOpener(new MemoryDatabaseOpener(), new UserVersionSchema(), notices),
     fileIdentity: new FileIdentityStub(),
     canvas: omp.canvas,
+    textCutter: new MeasuredTextCutter(Bun.stringWidth),
   };
   await ompStashWith(outside);
   trackForMemoryLeaks(omp, "OmpFake");

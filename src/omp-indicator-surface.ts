@@ -1,8 +1,8 @@
 import type { ExtensionTheme, ExtensionUiHost } from "@oh-my-pi/pi-coding-agent";
-import { cutToWidth } from "./cut-to-width.ts";
 import type { IndicatorRow } from "./indicator.ts";
 import type { IndicatorSurface } from "./indicator-surface.ts";
 import type { Placement } from "./stash-settings.ts";
+import type { TextCutter } from "./text-cutter.ts";
 
 type WidgetFactory = (
   host: Pick<ExtensionUiHost, "requestRender">,
@@ -22,7 +22,6 @@ type SurfaceContext = {
 const WIDGET_KEY = "omp-stash";
 const EDGE_COLOR = "warning";
 const EDGE_MARK = "▌";
-const EDGE_WIDTH = Bun.stringWidth(`${EDGE_MARK} `);
 const WIDGET_PLACEMENT = { above: "aboveEditor", below: "belowEditor" } as const;
 
 export class OmpIndicatorSurface implements IndicatorSurface {
@@ -30,7 +29,10 @@ export class OmpIndicatorSurface implements IndicatorSurface {
   private placement: Placement | undefined;
   private host: Pick<ExtensionUiHost, "requestRender"> | undefined;
 
-  constructor(private readonly context: () => SurfaceContext) {}
+  constructor(
+    private readonly context: () => SurfaceContext,
+    private readonly cutter: TextCutter,
+  ) {}
 
   show(rows: IndicatorRow[], placement: Placement): void {
     this.rows = rows;
@@ -55,7 +57,8 @@ export class OmpIndicatorSurface implements IndicatorSurface {
   }
 
   private draw(row: IndicatorRow, placement: Placement, theme: Pick<ExtensionTheme, "fg">, width: number): string {
-    if (placement === "below") return cutToWidth(row.text, width);
-    return `${theme.fg(EDGE_COLOR, EDGE_MARK)} ${cutToWidth(row.text, width - EDGE_WIDTH)}`;
+    if (placement === "below") return this.cutter.cut(row.text, width);
+    const edgeWidth = this.cutter.widthOf(`${EDGE_MARK} `);
+    return `${theme.fg(EDGE_COLOR, EDGE_MARK)} ${this.cutter.cut(row.text, width - edgeWidth)}`;
   }
 }

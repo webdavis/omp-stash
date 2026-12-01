@@ -1,4 +1,5 @@
 import { expect, test } from "bun:test";
+import { MeasuredTextCutter } from "../../src/measured-text-cutter.ts";
 import type { PickerModel } from "../../src/picker-model.ts";
 import type { PickerKey, PickerSnapshot } from "../../src/picker.ts";
 import { OmpPickerView } from "../../src/omp-picker-view.ts";
@@ -171,7 +172,7 @@ class OmpSpy {
 function makeSUT() {
   const omp = new OmpSpy();
   const model = new PickerModelStub();
-  const sut = new OmpPickerView(omp.context, omp.canvas);
+  const sut = new OmpPickerView(omp.context, omp.canvas, new MeasuredTextCutter(Bun.stringWidth));
   trackForMemoryLeaks(sut, "OmpPickerView");
   trackForMemoryLeaks(omp, "OmpSpy");
   trackForMemoryLeaks(model, "PickerModelStub");

@@ -1,0 +1,45 @@
+import { expect, test } from "bun:test";
+import { MeasuredTextCutter } from "../../src/measured-text-cutter.ts";
+import { trackForMemoryLeaks } from "../helpers/track-for-memory-leaks.ts";
+
+test("the width is what the measure says", () => {
+  const { sut } = makeSUT();
+
+  expect(sut.widthOf("日本")).toBe(4);
+});
+
+test("text that fits is left alone", () => {
+  const { sut } = makeSUT();
+
+  expect(sut.cut("fits", 4)).toBe("fits");
+});
+
+test("text that is too wide is cut and ends with an ellipsis", () => {
+  const { sut } = makeSUT();
+
+  expect(sut.cut("too wide", 4)).toBe("too…");
+});
+
+test("a wide character takes two columns", () => {
+  const { sut } = makeSUT();
+
+  expect(sut.cut("日本語のテキスト", 7)).toBe("日本語…");
+});
+
+test("an emoji made of several code points is dropped whole", () => {
+  const { sut } = makeSUT();
+
+  expect(sut.cut("ab👨‍👩‍👧cd", 4)).toBe("ab…");
+});
+
+test("an emoji made of several code points is kept whole", () => {
+  const { sut } = makeSUT();
+
+  expect(sut.cut("ab👨‍👩‍👧cd", 5)).toBe("ab👨‍👩‍👧…");
+});
+
+function makeSUT() {
+  const sut = new MeasuredTextCutter(Bun.stringWidth);
+  trackForMemoryLeaks(sut, "MeasuredTextCutter");
+  return { sut };
+}
