@@ -6,7 +6,9 @@ import { DiskStashFile } from "../../../src/disk-stash-file.ts";
 import { MigratedDatabaseOpener } from "../../../src/migrated-database-opener.ts";
 import { ReopeningDatabase } from "../../../src/reopening-database.ts";
 import { RetryingDatabaseOpener } from "../../../src/retrying-database-opener.ts";
-import { SqliteDraftStore } from "../../../src/sqlite-draft-store.ts";
+import { SqliteChangeMarker } from "../../../src/sqlite-change-marker.ts";
+import { SqliteDraftReader } from "../../../src/sqlite-draft-reader.ts";
+import { SqliteDraftWriter } from "../../../src/sqlite-draft-writer.ts";
 import { UserVersionSchema } from "../../../src/user-version-schema.ts";
 import { RealFileSystem } from "./real-file-system.ts";
 import { RealSleeper } from "./real-sleeper.ts";
@@ -23,7 +25,14 @@ export function openWithoutSchema(databasePath: string): Database {
   return new RetryingDatabaseOpener(bareOpener(databasePath), new RealSleeper()).open();
 }
 
-export function openStack(databasePath: string): { store: SqliteDraftStore; database: Database } {
+export type Stack = {
+  writer: SqliteDraftWriter;
+  reader: SqliteDraftReader;
+  marker: SqliteChangeMarker;
+  database: Database;
+};
+
+export function openStack(databasePath: string): Stack {
   const migrated = new MigratedDatabaseOpener(
     bareOpener(databasePath),
     new UserVersionSchema(),
@@ -33,5 +42,10 @@ export function openStack(databasePath: string): { store: SqliteDraftStore; data
     new ReopeningDatabase(new RetryingDatabaseOpener(migrated, new RealSleeper())),
     WRITES_PER_CHECKPOINT,
   );
-  return { store: new SqliteDraftStore(database), database };
+  return {
+    writer: new SqliteDraftWriter(database),
+    reader: new SqliteDraftReader(database),
+    marker: new SqliteChangeMarker(database),
+    database,
+  };
 }

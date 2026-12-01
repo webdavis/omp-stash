@@ -43,7 +43,9 @@ import { ReopeningDatabase } from "./reopening-database.ts";
 import { SessionSwitch } from "./session-switch.ts";
 import { SettingCurrentScope } from "./setting-current-scope.ts";
 import type { SetupNotices } from "./setup-notices.ts";
-import { SqliteDraftStore } from "./sqlite-draft-store.ts";
+import { SqliteChangeMarker } from "./sqlite-change-marker.ts";
+import { SqliteDraftReader } from "./sqlite-draft-reader.ts";
+import { SqliteDraftWriter } from "./sqlite-draft-writer.ts";
 import { StashAdmission } from "./stash-admission.ts";
 import { StashCommand } from "./stash-command.ts";
 import {
@@ -98,8 +100,11 @@ export async function ompStashWith(outside: Outside): Promise<void> {
     new ReopeningDatabase(outside.databaseOpener(setupNotices)),
     CHECKPOINT_EVERY_WRITES,
   );
-  const store = new SqliteDraftStore(database);
-  const reader = new GuardedDraftReader(store, store, stashNotices);
+  const reader = new GuardedDraftReader(
+    new SqliteDraftReader(database),
+    new SqliteChangeMarker(database),
+    stashNotices,
+  );
 
   const autoRestore = new SessionSwitch(settings);
   const age = new RelativeAge(outside.clock);
@@ -115,7 +120,7 @@ export async function ompStashWith(outside: Outside): Promise<void> {
     new OmpTicker(current.get),
     session,
   );
-  const writer = new NotifyingDraftWriter(store, indicator);
+  const writer = new NotifyingDraftWriter(new SqliteDraftWriter(database), indicator);
 
   const restorer = new PromptRestorer(prompt, prompt);
   const admission = new StashAdmission(new LabelChipDetector(CHIP_GLYPHS), MAX_DRAFT_CHARACTERS);

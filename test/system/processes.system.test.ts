@@ -29,9 +29,9 @@ test("three processes migrating a new database all end at version 1", async () =
 
 test("two writers stashing at once lose neither draft", async () => {
   const databasePath = scratchDatabasePath();
-  const { store, database } = openStack(databasePath);
+  const { reader, database } = openStack(databasePath);
   closeAfterTest(database);
-  store.count(EVERYTHING);
+  reader.count(EVERYTHING);
   const draftsPerWriter = 1000;
   const startAt = String(Date.now() + 800);
 
@@ -44,7 +44,7 @@ test("two writers stashing at once lose neither draft", async () => {
     { exitCode: 0, output: "0" },
     { exitCode: 0, output: "0" },
   ]);
-  const texts = store.list(EVERYTHING).map((draft) => draft.text);
+  const texts = reader.list(EVERYTHING).map((draft) => draft.text);
   expect(texts).toHaveLength(2 * draftsPerWriter);
   expect(new Set(texts).size).toBe(2 * draftsPerWriter);
 });

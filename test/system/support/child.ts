@@ -13,12 +13,12 @@ if (mode === "open") {
   database.close();
   console.log(version);
 } else if (mode === "stash") {
-  const { store, database } = openStack(databasePath);
-  store.count({ kind: "all" });
+  const { writer, reader, database } = openStack(databasePath);
+  reader.count({ kind: "all" });
   Bun.sleepSync(Math.max(0, Number(startAt) - Date.now()));
   let failures = 0;
   for (let index = 0; index < Number(count); index += 1) {
-    if ("failed" in store.add({ text: `${label}-${index}`, origin: {} })) failures += 1;
+    if ("failed" in writer.add({ text: `${label}-${index}`, origin: {} })) failures += 1;
   }
   database.close();
   console.log(failures);

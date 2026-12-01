@@ -8,13 +8,13 @@ const LOCK_WAIT_SECONDS = 5;
 
 function listAfterForeignInsert(insert: (databasePath: string) => void) {
   const databasePath = scratchDatabasePath();
-  const { store, database } = openStack(databasePath);
+  const { reader, database } = openStack(databasePath);
   closeAfterTest(database);
-  store.count(EVERYTHING);
+  reader.count(EVERYTHING);
 
   insert(databasePath);
 
-  return store.list(EVERYTHING);
+  return reader.list(EVERYTHING);
 }
 
 function succeeds(command: string[]): void {

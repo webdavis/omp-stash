@@ -12,10 +12,10 @@ function modeOf(path: string): number {
 
 test("a new database, its folder and its journal files have private modes", () => {
   const databasePath = scratchDatabasePath();
-  const { store, database } = openStack(databasePath);
+  const { writer, database } = openStack(databasePath);
   closeAfterTest(database);
 
-  store.add({ text: "kept private", origin: {} });
+  writer.add({ text: "kept private", origin: {} });
 
   expect(modeOf(dirname(databasePath))).toBe(0o700);
   expect(modeOf(databasePath)).toBe(0o600);
