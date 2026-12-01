@@ -1,21 +1,13 @@
 import type { PluginSettingsStore } from "./plugin-settings-store.ts";
+import { SCOPES } from "./scope.ts";
 import type { SetupNotices } from "./setup-notices.ts";
 import type { Settings } from "./settings.ts";
-import type { StashSettings } from "./stash-settings.ts";
+import { DEFAULT_SETTINGS, LIST_SIZES, PLACEMENTS, VIEWS, type StashSettings } from "./stash-settings.ts";
 
 const PLUGIN = "@webdavis/omp-stash";
-const DEFAULTS: StashSettings = {
-  placement: "above",
-  view: "list",
-  listSize: 2,
-  stashKey: "alt+s",
-  pickKey: "alt+shift+s",
-  autoRestore: false,
-  scope: "path",
-};
-const NAMES = Object.keys(DEFAULTS) as (keyof StashSettings)[];
+const NAMES = Object.keys(DEFAULT_SETTINGS) as (keyof StashSettings)[];
 
-function oneOf(allowed: unknown[]) {
+function oneOf(allowed: readonly unknown[]) {
   return (value: unknown) => allowed.includes(value);
 }
 
@@ -24,17 +16,17 @@ function nonEmptyString(value: unknown): boolean {
 }
 
 const VALID: Record<keyof StashSettings, (value: unknown) => boolean> = {
-  placement: oneOf(["above", "below"]),
-  view: oneOf(["list", "summary", "preview"]),
-  scope: oneOf(["path", "project", "all"]),
-  listSize: oneOf([1, 2, 3]),
+  placement: oneOf(PLACEMENTS),
+  view: oneOf(VIEWS),
+  scope: oneOf(SCOPES),
+  listSize: oneOf(LIST_SIZES),
   autoRestore: (value) => typeof value === "boolean",
   stashKey: nonEmptyString,
   pickKey: nonEmptyString,
 };
 
 export class OmpSettings implements Settings {
-  private settings = DEFAULTS;
+  private settings = DEFAULT_SETTINGS;
 
   constructor(
     private readonly store: PluginSettingsStore,
@@ -50,18 +42,18 @@ export class OmpSettings implements Settings {
     try {
       values = await this.store.read(PLUGIN, cwd);
     } catch {
-      this.settings = DEFAULTS;
+      this.settings = DEFAULT_SETTINGS;
       this.notices.settingsUnreadable();
       return;
     }
     const settings: Record<string, unknown> = {};
     for (const name of NAMES) {
       const value = values[name];
-      if (value === undefined) settings[name] = DEFAULTS[name];
+      if (value === undefined) settings[name] = DEFAULT_SETTINGS[name];
       else if (VALID[name](value)) settings[name] = value;
       else {
-        settings[name] = DEFAULTS[name];
-        this.notices.settingRejected(name, value, DEFAULTS[name]);
+        settings[name] = DEFAULT_SETTINGS[name];
+        this.notices.settingRejected(name, value, DEFAULT_SETTINGS[name]);
       }
     }
     this.settings = settings as StashSettings;

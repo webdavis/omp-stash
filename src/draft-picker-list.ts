@@ -6,10 +6,12 @@ import type { DraftRanker } from "./draft-ranker.ts";
 import type { DraftReader } from "./draft-reader.ts";
 import type { PickerSnapshot } from "./picker.ts";
 import type { PickerList } from "./picker-list.ts";
-import type { Place, Scope } from "./scope.ts";
+import { SCOPES, type Place, type Scope } from "./scope.ts";
 import type { ScopeFilters } from "./scope-filters.ts";
 
-const NEXT_SCOPE: Record<Scope, Scope> = { path: "project", project: "all", all: "path" };
+function scopeAfter(scope: Scope): Scope {
+  return SCOPES[(SCOPES.indexOf(scope) + 1) % SCOPES.length];
+}
 
 export class DraftPickerList implements PickerList {
   private index = 0;
@@ -38,7 +40,7 @@ export class DraftPickerList implements PickerList {
   }
 
   cycleScope(): void {
-    this.scope = NEXT_SCOPE[this.scope];
+    this.scope = scopeAfter(this.scope);
     this.loaded = undefined;
     this.index = 0;
   }
