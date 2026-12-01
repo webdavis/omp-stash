@@ -46,7 +46,7 @@ export class OmpPickerView<Render = ExtensionRender> implements PickerView {
         this.canvas({
           paint: (width) => [
             ...linesOf(model.snapshot()).map((line) => this.cutter.cut(line, width)),
-            ...this.hintLines(model.hints()).map((line) => theme.fg(HINT_COLOR, line)),
+            ...this.hintLines(model.hints(), width).map((line) => theme.fg(HINT_COLOR, line)),
           ],
           onKey: (key) => {
             if (key.kind === KEY_RELEASE) return true;
@@ -59,7 +59,13 @@ export class OmpPickerView<Render = ExtensionRender> implements PickerView {
     );
   }
 
-  private hintLines(hints: string[]): string[] {
-    return hints.length === 0 ? [] : [hints.join(SEPARATOR)];
+  private hintLines(hints: string[], width: number): string[] {
+    const lines: string[] = [];
+    for (const hint of hints) {
+      const joined = [...lines.slice(-1), hint].join(SEPARATOR);
+      if (lines.length > 0 && this.cutter.widthOf(joined) <= width) lines[lines.length - 1] = joined;
+      else lines.push(hint);
+    }
+    return lines;
   }
 }

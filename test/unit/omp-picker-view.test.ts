@@ -151,6 +151,14 @@ test("the key hints show dimmed under the rows", () => {
   ]);
 });
 
+test("key hints that do not fit on one line carry on to the next", () => {
+  const { sut, omp, model } = makeSUT();
+  model.shownHints = ["enter insert", "ctrl+x delete", "esc close"];
+  void sut.show(model);
+
+  expect(omp.mount().paint(30).slice(1)).toEqual(["[dim]enter insert · ctrl+x delete", "[dim]esc close"]);
+});
+
 class OmpOverlaySpy {
   readonly messages: string[] = [];
   private factory:
