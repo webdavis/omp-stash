@@ -6,6 +6,7 @@ import type { PickerView } from "../../src/picker-view.ts";
 import { PickKeyAction } from "../../src/pick-key-action.ts";
 import type { Place, Scope } from "../../src/scope.ts";
 import { CurrentPlaceStub } from "../helpers/current-place-stub.ts";
+import { PickerModelStub } from "../helpers/picker-model-stub.ts";
 import { SettingsStub } from "../helpers/settings-stub.ts";
 import { trackForMemoryLeaks } from "../helpers/track-for-memory-leaks.ts";
 
@@ -42,16 +43,6 @@ test("an empty stash still opens the picker", async () => {
 
   expect(view.shown).toHaveLength(1);
 });
-
-class PickerModelStub implements PickerModel {
-  snapshot(): PickerSnapshot {
-    return EMPTY;
-  }
-
-  press(): "open" | "closed" {
-    throw new Error("a key was pressed");
-  }
-}
 
 class PickerSessionsSpy implements PickerSessions {
   readonly messages: string[] = [];

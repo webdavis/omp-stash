@@ -2,6 +2,7 @@ import { expect, test } from "bun:test";
 import type { PickerModel } from "../../src/picker-model.ts";
 import type { PickerKey, PickerSnapshot } from "../../src/picker.ts";
 import { OmpPickerView } from "../../src/omp-picker-view.ts";
+import { PickerModelStub } from "../helpers/picker-model-stub.ts";
 import { trackForMemoryLeaks } from "../helpers/track-for-memory-leaks.ts";
 
 type Canvas = {
@@ -164,21 +165,6 @@ class OmpSpy {
       this.messages.push("done");
       this.closeOverlay();
     });
-  }
-}
-
-class PickerModelStub implements PickerModel {
-  readonly messages: string[] = [];
-  answer: "open" | "closed" = "open";
-  shown: PickerSnapshot = { scope: "path", query: "", rows: [] };
-
-  snapshot(): PickerSnapshot {
-    return this.shown;
-  }
-
-  press(key: PickerKey): "open" | "closed" {
-    this.messages.push(`press ${key.id} ${key.printable}`);
-    return this.answer;
   }
 }
 

@@ -37,6 +37,7 @@ import { OmpSessionKind } from "./omp-session-kind.ts";
 import { OmpSettings } from "./omp-settings.ts";
 import { OmpTicker } from "./omp-ticker.ts";
 import { OmpWorkplace } from "./omp-workplace.ts";
+import { OpenPickerModel } from "./open-picker-model.ts";
 import { PickKeyAction } from "./pick-key-action.ts";
 import { PlaceScopeFilters } from "./place-scope-filters.ts";
 import { ProjectContextLabel } from "./project-context-label.ts";
@@ -136,9 +137,7 @@ export async function ompStashWith(outside: Outside): Promise<void> {
     () => new BufferedPendingDeletes(),
     (deletes, place, pickerScope) =>
       new DraftPickerList(reader, new SubsequenceDraftRanker(), filters, deletes, age, labels, place, pickerScope),
-    new FixedPickerKeys(),
-    restorer,
-    writer,
+    (list, deletes) => new OpenPickerModel(list, deletes, new FixedPickerKeys(), restorer, writer),
   );
   const pick = new GuardedKeyAction(
     new PickKeyAction(places, settings, sessions, new OmpPickerView(current.get, outside.canvas)),

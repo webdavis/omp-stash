@@ -1,69 +1,73 @@
 import { expect, test } from "bun:test";
 import { BufferedPendingDeletes } from "../../src/buffered-pending-deletes.ts";
-import type { Draft } from "../../src/draft.ts";
 import { DraftPickerSessions } from "../../src/draft-picker-sessions.ts";
 import type { PendingDeletes } from "../../src/pending-deletes.ts";
-import type { PickerCommand, PickerSnapshot } from "../../src/picker.ts";
 import type { PickerList } from "../../src/picker-list.ts";
 import type { Place, Scope } from "../../src/scope.ts";
-import { DraftWriterSpy } from "../helpers/draft-writer-spy.ts";
-import { PickerKeysStub } from "../helpers/picker-keys-stub.ts";
 import { PickerListSpy } from "../helpers/picker-list-spy.ts";
-import { RestorerSpy } from "../helpers/restorer-spy.ts";
+import { PickerModelStub } from "../helpers/picker-model-stub.ts";
 import { trackForMemoryLeaks } from "../helpers/track-for-memory-leaks.ts";
 
 const PLACE: Place = { path: "/work/a", projectKey: "/work" };
-const SELECTED: Draft = { id: 9, text: "fix the retry loop", origin: {} };
-const SNAPSHOT: PickerSnapshot = { scope: "all", query: "", rows: [] };
-const COMMANDS: Record<string, PickerCommand> = { "ctrl+x": { do: "delete" } };
 
-test("constructing it does not make a list or pending deletes", () => {
+test("constructing it makes nothing", () => {
   const { made } = makeSUT();
 
   expect(made).toEqual([]);
 });
 
-test("it opens a session on a list made for the place and scope it was given", () => {
-  const { sut, made } = makeSUT();
+test("it opens the model made for a list of the place and scope it was given", () => {
+  const { sut, made, model } = makeSUT();
 
-  const session = sut.open(PLACE, "all");
+  const opened = sut.open(PLACE, "all");
 
-  expect(made).toEqual(["deletes", "list /work/a all"]);
-  expect(session.snapshot()).toEqual(SNAPSHOT);
+  expect(made).toEqual(["deletes", "list /work/a all", "model"]);
+  expect(opened).toBe(model);
 });
 
-test("the session and the list share one set of pending deletes", () => {
-  const { sut, buffers, handed } = makeSUT();
+test("the model and the list share one set of pending deletes", () => {
+  const { sut, handed, deletes } = makeSUT();
 
-  const session = sut.open(PLACE, "path");
-  session.press({ id: "ctrl+x" });
+  sut.open(PLACE, "path");
 
-  expect(handed).toEqual(buffers);
-  expect(buffers[0].ids()).toEqual([9]);
+  expect(handed.list).toBe(deletes);
+  expect(handed.model).toBe(deletes);
+});
+
+test("the model gets the list that was made", () => {
+  const { sut, handed, list } = makeSUT();
+
+  sut.open(PLACE, "path");
+
+  expect(handed.modelList).toBe(list);
 });
 
 function makeSUT() {
   const made: string[] = [];
-  const buffers: BufferedPendingDeletes[] = [];
-  const handed: PendingDeletes[] = [];
-  const makeDeletes = () => {
-    made.push("deletes");
-    const buffer = new BufferedPendingDeletes();
-    buffers.push(buffer);
-    return buffer;
-  };
-  const makeList = (deletes: PendingDeletes, place: Place, scope: Scope): PickerList => {
-    made.push(`list ${place.path} ${scope}`);
-    handed.push(deletes);
-    return new PickerListSpy(SELECTED, SNAPSHOT);
-  };
-  const keys = new PickerKeysStub(COMMANDS);
-  const restorer = new RestorerSpy();
-  const writer = new DraftWriterSpy({ stashed: 1 }, { removed: 1 });
-  const sut = new DraftPickerSessions(makeDeletes, makeList, keys, restorer, writer);
+  const handed: { list?: PendingDeletes; model?: PendingDeletes; modelList?: PickerList } = {};
+  const deletes = new BufferedPendingDeletes();
+  const list = new PickerListSpy(undefined, { scope: "all", query: "", rows: [] });
+  const model = new PickerModelStub();
+  const sut = new DraftPickerSessions(
+    () => {
+      made.push("deletes");
+      return deletes;
+    },
+    (listDeletes: PendingDeletes, place: Place, scope: Scope) => {
+      made.push(`list ${place.path} ${scope}`);
+      handed.list = listDeletes;
+      return list;
+    },
+    (modelList: PickerList, modelDeletes: PendingDeletes) => {
+      made.push("model");
+      handed.model = modelDeletes;
+      handed.modelList = modelList;
+      return model;
+    },
+  );
   trackForMemoryLeaks(sut, "DraftPickerSessions");
-  trackForMemoryLeaks(keys, "PickerKeysStub");
-  trackForMemoryLeaks(restorer, "RestorerSpy");
-  trackForMemoryLeaks(writer, "DraftWriterSpy");
-  return { sut, made, buffers, handed };
+  trackForMemoryLeaks(deletes, "BufferedPendingDeletes");
+  trackForMemoryLeaks(list, "PickerListSpy");
+  trackForMemoryLeaks(model, "PickerModelStub");
+  return { sut, made, handed, deletes, list, model };
 }
