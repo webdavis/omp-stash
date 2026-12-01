@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import type { Sleeper } from "../../src/sleeper.ts";
 import { RetryingDatabaseOpener } from "../../src/retrying-database-opener.ts";
-import { DatabaseOpenerStub } from "../helpers/database-opener-stub.ts";
+import { DatabaseOpenerSpy } from "../helpers/database-opener-spy.ts";
 import { DatabaseSpy } from "../helpers/database-spy.ts";
 import { trackForMemoryLeaks } from "../helpers/track-for-memory-leaks.ts";
 
@@ -70,11 +70,11 @@ function busy(attempt: number): Error {
 }
 
 function makeSUT(...outcomes: (DatabaseSpy | Error)[]) {
-  const opener = new DatabaseOpenerStub(...outcomes);
+  const opener = new DatabaseOpenerSpy(...outcomes);
   const sleeper = new SleeperSpy();
   const sut = new RetryingDatabaseOpener(opener, sleeper);
   trackForMemoryLeaks(sut, "RetryingDatabaseOpener");
-  trackForMemoryLeaks(opener, "DatabaseOpenerStub");
+  trackForMemoryLeaks(opener, "DatabaseOpenerSpy");
   trackForMemoryLeaks(sleeper, "SleeperSpy");
   return { sut, opener, sleeper };
 }

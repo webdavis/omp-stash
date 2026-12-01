@@ -7,7 +7,7 @@ import { StashKeyAction } from "../../src/stash-key-action.ts";
 import type { AddResult } from "../../src/store-result.ts";
 import type { Verdict } from "../../src/verdict.ts";
 import { DraftWriterSpy } from "../helpers/draft-writer-spy.ts";
-import { NewestRestoreStub } from "../helpers/newest-restore-stub.ts";
+import { NewestRestoreSpy } from "../helpers/newest-restore-spy.ts";
 import { PromptSpy } from "../helpers/prompt-spy.ts";
 import { StashNoticesSpy } from "../helpers/stash-notices-spy.ts";
 import { trackForMemoryLeaks } from "../helpers/track-for-memory-leaks.ts";
@@ -120,7 +120,7 @@ function makeSUT({
   const origins = new OriginsStub();
   const admission = new AdmissionStub(verdict);
   const writer = new DraftWriterSpy(added, { removed: 1 }, journal);
-  const newest = new NewestRestoreStub(restored);
+  const newest = new NewestRestoreSpy(restored);
   const notices = new StashNoticesSpy();
   const sut = new StashKeyAction(prompt, origins, admission, writer, newest, notices);
   trackForMemoryLeaks(sut, "StashKeyAction");
@@ -128,7 +128,7 @@ function makeSUT({
   trackForMemoryLeaks(origins, "OriginsStub");
   trackForMemoryLeaks(admission, "AdmissionStub");
   trackForMemoryLeaks(writer, "DraftWriterSpy");
-  trackForMemoryLeaks(newest, "NewestRestoreStub");
+  trackForMemoryLeaks(newest, "NewestRestoreSpy");
   trackForMemoryLeaks(notices, "StashNoticesSpy");
   return { sut, journal, prompt, writer, newest, notices };
 }

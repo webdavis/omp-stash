@@ -83,7 +83,7 @@ test("close closes the handle", () => {
   expect(() => handle.query("select 1").all()).toThrow();
 });
 
-class RecordingHandle extends Database {
+class HandleSpy extends Database {
   readonly statements: string[] = [];
 
   constructor() {
@@ -97,9 +97,9 @@ class RecordingHandle extends Database {
 }
 
 function makeSUT() {
-  const handle = new RecordingHandle();
+  const handle = new HandleSpy();
   const sut = new BunDatabase(handle);
   trackForMemoryLeaks(sut, "BunDatabase");
-  trackForMemoryLeaks(handle, "RecordingHandle");
+  trackForMemoryLeaks(handle, "HandleSpy");
   return { sut, handle };
 }

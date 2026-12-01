@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { ReopeningDatabase } from "../../src/reopening-database.ts";
-import { DatabaseOpenerStub } from "../helpers/database-opener-stub.ts";
+import { DatabaseOpenerSpy } from "../helpers/database-opener-spy.ts";
 import { DatabaseSpy } from "../helpers/database-spy.ts";
 import { FileIdentityStub } from "../helpers/file-identity-stub.ts";
 import { trackForMemoryLeaks } from "../helpers/track-for-memory-leaks.ts";
@@ -80,11 +80,11 @@ test("a stash file that changed identity is closed and reopened before the call"
 });
 
 function makeSUT(...databases: DatabaseSpy[]) {
-  const opener = new DatabaseOpenerStub(...databases);
+  const opener = new DatabaseOpenerSpy(...databases);
   const file = new FileIdentityStub("1:1");
   const sut = new ReopeningDatabase(opener, file);
   trackForMemoryLeaks(sut, "ReopeningDatabase");
-  trackForMemoryLeaks(opener, "DatabaseOpenerStub");
+  trackForMemoryLeaks(opener, "DatabaseOpenerSpy");
   trackForMemoryLeaks(file, "FileIdentityStub");
   databases.forEach((database) => trackForMemoryLeaks(database, "DatabaseSpy"));
   return { sut, opener, file };

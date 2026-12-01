@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { LastKnownChangeMarker } from "../../src/last-known-change-marker.ts";
-import { ChangeMarkerStub } from "../helpers/change-marker-stub.ts";
+import { ChangeMarkerSpy } from "../helpers/change-marker-spy.ts";
 import { trackForMemoryLeaks } from "../helpers/track-for-memory-leaks.ts";
 
 test("constructing it does not message its collaborators", () => {
@@ -30,9 +30,9 @@ test("a failing marker returns the last one", () => {
 });
 
 function makeSUT(value: number) {
-  const marker = new ChangeMarkerStub(value);
+  const marker = new ChangeMarkerSpy(value);
   const sut = new LastKnownChangeMarker(marker);
   trackForMemoryLeaks(sut, "LastKnownChangeMarker");
-  trackForMemoryLeaks(marker, "ChangeMarkerStub");
+  trackForMemoryLeaks(marker, "ChangeMarkerSpy");
   return { sut, marker };
 }

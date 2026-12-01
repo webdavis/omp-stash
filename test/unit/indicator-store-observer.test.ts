@@ -7,7 +7,7 @@ import type { IndicatorSurface } from "../../src/indicator-surface.ts";
 import type { ScopeFilter } from "../../src/scope.ts";
 import type { Placement, StashSettings } from "../../src/stash-settings.ts";
 import { CurrentScopeStub } from "../helpers/current-scope-stub.ts";
-import { DraftReaderStub } from "../helpers/draft-reader-stub.ts";
+import { DraftReaderSpy } from "../helpers/draft-reader-spy.ts";
 import { SessionKindStub } from "../helpers/session-kind-stub.ts";
 import { SettingsStub } from "../helpers/settings-stub.ts";
 import { SwitchStub } from "../helpers/switch-stub.ts";
@@ -170,7 +170,7 @@ function makeSUT({
   interactiveMain = true,
   gates = [] as Promise<ScopeFilter>[],
 } = {}) {
-  const reader = new DraftReaderStub(drafts);
+  const reader = new DraftReaderSpy(drafts);
   const scope = new GatedScopeStub(IN_SCOPE, gates);
   const settings = new SettingsStub(overrides);
   const autoRestoreSwitch = new SwitchStub(autoRestore);
@@ -179,7 +179,7 @@ function makeSUT({
   const kind = new SessionKindStub(interactiveMain);
   const sut = new IndicatorStoreObserver(reader, scope, settings, autoRestoreSwitch, indicatorRows, surface, kind);
   trackForMemoryLeaks(sut, "IndicatorStoreObserver");
-  trackForMemoryLeaks(reader, "DraftReaderStub");
+  trackForMemoryLeaks(reader, "DraftReaderSpy");
   trackForMemoryLeaks(scope, "GatedScopeStub");
   trackForMemoryLeaks(settings, "SettingsStub");
   trackForMemoryLeaks(autoRestoreSwitch, "SwitchStub");

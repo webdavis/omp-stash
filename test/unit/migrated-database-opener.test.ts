@@ -2,7 +2,7 @@ import { expect, test } from "bun:test";
 import { MigratedDatabaseOpener } from "../../src/migrated-database-opener.ts";
 import type { Schema } from "../../src/schema.ts";
 import type { SqlRunner } from "../../src/sql-runner.ts";
-import { DatabaseOpenerStub } from "../helpers/database-opener-stub.ts";
+import { DatabaseOpenerSpy } from "../helpers/database-opener-spy.ts";
 import { DatabaseSpy } from "../helpers/database-spy.ts";
 import { SetupNoticesSpy } from "../helpers/setup-notices-spy.ts";
 import { trackForMemoryLeaks } from "../helpers/track-for-memory-leaks.ts";
@@ -48,7 +48,7 @@ test("the handle is closed when migrating fails", () => {
   expect(database.messages).toEqual(["close"]);
 });
 
-class SchemaStub implements Schema {
+class SchemaSpy implements Schema {
   readonly messages: string[] = [];
 
   constructor(private readonly outcome: "current" | "newer" | Error) {}
@@ -62,13 +62,13 @@ class SchemaStub implements Schema {
 
 function makeSUT(outcome: "current" | "newer" | Error = "current") {
   const database = new DatabaseSpy();
-  const opener = new DatabaseOpenerStub(database);
-  const schema = new SchemaStub(outcome);
+  const opener = new DatabaseOpenerSpy(database);
+  const schema = new SchemaSpy(outcome);
   const notices = new SetupNoticesSpy();
   const sut = new MigratedDatabaseOpener(opener, schema, notices);
   trackForMemoryLeaks(sut, "MigratedDatabaseOpener");
-  trackForMemoryLeaks(opener, "DatabaseOpenerStub");
-  trackForMemoryLeaks(schema, "SchemaStub");
+  trackForMemoryLeaks(opener, "DatabaseOpenerSpy");
+  trackForMemoryLeaks(schema, "SchemaSpy");
   trackForMemoryLeaks(notices, "SetupNoticesSpy");
   trackForMemoryLeaks(database, "DatabaseSpy");
   return { sut, database, opener, schema, notices };

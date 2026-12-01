@@ -3,7 +3,7 @@ import { MeasuredTextCutter } from "../../src/measured-text-cutter.ts";
 import type { PickerModel } from "../../src/picker-model.ts";
 import type { PickerKey, PickerSnapshot } from "../../src/picker.ts";
 import { OmpPickerView } from "../../src/omp-picker-view.ts";
-import { PickerModelStub } from "../helpers/picker-model-stub.ts";
+import { PickerModelSpy } from "../helpers/picker-model-spy.ts";
 import { trackForMemoryLeaks } from "../helpers/track-for-memory-leaks.ts";
 
 type Canvas = {
@@ -171,10 +171,10 @@ class OmpOverlaySpy {
 
 function makeSUT() {
   const omp = new OmpOverlaySpy();
-  const model = new PickerModelStub();
+  const model = new PickerModelSpy();
   const sut = new OmpPickerView(omp.context, omp.canvas, new MeasuredTextCutter(Bun.stringWidth));
   trackForMemoryLeaks(sut, "OmpPickerView");
   trackForMemoryLeaks(omp, "OmpOverlaySpy");
-  trackForMemoryLeaks(model, "PickerModelStub");
+  trackForMemoryLeaks(model, "PickerModelSpy");
   return { sut, omp, model };
 }

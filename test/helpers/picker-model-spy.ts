@@ -1,7 +1,7 @@
 import type { PickerKey, PickerSnapshot } from "../../src/picker.ts";
 import type { PickerModel } from "../../src/picker-model.ts";
 
-export class PickerModelStub implements PickerModel {
+export class PickerModelSpy implements PickerModel {
   readonly messages: string[] = [];
   answer: "open" | "closed" = "open";
 

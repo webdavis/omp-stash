@@ -5,7 +5,7 @@ import type { PendingDeletes } from "../../src/pending-deletes.ts";
 import type { PickerList } from "../../src/picker-list.ts";
 import type { Place, Scope } from "../../src/scope.ts";
 import { PickerListSpy } from "../helpers/picker-list-spy.ts";
-import { PickerModelStub } from "../helpers/picker-model-stub.ts";
+import { PickerModelSpy } from "../helpers/picker-model-spy.ts";
 import { trackForMemoryLeaks } from "../helpers/track-for-memory-leaks.ts";
 
 const PLACE: Place = { path: "/work/a", projectKey: "/work" };
@@ -47,7 +47,7 @@ function makeSUT() {
   const handed: { list?: PendingDeletes; model?: PendingDeletes; modelList?: PickerList } = {};
   const deletes = new BufferedPendingDeletes();
   const list = new PickerListSpy(undefined, { scope: "all", query: "", rows: [] });
-  const model = new PickerModelStub();
+  const model = new PickerModelSpy();
   const sut = new DraftPickerSessions(
     () => {
       made.push("deletes");
@@ -68,6 +68,6 @@ function makeSUT() {
   trackForMemoryLeaks(sut, "DraftPickerSessions");
   trackForMemoryLeaks(deletes, "BufferedPendingDeletes");
   trackForMemoryLeaks(list, "PickerListSpy");
-  trackForMemoryLeaks(model, "PickerModelStub");
+  trackForMemoryLeaks(model, "PickerModelSpy");
   return { sut, made, handed, deletes, list, model };
 }

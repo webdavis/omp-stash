@@ -2,7 +2,7 @@ import { expect, test } from "bun:test";
 import type { ScopeFilter } from "../../src/scope.ts";
 import { StoreChangePoller } from "../../src/store-change-poller.ts";
 import type { Ticker } from "../../src/ticker.ts";
-import { ChangeMarkerStub } from "../helpers/change-marker-stub.ts";
+import { ChangeMarkerSpy } from "../helpers/change-marker-spy.ts";
 import { CurrentScopeStub } from "../helpers/current-scope-stub.ts";
 import { SessionKindStub } from "../helpers/session-kind-stub.ts";
 import { StoreObserverSpy } from "../helpers/store-observer-spy.ts";
@@ -130,14 +130,14 @@ class TickerSpy implements Ticker {
 }
 
 function makeSUT({ interactiveMain = true } = {}) {
-  const marker = new ChangeMarkerStub(1);
+  const marker = new ChangeMarkerSpy(1);
   const scope = new CurrentScopeStub(IN_SCOPE);
   const observer = new StoreObserverSpy();
   const ticker = new TickerSpy();
   const kind = new SessionKindStub(interactiveMain);
   const sut = new StoreChangePoller(marker, scope, observer, ticker, kind);
   trackForMemoryLeaks(sut, "StoreChangePoller");
-  trackForMemoryLeaks(marker, "ChangeMarkerStub");
+  trackForMemoryLeaks(marker, "ChangeMarkerSpy");
   trackForMemoryLeaks(scope, "CurrentScopeStub");
   trackForMemoryLeaks(observer, "StoreObserverSpy");
   trackForMemoryLeaks(ticker, "TickerSpy");

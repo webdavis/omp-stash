@@ -1,7 +1,7 @@
 import type { Database } from "../../src/database.ts";
 import type { DatabaseOpener } from "../../src/database-opener.ts";
 
-export class DatabaseOpenerStub implements DatabaseOpener {
+export class DatabaseOpenerSpy implements DatabaseOpener {
   opened = 0;
   private readonly outcomes: (Database | Error)[];
 

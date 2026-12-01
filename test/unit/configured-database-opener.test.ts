@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { ConfiguredDatabaseOpener } from "../../src/configured-database-opener.ts";
-import { DatabaseOpenerStub } from "../helpers/database-opener-stub.ts";
+import { DatabaseOpenerSpy } from "../helpers/database-opener-spy.ts";
 import { DatabaseSpy } from "../helpers/database-spy.ts";
 import { trackForMemoryLeaks } from "../helpers/track-for-memory-leaks.ts";
 
@@ -92,10 +92,10 @@ function makeSUT({
     failOn,
     answers: { [READ_MODE]: [{ journal_mode: mode }], [SET_WAL]: [{ journal_mode: switchesTo }] },
   });
-  const opener = new DatabaseOpenerStub(database);
+  const opener = new DatabaseOpenerSpy(database);
   const sut = new ConfiguredDatabaseOpener(opener);
   trackForMemoryLeaks(sut, "ConfiguredDatabaseOpener");
-  trackForMemoryLeaks(opener, "DatabaseOpenerStub");
+  trackForMemoryLeaks(opener, "DatabaseOpenerSpy");
   trackForMemoryLeaks(database, "DatabaseSpy");
   return { sut, opener, database };
 }

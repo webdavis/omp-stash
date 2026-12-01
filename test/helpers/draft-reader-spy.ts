@@ -2,7 +2,7 @@ import type { Draft } from "../../src/draft.ts";
 import type { DraftReader } from "../../src/draft-reader.ts";
 import type { ScopeFilter } from "../../src/scope.ts";
 
-export class DraftReaderStub implements DraftReader {
+export class DraftReaderSpy implements DraftReader {
   readonly messages: string[] = [];
   readonly filters: ScopeFilter[] = [];
 

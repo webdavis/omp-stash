@@ -7,7 +7,7 @@ import { ProcessEnvironment } from "../../src/process-environment.ts";
 import type { SetupNotices } from "../../src/setup-notices.ts";
 import { UserVersionSchema } from "../../src/user-version-schema.ts";
 import { ClockStub } from "../helpers/clock-stub.ts";
-import { DatabaseOpenerStub } from "../helpers/database-opener-stub.ts";
+import { DatabaseOpenerSpy } from "../helpers/database-opener-spy.ts";
 import { memoryDatabase } from "../helpers/memory-database.ts";
 import { RealPathsSpy } from "../helpers/real-paths-spy.ts";
 import { StashPathStub } from "../helpers/stash-path-stub.ts";
@@ -239,7 +239,7 @@ async function makeSUT({ settings = {} }: { settings?: Record<string, unknown> }
     stashPath: new StashPathStub("/stash.db"),
     pluginSettings: async () => settings,
     database: (notices: SetupNotices) =>
-      new MigratedDatabaseOpener(new DatabaseOpenerStub(memory), new UserVersionSchema(), notices).open(),
+      new MigratedDatabaseOpener(new DatabaseOpenerSpy(memory), new UserVersionSchema(), notices).open(),
     canvas: omp.canvas,
     textCutter: new MeasuredTextCutter(Bun.stringWidth),
   };

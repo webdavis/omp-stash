@@ -2,7 +2,7 @@ import { expect, test } from "bun:test";
 import type { Draft } from "../../src/draft.ts";
 import { GuardedDraftReader } from "../../src/guarded-draft-reader.ts";
 import type { ScopeFilter } from "../../src/scope.ts";
-import { DraftReaderStub } from "../helpers/draft-reader-stub.ts";
+import { DraftReaderSpy } from "../helpers/draft-reader-spy.ts";
 import { StashNoticesSpy } from "../helpers/stash-notices-spy.ts";
 import { trackForMemoryLeaks } from "../helpers/track-for-memory-leaks.ts";
 
@@ -56,11 +56,11 @@ test("a failing count returns zero and reports it", () => {
 });
 
 function makeSUT(drafts: Draft[] | (() => Draft[]) = []) {
-  const reader = new DraftReaderStub(drafts);
+  const reader = new DraftReaderSpy(drafts);
   const notices = new StashNoticesSpy();
   const sut = new GuardedDraftReader(reader, notices);
   trackForMemoryLeaks(sut, "GuardedDraftReader");
-  trackForMemoryLeaks(reader, "DraftReaderStub");
+  trackForMemoryLeaks(reader, "DraftReaderSpy");
   trackForMemoryLeaks(notices, "StashNoticesSpy");
   return { sut, reader, notices };
 }

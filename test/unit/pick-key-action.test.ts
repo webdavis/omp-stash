@@ -6,7 +6,7 @@ import type { PickerView } from "../../src/picker-view.ts";
 import { PickKeyAction } from "../../src/pick-key-action.ts";
 import type { Place, Scope } from "../../src/scope.ts";
 import { CurrentPlaceStub } from "../helpers/current-place-stub.ts";
-import { PickerModelStub } from "../helpers/picker-model-stub.ts";
+import { PickerModelSpy } from "../helpers/picker-model-spy.ts";
 import { SettingsStub } from "../helpers/settings-stub.ts";
 import { trackForMemoryLeaks } from "../helpers/track-for-memory-leaks.ts";
 
@@ -58,14 +58,14 @@ class PickerViewSpy implements PickerView {
 function makeSUT({ asked = true, scope = "path" as Scope } = {}) {
   const places = new CurrentPlaceStub(asked ? PLACE : undefined);
   const settings = new SettingsStub(asked ? { scope } : undefined);
-  const model = new PickerModelStub();
+  const model = new PickerModelSpy();
   const sessions = new PickerSessionsSpy(model);
   const view = new PickerViewSpy();
   const sut = new PickKeyAction(places, settings, sessions, view);
   trackForMemoryLeaks(sut, "PickKeyAction");
   trackForMemoryLeaks(places, "CurrentPlaceStub");
   trackForMemoryLeaks(settings, "SettingsStub");
-  trackForMemoryLeaks(model, "PickerModelStub");
+  trackForMemoryLeaks(model, "PickerModelSpy");
   trackForMemoryLeaks(sessions, "PickerSessionsSpy");
   trackForMemoryLeaks(view, "PickerViewSpy");
   return { sut, sessions, view, model };

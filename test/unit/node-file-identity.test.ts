@@ -26,7 +26,7 @@ test("a missing stash file has no identity", () => {
   expect(identity).toBeUndefined();
 });
 
-class DiskStub {
+class DiskSpy {
   readonly messages: string[] = [];
 
   constructor(private readonly found: { dev: number; ino: number } | undefined) {}
@@ -38,11 +38,11 @@ class DiskStub {
 }
 
 function makeSUT(found: { dev: number; ino: number } | undefined) {
-  const disk = new DiskStub(found);
+  const disk = new DiskSpy(found);
   const path = new StashPathStub("/data/stash.db");
   const sut = new NodeFileIdentity(path, disk.status);
   trackForMemoryLeaks(sut, "NodeFileIdentity");
-  trackForMemoryLeaks(disk, "DiskStub");
+  trackForMemoryLeaks(disk, "DiskSpy");
   trackForMemoryLeaks(path, "StashPathStub");
   return { sut, disk };
 }

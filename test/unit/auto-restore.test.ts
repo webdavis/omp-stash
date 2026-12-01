@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import type { AcceptedMessage } from "../../src/accepted-message.ts";
 import { AutoRestore } from "../../src/auto-restore.ts";
-import { NewestRestoreStub } from "../helpers/newest-restore-stub.ts";
+import { NewestRestoreSpy } from "../helpers/newest-restore-spy.ts";
 import { PromptSpy } from "../helpers/prompt-spy.ts";
 import { SessionKindStub } from "../helpers/session-kind-stub.ts";
 import { SwitchStub } from "../helpers/switch-stub.ts";
@@ -67,13 +67,13 @@ test("no screen or a subagent does nothing", async () => {
 function makeSUT({ on = true, prompt: current = "", interactiveMain = true } = {}) {
   const autoRestore = new SwitchStub(on);
   const prompt = new PromptSpy(current);
-  const newest = new NewestRestoreStub("restored");
+  const newest = new NewestRestoreSpy("restored");
   const kind = new SessionKindStub(interactiveMain);
   const sut = new AutoRestore(autoRestore, prompt, newest, kind);
   trackForMemoryLeaks(sut, "AutoRestore");
   trackForMemoryLeaks(autoRestore, "SwitchStub");
   trackForMemoryLeaks(prompt, "PromptSpy");
-  trackForMemoryLeaks(newest, "NewestRestoreStub");
+  trackForMemoryLeaks(newest, "NewestRestoreSpy");
   trackForMemoryLeaks(kind, "SessionKindStub");
   return { sut, prompt, newest };
 }
