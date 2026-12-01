@@ -2,28 +2,35 @@ import { expect, test } from "bun:test";
 import { KeyedOnceGuard } from "../../src/keyed-once-guard.ts";
 import { trackForMemoryLeaks } from "../helpers/track-for-memory-leaks.ts";
 
-test("a key is new the first time", () => {
-  const { sut } = makeSUT();
+test("an action runs the first time its key comes", () => {
+  const { sut, ran } = makeSUT();
 
-  expect(sut.firstTime("locked")).toBe(true);
+  sut.once("locked", () => ran.push("locked"));
+
+  expect(ran).toEqual(["locked"]);
 });
 
-test("a key is not new the second time", () => {
-  const { sut } = makeSUT();
-  sut.firstTime("locked");
+test("an action does not run the second time its key comes", () => {
+  const { sut, ran } = makeSUT();
 
-  expect(sut.firstTime("locked")).toBe(false);
+  sut.once("locked", () => ran.push("first"));
+  sut.once("locked", () => ran.push("second"));
+
+  expect(ran).toEqual(["first"]);
 });
 
-test("another key is still new", () => {
-  const { sut } = makeSUT();
-  sut.firstTime("locked");
+test("an action under another key still runs", () => {
+  const { sut, ran } = makeSUT();
 
-  expect(sut.firstTime("read-only")).toBe(true);
+  sut.once("locked", () => ran.push("locked"));
+  sut.once("read-only", () => ran.push("read-only"));
+
+  expect(ran).toEqual(["locked", "read-only"]);
 });
 
 function makeSUT() {
+  const ran: string[] = [];
   const sut = new KeyedOnceGuard();
   trackForMemoryLeaks(sut, "KeyedOnceGuard");
-  return { sut };
+  return { sut, ran };
 }

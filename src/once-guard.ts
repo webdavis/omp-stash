@@ -1,3 +1,3 @@
 export interface OnceGuard {
-  firstTime(key: string): boolean;
+  once(key: string, action: () => void): void;
 }

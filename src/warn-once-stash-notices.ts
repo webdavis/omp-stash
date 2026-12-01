@@ -18,22 +18,18 @@ export class WarnOnceStashNotices implements StashNotices {
   }
 
   failed(reason: StoreFailure): void {
-    this.once(`failed ${reason}`, () => this.notices.failed(reason));
+    this.guard.once(`failed ${reason}`, () => this.notices.failed(reason));
   }
 
   notDeleted(reason: StoreFailure): void {
-    this.once(`notDeleted ${reason}`, () => this.notices.notDeleted(reason));
+    this.guard.once(`notDeleted ${reason}`, () => this.notices.notDeleted(reason));
   }
 
   unreadable(reason: StoreFailure): void {
-    this.once(`unreadable ${reason}`, () => this.notices.unreadable(reason));
+    this.guard.once(`unreadable ${reason}`, () => this.notices.unreadable(reason));
   }
 
   notRemoved(reason: StoreFailure): void {
-    this.once(`notRemoved ${reason}`, () => this.notices.notRemoved(reason));
-  }
-
-  private once(key: string, tell: () => void): void {
-    if (this.guard.firstTime(key)) tell();
+    this.guard.once(`notRemoved ${reason}`, () => this.notices.notRemoved(reason));
   }
 }
