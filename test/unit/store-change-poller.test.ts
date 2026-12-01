@@ -85,6 +85,16 @@ test("a tick that fails is ignored", async () => {
   expect(observer.messages).toEqual(["changed"]);
 });
 
+test("start with a store that cannot be read still starts the ticker", async () => {
+  const { sut, marker, ticker, observer } = makeSUT();
+  marker.value = new Error("no database");
+
+  await sut.start();
+
+  expect(observer.messages).toEqual(["changed"]);
+  expect(ticker.messages).toEqual(["every 250"]);
+});
+
 test("starting again stops the previous ticker", async () => {
   const { sut, ticker } = makeSUT();
 
