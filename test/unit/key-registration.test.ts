@@ -3,14 +3,13 @@ import type { KeyAction } from "../../src/key-action.ts";
 import type { KeyBinder } from "../../src/key-binder.ts";
 import type { KeyConflicts } from "../../src/key-conflicts.ts";
 import { KeyRegistration } from "../../src/key-registration.ts";
-import type { StashSettings } from "../../src/stash-settings.ts";
 import { KeyActionSpy } from "../helpers/key-action-spy.ts";
 import { SettingsStub } from "../helpers/settings-stub.ts";
 import { SetupNoticesSpy } from "../helpers/setup-notices-spy.ts";
 import { trackForMemoryLeaks } from "../helpers/track-for-memory-leaks.ts";
 
 test("constructing it does not message its collaborators", () => {
-  const { binder, stash, pick, notices } = makeSUT();
+  const { binder, stash, pick, notices } = makeSUT("alt+s", "alt+shift+s");
 
   expect(binder.messages).toEqual([]);
   expect(stash.messages).toEqual([]);
@@ -19,7 +18,7 @@ test("constructing it does not message its collaborators", () => {
 });
 
 test("register binds the stash key and the pick key from the settings", () => {
-  const { sut, binder, stash, pick } = makeSUT({ settings: { stashKey: "ctrl+s", pickKey: "ctrl+p" } });
+  const { sut, binder, stash, pick } = makeSUT("ctrl+s", "ctrl+p");
 
   sut.register();
 
@@ -28,7 +27,7 @@ test("register binds the stash key and the pick key from the settings", () => {
 });
 
 test("warnOfConflicts tells the user when omp already uses the stash key", () => {
-  const { sut, notices } = makeSUT({ holders: { "alt+s": "app.agent.hub" } });
+  const { sut, notices } = makeSUT("alt+s", "alt+shift+s", { "alt+s": "app.agent.hub" });
 
   sut.warnOfConflicts();
 
@@ -36,7 +35,7 @@ test("warnOfConflicts tells the user when omp already uses the stash key", () =>
 });
 
 test("warnOfConflicts tells the user when omp already uses the pick key", () => {
-  const { sut, notices } = makeSUT({ holders: { "alt+shift+s": "app.model.cycle" } });
+  const { sut, notices } = makeSUT("alt+s", "alt+shift+s", { "alt+shift+s": "app.model.cycle" });
 
   sut.warnOfConflicts();
 
@@ -44,7 +43,7 @@ test("warnOfConflicts tells the user when omp already uses the pick key", () => 
 });
 
 test("warnOfConflicts says nothing when omp uses neither key", () => {
-  const { sut, notices } = makeSUT({ holders: {} });
+  const { sut, notices } = makeSUT("alt+s", "alt+shift+s", {});
 
   sut.warnOfConflicts();
 
@@ -52,7 +51,10 @@ test("warnOfConflicts says nothing when omp uses neither key", () => {
 });
 
 test("register still binds a key omp already uses", () => {
-  const { sut, binder } = makeSUT({ holders: { "alt+s": "app.agent.hub", "alt+shift+s": "app.model.cycle" } });
+  const { sut, binder } = makeSUT("alt+s", "alt+shift+s", {
+    "alt+s": "app.agent.hub",
+    "alt+shift+s": "app.model.cycle",
+  });
 
   sut.register();
 
@@ -77,8 +79,8 @@ class KeyConflictsStub implements KeyConflicts {
   }
 }
 
-function makeSUT({ settings: overrides = {} as Partial<StashSettings>, holders = {} as Record<string, string> } = {}) {
-  const settings = new SettingsStub(overrides);
+function makeSUT(stashKey: string, pickKey: string, holders: Record<string, string> = {}) {
+  const settings = new SettingsStub({ stashKey, pickKey });
   const binder = new KeyBinderSpy();
   const conflicts = new KeyConflictsStub(holders);
   const stash = new KeyActionSpy();
