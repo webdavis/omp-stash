@@ -1,31 +1,26 @@
 import { expect, test } from "bun:test";
 import type { Admission } from "../../src/admission.ts";
-import type { Draft, Origin } from "../../src/draft.ts";
+import type { Origin } from "../../src/draft.ts";
+import type { NewestRestored } from "../../src/newest-restore.ts";
 import type { Origins } from "../../src/origins.ts";
-import type { ScopeFilter } from "../../src/scope.ts";
 import { StashKeyAction } from "../../src/stash-key-action.ts";
-import type { AddResult, RemoveResult } from "../../src/store-result.ts";
+import type { AddResult } from "../../src/store-result.ts";
 import type { Verdict } from "../../src/verdict.ts";
 import { DraftWriterSpy } from "../helpers/draft-writer-spy.ts";
+import { NewestRestoreStub } from "../helpers/newest-restore-stub.ts";
 import { PromptSpy } from "../helpers/prompt-spy.ts";
-import { RestorerSpy } from "../helpers/restorer-spy.ts";
 import { StashNoticesSpy } from "../helpers/stash-notices-spy.ts";
-import { CurrentScopeStub } from "../helpers/current-scope-stub.ts";
-import { DraftReaderStub } from "../helpers/draft-reader-stub.ts";
 import { trackForMemoryLeaks } from "../helpers/track-for-memory-leaks.ts";
 
 const ORIGIN: Origin = { path: "/work/a", session: "s1" };
-const IN_SCOPE: ScopeFilter = { kind: "path", path: "/work/a" };
-const NEWEST: Draft = { id: 9, text: "older thought", origin: {} };
 const ADMITTED: Verdict = { admitted: true };
 
 test("constructing it does not message its collaborators", () => {
-  const { prompt, reader, writer, restorer, notices } = makeSUT();
+  const { prompt, writer, newest, notices } = makeSUT();
 
   expect(prompt.messages).toEqual([]);
-  expect(reader.messages).toEqual([]);
   expect(writer.messages).toEqual([]);
-  expect(restorer.messages).toEqual([]);
+  expect(newest.asked).toBe(0);
   expect(notices.messages).toEqual([]);
 });
 
@@ -45,58 +40,22 @@ test("the prompt is emptied after the draft is stored", async () => {
   expect(journal).toEqual(["add a thought", 'replace ""']);
 });
 
-test("a blank prompt restores the newest draft in scope", async () => {
-  const { sut, reader, restorer, writer } = makeSUT({ prompt: " \n", drafts: [NEWEST] });
+test("a blank prompt brings back the newest draft and stashes nothing", async () => {
+  const { sut, newest, writer, notices } = makeSUT({ prompt: " \n" });
 
   await sut.run();
 
-  expect(reader.messages).toEqual(["list path 1"]);
-  expect(restorer.messages).toEqual(["intoBlankPrompt older thought"]);
-  expect(writer.messages).toEqual(["remove 9"]);
+  expect(newest.asked).toBe(1);
+  expect(writer.messages).toEqual([]);
+  expect(notices.messages).toEqual([]);
 });
 
-test("restoring sets the prompt before it removes the row", async () => {
-  const { sut, journal } = makeSUT({ prompt: "", drafts: [NEWEST] });
-
-  await sut.run();
-
-  expect(journal).toEqual(["intoBlankPrompt older thought", "remove 9"]);
-});
-
-test("restoring takes only a draft of the current scope", async () => {
-  const { sut, reader } = makeSUT({ prompt: "", drafts: [NEWEST] });
-
-  await sut.run();
-
-  expect(reader.filters).toEqual([IN_SCOPE]);
-});
-
-test("restoring with nothing stashed says so and changes nothing", async () => {
-  const { sut, notices, restorer, writer } = makeSUT({ prompt: "", drafts: [] });
+test("a blank prompt with nothing stashed says so", async () => {
+  const { sut, notices } = makeSUT({ prompt: "", restored: "nothing stashed" });
 
   await sut.run();
 
   expect(notices.messages).toEqual(["nothingStashed"]);
-  expect(restorer.messages).toEqual([]);
-  expect(writer.messages).toEqual([]);
-});
-
-test("text typed while the scope was worked out is not overwritten", async () => {
-  const { sut, restorer, writer } = makeSUT({ prompt: ["", "typed meanwhile"], drafts: [NEWEST] });
-
-  await sut.run();
-
-  expect(restorer.messages).toEqual([]);
-  expect(writer.messages).toEqual([]);
-});
-
-test("a failed remove leaves the draft in the prompt and says so", async () => {
-  const { sut, notices, restorer } = makeSUT({ prompt: "", drafts: [NEWEST], removed: { failed: "locked" } });
-
-  await sut.run();
-
-  expect(restorer.messages).toEqual(["intoBlankPrompt older thought"]);
-  expect(notices.messages).toEqual(["notRemoved locked"]);
 });
 
 test("text typed while the origin was worked out is stashed too", async () => {
@@ -154,27 +113,22 @@ function makeSUT({
   prompt: current = "a thought" as string | string[],
   verdict = ADMITTED,
   added = { stashed: 1 } as AddResult,
-  removed = { removed: 1 } as RemoveResult,
-  drafts = [] as Draft[],
+  restored = "restored" as NewestRestored,
 } = {}) {
   const journal: string[] = [];
   const prompt = new PromptSpy(current, journal);
   const origins = new OriginsStub();
   const admission = new AdmissionStub(verdict);
-  const reader = new DraftReaderStub(drafts);
-  const writer = new DraftWriterSpy(added, removed, journal);
-  const scope = new CurrentScopeStub(IN_SCOPE);
-  const restorer = new RestorerSpy(journal);
+  const writer = new DraftWriterSpy(added, { removed: 1 }, journal);
+  const newest = new NewestRestoreStub(restored);
   const notices = new StashNoticesSpy();
-  const sut = new StashKeyAction(prompt, origins, admission, reader, writer, scope, restorer, notices);
+  const sut = new StashKeyAction(prompt, origins, admission, writer, newest, notices);
   trackForMemoryLeaks(sut, "StashKeyAction");
   trackForMemoryLeaks(prompt, "PromptSpy");
   trackForMemoryLeaks(origins, "OriginsStub");
   trackForMemoryLeaks(admission, "AdmissionStub");
-  trackForMemoryLeaks(reader, "DraftReaderStub");
   trackForMemoryLeaks(writer, "DraftWriterSpy");
-  trackForMemoryLeaks(scope, "CurrentScopeStub");
-  trackForMemoryLeaks(restorer, "RestorerSpy");
+  trackForMemoryLeaks(newest, "NewestRestoreStub");
   trackForMemoryLeaks(notices, "StashNoticesSpy");
-  return { sut, journal, prompt, reader, writer, restorer, notices };
+  return { sut, journal, prompt, writer, newest, notices };
 }

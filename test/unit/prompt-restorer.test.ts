@@ -11,14 +11,6 @@ test("constructing it does not message its collaborators", () => {
   expect(insertion.messages).toEqual([]);
 });
 
-test("restoring into a blank prompt replaces it", () => {
-  const { sut, prompt } = makeSUT({ prompt: "" });
-
-  sut.intoBlankPrompt("draft");
-
-  expect(prompt.messages).toEqual([{ replace: "draft" }]);
-});
-
 test("insert goes in at the cursor", () => {
   const { sut, insertion } = makeSUT({ prompt: "typed" });
 

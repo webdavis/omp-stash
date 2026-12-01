@@ -1,12 +1,10 @@
-import { isBlank } from "./blank-text.ts";
 import type { Admission } from "./admission.ts";
-import type { CurrentScope } from "./current-scope.ts";
-import type { DraftReader } from "./draft-reader.ts";
+import { isBlank } from "./blank-text.ts";
 import type { DraftWriter } from "./draft-writer.ts";
 import type { KeyAction } from "./key-action.ts";
+import type { NewestRestore } from "./newest-restore.ts";
 import type { Origins } from "./origins.ts";
 import type { Prompt } from "./prompt.ts";
-import type { Restorer } from "./restorer.ts";
 import type { StashNotices } from "./stash-notices.ts";
 
 export class StashKeyAction implements KeyAction {
@@ -14,11 +12,9 @@ export class StashKeyAction implements KeyAction {
     private readonly prompt: Prompt,
     private readonly origins: Origins,
     private readonly admission: Admission,
-    private readonly reader: DraftReader,
     private readonly writer: DraftWriter,
-    private readonly scope: CurrentScope,
-    private readonly restorer: Restorer,
-    private readonly notices: StashNotices,
+    private readonly newest: NewestRestore,
+    private readonly notices: Pick<StashNotices, "nothingStashed" | "refused" | "failed">,
   ) {}
 
   async run(): Promise<void> {
@@ -27,16 +23,7 @@ export class StashKeyAction implements KeyAction {
   }
 
   private async restore(): Promise<void> {
-    const filter = await this.scope.filter();
-    if (!isBlank(this.prompt.text())) return;
-    const [draft] = this.reader.list(filter, 1);
-    if (draft === undefined) {
-      this.notices.nothingStashed();
-      return;
-    }
-    this.restorer.intoBlankPrompt(draft.text);
-    const removal = this.writer.remove([draft.id]);
-    if ("failed" in removal) this.notices.notRemoved(removal.failed);
+    if ((await this.newest.intoBlankPrompt()) === "nothing stashed") this.notices.nothingStashed();
   }
 
   private async stash(): Promise<void> {

@@ -46,6 +46,7 @@ import { PromptRestorer } from "./prompt-restorer.ts";
 import type { RealPaths } from "./real-paths.ts";
 import { RelativeAge } from "./relative-age.ts";
 import { ReopeningDatabase } from "./reopening-database.ts";
+import { ScopedNewestRestore } from "./scoped-newest-restore.ts";
 import { SessionSwitch } from "./session-switch.ts";
 import { SettingCurrentScope } from "./setting-current-scope.ts";
 import type { SetupNotices } from "./setup-notices.ts";
@@ -128,9 +129,10 @@ export async function ompStashWith(outside: Outside): Promise<void> {
   const writer = new NotifyingDraftWriter(new SqliteDraftWriter(database), indicator);
 
   const restorer = new PromptRestorer(prompt, new OmpPromptInsertion(current.get));
+  const newest = new ScopedNewestRestore(scope, prompt, reader, writer, stashNotices);
   const admission = new StashAdmission(new LabelChipDetector(CHIP_GLYPHS), MAX_DRAFT_CHARACTERS);
   const stash = new GuardedKeyAction(
-    new StashKeyAction(prompt, origins, admission, reader, writer, scope, restorer, stashNotices),
+    new StashKeyAction(prompt, origins, admission, writer, newest, stashNotices),
     session,
   );
   const sessions = new DraftPickerSessions(
@@ -151,7 +153,7 @@ export async function ompStashWith(outside: Outside): Promise<void> {
     pick,
     setupNotices,
   );
-  const accepted = new AutoRestore(autoRestore, prompt, restorer, reader, writer, scope, session, stashNotices);
+  const accepted = new AutoRestore(autoRestore, prompt, newest, session);
   const command = new StashCommand(
     autoRestore,
     settings,

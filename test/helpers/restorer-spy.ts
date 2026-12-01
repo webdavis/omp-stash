@@ -5,10 +5,6 @@ export class RestorerSpy implements Restorer {
 
   constructor(private readonly journal: string[] = []) {}
 
-  intoBlankPrompt(text: string): void {
-    this.record(`intoBlankPrompt ${text}`);
-  }
-
   insert(text: string): void {
     this.record(`insert ${text}`);
   }

@@ -9,10 +9,6 @@ export class PromptRestorer implements Restorer {
     private readonly insertion: PromptInsertion,
   ) {}
 
-  intoBlankPrompt(text: string): void {
-    this.prompt.replace(text);
-  }
-
   insert(text: string): void {
     this.insertion.insertAtCursor(text);
   }
