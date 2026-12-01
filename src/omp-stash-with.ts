@@ -17,6 +17,7 @@ import { FixedPickerKeys } from "./fixed-picker-keys.ts";
 import { GitProjectDetector } from "./git-project-detector.ts";
 import { GuardedDraftReader } from "./guarded-draft-reader.ts";
 import { GuardedKeyAction } from "./guarded-key-action.ts";
+import { HeldNotifier } from "./held-notifier.ts";
 import { HomePathLabel } from "./home-path-label.ts";
 import { IndicatorStoreObserver } from "./indicator-store-observer.ts";
 import { KeyRegistration } from "./key-registration.ts";
@@ -85,7 +86,7 @@ export type Outside = {
 export async function ompStashWith(outside: Outside): Promise<void> {
   const { omp } = outside;
   const current = new CurrentContext<ExtensionContext>();
-  const notifier = new OmpNotifier(current.get);
+  const notifier = new HeldNotifier(new OmpNotifier(current.get));
   const stashNotices = new WarnOnceStashNotices(new EnglishStashNotices(notifier));
   const setupNotices = new WarnOnceSetupNotices(new EnglishSetupNotices(notifier));
   const settings = new OmpSettings(new OmpPluginSettingsStore(outside.pluginSettings), setupNotices);
@@ -167,6 +168,7 @@ export async function ompStashWith(outside: Outside): Promise<void> {
   omp.on(
     "session_start",
     current.tracking(async (_event, ctx) => {
+      notifier.release();
       await settings.load(ctx.cwd);
       registration.warnOfConflicts();
       await indicator.start();

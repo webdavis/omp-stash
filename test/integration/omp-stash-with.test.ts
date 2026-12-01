@@ -59,6 +59,14 @@ test("the stash key does nothing in a subagent session", async () => {
   expect(omp.promptText).toBe("half a thought");
 });
 
+test("a rejected setting found at startup is warned once the session starts", async () => {
+  const { omp } = await makeSUT({ settings: { view: "grid" } });
+
+  await omp.startSession();
+
+  expect(omp.notices).toEqual(['warning omp-stash: view "grid" is not allowed, using list']);
+});
+
 class MemoryDatabaseOpener implements DatabaseOpener {
   private readonly database = new BunDatabase(new BunHandle(":memory:"));
 
