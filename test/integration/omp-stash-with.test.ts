@@ -116,6 +116,18 @@ test("a user message the agent sent does not bring the draft back", async () => 
   expect(omp.promptText).toBe("");
 });
 
+test("the indicator is drawn again after a session switch", async () => {
+  const { omp } = await makeSUT();
+  omp.promptText = "half a thought";
+  await omp.startSession();
+  await omp.press(STASH_KEY);
+  omp.widget = undefined;
+
+  await omp.fire("session_switch", { type: "session_switch" });
+
+  expect(omp.indicatorLines()).toContain("▌ 1 now half a thought");
+});
+
 class IdentityRealPaths implements RealPaths {
   realPath(path: string): string {
     return path;
