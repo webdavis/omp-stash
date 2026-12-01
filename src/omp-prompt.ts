@@ -1,10 +1,9 @@
 import type { ExtensionUIContext } from "@oh-my-pi/pi-coding-agent";
 import type { Prompt } from "./prompt.ts";
-import type { PromptInsertion } from "./prompt-insertion.ts";
 
-type PromptContext = { ui: Pick<ExtensionUIContext, "getEditorText" | "setEditorText" | "pasteToEditor"> };
+type PromptContext = { ui: Pick<ExtensionUIContext, "getEditorText" | "setEditorText"> };
 
-export class OmpPrompt implements Prompt, PromptInsertion {
+export class OmpPrompt implements Prompt {
   constructor(private readonly context: () => PromptContext) {}
 
   text(): string {
@@ -13,9 +12,5 @@ export class OmpPrompt implements Prompt, PromptInsertion {
 
   replace(text: string): void {
     this.context().ui.setEditorText(text);
-  }
-
-  insertAtCursor(text: string): void {
-    this.context().ui.pasteToEditor(text);
   }
 }

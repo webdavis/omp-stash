@@ -27,6 +27,7 @@ import { OmpKeyConflicts } from "./omp-key-conflicts.ts";
 import { OmpPickerView, type PickerCanvas } from "./omp-picker-view.ts";
 import { OmpPluginSettingsStore } from "./omp-plugin-settings-store.ts";
 import { OmpPrompt } from "./omp-prompt.ts";
+import { OmpPromptInsertion } from "./omp-prompt-insertion.ts";
 import { OmpSessionKind } from "./omp-session-kind.ts";
 import { OmpSettings } from "./omp-settings.ts";
 import { OmpSetupNotices } from "./omp-setup-notices.ts";
@@ -120,7 +121,7 @@ export async function ompStashWith(outside: Outside): Promise<void> {
   );
   const writer = new NotifyingDraftWriter(new SqliteDraftWriter(database), indicator);
 
-  const restorer = new PromptRestorer(prompt, prompt);
+  const restorer = new PromptRestorer(prompt, new OmpPromptInsertion(current.get));
   const admission = new StashAdmission(new LabelChipDetector(CHIP_GLYPHS), MAX_DRAFT_CHARACTERS);
   const stash = new GuardedKeyAction(
     new StashKeyAction(prompt, origins, admission, reader, writer, scope, restorer, stashNotices),
