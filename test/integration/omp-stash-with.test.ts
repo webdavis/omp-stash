@@ -73,11 +73,17 @@ class IdentityRealPaths implements RealPaths {
   }
 }
 
+type Kind = "main" | "sub";
+type PickerProps = Parameters<Outside["canvas"]>[0];
+
 class OmpFake {
   promptText = "";
   widget: unknown;
+  picker: PickerProps | undefined;
+  readonly notices: string[] = [];
   private readonly handlers = new Map<string, (event: never, ctx: never) => unknown>();
   private readonly shortcuts = new Map<string, (ctx: never) => unknown>();
+  private readonly commands = new Map<string, (args: string, ctx: never) => unknown>();
   private readonly ui = {
     getEditorText: () => this.promptText,
     setEditorText: (text: string) => {
@@ -89,8 +95,13 @@ class OmpFake {
     setWidget: (_key: string, content: unknown) => {
       this.widget = content;
     },
-    notify: () => {},
-    custom: async () => {},
+    notify: (message: string, type?: string) => {
+      this.notices.push(`${type} ${message}`);
+    },
+    custom: (factory: (host: never, theme: never, keybindings: never, done: () => void) => unknown) =>
+      new Promise<void>((done) => {
+        factory({ requestRender: () => {} } as never, undefined as never, undefined as never, done);
+      }),
   };
 
   exec = async (): Promise<ExecResult> => ({ stdout: "", stderr: "", code: 1, killed: false });
@@ -103,20 +114,36 @@ class OmpFake {
     this.shortcuts.set(key, options.handler);
   };
 
-  registerCommand = (): void => {};
+  registerCommand = (name: string, options: { handler: (args: string, ctx: never) => unknown }): void => {
+    this.commands.set(name, options.handler);
+  };
 
   getShortcutConflict = (): undefined => undefined;
 
-  startSession(kind: "main" | "sub" = "main"): unknown {
-    return this.handlers.get("session_start")!({ type: "session_start" } as never, this.contextOf(kind));
+  canvas = (props: PickerProps) => {
+    this.picker = props;
+    return { render: () => props.paint(80) };
+  };
+
+  startSession(kind: Kind = "main"): unknown {
+    return this.fire("session_start", { type: "session_start" }, kind);
   }
 
-  async press(key: string, kind: "main" | "sub" = "main"): Promise<void> {
-    await this.shortcuts.get(key)!(this.contextOf(kind));
+  async fire(event: string, payload: object, kind: Kind = "main"): Promise<void> {
+    await this.handlers.get(event)!(payload as never, this.contextOf(kind));
     await Bun.sleep(0);
   }
 
-  private contextOf(kind: "main" | "sub"): never {
+  async press(key: string, kind: Kind = "main"): Promise<void> {
+    void this.shortcuts.get(key)!(this.contextOf(kind));
+    await Bun.sleep(0);
+  }
+
+  async run(command: string, args = ""): Promise<void> {
+    await this.commands.get(command)!(args, this.contextOf("main"));
+  }
+
+  private contextOf(kind: Kind): never {
     return {
       cwd: "/work",
       hasUI: true,
@@ -129,7 +156,7 @@ class OmpFake {
   }
 }
 
-async function makeSUT() {
+async function makeSUT({ settings = {} }: { settings?: Record<string, unknown> } = {}) {
   const omp = new OmpFake();
   const outside: Outside = {
     omp,
@@ -138,11 +165,11 @@ async function makeSUT() {
     clock: new ClockStub(new Date(0)),
     realPaths: new IdentityRealPaths(),
     stashPath: new StashPathStub("/stash.db"),
-    pluginSettings: async () => ({}),
+    pluginSettings: async () => settings,
     databaseOpener: (notices: SetupNotices) =>
       new MigratedDatabaseOpener(new MemoryDatabaseOpener(), new UserVersionSchema(), notices),
     fileIdentity: new FileIdentityStub(),
-    canvas: (props) => ({ render: () => props.paint(80) }),
+    canvas: omp.canvas,
   };
   await ompStashWith(outside);
   trackForMemoryLeaks(omp, "OmpFake");
