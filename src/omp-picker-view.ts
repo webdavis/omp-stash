@@ -1,4 +1,4 @@
-import type { ExtensionRender, ExtensionUiHost } from "@oh-my-pi/pi-coding-agent";
+import type { ExtensionRender, ExtensionTheme, ExtensionUiHost } from "@oh-my-pi/pi-coding-agent";
 import type { PickerModel } from "./picker-model.ts";
 import type { PickerView } from "./picker-view.ts";
 import type { PickerSnapshot } from "./picker.ts";
@@ -9,7 +9,7 @@ type PickerKeyEvent = { id: string; text?: string; kind?: "press" | "repeat" | "
 export type PickerCanvas = { paint(width: number): readonly string[]; onKey(key: PickerKeyEvent): boolean };
 type PickerFactory<Render> = (
   host: Pick<ExtensionUiHost, "requestRender">,
-  theme: unknown,
+  theme: Pick<ExtensionTheme, "fg">,
   keybindings: unknown,
   done: (result: void) => void,
 ) => Render;
@@ -22,6 +22,7 @@ const KEY_RELEASE = "release";
 const HEADING = "omp-stash";
 const SELECTED_MARKER = "›";
 const IDLE_MARKER = " ";
+const HINT_COLOR = "dim";
 
 function linesOf(snapshot: PickerSnapshot): string[] {
   const filter = [HEADING, snapshot.scope, snapshot.query].join(SEPARATOR);
@@ -41,9 +42,12 @@ export class OmpPickerView<Render = ExtensionRender> implements PickerView {
 
   show(model: PickerModel): Promise<void> {
     return this.context().ui.custom(
-      (host, _theme, _keybindings, done) =>
+      (host, theme, _keybindings, done) =>
         this.canvas({
-          paint: (width) => linesOf(model.snapshot()).map((line) => this.cutter.cut(line, width)),
+          paint: (width) => [
+            ...linesOf(model.snapshot()).map((line) => this.cutter.cut(line, width)),
+            ...this.hintLines(model.hints()).map((line) => theme.fg(HINT_COLOR, line)),
+          ],
           onKey: (key) => {
             if (key.kind === KEY_RELEASE) return true;
             if (model.press({ id: key.id, printable: key.text }) === "closed") done();
@@ -53,5 +57,9 @@ export class OmpPickerView<Render = ExtensionRender> implements PickerView {
         }),
       { overlay: true },
     );
+  }
+
+  private hintLines(hints: string[]): string[] {
+    return hints.length === 0 ? [] : [hints.join(SEPARATOR)];
   }
 }

@@ -76,7 +76,7 @@ test("the pick key opens the picker on the stashed drafts and enter brings one b
   const shown = omp.picker?.paint(80);
   omp.picker?.onKey({ id: "enter" });
 
-  expect(shown).toEqual(["omp-stash · path · ", "› half a thought · now · /work"]);
+  expect(shown?.slice(0, 2)).toEqual(["omp-stash · path · ", "› half a thought · now · /work"]);
   expect(omp.promptText).toBe("half a thought");
 });
 
@@ -166,7 +166,12 @@ class OmpFake {
     },
     custom: (factory: (host: never, theme: never, keybindings: never, done: () => void) => unknown) =>
       new Promise<void>((done) => {
-        factory({ requestRender: () => {} } as never, undefined as never, undefined as never, done);
+        factory(
+          { requestRender: () => {} } as never,
+          { fg: (_color: string, text: string) => text } as never,
+          undefined as never,
+          done,
+        );
       }),
   };
 

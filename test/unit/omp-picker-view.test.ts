@@ -138,10 +138,28 @@ test("a key repaints the overlay", () => {
   expect(omp.messages).toEqual(["custom overlay true", "requestRender"]);
 });
 
+test("the key hints show dimmed under the rows", () => {
+  const { sut, omp, model } = makeSUT();
+  model.shown = { scope: "path", query: "", rows: [{ text: "a draft", age: "2h", context: "proj", selected: true }] };
+  model.shownHints = ["enter insert", "esc close"];
+  void sut.show(model);
+
+  expect(omp.mount().paint(80)).toEqual([
+    "omp-stash · path · ",
+    "› a draft · 2h · proj",
+    "[dim]enter insert · esc close",
+  ]);
+});
+
 class OmpOverlaySpy {
   readonly messages: string[] = [];
   private factory:
-    | ((host: { requestRender(): void }, theme: unknown, keybindings: unknown, done: (result: void) => void) => Canvas)
+    | ((
+        host: { requestRender(): void },
+        theme: { fg(color: string, text: string): string },
+        keybindings: unknown,
+        done: (result: void) => void,
+      ) => Canvas)
     | undefined;
 
   context = () => ({
@@ -160,7 +178,7 @@ class OmpOverlaySpy {
 
   mount(): Canvas {
     const host = { requestRender: () => this.messages.push("requestRender") };
-    return this.factory!(host, undefined, undefined, () => {
+    return this.factory!(host, { fg: (color: string, text: string) => `[${color}]${text}` }, undefined, () => {
       this.messages.push("done");
       this.closeOverlay();
     });
