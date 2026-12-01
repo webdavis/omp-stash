@@ -108,6 +108,14 @@ test("overlapping draws leave only the latest rows", async () => {
   expect(reader.filters).toEqual([ELSEWHERE, ELSEWHERE]);
 });
 
+test("a redraw that fails is ignored", async () => {
+  const { sut, surface } = makeSUT({ gates: [Promise.reject(new Error("no folder"))] });
+
+  await sut.changed();
+
+  expect(surface.messages).toEqual([]);
+});
+
 class GatedScopeStub extends CurrentScopeStub {
   constructor(
     scope: ScopeFilter,

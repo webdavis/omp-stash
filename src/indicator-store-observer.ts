@@ -21,6 +21,12 @@ export class IndicatorStoreObserver implements StoreObserver {
   ) {}
 
   async changed(): Promise<void> {
+    try {
+      await this.draw();
+    } catch {}
+  }
+
+  private async draw(): Promise<void> {
     if (!this.kind.isInteractiveMain()) return;
     const draw = ++this.latestDraw;
     const filter = await this.scope.filter();
