@@ -1,8 +1,8 @@
 import { Database } from "bun:sqlite";
 import { expect, test } from "bun:test";
 import { BunDatabase } from "../../src/bun-database.ts";
-import type { SqlRunner } from "../../src/sql-runner.ts";
 import { UserVersionSchema } from "../../src/user-version-schema.ts";
+import { DatabaseSpy } from "../helpers/database-spy.ts";
 import { trackForMemoryLeaks } from "../helpers/track-for-memory-leaks.ts";
 
 test("an empty database gets the table, the index and version 1", () => {
@@ -42,9 +42,9 @@ test("the steps run in one transaction", () => {
 
   sut.ensure(runner);
 
-  const steps = runner.messages.filter((message) => message.includes(" run "));
+  const [begin, read, ...steps] = runner.messages;
+  expect([begin, read, steps.pop()]).toEqual(["begin", "PRAGMA user_version", "end"]);
   expect(steps).toHaveLength(3);
-  expect(steps.every((message) => message.startsWith("inside"))).toBe(true);
 });
 
 test("the write lock is taken before the version is read", () => {
@@ -52,37 +52,8 @@ test("the write lock is taken before the version is read", () => {
 
   sut.ensure(runner);
 
-  expect(runner.messages).toEqual(["inside all PRAGMA user_version"]);
+  expect(runner.messages).toEqual(["begin", "PRAGMA user_version", "end"]);
 });
-
-class SqlRunnerSpy implements SqlRunner {
-  readonly messages: string[] = [];
-  private depth = 0;
-
-  constructor(private readonly version: number) {}
-
-  run(sql: string): void {
-    this.messages.push(`${this.where()} run ${sql}`);
-  }
-
-  all<Row>(sql: string): Row[] {
-    this.messages.push(`${this.where()} all ${sql}`);
-    return [{ user_version: this.version }] as Row[];
-  }
-
-  inTransaction<Result>(work: () => Result): Result {
-    this.depth += 1;
-    try {
-      return work();
-    } finally {
-      this.depth -= 1;
-    }
-  }
-
-  private where(): string {
-    return this.depth > 0 ? "inside" : "outside";
-  }
-}
 
 function makeSUT() {
   const handle = new Database(":memory:");
@@ -95,10 +66,10 @@ function makeSUT() {
 }
 
 function makeSpiedSUT(version: number) {
-  const runner = new SqlRunnerSpy(version);
+  const runner = new DatabaseSpy({ answers: { "PRAGMA user_version": [{ user_version: version }] } });
   const sut = new UserVersionSchema();
   trackForMemoryLeaks(sut, "UserVersionSchema");
-  trackForMemoryLeaks(runner, "SqlRunnerSpy");
+  trackForMemoryLeaks(runner, "DatabaseSpy");
   return { sut, runner };
 }
 
