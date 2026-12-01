@@ -40,19 +40,19 @@ test("a rejected setting passes once per name", () => {
 test("a taken key passes once", () => {
   const { sut, notices } = makeSUT();
 
-  sut.keyTaken("alt+s", "omp");
-  sut.keyTaken("alt+s", "omp");
+  sut.keyTaken("alt+s", "omp", "stash");
+  sut.keyTaken("alt+s", "omp", "stash");
 
-  expect(notices.messages).toEqual(["keyTaken alt+s omp"]);
+  expect(notices.messages).toEqual(["keyTaken alt+s omp stash"]);
 });
 
 test("a different taken key passes too", () => {
   const { sut, notices } = makeSUT();
 
-  sut.keyTaken("alt+s", "omp");
-  sut.keyTaken("alt+shift+s", "omp");
+  sut.keyTaken("alt+s", "omp", "stash");
+  sut.keyTaken("alt+shift+s", "omp", "pick");
 
-  expect(notices.messages).toEqual(["keyTaken alt+s omp", "keyTaken alt+shift+s omp"]);
+  expect(notices.messages).toEqual(["keyTaken alt+s omp stash", "keyTaken alt+shift+s omp pick"]);
 });
 
 function makeSUT() {

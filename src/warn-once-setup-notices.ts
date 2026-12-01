@@ -1,4 +1,4 @@
-import type { SetupNotices } from "./setup-notices.ts";
+import type { KeyUse, SetupNotices } from "./setup-notices.ts";
 
 export class WarnOnceSetupNotices implements SetupNotices {
   private readonly told = new Set<string>();
@@ -17,8 +17,8 @@ export class WarnOnceSetupNotices implements SetupNotices {
     this.once(`settingRejected ${name}`, () => this.notices.settingRejected(name, value, using));
   }
 
-  keyTaken(key: string, holder: string): void {
-    this.once(`keyTaken ${key}`, () => this.notices.keyTaken(key, holder));
+  keyTaken(key: string, holder: string, use: KeyUse): void {
+    this.once(`keyTaken ${key}`, () => this.notices.keyTaken(key, holder, use));
   }
 
   private once(key: string, tell: () => void): void {

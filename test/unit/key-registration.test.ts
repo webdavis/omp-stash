@@ -32,7 +32,7 @@ test("warnOfConflicts tells the user when omp already uses the stash key", () =>
 
   sut.warnOfConflicts();
 
-  expect(notices.messages).toEqual(["keyTaken alt+s app.agent.hub"]);
+  expect(notices.messages).toEqual(["keyTaken alt+s app.agent.hub stash"]);
 });
 
 test("warnOfConflicts tells the user when omp already uses the pick key", () => {
@@ -40,7 +40,7 @@ test("warnOfConflicts tells the user when omp already uses the pick key", () => 
 
   sut.warnOfConflicts();
 
-  expect(notices.messages).toEqual(["keyTaken alt+shift+s app.model.cycle"]);
+  expect(notices.messages).toEqual(["keyTaken alt+shift+s app.model.cycle pick"]);
 });
 
 test("warnOfConflicts says nothing when omp uses neither key", () => {

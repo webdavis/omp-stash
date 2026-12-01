@@ -2,7 +2,7 @@ import type { KeyAction } from "./key-action.ts";
 import type { KeyBinder } from "./key-binder.ts";
 import type { KeyConflicts } from "./key-conflicts.ts";
 import type { Settings } from "./settings.ts";
-import type { SetupNotices } from "./setup-notices.ts";
+import type { KeyUse, SetupNotices } from "./setup-notices.ts";
 
 export class KeyRegistration {
   constructor(
@@ -22,9 +22,12 @@ export class KeyRegistration {
 
   warnOfConflicts(): void {
     const { stashKey, pickKey } = this.settings.current();
-    for (const key of [stashKey, pickKey]) {
-      const holder = this.conflicts.holderOf(key);
-      if (holder !== undefined) this.notices.keyTaken(key, holder);
-    }
+    this.warnWhenTaken(stashKey, "stash");
+    this.warnWhenTaken(pickKey, "pick");
+  }
+
+  private warnWhenTaken(key: string, use: KeyUse): void {
+    const holder = this.conflicts.holderOf(key);
+    if (holder !== undefined) this.notices.keyTaken(key, holder, use);
   }
 }

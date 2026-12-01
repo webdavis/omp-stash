@@ -36,9 +36,19 @@ test("unreadable settings are warned", () => {
 test("a taken key is warned with its holder", () => {
   const { sut, notifier } = makeSUT();
 
-  sut.keyTaken("alt+s", "omp app.clear");
+  sut.keyTaken("alt+s", "omp app.clear", "stash");
 
   expect(notifier.messages).toEqual([`warning alt+s is already used by omp app.clear, so it will not stash`]);
+});
+
+test("a taken pick key is warned as not opening the picker", () => {
+  const { sut, notifier } = makeSUT();
+
+  sut.keyTaken("alt+shift+s", "omp app.model.cycle", "pick");
+
+  expect(notifier.messages).toEqual([
+    `warning alt+shift+s is already used by omp app.model.cycle, so it will not open the picker`,
+  ]);
 });
 
 function makeSUT() {

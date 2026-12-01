@@ -1,5 +1,7 @@
 import type { Notifier } from "./notifier.ts";
-import type { SetupNotices } from "./setup-notices.ts";
+import type { KeyUse, SetupNotices } from "./setup-notices.ts";
+
+const LOST_USE: Record<KeyUse, string> = { stash: "stash", pick: "open the picker" };
 
 export class EnglishSetupNotices implements SetupNotices {
   constructor(private readonly notifier: Notifier) {}
@@ -16,7 +18,7 @@ export class EnglishSetupNotices implements SetupNotices {
     this.notifier.warning("couldn't read the settings, using the defaults");
   }
 
-  keyTaken(key: string, holder: string): void {
-    this.notifier.warning(`${key} is already used by ${holder}, so it will not stash`);
+  keyTaken(key: string, holder: string, use: KeyUse): void {
+    this.notifier.warning(`${key} is already used by ${holder}, so it will not ${LOST_USE[use]}`);
   }
 }

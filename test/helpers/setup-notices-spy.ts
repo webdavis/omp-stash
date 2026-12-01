@@ -1,4 +1,4 @@
-import type { SetupNotices } from "../../src/setup-notices.ts";
+import type { KeyUse, SetupNotices } from "../../src/setup-notices.ts";
 
 export class SetupNoticesSpy implements SetupNotices {
   readonly messages: string[] = [];
@@ -15,7 +15,7 @@ export class SetupNoticesSpy implements SetupNotices {
     this.messages.push("databaseNewer");
   }
 
-  keyTaken(key: string, holder: string): void {
-    this.messages.push(`keyTaken ${key} ${holder}`);
+  keyTaken(key: string, holder: string, use: KeyUse): void {
+    this.messages.push(`keyTaken ${key} ${holder} ${use}`);
   }
 }
