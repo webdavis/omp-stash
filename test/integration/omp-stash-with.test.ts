@@ -81,6 +81,17 @@ test("the pick key opens the picker on the stashed drafts and enter brings one b
   expect(omp.promptText).toBe("half a thought");
 });
 
+test("the stash command reports the count, the scope, auto-restore and the database", async () => {
+  const { omp } = await makeSUT();
+  omp.promptText = "half a thought";
+  await omp.startSession();
+  await omp.press(STASH_KEY);
+
+  await omp.run("stash");
+
+  expect(omp.notices).toEqual(["info omp-stash: 1 stashed (path), auto-restore off, database /stash.db"]);
+});
+
 class IdentityRealPaths implements RealPaths {
   realPath(path: string): string {
     return path;
