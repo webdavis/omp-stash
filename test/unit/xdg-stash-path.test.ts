@@ -7,7 +7,7 @@ test("constructing it does not ask the environment", () => {
   expect(() => makeSUT(undefined)).not.toThrow();
 });
 
-test("uses XDG_DATA_HOME", () => {
+test("the stash sits under XDG_DATA_HOME when it is an absolute path", () => {
   const { sut } = makeSUT({ XDG_DATA_HOME: "/data", HOME: "/home/me" });
 
   const path = sut.get();
@@ -15,7 +15,7 @@ test("uses XDG_DATA_HOME", () => {
   expect(path).toBe("/data/omp-stash/stash.db");
 });
 
-test("falls back to the home folder when it is unset", () => {
+test("the stash sits under the home folder when XDG_DATA_HOME is unset", () => {
   const { sut } = makeSUT({ HOME: "/home/me" });
 
   const path = sut.get();
@@ -23,7 +23,7 @@ test("falls back to the home folder when it is unset", () => {
   expect(path).toBe("/home/me/.local/share/omp-stash/stash.db");
 });
 
-test("falls back when it is empty", () => {
+test("the stash sits under the home folder when XDG_DATA_HOME is empty", () => {
   const { sut } = makeSUT({ XDG_DATA_HOME: "", HOME: "/home/me" });
 
   const path = sut.get();
@@ -31,7 +31,7 @@ test("falls back when it is empty", () => {
   expect(path).toBe("/home/me/.local/share/omp-stash/stash.db");
 });
 
-test("falls back when it is a relative path", () => {
+test("the stash sits under the home folder when XDG_DATA_HOME is a relative path", () => {
   const { sut } = makeSUT({ XDG_DATA_HOME: "data", HOME: "/home/me" });
 
   const path = sut.get();

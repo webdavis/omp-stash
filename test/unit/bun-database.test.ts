@@ -9,7 +9,7 @@ test("constructing it does not run any statement", () => {
   expect(handle.statements).toEqual([]);
 });
 
-test("run executes a statement", () => {
+test("a statement that is run changes the database", () => {
   const { sut, handle } = makeSUT();
 
   sut.run("create table numbers (value integer)");
@@ -18,7 +18,7 @@ test("run executes a statement", () => {
   expect(handle.query("select value from numbers").all()).toEqual([{ value: 7 }]);
 });
 
-test("all returns rows", () => {
+test("a query returns its rows", () => {
   const { sut } = makeSUT();
   sut.run("create table numbers (value integer)");
   sut.run("insert into numbers (value) values (1), (2), (3)");
@@ -28,7 +28,7 @@ test("all returns rows", () => {
   expect(rows).toEqual([{ value: 2 }, { value: 3 }]);
 });
 
-test("inTransaction commits when the work returns", () => {
+test("a transaction commits when the work returns", () => {
   const { sut, handle } = makeSUT();
   sut.run("create table numbers (value integer)");
 
@@ -42,7 +42,7 @@ test("inTransaction commits when the work returns", () => {
   expect(handle.query("select value from numbers").all()).toEqual([{ value: 5 }]);
 });
 
-test("inTransaction rolls back when the work throws", () => {
+test("a transaction rolls back when the work throws", () => {
   const { sut, handle } = makeSUT();
   sut.run("create table numbers (value integer)");
 
@@ -57,7 +57,7 @@ test("inTransaction rolls back when the work throws", () => {
   expect(handle.query("select value from numbers").all()).toEqual([]);
 });
 
-test("inTransaction takes the write lock first", () => {
+test("a transaction takes the write lock before the work runs", () => {
   const { sut, handle } = makeSUT();
   sut.run("create table numbers (value integer)");
   handle.statements.length = 0;
@@ -67,7 +67,7 @@ test("inTransaction takes the write lock first", () => {
   expect(handle.statements[0]).toBe("BEGIN IMMEDIATE");
 });
 
-test("dataVersion reads the pragma", () => {
+test("the data version is the one the database reports", () => {
   const { sut, handle } = makeSUT();
 
   const version = sut.dataVersion();
@@ -75,7 +75,7 @@ test("dataVersion reads the pragma", () => {
   expect(version).toBe((handle.query("PRAGMA data_version").get() as { data_version: number }).data_version);
 });
 
-test("close closes the handle", () => {
+test("closing closes the handle", () => {
   const { sut, handle } = makeSUT();
 
   sut.close();
