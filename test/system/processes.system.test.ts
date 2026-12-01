@@ -27,24 +27,23 @@ test("three processes migrating a new database all end at version 1", async () =
   expect(results).toEqual([0, 1, 2].map(() => ({ exitCode: 0, output: "1" })));
 });
 
-test("two writers stashing at once lose neither draft", async () => {
+test("two writers that each keep stashing until the other has stashed a thousand lose no draft", async () => {
   const databasePath = scratchDatabasePath();
   const { reader, database } = openStack(databasePath);
   closeAfterTest(database);
   reader.count(EVERYTHING);
-  const draftsPerWriter = 1000;
-  const startAt = String(Date.now() + 800);
+  const draftsEach = 1000;
 
   const results = await runChildren([
-    ["stash", databasePath, "left", String(draftsPerWriter), startAt],
-    ["stash", databasePath, "right", String(draftsPerWriter), startAt],
+    ["stash", databasePath, "left", "right", String(draftsEach)],
+    ["stash", databasePath, "right", "left", String(draftsEach)],
   ]);
 
-  expect(results).toEqual([
-    { exitCode: 0, output: "0" },
-    { exitCode: 0, output: "0" },
-  ]);
+  expect(results.map((result) => result.exitCode)).toEqual([0, 0]);
+  const [left, right] = results.map((result) => JSON.parse(result.output) as { stashed: number; failed: number });
+  expect([left.failed, right.failed]).toEqual([0, 0]);
+  expect(Math.min(left.stashed, right.stashed)).toBeGreaterThanOrEqual(draftsEach);
   const texts = reader.list(EVERYTHING).map((draft) => draft.text);
-  expect(texts).toHaveLength(2 * draftsPerWriter);
-  expect(new Set(texts).size).toBe(2 * draftsPerWriter);
+  expect(texts).toHaveLength(left.stashed + right.stashed);
+  expect(new Set(texts).size).toBe(texts.length);
 });

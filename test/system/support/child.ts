@@ -1,6 +1,7 @@
 import { openStack, openWithoutSchema } from "./stack.ts";
 
-const [mode, databasePath, label, count, startAt] = process.argv.slice(2);
+const GIVE_UP_AFTER_ATTEMPTS = 100_000;
+const [mode, databasePath, label, otherLabel, atLeast] = process.argv.slice(2);
 
 if (mode === "open") {
   openWithoutSchema(databasePath).close();
@@ -14,12 +15,13 @@ if (mode === "open") {
   console.log(version);
 } else if (mode === "stash") {
   const { writer, reader, database } = openStack(databasePath);
-  reader.count({ kind: "all" });
-  Bun.sleepSync(Math.max(0, Number(startAt) - Date.now()));
-  let failures = 0;
-  for (let index = 0; index < Number(count); index += 1) {
-    if ("failed" in writer.add({ text: `${label}-${index}`, origin: {} })) failures += 1;
+  const otherWriterHasEnough = () => reader.count({ kind: "path", path: otherLabel }) >= Number(atLeast);
+  let stashed = 0;
+  let failed = 0;
+  while (stashed + failed < GIVE_UP_AFTER_ATTEMPTS && (stashed < Number(atLeast) || !otherWriterHasEnough())) {
+    if ("failed" in writer.add({ text: `${label}-${stashed}`, origin: { path: label } })) failed += 1;
+    else stashed += 1;
   }
   database.close();
-  console.log(failures);
+  console.log(JSON.stringify({ stashed, failed }));
 }
