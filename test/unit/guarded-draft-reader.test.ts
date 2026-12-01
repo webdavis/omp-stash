@@ -34,6 +34,15 @@ test("a failing list returns nothing and reports unavailable", () => {
   expect(notices.messages).toEqual(["unreadable unavailable"]);
 });
 
+test("count passes through", () => {
+  const { sut, reader } = makeSUT();
+
+  const count = sut.count(EVERYTHING);
+
+  expect(count).toBe(3);
+  expect(reader.messages).toEqual(["count all"]);
+});
+
 test("a failing count returns zero and reports it", () => {
   const { sut, notices } = makeSUT({ failing: true });
 
