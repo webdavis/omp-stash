@@ -34,7 +34,7 @@ test("the indicator shows while a draft is stashed", async () => {
 
   await omp.press(STASH_KEY);
 
-  expect(omp.widget).toBeFunction();
+  expect(omp.indicatorLines()).toEqual(["▌ stash 1 · alt+s stash · alt+shift+s pick", "▌ 1 now half a thought", "▌ "]);
 });
 
 test("the indicator goes away when the stack is empty", async () => {
