@@ -165,6 +165,24 @@ test("any other key is ignored", () => {
   expect(command).toEqual({ do: "ignore" });
 });
 
+test("the hints name typing and then each action after the first key that does it", () => {
+  const { sut } = makeSUT();
+
+  const hints = sut.hints();
+
+  expect(hints).toEqual([
+    "type to filter",
+    "↑↓ move",
+    "enter insert",
+    "ctrl+a at start",
+    "ctrl+e at end",
+    "ctrl+x delete",
+    "ctrl+- undo",
+    "tab scope",
+    "esc close",
+  ]);
+});
+
 function makeSUT() {
   const sut = new FixedPickerKeys();
   trackForMemoryLeaks(sut, "FixedPickerKeys");
