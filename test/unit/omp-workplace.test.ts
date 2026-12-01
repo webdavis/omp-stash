@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
-import type { RealPaths } from "../../src/real-paths.ts";
 import { OmpWorkplace } from "../../src/omp-workplace.ts";
 import { EnvironmentStub } from "../helpers/environment-stub.ts";
+import { RealPathsSpy } from "../helpers/real-paths-spy.ts";
 import { trackForMemoryLeaks } from "../helpers/track-for-memory-leaks.ts";
 
 test("constructing it does not message its collaborators", () => {
@@ -53,18 +53,6 @@ class OmpSpy {
     this.messages.push("context");
     return { cwd: this.folder, sessionManager: { getSessionId: () => this.session } };
   };
-}
-
-class RealPathsSpy implements RealPaths {
-  readonly messages: string[] = [];
-
-  constructor(private readonly real: string | undefined) {}
-
-  realPath(path: string): string {
-    this.messages.push(`realPath ${path}`);
-    if (this.real === undefined) throw new Error("the real paths were asked");
-    return this.real;
-  }
 }
 
 type Fixture = {

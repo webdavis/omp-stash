@@ -6,11 +6,11 @@ import { MeasuredTextCutter } from "../../src/measured-text-cutter.ts";
 import { MigratedDatabaseOpener } from "../../src/migrated-database-opener.ts";
 import { ompStashWith, type Outside } from "../../src/omp-stash-with.ts";
 import { ProcessEnvironment } from "../../src/process-environment.ts";
-import type { RealPaths } from "../../src/real-paths.ts";
 import type { SetupNotices } from "../../src/setup-notices.ts";
 import { UserVersionSchema } from "../../src/user-version-schema.ts";
 import { ClockStub } from "../helpers/clock-stub.ts";
 import { DatabaseOpenerStub } from "../helpers/database-opener-stub.ts";
+import { RealPathsSpy } from "../helpers/real-paths-spy.ts";
 import { StashPathStub } from "../helpers/stash-path-stub.ts";
 import { trackForMemoryLeaks } from "../helpers/track-for-memory-leaks.ts";
 
@@ -140,12 +140,6 @@ test("the indicator is drawn again after a session branch", async () => {
   expect(omp.indicatorLines()).toContain("▌ 1 now half a thought");
 });
 
-class IdentityRealPaths implements RealPaths {
-  realPath(path: string): string {
-    return path;
-  }
-}
-
 type Kind = "main" | "sub";
 type PickerProps = Parameters<Outside["canvas"]>[0];
 
@@ -242,7 +236,7 @@ async function makeSUT({ settings = {} }: { settings?: Record<string, unknown> }
     startupFolder: "/work",
     environment: new ProcessEnvironment({}),
     clock: new ClockStub(new Date(0)),
-    realPaths: new IdentityRealPaths(),
+    realPaths: new RealPathsSpy((path) => path),
     stashPath: new StashPathStub("/stash.db"),
     pluginSettings: async () => settings,
     database: (notices: SetupNotices) =>
