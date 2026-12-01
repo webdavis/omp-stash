@@ -15,6 +15,7 @@ import { StashPathStub } from "../helpers/stash-path-stub.ts";
 import { trackForMemoryLeaks } from "../helpers/track-for-memory-leaks.ts";
 
 const STASH_KEY = "alt+s";
+const PICK_KEY = "alt+shift+s";
 
 test("a draft stashed with the stash key comes back with the stash key", async () => {
   const { omp } = await makeSUT();
@@ -64,6 +65,20 @@ test("a rejected setting found at startup is warned once the session starts", as
   await omp.startSession();
 
   expect(omp.notices).toEqual(['warning omp-stash: view "grid" is not allowed, using list']);
+});
+
+test("the pick key opens the picker on the stashed drafts and enter brings one back", async () => {
+  const { omp } = await makeSUT();
+  omp.promptText = "half a thought";
+  await omp.startSession();
+  await omp.press(STASH_KEY);
+
+  await omp.press(PICK_KEY);
+  const shown = omp.picker?.paint(80);
+  omp.picker?.onKey({ id: "enter" });
+
+  expect(shown).toEqual(["omp-stash · path · ", "› half a thought · now · /work"]);
+  expect(omp.promptText).toBe("half a thought");
 });
 
 class IdentityRealPaths implements RealPaths {
