@@ -40,7 +40,7 @@ Type to filter the drafts. Every other action is a key:
 | `Enter`                    | Inserts the draft at the cursor                                      |
 | `Ctrl+A`, `Ctrl+E`         | Puts the draft at the start or at the end of the prompt              |
 | `Ctrl+X`                   | Deletes the draft                                                    |
-| `Ctrl+Z`                   | Undoes the last delete, until the picker closes                      |
+| `Ctrl+-`, `Ctrl+_`         | Undoes the last delete, until the picker closes                      |
 | `Tab`                      | Switches between this folder's drafts, this project's and all drafts |
 | `Esc`                      | Closes the picker                                                    |
 
