@@ -1,28 +1,25 @@
 import type { PickerCommand, PickerKey } from "./picker.ts";
 import type { PickerKeys } from "./picker-keys.ts";
 
-const COMMANDS: Record<string, PickerCommand> = {
-  up: { do: "move", by: -1 },
-  down: { do: "move", by: 1 },
-  "ctrl+p": { do: "move", by: -1 },
-  "ctrl+n": { do: "move", by: 1 },
-  tab: { do: "cycle-scope" },
-  enter: { do: "insert" },
-  "ctrl+a": { do: "prepend" },
-  "ctrl+e": { do: "append" },
-  "ctrl+x": { do: "delete" },
-  "ctrl+-": { do: "undo" },
-  "ctrl+_": { do: "undo" },
-  "ctrl+shift+-": { do: "undo" },
-  escape: { do: "close" },
-  "ctrl+c": { do: "close" },
-  backspace: { do: "backspace" },
-};
+type Binding = { keys: string[]; command: PickerCommand };
+
+const BINDINGS: Binding[] = [
+  { keys: ["up", "ctrl+p"], command: { do: "move", by: -1 } },
+  { keys: ["down", "ctrl+n"], command: { do: "move", by: 1 } },
+  { keys: ["enter"], command: { do: "insert" } },
+  { keys: ["ctrl+a"], command: { do: "prepend" } },
+  { keys: ["ctrl+e"], command: { do: "append" } },
+  { keys: ["ctrl+x"], command: { do: "delete" } },
+  { keys: ["ctrl+-", "ctrl+_", "ctrl+shift+-"], command: { do: "undo" } },
+  { keys: ["tab"], command: { do: "cycle-scope" } },
+  { keys: ["escape", "ctrl+c"], command: { do: "close" } },
+  { keys: ["backspace"], command: { do: "backspace" } },
+];
 
 export class FixedPickerKeys implements PickerKeys {
   commandFor(key: PickerKey): PickerCommand {
-    const command = COMMANDS[key.id];
-    if (command) return command;
+    const binding = BINDINGS.find(({ keys }) => keys.includes(key.id));
+    if (binding) return binding.command;
     if (key.printable) return { do: "type", text: key.printable };
     return { do: "ignore" };
   }
