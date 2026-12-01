@@ -124,6 +124,11 @@ class OmpFake {
     return { render: () => props.paint(80) };
   };
 
+  indicatorLines(): readonly string[] {
+    const draw = this.widget as (host: unknown, theme: unknown) => { render(width: number): readonly string[] };
+    return draw({ requestRender: () => {} }, { fg: (_color: string, text: string) => text }).render(80);
+  }
+
   startSession(kind: Kind = "main"): unknown {
     return this.fire("session_start", { type: "session_start" }, kind);
   }
