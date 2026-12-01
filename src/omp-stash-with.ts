@@ -55,7 +55,8 @@ import { StashKeyAction } from "./stash-key-action.ts";
 import type { StashPath } from "./stash-path.ts";
 import { SubsequenceDraftRanker } from "./subsequence-draft-ranker.ts";
 import { ViewIndicatorRows } from "./view-indicator-rows.ts";
-import { WarnOnceNotifier } from "./warn-once-notifier.ts";
+import { WarnOnceSetupNotices } from "./warn-once-setup-notices.ts";
+import { WarnOnceStashNotices } from "./warn-once-stash-notices.ts";
 import { CachedProjectDetector } from "./cached-project-detector.ts";
 
 type Omp = Pick<ExtensionAPI, "on" | "exec" | "registerShortcut" | "registerCommand" | "getShortcutConflict">;
@@ -75,8 +76,10 @@ export type Outside = {
 export async function ompStashWith(outside: Outside): Promise<void> {
   const { omp } = outside;
   const current = new CurrentContext<ExtensionContext>();
-  const notifier = new WarnOnceNotifier(new OmpNotifier(current.get));
-  const settings = new OmpSettings(new OmpPluginSettingsStore(outside.pluginSettings), notifier);
+  const commandNotices = new OmpNotifier(current.get);
+  const stashNotices = new WarnOnceStashNotices(commandNotices);
+  const setupNotices = new WarnOnceSetupNotices(commandNotices);
+  const settings = new OmpSettings(new OmpPluginSettingsStore(outside.pluginSettings), setupNotices);
   const session = new OmpSessionKind(current.get);
   const prompt = new OmpPrompt(current.get);
   const workplace = new OmpWorkplace(current.get, outside.environment, outside.realPaths);
@@ -91,11 +94,11 @@ export async function ompStashWith(outside: Outside): Promise<void> {
   const origins = new DetectedOrigins(workplace, git);
 
   const database = new CheckpointingDatabase(
-    new ReopeningDatabase(outside.databaseOpener(notifier)),
+    new ReopeningDatabase(outside.databaseOpener(setupNotices)),
     CHECKPOINT_EVERY_WRITES,
   );
   const store = new SqliteDraftStore(database);
-  const reader = new GuardedDraftReader(store, store, notifier);
+  const reader = new GuardedDraftReader(store, store, stashNotices);
 
   const autoRestore = new SessionSwitch(settings);
   const age = new RelativeAge(outside.clock);
@@ -116,7 +119,7 @@ export async function ompStashWith(outside: Outside): Promise<void> {
   const restorer = new PromptRestorer(prompt, prompt);
   const admission = new StashAdmission(new LabelChipDetector(CHIP_GLYPHS), MAX_DRAFT_CHARACTERS);
   const stash = new GuardedKeyAction(
-    new StashKeyAction(prompt, origins, admission, reader, writer, scope, restorer, notifier),
+    new StashKeyAction(prompt, origins, admission, reader, writer, scope, restorer, stashNotices),
     session,
   );
   const sessions = new DraftPickerSessions(
@@ -137,10 +140,10 @@ export async function ompStashWith(outside: Outside): Promise<void> {
     new OmpKeyConflicts(omp),
     stash,
     pick,
-    notifier,
+    setupNotices,
   );
   const accepted = new AutoRestore(autoRestore, prompt, restorer, reader, writer, scope, session);
-  const command = new StashCommand(autoRestore, settings, reader, scope, outside.stashPath, notifier);
+  const command = new StashCommand(autoRestore, settings, reader, scope, outside.stashPath, commandNotices);
 
   await settings.load(outside.startupFolder);
   registration.register();

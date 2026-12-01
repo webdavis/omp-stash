@@ -1,0 +1,29 @@
+import type { SetupNotices } from "./setup-notices.ts";
+
+export class WarnOnceSetupNotices implements SetupNotices {
+  private readonly told = new Set<string>();
+
+  constructor(private readonly notices: SetupNotices) {}
+
+  settingsUnreadable(): void {
+    this.once("settingsUnreadable", () => this.notices.settingsUnreadable());
+  }
+
+  databaseNewer(): void {
+    this.once("databaseNewer", () => this.notices.databaseNewer());
+  }
+
+  settingRejected(name: string, value: unknown, using: unknown): void {
+    this.once(`settingRejected ${name}`, () => this.notices.settingRejected(name, value, using));
+  }
+
+  keyTaken(key: string, holder: string): void {
+    this.once(`keyTaken ${key}`, () => this.notices.keyTaken(key, holder));
+  }
+
+  private once(key: string, tell: () => void): void {
+    if (this.told.has(key)) return;
+    this.told.add(key);
+    tell();
+  }
+}
