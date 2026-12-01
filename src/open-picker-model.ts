@@ -21,6 +21,10 @@ export class OpenPickerModel implements PickerModel {
     return this.list.snapshot();
   }
 
+  hints(): string[] {
+    return this.keys.hints();
+  }
+
   press(key: PickerKey): "open" | "closed" {
     const command = this.keys.commandFor(key);
     switch (command.do) {

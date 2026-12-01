@@ -207,10 +207,16 @@ test("a restored draft that could not be removed is reported", () => {
   expect(notices.messages).toEqual(["notRemoved locked"]);
 });
 
+test("the hints are the keys' hints", () => {
+  const { sut } = makeSUT();
+
+  expect(sut.hints()).toEqual(["enter insert", "esc close"]);
+});
+
 function makeSUT({ withRows = true, removed = { removed: 1 } as RemoveResult } = {}) {
   const list = new PickerListSpy(withRows ? SELECTED : undefined, SNAPSHOT);
   const deletes = new BufferedPendingDeletes();
-  const keys = new PickerKeysStub(COMMANDS);
+  const keys = new PickerKeysStub(COMMANDS, ["enter insert", "esc close"]);
   const restorer = new RestorerSpy();
   const writer = new DraftWriterSpy({ stashed: 1 }, removed);
   const notices = new StashNoticesSpy();
