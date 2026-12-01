@@ -139,6 +139,20 @@ test("the indicator is drawn again after a session branch", async () => {
   expect(omp.indicatorLines()).toContain("▌ 1 now half a thought");
 });
 
+test("the picker shows how to use it under the drafts", async () => {
+  const { omp } = await makeSUT();
+  omp.promptText = "half a thought";
+  await omp.startSession();
+  await omp.press(STASH_KEY);
+
+  await omp.press(PICK_KEY);
+
+  expect(omp.picker?.paint(80).slice(2)).toEqual([
+    "type to filter · ↑↓ move · enter insert · ctrl+a at start · ctrl+e at end",
+    "ctrl+x delete · ctrl+- undo · tab scope · esc close",
+  ]);
+});
+
 type Kind = "main" | "sub";
 type PickerProps = Parameters<Outside["canvas"]>[0];
 
