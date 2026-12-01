@@ -128,6 +128,18 @@ test("the indicator is drawn again after a session switch", async () => {
   expect(omp.indicatorLines()).toContain("▌ 1 now half a thought");
 });
 
+test("the indicator is drawn again after a session branch", async () => {
+  const { omp } = await makeSUT();
+  omp.promptText = "half a thought";
+  await omp.startSession();
+  await omp.press(STASH_KEY);
+  omp.widget = undefined;
+
+  await omp.fire("session_branch", { type: "session_branch" });
+
+  expect(omp.indicatorLines()).toContain("▌ 1 now half a thought");
+});
+
 class IdentityRealPaths implements RealPaths {
   realPath(path: string): string {
     return path;
