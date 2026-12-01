@@ -91,6 +91,14 @@ test("drafts not deleted are warned with the reason", () => {
   expect(notifier.messages).toEqual([`warning couldn't delete the drafts: the database is locked`]);
 });
 
+test("a stash that cannot be read is warned with the reason", () => {
+  const { sut, notifier } = makeSUT();
+
+  sut.unreadable("locked");
+
+  expect(notifier.messages).toEqual([`warning couldn't read the stash: the database is locked`]);
+});
+
 function makeSUT() {
   const notifier = new NotifierSpy();
   const sut = new EnglishStashNotices(notifier);
