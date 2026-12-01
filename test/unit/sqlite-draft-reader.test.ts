@@ -1,9 +1,9 @@
 import { expect, test } from "bun:test";
-import type { NewDraft, Origin } from "../../src/draft.ts";
 import { SqliteDraftReader } from "../../src/sqlite-draft-reader.ts";
 import { SqliteDraftWriter } from "../../src/sqlite-draft-writer.ts";
 import { UserVersionSchema } from "../../src/user-version-schema.ts";
 import { DatabaseSpy } from "../helpers/database-spy.ts";
+import { newDraft } from "../helpers/drafts.ts";
 import { memoryDatabase } from "../helpers/memory-database.ts";
 import { trackForMemoryLeaks } from "../helpers/track-for-memory-leaks.ts";
 
@@ -27,7 +27,7 @@ test("a stored draft reads back with its text and origin", () => {
     session: "session-1",
     profile: "work",
   };
-  writer.add(draftOf("half a thought", origin));
+  writer.add(newDraft("half a thought", origin));
 
   const drafts = sut.list(EVERYTHING);
 
@@ -36,7 +36,7 @@ test("a stored draft reads back with its text and origin", () => {
 
 test("the database fills in the time", () => {
   const { sut, writer } = makeSUT();
-  writer.add(draftOf("timed"));
+  writer.add(newDraft("timed"));
 
   const [draft] = sut.list(EVERYTHING);
 
@@ -45,9 +45,9 @@ test("the database fills in the time", () => {
 
 test("list is newest first by id", () => {
   const { sut, writer } = makeSUT();
-  writer.add(draftOf("first"));
-  writer.add(draftOf("second"));
-  writer.add(draftOf("third"));
+  writer.add(newDraft("first"));
+  writer.add(newDraft("second"));
+  writer.add(newDraft("third"));
 
   const texts = sut.list(EVERYTHING).map((draft) => draft.text);
 
@@ -56,8 +56,8 @@ test("list is newest first by id", () => {
 
 test("list under path returns that path's drafts only", () => {
   const { sut, writer } = makeSUT();
-  writer.add(draftOf("here", { path: "/work/a" }));
-  writer.add(draftOf("there", { path: "/work/b" }));
+  writer.add(newDraft("here", { path: "/work/a" }));
+  writer.add(newDraft("there", { path: "/work/b" }));
 
   const texts = sut.list({ kind: "path", path: "/work/a" }).map((draft) => draft.text);
 
@@ -66,9 +66,9 @@ test("list under path returns that path's drafts only", () => {
 
 test("list under all returns every draft", () => {
   const { sut, writer } = makeSUT();
-  writer.add(draftOf("here", { path: "/work/a" }));
-  writer.add(draftOf("there", { path: "/work/b" }));
-  writer.add(draftOf("nowhere"));
+  writer.add(newDraft("here", { path: "/work/a" }));
+  writer.add(newDraft("there", { path: "/work/b" }));
+  writer.add(newDraft("nowhere"));
 
   const texts = sut.list(EVERYTHING).map((draft) => draft.text);
 
@@ -77,7 +77,7 @@ test("list under all returns every draft", () => {
 
 test("a draft with no path shows under all and not under path", () => {
   const { sut, writer } = makeSUT();
-  writer.add(draftOf("lost"));
+  writer.add(newDraft("lost"));
 
   const underPath = sut.list({ kind: "path", path: "/work/a" });
   const underAll = sut.list(EVERYTHING);
@@ -89,8 +89,8 @@ test("a draft with no path shows under all and not under path", () => {
 test("list under project matches the project root", () => {
   const { sut, writer } = makeSUT();
   const inApp = { root: "/work/app", name: "app" };
-  writer.add(draftOf("in app", { path: "/work/app/src", project: inApp }));
-  writer.add(draftOf("in lib", { path: "/work/lib", project: { root: "/work/lib", name: "lib" } }));
+  writer.add(newDraft("in app", { path: "/work/app/src", project: inApp }));
+  writer.add(newDraft("in lib", { path: "/work/lib", project: { root: "/work/lib", name: "lib" } }));
 
   const texts = sut.list({ kind: "project", key: "/work/app" }).map((draft) => draft.text);
 
@@ -99,8 +99,8 @@ test("list under project matches the project root", () => {
 
 test("list under project matches the path when there is no project root", () => {
   const { sut, writer } = makeSUT();
-  writer.add(draftOf("no project", { path: "/scratch" }));
-  writer.add(draftOf("other", { path: "/elsewhere" }));
+  writer.add(newDraft("no project", { path: "/scratch" }));
+  writer.add(newDraft("other", { path: "/elsewhere" }));
 
   const texts = sut.list({ kind: "project", key: "/scratch" }).map((draft) => draft.text);
 
@@ -109,9 +109,9 @@ test("list under project matches the path when there is no project root", () => 
 
 test("list stops at the limit", () => {
   const { sut, writer } = makeSUT();
-  writer.add(draftOf("first"));
-  writer.add(draftOf("second"));
-  writer.add(draftOf("third"));
+  writer.add(newDraft("first"));
+  writer.add(newDraft("second"));
+  writer.add(newDraft("third"));
 
   const texts = sut.list(EVERYTHING, 2).map((draft) => draft.text);
 
@@ -120,9 +120,9 @@ test("list stops at the limit", () => {
 
 test("count matches what list would return", () => {
   const { sut, writer } = makeSUT();
-  writer.add(draftOf("here", { path: "/work/a" }));
-  writer.add(draftOf("there", { path: "/work/a" }));
-  writer.add(draftOf("elsewhere", { path: "/work/b" }));
+  writer.add(newDraft("here", { path: "/work/a" }));
+  writer.add(newDraft("there", { path: "/work/a" }));
+  writer.add(newDraft("elsewhere", { path: "/work/b" }));
   const filter = { kind: "path", path: "/work/a" } as const;
 
   const count = sut.count(filter);
@@ -193,8 +193,4 @@ function makeSpiedSUT(failure?: { code: string }) {
   trackForMemoryLeaks(sut, "SqliteDraftReader");
   trackForMemoryLeaks(database, "DatabaseSpy");
   return { sut, database };
-}
-
-function draftOf(text: string, origin: Origin = {}): NewDraft {
-  return { text, origin };
 }

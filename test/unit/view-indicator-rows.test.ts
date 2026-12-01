@@ -3,7 +3,10 @@ import { ViewIndicatorRows } from "../../src/view-indicator-rows.ts";
 import type { Draft } from "../../src/draft.ts";
 import type { IndicatorSnapshot } from "../../src/indicator.ts";
 import { AgeStub } from "../helpers/age-stub.ts";
+import { draft } from "../helpers/drafts.ts";
 import { trackForMemoryLeaks } from "../helpers/track-for-memory-leaks.ts";
+
+const STASHED_AT = new Date(0);
 
 test("constructing it does not ask its collaborators", () => {
   expect(() => makeSUT({ asked: false })).not.toThrow();
@@ -20,7 +23,7 @@ test("nothing stashed gives no rows", () => {
 test("list shows a header and the newest drafts", () => {
   const { sut } = makeSUT();
 
-  const rows = sut.rowsFor(snapshotOf([draft(2, "second"), draft(1, "first")]), {
+  const rows = sut.rowsFor(snapshotOf([draft(2, "second", STASHED_AT), draft(1, "first", STASHED_AT)]), {
     view: "list",
     placement: "below",
     listSize: 2,
@@ -36,11 +39,14 @@ test("list shows a header and the newest drafts", () => {
 test("list shows no more drafts than the list size", () => {
   const { sut } = makeSUT();
 
-  const rows = sut.rowsFor(snapshotOf([draft(3, "c"), draft(2, "b"), draft(1, "a")]), {
-    view: "list",
-    placement: "below",
-    listSize: 2,
-  });
+  const rows = sut.rowsFor(
+    snapshotOf([draft(3, "c", STASHED_AT), draft(2, "b", STASHED_AT), draft(1, "a", STASHED_AT)]),
+    {
+      view: "list",
+      placement: "below",
+      listSize: 2,
+    },
+  );
 
   expect(rows.map(({ kind }) => kind)).toEqual(["header", "draft", "draft"]);
 });
@@ -48,7 +54,7 @@ test("list shows no more drafts than the list size", () => {
 test("list size 3 with one draft shows a header and one row", () => {
   const { sut } = makeSUT();
 
-  const rows = sut.rowsFor(snapshotOf([draft(1, "a")]), { view: "list", placement: "below", listSize: 3 });
+  const rows = sut.rowsFor(snapshotOf([draft(1, "a", STASHED_AT)]), { view: "list", placement: "below", listSize: 3 });
 
   expect(rows.map(({ kind }) => kind)).toEqual(["header", "draft"]);
 });
@@ -56,7 +62,7 @@ test("list size 3 with one draft shows a header and one row", () => {
 test("list shows a draft's first line only", () => {
   const { sut } = makeSUT();
 
-  const rows = sut.rowsFor(snapshotOf([draft(1, "first line\nsecond line")]), {
+  const rows = sut.rowsFor(snapshotOf([draft(1, "first line\nsecond line", STASHED_AT)]), {
     view: "list",
     placement: "below",
     listSize: 2,
@@ -68,7 +74,7 @@ test("list shows a draft's first line only", () => {
 test("above the prompt a blank row follows the last row", () => {
   const { sut } = makeSUT();
 
-  const rows = sut.rowsFor(snapshotOf([draft(1, "a")]), { view: "list", placement: "above", listSize: 2 });
+  const rows = sut.rowsFor(snapshotOf([draft(1, "a", STASHED_AT)]), { view: "list", placement: "above", listSize: 2 });
 
   expect(rows.map(({ kind }) => kind)).toEqual(["header", "draft", "blank"]);
 });
@@ -76,7 +82,7 @@ test("above the prompt a blank row follows the last row", () => {
 test("below the prompt there is no blank row", () => {
   const { sut } = makeSUT();
 
-  const rows = sut.rowsFor(snapshotOf([draft(1, "a")]), { view: "list", placement: "below", listSize: 2 });
+  const rows = sut.rowsFor(snapshotOf([draft(1, "a", STASHED_AT)]), { view: "list", placement: "below", listSize: 2 });
 
   expect(rows.map(({ kind }) => kind)).toEqual(["header", "draft"]);
 });
@@ -84,7 +90,7 @@ test("below the prompt there is no blank row", () => {
 test("summary shows the count, the newest age, both keys and the auto-restore state", () => {
   const { sut } = makeSUT();
 
-  const rows = sut.rowsFor(snapshotOf([draft(1, "a")], { count: 3 }), {
+  const rows = sut.rowsFor(snapshotOf([draft(1, "a", STASHED_AT)], { count: 3 }), {
     view: "summary",
     placement: "below",
     listSize: 2,
@@ -96,7 +102,7 @@ test("summary shows the count, the newest age, both keys and the auto-restore st
 test("summary shows auto-restore on", () => {
   const { sut } = makeSUT();
 
-  const rows = sut.rowsFor(snapshotOf([draft(1, "a")], { count: 3, autoRestore: true }), {
+  const rows = sut.rowsFor(snapshotOf([draft(1, "a", STASHED_AT)], { count: 3, autoRestore: true }), {
     view: "summary",
     placement: "below",
     listSize: 2,
@@ -108,7 +114,7 @@ test("summary shows auto-restore on", () => {
 test("preview adds the first words of the newest draft", () => {
   const { sut } = makeSUT();
 
-  const rows = sut.rowsFor(snapshotOf([draft(1, "fix the retry loop\nmore")], { count: 3 }), {
+  const rows = sut.rowsFor(snapshotOf([draft(1, "fix the retry loop\nmore", STASHED_AT)], { count: 3 }), {
     view: "preview",
     placement: "below",
     listSize: 2,
@@ -144,10 +150,6 @@ test("a preview needs one draft", () => {
 
   expect(sut.draftsNeeded({ view: "preview", placement: "above", listSize: 3 })).toBe(1);
 });
-
-function draft(id: number, text: string): Draft {
-  return { id, text, stashedAt: new Date(0), origin: {} };
-}
 
 function snapshotOf(drafts: Draft[], overrides: Partial<IndicatorSnapshot> = {}): IndicatorSnapshot {
   return { drafts, count: drafts.length, autoRestore: false, stashKey: "alt+s", pickKey: "alt+shift+s", ...overrides };

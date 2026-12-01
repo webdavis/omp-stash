@@ -1,8 +1,8 @@
 import { expect, test } from "bun:test";
-import type { NewDraft, Origin } from "../../src/draft.ts";
 import { SqliteDraftWriter } from "../../src/sqlite-draft-writer.ts";
 import { UserVersionSchema } from "../../src/user-version-schema.ts";
 import { DatabaseSpy } from "../helpers/database-spy.ts";
+import { newDraft } from "../helpers/drafts.ts";
 import { memoryDatabase } from "../helpers/memory-database.ts";
 import { trackForMemoryLeaks } from "../helpers/track-for-memory-leaks.ts";
 
@@ -15,8 +15,8 @@ test("constructing it does not message the database", () => {
 test("add returns the new id", () => {
   const { sut } = makeSUT();
 
-  const first = sut.add(draftOf("one"));
-  const second = sut.add(draftOf("two"));
+  const first = sut.add(newDraft("one"));
+  const second = sut.add(newDraft("two"));
 
   expect(first).toEqual({ stashed: 1 });
   expect(second).toEqual({ stashed: 2 });
@@ -24,9 +24,9 @@ test("add returns the new id", () => {
 
 test("remove deletes the rows", () => {
   const { sut, handle } = makeSUT();
-  sut.add(draftOf("one"));
-  sut.add(draftOf("two"));
-  sut.add(draftOf("three"));
+  sut.add(newDraft("one"));
+  sut.add(newDraft("two"));
+  sut.add(newDraft("three"));
 
   const result = sut.remove([1, 3]);
 
@@ -37,7 +37,7 @@ test("remove deletes the rows", () => {
 test("add over the cap is reported rejected", () => {
   const { sut } = makeSUT();
 
-  const result = sut.add(draftOf("x".repeat(1_000_001)));
+  const result = sut.add(newDraft("x".repeat(1_000_001)));
 
   expect(result).toEqual({ failed: "rejected" });
 });
@@ -45,7 +45,7 @@ test("add over the cap is reported rejected", () => {
 test("add on a locked database is reported locked", () => {
   const { sut } = makeSpiedSUT({ code: "SQLITE_BUSY" });
 
-  const result = sut.add(draftOf("waiting"));
+  const result = sut.add(newDraft("waiting"));
 
   expect(result).toEqual({ failed: "locked" });
 });
@@ -53,7 +53,7 @@ test("add on a locked database is reported locked", () => {
 test("add on a read-only database is reported read-only", () => {
   const { sut } = makeSpiedSUT({ code: "SQLITE_READONLY" });
 
-  const result = sut.add(draftOf("waiting"));
+  const result = sut.add(newDraft("waiting"));
 
   expect(result).toEqual({ failed: "read-only" });
 });
@@ -61,7 +61,7 @@ test("add on a read-only database is reported read-only", () => {
 test("any other failure is reported unavailable", () => {
   const { sut } = makeSpiedSUT({ code: "SQLITE_IOERR_VNODE" });
 
-  const result = sut.add(draftOf("waiting"));
+  const result = sut.add(newDraft("waiting"));
 
   expect(result).toEqual({ failed: "unavailable" });
 });
@@ -89,8 +89,4 @@ function makeSpiedSUT(failure?: { code: string }) {
   trackForMemoryLeaks(sut, "SqliteDraftWriter");
   trackForMemoryLeaks(database, "DatabaseSpy");
   return { sut, database };
-}
-
-function draftOf(text: string, origin: Origin = {}): NewDraft {
-  return { text, origin };
 }

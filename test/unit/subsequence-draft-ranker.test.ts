@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { SubsequenceDraftRanker } from "../../src/subsequence-draft-ranker.ts";
-import type { Draft } from "../../src/draft.ts";
+import { draft } from "../helpers/drafts.ts";
 import { trackForMemoryLeaks } from "../helpers/track-for-memory-leaks.ts";
 
 test("an empty query keeps the order", () => {
@@ -65,10 +65,6 @@ test("equal matches keep newest first", () => {
 
   expect(ranked.map(({ id }) => id)).toEqual([2, 1]);
 });
-
-function draft(id: number, text: string): Draft {
-  return { id, text, origin: {} };
-}
 
 function makeSUT() {
   const sut = new SubsequenceDraftRanker();
