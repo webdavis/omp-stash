@@ -119,6 +119,14 @@ test("preview adds the first words of the newest draft", () => {
   ]);
 });
 
+test("a preview with no newest draft to read shows the summary", () => {
+  const { sut } = makeSUT();
+
+  const rows = sut.rowsFor(snapshotOf([], { count: 3 }), { view: "preview", placement: "below", listSize: 2 });
+
+  expect(rows).toEqual([{ kind: "summary", text: "stash: 3 · newest 4m · alt+s stash · alt+shift+s pick · auto off" }]);
+});
+
 test("a list needs as many drafts as the list size", () => {
   const { sut } = makeSUT();
 

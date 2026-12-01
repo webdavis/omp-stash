@@ -60,7 +60,8 @@ export class ViewIndicatorRows implements IndicatorRows {
   }
 
   private preview(snapshot: IndicatorSnapshot): IndicatorRow {
-    const newest = snapshot.drafts[0];
+    const newest = snapshot.drafts.at(0);
+    if (newest === undefined) return this.summary(snapshot);
     const age = this.age.since(newest.stashedAt);
     return {
       kind: "preview",
