@@ -140,7 +140,7 @@ test("a key repaints the overlay", () => {
   expect(omp.messages).toEqual(["custom overlay true", "requestRender"]);
 });
 
-class OmpSpy {
+class OmpOverlaySpy {
   readonly messages: string[] = [];
   private factory:
     | ((host: { requestRender(): void }, theme: unknown, keybindings: unknown, done: (result: void) => void) => Canvas)
@@ -148,7 +148,7 @@ class OmpSpy {
 
   context = () => ({
     ui: {
-      custom: (factory: NonNullable<OmpSpy["factory"]>, options?: { overlay?: boolean }): Promise<void> => {
+      custom: (factory: NonNullable<OmpOverlaySpy["factory"]>, options?: { overlay?: boolean }): Promise<void> => {
         this.messages.push(`custom overlay ${options?.overlay}`);
         this.factory = factory;
         return new Promise((resolve) => (this.closeOverlay = resolve));
@@ -170,11 +170,11 @@ class OmpSpy {
 }
 
 function makeSUT() {
-  const omp = new OmpSpy();
+  const omp = new OmpOverlaySpy();
   const model = new PickerModelStub();
   const sut = new OmpPickerView(omp.context, omp.canvas, new MeasuredTextCutter(Bun.stringWidth));
   trackForMemoryLeaks(sut, "OmpPickerView");
-  trackForMemoryLeaks(omp, "OmpSpy");
+  trackForMemoryLeaks(omp, "OmpOverlaySpy");
   trackForMemoryLeaks(model, "PickerModelStub");
   return { sut, omp, model };
 }

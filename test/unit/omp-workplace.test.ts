@@ -41,7 +41,7 @@ test("an empty profile is absent", () => {
   expect(sut.profile()).toBeUndefined();
 });
 
-class OmpSpy {
+class OmpSessionSpy {
   readonly messages: string[] = [];
 
   constructor(
@@ -63,12 +63,12 @@ type Fixture = {
 };
 
 function makeSUT(fixture: Fixture = { environment: {}, realPaths: "/real" }) {
-  const omp = new OmpSpy(fixture.folder ?? "/link", fixture.session ?? "session-1");
+  const omp = new OmpSessionSpy(fixture.folder ?? "/link", fixture.session ?? "session-1");
   const realPaths = new RealPathsSpy(fixture.realPaths);
   const environment = new EnvironmentStub(fixture.environment);
   const sut = new OmpWorkplace(omp.context, environment, realPaths);
   trackForMemoryLeaks(sut, "OmpWorkplace");
-  trackForMemoryLeaks(omp, "OmpSpy");
+  trackForMemoryLeaks(omp, "OmpSessionSpy");
   trackForMemoryLeaks(realPaths, "RealPathsSpy");
   trackForMemoryLeaks(environment, "EnvironmentStub");
   return { sut, omp, realPaths };

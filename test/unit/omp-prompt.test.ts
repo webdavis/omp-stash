@@ -23,7 +23,7 @@ test("replace sets the editor text", () => {
   expect(editor.messages).toEqual(["setEditorText new text"]);
 });
 
-class EditorSpy {
+class OmpEditorTextSpy {
   readonly messages: string[] = [];
   editorText = "";
 
@@ -41,9 +41,9 @@ class EditorSpy {
 }
 
 function makeSUT() {
-  const editor = new EditorSpy();
+  const editor = new OmpEditorTextSpy();
   const sut = new OmpPrompt(editor.context);
   trackForMemoryLeaks(sut, "OmpPrompt");
-  trackForMemoryLeaks(editor, "EditorSpy");
+  trackForMemoryLeaks(editor, "OmpEditorTextSpy");
   return { sut, editor };
 }

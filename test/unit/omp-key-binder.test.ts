@@ -30,7 +30,7 @@ test("the handler runs the action after remembering the context", async () => {
   expect(journal).toEqual(["registerShortcut alt+s", "remember current", "run"]);
 });
 
-class OmpSpy {
+class OmpShortcutSpy {
   constructor(readonly messages: string[]) {}
 
   handlers: ((context: FakeContext) => Promise<void> | void)[] = [];
@@ -47,11 +47,11 @@ class OmpSpy {
 
 function makeSUT() {
   const journal: string[] = [];
-  const omp = new OmpSpy(journal);
+  const omp = new OmpShortcutSpy(journal);
   const action = new KeyActionSpy(journal);
   const sut = new OmpKeyBinder<FakeContext>(omp.registerShortcut, omp.remember);
   trackForMemoryLeaks(sut, "OmpKeyBinder");
-  trackForMemoryLeaks(omp, "OmpSpy");
+  trackForMemoryLeaks(omp, "OmpShortcutSpy");
   trackForMemoryLeaks(action, "KeyActionSpy");
   return { sut, omp, action, journal };
 }

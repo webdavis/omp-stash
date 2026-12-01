@@ -26,7 +26,7 @@ test("a session without a screen is not interactive", () => {
   expect(sut.isInteractiveMain()).toBe(false);
 });
 
-class OmpSpy {
+class OmpAgentSpy {
   readonly messages: string[] = [];
 
   constructor(
@@ -41,9 +41,9 @@ class OmpSpy {
 }
 
 function makeSUT(fixture: { kind: "main" | "sub"; hasUI: boolean }) {
-  const omp = new OmpSpy(fixture.kind, fixture.hasUI);
+  const omp = new OmpAgentSpy(fixture.kind, fixture.hasUI);
   const sut = new OmpSessionKind(omp.context);
   trackForMemoryLeaks(sut, "OmpSessionKind");
-  trackForMemoryLeaks(omp, "OmpSpy");
+  trackForMemoryLeaks(omp, "OmpAgentSpy");
   return { sut, omp };
 }

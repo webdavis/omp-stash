@@ -30,7 +30,7 @@ test("the stop clears the interval", () => {
   expect(omp.messages).toEqual(["setInterval 1000", "clearTimer the timer"]);
 });
 
-class OmpSpy {
+class OmpTimerSpy {
   readonly messages: string[] = [];
   readonly timer = {} as Timer;
   callbacks: (() => void)[] = [];
@@ -48,9 +48,9 @@ class OmpSpy {
 }
 
 function makeSUT() {
-  const omp = new OmpSpy();
+  const omp = new OmpTimerSpy();
   const sut = new OmpTicker(omp.context);
   trackForMemoryLeaks(sut, "OmpTicker");
-  trackForMemoryLeaks(omp, "OmpSpy");
+  trackForMemoryLeaks(omp, "OmpTimerSpy");
   return { sut, omp };
 }

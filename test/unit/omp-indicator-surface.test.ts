@@ -116,7 +116,7 @@ type Factory = (
   theme: { fg(token: string, text: string): string },
 ) => { render(width: number): readonly string[] };
 
-class OmpSpy {
+class OmpWidgetSpy {
   readonly messages: string[] = [];
   private factory: Factory | undefined;
 
@@ -145,9 +145,9 @@ function rows(...texts: string[]): IndicatorRow[] {
 }
 
 function makeSUT() {
-  const omp = new OmpSpy();
+  const omp = new OmpWidgetSpy();
   const sut = new OmpIndicatorSurface(omp.context, new MeasuredTextCutter(Bun.stringWidth));
   trackForMemoryLeaks(sut, "OmpIndicatorSurface");
-  trackForMemoryLeaks(omp, "OmpSpy");
+  trackForMemoryLeaks(omp, "OmpWidgetSpy");
   return { sut, omp };
 }

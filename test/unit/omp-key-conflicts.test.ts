@@ -44,7 +44,7 @@ test("a key has no holder when omp throws while extensions load", () => {
   expect(sut.holderOf("alt+s")).toBeUndefined();
 });
 
-class OmpSpy {
+class OmpShortcutConflictSpy {
   readonly messages: string[] = [];
   conflict: ShortcutConflict | undefined;
   failure: Error | undefined;
@@ -57,9 +57,9 @@ class OmpSpy {
 }
 
 function makeSUT() {
-  const omp = new OmpSpy();
+  const omp = new OmpShortcutConflictSpy();
   const sut = new OmpKeyConflicts(omp);
   trackForMemoryLeaks(sut, "OmpKeyConflicts");
-  trackForMemoryLeaks(omp, "OmpSpy");
+  trackForMemoryLeaks(omp, "OmpShortcutConflictSpy");
   return { sut, omp };
 }

@@ -16,7 +16,7 @@ test("insertAtCursor pastes into the editor", () => {
   expect(editor.messages).toEqual(["pasteToEditor pasted"]);
 });
 
-class EditorSpy {
+class OmpPasteSpy {
   readonly messages: string[] = [];
 
   context = () => ({
@@ -29,9 +29,9 @@ class EditorSpy {
 }
 
 function makeSUT() {
-  const editor = new EditorSpy();
+  const editor = new OmpPasteSpy();
   const sut = new OmpPromptInsertion(editor.context);
   trackForMemoryLeaks(sut, "OmpPromptInsertion");
-  trackForMemoryLeaks(editor, "EditorSpy");
+  trackForMemoryLeaks(editor, "OmpPasteSpy");
   return { sut, editor };
 }

@@ -22,7 +22,7 @@ test("read answers the settings omp gives", async () => {
   expect(await sut.read("@webdavis/omp-stash", "/work")).toEqual({ stashKey: "alt+s" });
 });
 
-class OmpSpy {
+class OmpPluginSettingsSpy {
   readonly messages: string[] = [];
 
   getPluginSettings = async (plugin: string, cwd: string): Promise<Record<string, unknown>> => {
@@ -32,9 +32,9 @@ class OmpSpy {
 }
 
 function makeSUT() {
-  const omp = new OmpSpy();
+  const omp = new OmpPluginSettingsSpy();
   const sut = new OmpPluginSettingsStore(omp.getPluginSettings);
   trackForMemoryLeaks(sut, "OmpPluginSettingsStore");
-  trackForMemoryLeaks(omp, "OmpSpy");
+  trackForMemoryLeaks(omp, "OmpPluginSettingsSpy");
   return { sut, omp };
 }
