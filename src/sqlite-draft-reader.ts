@@ -1,8 +1,8 @@
-import type { Database } from "./database.ts";
 import type { Draft } from "./draft.ts";
 import type { DraftReader } from "./draft-reader.ts";
 import { folderNameOf } from "./folder-name.ts";
 import type { ScopeFilter } from "./scope.ts";
+import type { SqlRunner } from "./sql-runner.ts";
 
 const NO_LIMIT = -1;
 const SELECT_DRAFTS =
@@ -11,7 +11,7 @@ const SELECT_DRAFTS =
 type Row = Record<string, unknown>;
 
 export class SqliteDraftReader implements DraftReader {
-  constructor(private readonly database: Database) {}
+  constructor(private readonly database: Pick<SqlRunner, "all">) {}
 
   count(filter: ScopeFilter): number {
     const { clause, params } = scopeClause(filter);

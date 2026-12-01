@@ -1,6 +1,6 @@
-import type { Database } from "./database.ts";
 import type { NewDraft } from "./draft.ts";
 import type { DraftWriter } from "./draft-writer.ts";
+import type { SqlRunner } from "./sql-runner.ts";
 import { SQLITE_BUSY, SQLITE_CONSTRAINT, SQLITE_LOCKED, SQLITE_READONLY, hasSqliteCode } from "./sqlite-error.ts";
 import type { AddResult, RemoveResult, StoreFailure } from "./store-result.ts";
 
@@ -8,7 +8,7 @@ const INSERT_DRAFT =
   "INSERT INTO drafts (text, path, project_root, project_name, branch, repo, remote, session, profile) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
 
 export class SqliteDraftWriter implements DraftWriter {
-  constructor(private readonly database: Database) {}
+  constructor(private readonly database: SqlRunner) {}
 
   add(draft: NewDraft): AddResult {
     try {
