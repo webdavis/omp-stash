@@ -137,7 +137,7 @@ export async function ompStashWith(outside: Outside): Promise<void> {
     () => new BufferedPendingDeletes(),
     (deletes, place, pickerScope) =>
       new DraftPickerList(reader, new SubsequenceDraftRanker(), filters, deletes, age, labels, place, pickerScope),
-    (list, deletes) => new OpenPickerModel(list, deletes, new FixedPickerKeys(), restorer, writer),
+    (list, deletes) => new OpenPickerModel(list, deletes, new FixedPickerKeys(), restorer, writer, stashNotices),
   );
   const pick = new GuardedKeyAction(
     new PickKeyAction(places, settings, sessions, new OmpPickerView(current.get, outside.canvas)),

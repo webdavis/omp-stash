@@ -3,10 +3,12 @@ import { BufferedPendingDeletes } from "../../src/buffered-pending-deletes.ts";
 import type { Draft } from "../../src/draft.ts";
 import type { PickerCommand, PickerKey, PickerSnapshot } from "../../src/picker.ts";
 import { OpenPickerModel } from "../../src/open-picker-model.ts";
+import type { RemoveResult } from "../../src/store-result.ts";
 import { DraftWriterSpy } from "../helpers/draft-writer-spy.ts";
 import { PickerKeysStub } from "../helpers/picker-keys-stub.ts";
 import { PickerListSpy } from "../helpers/picker-list-spy.ts";
 import { RestorerSpy } from "../helpers/restorer-spy.ts";
+import { StashNoticesSpy } from "../helpers/stash-notices-spy.ts";
 import { trackForMemoryLeaks } from "../helpers/track-for-memory-leaks.ts";
 
 const SELECTED: Draft = { id: 9, text: "fix the retry loop", origin: {} };
@@ -188,18 +190,28 @@ test("the snapshot shows the scope, the query, the rows and the selection", () =
   expect(snapshot).toEqual(SNAPSHOT);
 });
 
-function makeSUT({ withRows = true } = {}) {
+test("a restored draft that could not be removed is reported", () => {
+  const { sut, notices } = makeSUT({ removed: { failed: "locked" } });
+
+  sut.press(press("enter"));
+
+  expect(notices.messages).toEqual(["notRemoved locked"]);
+});
+
+function makeSUT({ withRows = true, removed = { removed: 1 } as RemoveResult } = {}) {
   const list = new PickerListSpy(withRows ? SELECTED : undefined, SNAPSHOT);
   const deletes = new BufferedPendingDeletes();
   const keys = new PickerKeysStub(COMMANDS);
   const restorer = new RestorerSpy();
-  const writer = new DraftWriterSpy({ stashed: 1 }, { removed: 1 });
-  const sut = new OpenPickerModel(list, deletes, keys, restorer, writer);
+  const writer = new DraftWriterSpy({ stashed: 1 }, removed);
+  const notices = new StashNoticesSpy();
+  const sut = new OpenPickerModel(list, deletes, keys, restorer, writer, notices);
   trackForMemoryLeaks(sut, "OpenPickerModel");
   trackForMemoryLeaks(list, "PickerListSpy");
   trackForMemoryLeaks(deletes, "BufferedPendingDeletes");
   trackForMemoryLeaks(keys, "PickerKeysStub");
   trackForMemoryLeaks(restorer, "RestorerSpy");
   trackForMemoryLeaks(writer, "DraftWriterSpy");
-  return { sut, list, deletes, restorer, writer };
+  trackForMemoryLeaks(notices, "StashNoticesSpy");
+  return { sut, list, deletes, restorer, writer, notices };
 }

@@ -5,6 +5,7 @@ import type { PickerModel } from "./picker-model.ts";
 import type { PickerKeys } from "./picker-keys.ts";
 import type { PickerList } from "./picker-list.ts";
 import type { Restorer } from "./restorer.ts";
+import type { StashNotices } from "./stash-notices.ts";
 
 export class OpenPickerModel implements PickerModel {
   constructor(
@@ -13,6 +14,7 @@ export class OpenPickerModel implements PickerModel {
     private readonly keys: PickerKeys,
     private readonly restorer: Restorer,
     private readonly writer: DraftWriter,
+    private readonly notices: Pick<StashNotices, "notRemoved">,
   ) {}
 
   snapshot(): PickerSnapshot {
@@ -56,7 +58,8 @@ export class OpenPickerModel implements PickerModel {
     const draft = this.list.selected();
     if (draft === undefined) return "open";
     this.restorer[how](draft.text);
-    this.writer.remove([draft.id]);
+    const removal = this.writer.remove([draft.id]);
+    if ("failed" in removal) this.notices.notRemoved(removal.failed);
     this.commitDeletes();
     return "closed";
   }
