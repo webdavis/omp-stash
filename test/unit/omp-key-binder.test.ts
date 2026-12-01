@@ -21,15 +21,6 @@ test("binds the key with registerShortcut", () => {
   expect(omp.messages).toEqual(["registerShortcut alt+s"]);
 });
 
-test("the handler remembers the context", async () => {
-  const { sut, omp, action } = makeSUT();
-  sut.bind("alt+s", action);
-
-  await omp.handlers[0]!({ name: "current" });
-
-  expect(omp.messages).toContain("remember current");
-});
-
 test("the handler runs the action after remembering the context", async () => {
   const { sut, omp, action, journal } = makeSUT();
   sut.bind("alt+s", action);
