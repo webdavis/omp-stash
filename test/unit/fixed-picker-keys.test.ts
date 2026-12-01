@@ -93,6 +93,15 @@ test("ctrl+- undoes", () => {
   expect(command).toEqual({ do: "undo" });
 });
 
+test("ctrl+_ undoes", () => {
+  const { sut } = makeSUT();
+  const key: PickerKey = { id: "ctrl+_" };
+
+  const command = sut.commandFor(key);
+
+  expect(command).toEqual({ do: "undo" });
+});
+
 test("ctrl+z undoes", () => {
   const { sut } = makeSUT();
   const key: PickerKey = { id: "ctrl+z" };
