@@ -37,6 +37,6 @@ export class EnglishStashNotices implements StashNotices {
   }
 
   notRemoved(reason: StoreFailure): void {
-    this.notifier.warning(`restored, but couldn't remove the draft: the database is ${reason.replace("-", " ")}`);
+    this.notifier.warning(`restored, but couldn't remove the draft: ${STASH_FAILURE_TEXT[reason]}`);
   }
 }

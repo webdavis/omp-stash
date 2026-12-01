@@ -99,6 +99,16 @@ test("a stash that cannot be read is warned with the reason", () => {
   expect(notifier.messages).toEqual([`warning couldn't read the stash: the database is locked`]);
 });
 
+test("a draft the database refused to remove is warned in the same words as a refused stash", () => {
+  const { sut, notifier } = makeSUT();
+
+  sut.notRemoved("rejected");
+
+  expect(notifier.messages).toEqual([
+    `warning restored, but couldn't remove the draft: the database rejected the draft`,
+  ]);
+});
+
 function makeSUT() {
   const notifier = new NotifierSpy();
   const sut = new EnglishStashNotices(notifier);
