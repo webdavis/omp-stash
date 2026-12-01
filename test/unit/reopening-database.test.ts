@@ -24,7 +24,7 @@ test("the first call opens the database", () => {
 });
 
 test("calls pass through", () => {
-  const database = new DatabaseSpy({ answers: { "select rows": [{ value: 1 }] } });
+  const database = new DatabaseSpy({ answers: { "select rows": [{ value: 1 }] }, dataVersion: 42 });
   const { sut } = makeSUT(database);
 
   sut.run("insert");

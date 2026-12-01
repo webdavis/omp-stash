@@ -1,6 +1,11 @@
 import type { Database } from "../../src/database.ts";
 
-type Options = { failure?: { code: string }; failOn?: string; answers?: Record<string, unknown[]> };
+type Options = {
+  failure?: { code: string };
+  failOn?: string;
+  answers?: Record<string, unknown[]>;
+  dataVersion?: number;
+};
 
 export class DatabaseSpy implements Database {
   readonly messages: string[] = [];
@@ -15,7 +20,7 @@ export class DatabaseSpy implements Database {
   all<Row>(sql: string): Row[] {
     this.messages.push(sql);
     this.failIfAsked(sql);
-    return (this.options.answers?.[sql] ?? [{ id: 1 }]) as Row[];
+    return (this.options.answers?.[sql] ?? []) as Row[];
   }
 
   inTransaction<Result>(work: () => Result): Result {
@@ -30,7 +35,7 @@ export class DatabaseSpy implements Database {
   dataVersion(): number {
     this.messages.push("dataVersion");
     this.failIfAsked("dataVersion");
-    return 42;
+    return this.options.dataVersion ?? 0;
   }
 
   close(): void {

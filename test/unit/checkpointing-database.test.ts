@@ -66,7 +66,7 @@ test("a checkpoint waits for the transaction to end", () => {
 });
 
 function makeSUT(writesPerCheckpoint: number) {
-  const database = new DatabaseSpy({ answers: { "select rows": [{ value: 1 }] } });
+  const database = new DatabaseSpy({ answers: { "select rows": [{ value: 1 }] }, dataVersion: 42 });
   const sut = new CheckpointingDatabase(database, writesPerCheckpoint);
   trackForMemoryLeaks(sut, "CheckpointingDatabase");
   trackForMemoryLeaks(database, "DatabaseSpy");
