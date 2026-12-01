@@ -1,8 +1,7 @@
 import type { Database } from "./database.ts";
 import type { DatabaseOpener } from "./database-opener.ts";
 import type { FileIdentity } from "./file-identity.ts";
-
-const VNODE_CODE = "SQLITE_IOERR_VNODE";
+import { SQLITE_IOERR_VNODE, hasSqliteCode } from "./sqlite-error.ts";
 
 export class ReopeningDatabase implements Database {
   private database: Database | undefined;
@@ -37,7 +36,7 @@ export class ReopeningDatabase implements Database {
     try {
       return call(this.current());
     } catch (error) {
-      if (String((error as { code?: unknown }).code) !== VNODE_CODE) throw error;
+      if (!hasSqliteCode(error, SQLITE_IOERR_VNODE)) throw error;
       this.discard();
       return call(this.current());
     }

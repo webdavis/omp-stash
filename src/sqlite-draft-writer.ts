@@ -1,13 +1,11 @@
 import type { Database } from "./database.ts";
 import type { NewDraft } from "./draft.ts";
 import type { DraftWriter } from "./draft-writer.ts";
+import { SQLITE_BUSY, SQLITE_CONSTRAINT, SQLITE_LOCKED, SQLITE_READONLY, hasSqliteCode } from "./sqlite-error.ts";
 import type { AddResult, RemoveResult, StoreFailure } from "./store-result.ts";
 
 const INSERT_DRAFT =
   "INSERT INTO drafts (text, path, project_root, project_name, branch, repo, remote, session, profile) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
-const READ_ONLY_CODE = "SQLITE_READONLY";
-const CONSTRAINT_CODE = "SQLITE_CONSTRAINT";
-const LOCKED_CODES = ["SQLITE_BUSY", "SQLITE_LOCKED"];
 
 export class SqliteDraftWriter implements DraftWriter {
   constructor(private readonly database: Database) {}
@@ -54,9 +52,8 @@ export class SqliteDraftWriter implements DraftWriter {
 }
 
 function failureOf(error: unknown): StoreFailure {
-  const code = String((error as { code?: unknown }).code);
-  if (LOCKED_CODES.some((prefix) => code.startsWith(prefix))) return "locked";
-  if (code.startsWith(READ_ONLY_CODE)) return "read-only";
-  if (code.startsWith(CONSTRAINT_CODE)) return "rejected";
+  if (hasSqliteCode(error, SQLITE_BUSY, SQLITE_LOCKED)) return "locked";
+  if (hasSqliteCode(error, SQLITE_READONLY)) return "read-only";
+  if (hasSqliteCode(error, SQLITE_CONSTRAINT)) return "rejected";
   return "unavailable";
 }
