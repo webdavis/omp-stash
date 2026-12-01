@@ -4,13 +4,18 @@ import { BufferedPendingDeletes } from "../../src/buffered-pending-deletes.ts";
 import { DraftPickerList } from "../../src/draft-picker-list.ts";
 import type { DraftRanker } from "../../src/draft-ranker.ts";
 import type { Draft, Origin } from "../../src/draft.ts";
-import type { Place, Scope } from "../../src/scope.ts";
+import type { Place, Scope, ScopeFilter } from "../../src/scope.ts";
 import { AgeStub } from "../helpers/age-stub.ts";
 import { DraftReaderStub } from "../helpers/draft-reader-stub.ts";
 import { ScopeFiltersSpy } from "../helpers/scope-filters-spy.ts";
 import { trackForMemoryLeaks } from "../helpers/track-for-memory-leaks.ts";
 
 const PLACE: Place = { path: "/work/a", projectKey: "/work" };
+const UNDER: Record<Scope, ScopeFilter> = {
+  path: { kind: "path", path: "/work/a" },
+  project: { kind: "project", key: "/work" },
+  all: { kind: "all" },
+};
 const NEWER: Draft = { id: 2, text: "fix the retry loop", origin: { path: "/work/a" } };
 const OLDER: Draft = { id: 1, text: "write the readme", origin: { path: "/work/a" } };
 const ELSEWHERE: Draft = { id: 3, text: "plan the release", origin: { path: "/work/b" } };
@@ -23,16 +28,17 @@ test("constructing it does not message its collaborators", () => {
 });
 
 test("it starts with the scope's drafts, newest first", () => {
-  const { sut, reader } = makeSUT({ byScopeKey: { "path /work/a": [NEWER, OLDER] } });
+  const { sut, reader, filters } = makeSUT({ byScope: { path: [NEWER, OLDER] } });
 
   const { rows } = sut.snapshot();
 
   expect(rows.map((row) => row.text)).toEqual(["fix the retry loop", "write the readme"]);
-  expect(reader.filters).toEqual([{ kind: "project", key: "path /work/a" }]);
+  expect(filters.messages).toEqual(["filterFor path /work/a"]);
+  expect(reader.filters).toEqual([UNDER.path]);
 });
 
 test("each row carries its text, age and context", () => {
-  const { sut } = makeSUT({ byScopeKey: { "path /work/a": [NEWER] } });
+  const { sut } = makeSUT({ byScope: { path: [NEWER] } });
 
   const { rows } = sut.snapshot();
 
@@ -42,7 +48,7 @@ test("each row carries its text, age and context", () => {
 });
 
 test("the selection starts on the first row", () => {
-  const { sut } = makeSUT({ byScopeKey: { "path /work/a": [NEWER, OLDER] } });
+  const { sut } = makeSUT({ byScope: { path: [NEWER, OLDER] } });
 
   const { rows } = sut.snapshot();
 
@@ -50,7 +56,7 @@ test("the selection starts on the first row", () => {
 });
 
 test("moving down selects the next row", () => {
-  const { sut } = makeSUT({ byScopeKey: { "path /work/a": [NEWER, OLDER] } });
+  const { sut } = makeSUT({ byScope: { path: [NEWER, OLDER] } });
 
   sut.move(1);
 
@@ -58,7 +64,7 @@ test("moving down selects the next row", () => {
 });
 
 test("moving up selects the previous row", () => {
-  const { sut } = makeSUT({ byScopeKey: { "path /work/a": [NEWER, OLDER] } });
+  const { sut } = makeSUT({ byScope: { path: [NEWER, OLDER] } });
 
   sut.move(1);
   sut.move(-1);
@@ -67,7 +73,7 @@ test("moving up selects the previous row", () => {
 });
 
 test("the selection stops at the last row", () => {
-  const { sut } = makeSUT({ byScopeKey: { "path /work/a": [NEWER, OLDER] } });
+  const { sut } = makeSUT({ byScope: { path: [NEWER, OLDER] } });
 
   sut.move(1);
   sut.move(1);
@@ -76,7 +82,7 @@ test("the selection stops at the last row", () => {
 });
 
 test("the selection stops at the first row", () => {
-  const { sut } = makeSUT({ byScopeKey: { "path /work/a": [NEWER, OLDER] } });
+  const { sut } = makeSUT({ byScope: { path: [NEWER, OLDER] } });
 
   sut.move(-1);
 
@@ -84,7 +90,7 @@ test("the selection stops at the first row", () => {
 });
 
 test("typing narrows the rows by rank", () => {
-  const { sut } = makeSUT({ byScopeKey: { "path /work/a": [NEWER, OLDER] } });
+  const { sut } = makeSUT({ byScope: { path: [NEWER, OLDER] } });
 
   sut.type("retry");
 
@@ -94,7 +100,7 @@ test("typing narrows the rows by rank", () => {
 });
 
 test("backspace widens the rows again", () => {
-  const { sut } = makeSUT({ byScopeKey: { "path /work/a": [NEWER, OLDER] } });
+  const { sut } = makeSUT({ byScope: { path: [NEWER, OLDER] } });
 
   sut.type("zz");
   sut.backspace();
@@ -106,7 +112,7 @@ test("backspace widens the rows again", () => {
 });
 
 test("the selection returns to the first row when the query changes", () => {
-  const { sut } = makeSUT({ byScopeKey: { "path /work/a": [NEWER, OLDER] } });
+  const { sut } = makeSUT({ byScope: { path: [NEWER, OLDER] } });
 
   sut.move(1);
   sut.type("e");
@@ -115,7 +121,7 @@ test("the selection returns to the first row when the query changes", () => {
 });
 
 test("the selection returns to the first row when backspace shortens the query", () => {
-  const { sut } = makeSUT({ byScopeKey: { "path /work/a": [NEWER, OLDER] } });
+  const { sut } = makeSUT({ byScope: { path: [NEWER, OLDER] } });
 
   sut.type("e");
   sut.move(1);
@@ -126,10 +132,10 @@ test("the selection returns to the first row when backspace shortens the query",
 
 test("cycling the scope from path reloads the project's rows", () => {
   const { sut } = makeSUT({
-    byScopeKey: {
-      "path /work/a": [NEWER],
-      "project /work/a": [NEWER, OLDER],
-      "all /work/a": [NEWER, OLDER, ELSEWHERE],
+    byScope: {
+      path: [NEWER],
+      project: [NEWER, OLDER],
+      all: [NEWER, OLDER, ELSEWHERE],
     },
   });
 
@@ -143,10 +149,10 @@ test("cycling the scope from path reloads the project's rows", () => {
 test("cycling the scope from project reloads every draft", () => {
   const { sut } = makeSUT({
     scope: "project",
-    byScopeKey: {
-      "path /work/a": [NEWER],
-      "project /work/a": [NEWER, OLDER],
-      "all /work/a": [NEWER, OLDER, ELSEWHERE],
+    byScope: {
+      path: [NEWER],
+      project: [NEWER, OLDER],
+      all: [NEWER, OLDER, ELSEWHERE],
     },
   });
 
@@ -160,10 +166,10 @@ test("cycling the scope from project reloads every draft", () => {
 test("cycling the scope from all goes back to path", () => {
   const { sut } = makeSUT({
     scope: "all",
-    byScopeKey: {
-      "path /work/a": [NEWER],
-      "project /work/a": [NEWER, OLDER],
-      "all /work/a": [NEWER, OLDER, ELSEWHERE],
+    byScope: {
+      path: [NEWER],
+      project: [NEWER, OLDER],
+      all: [NEWER, OLDER, ELSEWHERE],
     },
   });
 
@@ -176,10 +182,10 @@ test("cycling the scope from all goes back to path", () => {
 
 test("the selection returns to the first row when the scope changes", () => {
   const { sut } = makeSUT({
-    byScopeKey: {
-      "path /work/a": [NEWER],
-      "project /work/a": [NEWER, OLDER],
-      "all /work/a": [NEWER, OLDER, ELSEWHERE],
+    byScope: {
+      path: [NEWER],
+      project: [NEWER, OLDER],
+      all: [NEWER, OLDER, ELSEWHERE],
     },
   });
 
@@ -191,7 +197,7 @@ test("the selection returns to the first row when the scope changes", () => {
 });
 
 test("pending deletes are hidden", () => {
-  const { sut, deletes } = makeSUT({ byScopeKey: { "path /work/a": [NEWER, OLDER] } });
+  const { sut, deletes } = makeSUT({ byScope: { path: [NEWER, OLDER] } });
 
   deletes.delete(NEWER);
 
@@ -199,7 +205,7 @@ test("pending deletes are hidden", () => {
 });
 
 test("an empty scope reports nothing stashed", () => {
-  const { sut } = makeSUT({ byScopeKey: {} });
+  const { sut } = makeSUT({ byScope: {} });
 
   const { rows, empty } = sut.snapshot();
 
@@ -208,7 +214,7 @@ test("an empty scope reports nothing stashed", () => {
 });
 
 test("a query with no match reports no match", () => {
-  const { sut } = makeSUT({ byScopeKey: { "path /work/a": [NEWER, OLDER] } });
+  const { sut } = makeSUT({ byScope: { path: [NEWER, OLDER] } });
 
   sut.type("zzz");
 
@@ -218,17 +224,17 @@ test("a query with no match reports no match", () => {
 });
 
 test("it reads each scope from the store once", () => {
-  const { sut, reader } = makeSUT({ byScopeKey: { "path /work/a": [NEWER, OLDER] } });
+  const { sut, reader } = makeSUT({ byScope: { path: [NEWER, OLDER] } });
 
   sut.snapshot();
   sut.type("e");
   sut.snapshot();
 
-  expect(reader.messages).toEqual(["list project undefined"]);
+  expect(reader.messages).toEqual(["list path undefined"]);
 });
 
 test("the selected draft is the one on the selected row", () => {
-  const { sut } = makeSUT({ byScopeKey: { "path /work/a": [NEWER, OLDER] } });
+  const { sut } = makeSUT({ byScope: { path: [NEWER, OLDER] } });
 
   sut.move(1);
 
@@ -236,13 +242,13 @@ test("the selected draft is the one on the selected row", () => {
 });
 
 test("no draft is selected when no row is shown", () => {
-  const { sut } = makeSUT({ byScopeKey: {} });
+  const { sut } = makeSUT({ byScope: {} });
 
   expect(sut.selected()).toBeUndefined();
 });
 
 test("the selection falls back to the last row when pending deletes hide the selected one", () => {
-  const { sut, deletes } = makeSUT({ byScopeKey: { "path /work/a": [NEWER, OLDER] } });
+  const { sut, deletes } = makeSUT({ byScope: { path: [NEWER, OLDER] } });
 
   sut.move(1);
   deletes.delete(OLDER);
@@ -263,10 +269,10 @@ class ContextLabelStub implements ContextLabel {
   }
 }
 
-function makeSUT({ scope = "path" as Scope, byScopeKey = {} as Record<string, Draft[]> } = {}) {
-  const reader = new DraftReaderStub((filter) => (filter.kind === "project" ? (byScopeKey[filter.key] ?? []) : []));
+function makeSUT({ scope = "path" as Scope, byScope = {} as Partial<Record<Scope, Draft[]>> } = {}) {
+  const reader = new DraftReaderStub((filter) => byScope[filter.kind] ?? []);
   const ranker = new DraftRankerStub();
-  const filters = new ScopeFiltersSpy();
+  const filters = new ScopeFiltersSpy(UNDER);
   const deletes = new BufferedPendingDeletes();
   const age = new AgeStub("4m");
   const labels = new ContextLabelStub();
