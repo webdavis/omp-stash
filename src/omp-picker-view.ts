@@ -64,7 +64,7 @@ export class OmpPickerView<Render = ExtensionRender> implements PickerView {
     for (const hint of hints) {
       const joined = [...lines.slice(-1), hint].join(SEPARATOR);
       if (lines.length > 0 && this.cutter.widthOf(joined) <= width) lines[lines.length - 1] = joined;
-      else lines.push(hint);
+      else lines.push(this.cutter.cut(hint, width));
     }
     return lines;
   }
