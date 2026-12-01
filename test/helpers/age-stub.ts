@@ -1,10 +1,10 @@
 import type { Age } from "../../src/age.ts";
 
 export class AgeStub implements Age {
-  constructor(private readonly allowed: boolean) {}
+  constructor(private readonly age: string | undefined) {}
 
   since(): string {
-    if (!this.allowed) throw new Error("the age was asked");
-    return "4m";
+    if (this.age === undefined) throw new Error("the age was asked");
+    return this.age;
   }
 }

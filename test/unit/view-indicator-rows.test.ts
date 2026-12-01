@@ -156,7 +156,7 @@ function snapshotOf(drafts: Draft[], overrides: Partial<IndicatorSnapshot> = {})
 }
 
 function makeSUT({ asked = true }: { asked?: boolean } = {}) {
-  const age = new AgeStub(asked);
+  const age = new AgeStub(asked ? "4m" : undefined);
   const sut = new ViewIndicatorRows(age);
   trackForMemoryLeaks(sut, "ViewIndicatorRows");
   trackForMemoryLeaks(age, "AgeStub");

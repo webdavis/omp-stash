@@ -268,7 +268,7 @@ function makeSUT({ scope = "path" as Scope, byScopeKey = {} as Record<string, Dr
   const ranker = new DraftRankerStub();
   const filters = new ScopeFiltersSpy();
   const deletes = new BufferedPendingDeletes();
-  const age = new AgeStub(true);
+  const age = new AgeStub("4m");
   const labels = new ContextLabelStub();
   const sut = new DraftPickerList(reader, ranker, filters, deletes, age, labels, PLACE, scope);
   trackForMemoryLeaks(sut, "DraftPickerList");
