@@ -9,6 +9,7 @@ import { DetectedOrigins } from "./detected-origins.ts";
 import { DraftPickerList } from "./draft-picker-list.ts";
 import { DraftPickerSessions } from "./draft-picker-sessions.ts";
 import type { Environment } from "./environment.ts";
+import type { FileIdentity } from "./file-identity.ts";
 import { FixedPickerKeys } from "./fixed-picker-keys.ts";
 import { GitProjectDetector } from "./git-project-detector.ts";
 import { GuardedDraftReader } from "./guarded-draft-reader.ts";
@@ -76,6 +77,7 @@ export type Outside = {
   stashPath: StashPath;
   pluginSettings: (plugin: string, cwd: string) => Promise<Record<string, unknown>>;
   databaseOpener: (notices: SetupNotices) => DatabaseOpener;
+  fileIdentity: FileIdentity;
   canvas: (props: PickerCanvas) => ExtensionRender;
 };
 
@@ -99,7 +101,7 @@ export async function ompStashWith(outside: Outside): Promise<void> {
   const origins = new DetectedOrigins(workplace, git);
 
   const database = new CheckpointingDatabase(
-    new ReopeningDatabase(outside.databaseOpener(setupNotices)),
+    new ReopeningDatabase(outside.databaseOpener(setupNotices), outside.fileIdentity),
     CHECKPOINT_EVERY_WRITES,
   );
   const reader = new GuardedDraftReader(new SqliteDraftReader(database), stashNotices);

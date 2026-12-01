@@ -11,6 +11,7 @@ import type { RealPaths } from "../../src/real-paths.ts";
 import type { SetupNotices } from "../../src/setup-notices.ts";
 import { UserVersionSchema } from "../../src/user-version-schema.ts";
 import { ClockStub } from "../helpers/clock-stub.ts";
+import { FileIdentityStub } from "../helpers/file-identity-stub.ts";
 import { StashPathStub } from "../helpers/stash-path-stub.ts";
 import { trackForMemoryLeaks } from "../helpers/track-for-memory-leaks.ts";
 
@@ -140,6 +141,7 @@ async function makeSUT() {
     pluginSettings: async () => ({}),
     databaseOpener: (notices: SetupNotices) =>
       new MigratedDatabaseOpener(new MemoryDatabaseOpener(), new UserVersionSchema(), notices),
+    fileIdentity: new FileIdentityStub(),
     canvas: (props) => ({ render: () => props.paint(80) }),
   };
   await ompStashWith(outside);

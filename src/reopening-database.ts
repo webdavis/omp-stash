@@ -1,12 +1,17 @@
 import type { Database } from "./database.ts";
 import type { DatabaseOpener } from "./database-opener.ts";
+import type { FileIdentity } from "./file-identity.ts";
 
 const VNODE_CODE = "SQLITE_IOERR_VNODE";
 
 export class ReopeningDatabase implements Database {
   private database: Database | undefined;
+  private openedAs: string | undefined;
 
-  constructor(private readonly opener: DatabaseOpener) {}
+  constructor(
+    private readonly opener: DatabaseOpener,
+    private readonly file: FileIdentity,
+  ) {}
 
   run(sql: string, params?: unknown[]): void {
     this.use((database) => database.run(sql, params));
@@ -33,14 +38,22 @@ export class ReopeningDatabase implements Database {
       return call(this.current());
     } catch (error) {
       if (String((error as { code?: unknown }).code) !== VNODE_CODE) throw error;
-      this.database?.close();
-      this.database = undefined;
+      this.discard();
       return call(this.current());
     }
   }
 
   private current(): Database {
-    this.database ??= this.opener.open();
+    if (this.database && this.file.current() !== this.openedAs) this.discard();
+    if (!this.database) {
+      this.database = this.opener.open();
+      this.openedAs = this.file.current();
+    }
     return this.database;
+  }
+
+  private discard(): void {
+    this.database?.close();
+    this.database = undefined;
   }
 }

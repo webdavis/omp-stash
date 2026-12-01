@@ -1,10 +1,11 @@
-import { closeSync, mkdirSync, openSync, realpathSync } from "node:fs";
+import { closeSync, mkdirSync, openSync, realpathSync, statSync } from "node:fs";
 import type { ExtensionAPI } from "@oh-my-pi/pi-coding-agent";
 import { BunDatabaseOpener } from "./bun-database-opener.ts";
 import { BunSleeper } from "./bun-sleeper.ts";
 import { ConfiguredDatabaseOpener } from "./configured-database-opener.ts";
 import { DiskStashFile } from "./disk-stash-file.ts";
 import { MigratedDatabaseOpener } from "./migrated-database-opener.ts";
+import { NodeFileIdentity } from "./node-file-identity.ts";
 import { NodeFileSystem } from "./node-file-system.ts";
 import { NodeRealPaths } from "./node-real-paths.ts";
 import type { Outside } from "./omp-stash-with.ts";
@@ -43,6 +44,7 @@ export function realOutside(omp: ExtensionAPI): Outside {
         ),
         new BunSleeper(Bun.sleepSync),
       ),
+    fileIdentity: new NodeFileIdentity(stashPath, (path) => statSync(path, { throwIfNoEntry: false })),
     canvas: reactiveCanvas,
   };
 }

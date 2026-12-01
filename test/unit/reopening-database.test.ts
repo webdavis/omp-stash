@@ -2,6 +2,7 @@ import { expect, test } from "bun:test";
 import { ReopeningDatabase } from "../../src/reopening-database.ts";
 import { DatabaseOpenerStub } from "../helpers/database-opener-stub.ts";
 import { DatabaseSpy } from "../helpers/database-spy.ts";
+import { FileIdentityStub } from "../helpers/file-identity-stub.ts";
 import { trackForMemoryLeaks } from "../helpers/track-for-memory-leaks.ts";
 
 const VNODE = { code: "SQLITE_IOERR_VNODE" };
@@ -64,11 +65,27 @@ test("an error that is not a vnode error is thrown at once", () => {
   expect(opener.opened).toBe(1);
 });
 
+test("a stash file that changed identity is closed and reopened before the call", () => {
+  const stale = new DatabaseSpy();
+  const fresh = new DatabaseSpy();
+  const { sut, opener, file } = makeSUT(stale, fresh);
+  sut.run("first");
+  file.identity = "2:2";
+
+  sut.run("second");
+
+  expect(opener.opened).toBe(2);
+  expect(stale.messages).toEqual(["first", "close"]);
+  expect(fresh.messages).toEqual(["second"]);
+});
+
 function makeSUT(...databases: DatabaseSpy[]) {
   const opener = new DatabaseOpenerStub(...databases);
-  const sut = new ReopeningDatabase(opener);
+  const file = new FileIdentityStub();
+  const sut = new ReopeningDatabase(opener, file);
   trackForMemoryLeaks(sut, "ReopeningDatabase");
   trackForMemoryLeaks(opener, "DatabaseOpenerStub");
+  trackForMemoryLeaks(file, "FileIdentityStub");
   databases.forEach((database) => trackForMemoryLeaks(database, "DatabaseSpy"));
-  return { sut, opener };
+  return { sut, opener, file };
 }
