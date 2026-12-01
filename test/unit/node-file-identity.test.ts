@@ -18,6 +18,14 @@ test("the identity names the device and inode of the stash file", () => {
   expect(disk.messages).toEqual(["status /data/stash.db"]);
 });
 
+test("a missing stash file has no identity", () => {
+  const { sut } = makeSUT(undefined);
+
+  const identity = sut.current();
+
+  expect(identity).toBeUndefined();
+});
+
 class DiskStub {
   readonly messages: string[] = [];
 

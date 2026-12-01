@@ -9,8 +9,8 @@ export class NodeFileIdentity implements FileIdentity {
     private readonly status: (path: string) => FileStatus | undefined,
   ) {}
 
-  current(): string {
+  current(): string | undefined {
     const status = this.status(this.path.get());
-    return `${status?.dev}:${status?.ino}`;
+    return status && `${status.dev}:${status.ino}`;
   }
 }
