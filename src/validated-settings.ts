@@ -25,7 +25,7 @@ const VALID: Record<keyof StashSettings, (value: unknown) => boolean> = {
   pickKey: nonEmptyString,
 };
 
-export class OmpSettings implements Settings {
+export class ValidatedSettings implements Settings {
   private settings = DEFAULT_SETTINGS;
 
   constructor(

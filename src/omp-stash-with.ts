@@ -35,7 +35,7 @@ import { OmpPluginSettingsStore } from "./omp-plugin-settings-store.ts";
 import { OmpPrompt } from "./omp-prompt.ts";
 import { OmpPromptInsertion } from "./omp-prompt-insertion.ts";
 import { OmpSessionKind } from "./omp-session-kind.ts";
-import { OmpSettings } from "./omp-settings.ts";
+import { ValidatedSettings } from "./validated-settings.ts";
 import { OmpTicker } from "./omp-ticker.ts";
 import { OmpWorkplace } from "./omp-workplace.ts";
 import { OpenPickerModel } from "./open-picker-model.ts";
@@ -98,7 +98,7 @@ export async function ompStashWith(outside: Outside): Promise<void> {
     new KeyedOnceGuard(),
   );
   const setupNotices = new WarnOnceSetupNotices(new EnglishSetupNotices(notifier), new KeyedOnceGuard());
-  const settings = new OmpSettings(new OmpPluginSettingsStore(outside.pluginSettings), setupNotices);
+  const settings = new ValidatedSettings(new OmpPluginSettingsStore(outside.pluginSettings), setupNotices);
   const session = new OmpSessionKind(current.get);
   const prompt = new OmpPrompt(current.get);
   const workplace = new OmpWorkplace(current.get, outside.environment, outside.realPaths);

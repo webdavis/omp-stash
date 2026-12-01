@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { OmpSettings } from "../../src/omp-settings.ts";
+import { ValidatedSettings } from "../../src/validated-settings.ts";
 import type { PluginSettingsStore } from "../../src/plugin-settings-store.ts";
 import type { StashSettings } from "../../src/stash-settings.ts";
 import { SetupNoticesSpy } from "../helpers/setup-notices-spy.ts";
@@ -143,8 +143,8 @@ class PluginSettingsStoreSpy implements PluginSettingsStore {
 function makeSUT(answer: Record<string, unknown> | Error = {}) {
   const store = new PluginSettingsStoreSpy(answer);
   const notices = new SetupNoticesSpy();
-  const sut = new OmpSettings(store, notices);
-  trackForMemoryLeaks(sut, "OmpSettings");
+  const sut = new ValidatedSettings(store, notices);
+  trackForMemoryLeaks(sut, "ValidatedSettings");
   trackForMemoryLeaks(store, "PluginSettingsStoreSpy");
   trackForMemoryLeaks(notices, "SetupNoticesSpy");
   return { sut, store, notices };
