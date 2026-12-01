@@ -13,7 +13,6 @@ const COMMANDS: Record<string, PickerCommand> = {
   "ctrl+x": { do: "delete" },
   "ctrl+-": { do: "undo" },
   "ctrl+_": { do: "undo" },
-  "ctrl+z": { do: "undo" },
   escape: { do: "close" },
   "ctrl+c": { do: "close" },
   backspace: { do: "backspace" },

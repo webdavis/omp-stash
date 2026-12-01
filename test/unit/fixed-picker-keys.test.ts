@@ -102,13 +102,13 @@ test("ctrl+_ undoes", () => {
   expect(command).toEqual({ do: "undo" });
 });
 
-test("ctrl+z undoes", () => {
+test("ctrl+z, which suspends omp from the prompt, is ignored", () => {
   const { sut } = makeSUT();
   const key: PickerKey = { id: "ctrl+z" };
 
   const command = sut.commandFor(key);
 
-  expect(command).toEqual({ do: "undo" });
+  expect(command).toEqual({ do: "ignore" });
 });
 
 test("escape closes", () => {
