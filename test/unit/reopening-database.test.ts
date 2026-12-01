@@ -81,7 +81,7 @@ test("a stash file that changed identity is closed and reopened before the call"
 
 function makeSUT(...databases: DatabaseSpy[]) {
   const opener = new DatabaseOpenerStub(...databases);
-  const file = new FileIdentityStub();
+  const file = new FileIdentityStub("1:1");
   const sut = new ReopeningDatabase(opener, file);
   trackForMemoryLeaks(sut, "ReopeningDatabase");
   trackForMemoryLeaks(opener, "DatabaseOpenerStub");

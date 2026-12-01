@@ -1,7 +1,7 @@
 import type { FileIdentity } from "../../src/file-identity.ts";
 
 export class FileIdentityStub implements FileIdentity {
-  identity: string | undefined = "1:1";
+  constructor(public identity: string | undefined) {}
 
   current(): string | undefined {
     return this.identity;
