@@ -17,6 +17,7 @@ import { HomePathLabel } from "./home-path-label.ts";
 import { IndicatorStoreObserver } from "./indicator-store-observer.ts";
 import { KeyRegistration } from "./key-registration.ts";
 import { LabelChipDetector } from "./label-chip-detector.ts";
+import { LastKnownChangeMarker } from "./last-known-change-marker.ts";
 import { NotifyingDraftWriter } from "./notifying-draft-writer.ts";
 import { OmpCommandNotices } from "./omp-command-notices.ts";
 import { OmpCommandRunner } from "./omp-command-runner.ts";
@@ -100,18 +101,15 @@ export async function ompStashWith(outside: Outside): Promise<void> {
     new ReopeningDatabase(outside.databaseOpener(setupNotices)),
     CHECKPOINT_EVERY_WRITES,
   );
-  const reader = new GuardedDraftReader(
-    new SqliteDraftReader(database),
-    new SqliteChangeMarker(database),
-    stashNotices,
-  );
+  const reader = new GuardedDraftReader(new SqliteDraftReader(database), stashNotices);
+  const marker = new LastKnownChangeMarker(new SqliteChangeMarker(database));
 
   const autoRestore = new SessionSwitch(settings);
   const age = new RelativeAge(outside.clock);
   const labels = new ProjectContextLabel(new HomePathLabel(outside.environment));
   const indicator = new IndicatorStoreObserver(
     reader,
-    reader,
+    marker,
     scope,
     settings,
     autoRestore,

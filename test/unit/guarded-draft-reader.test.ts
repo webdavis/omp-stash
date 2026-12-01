@@ -1,5 +1,4 @@
 import { expect, test } from "bun:test";
-import type { ChangeMarker } from "../../src/change-marker.ts";
 import type { Draft } from "../../src/draft.ts";
 import type { DraftReader } from "../../src/draft-reader.ts";
 import { GuardedDraftReader } from "../../src/guarded-draft-reader.ts";
@@ -11,10 +10,9 @@ const EVERYTHING: ScopeFilter = { kind: "all" };
 const DRAFT: Draft = { id: 4, text: "kept", origin: {} };
 
 test("constructing it does not message its collaborators", () => {
-  const { reader, marker, notices } = makeSUT();
+  const { reader, notices } = makeSUT();
 
   expect(reader.messages).toEqual([]);
-  expect(marker.messages).toEqual([]);
   expect(notices.messages).toEqual([]);
 });
 
@@ -45,15 +43,6 @@ test("a failing count returns zero and reports it", () => {
   expect(notices.messages).toEqual(["failed unavailable"]);
 });
 
-test("a failing marker returns the last one", () => {
-  const { sut } = makeSUT({ markers: [5] });
-  sut.changeMarker();
-
-  const marker = sut.changeMarker();
-
-  expect(marker).toBe(5);
-});
-
 class DraftReaderStub implements DraftReader {
   readonly messages: string[] = [];
 
@@ -72,28 +61,12 @@ class DraftReaderStub implements DraftReader {
   }
 }
 
-class ChangeMarkerStub implements ChangeMarker {
-  readonly messages: string[] = [];
-  private asked = 0;
-
-  constructor(private readonly outcomes: (number | Error)[]) {}
-
-  changeMarker(): number {
-    this.messages.push("changeMarker");
-    const outcome = this.outcomes[this.asked++] ?? new Error("marker failed");
-    if (outcome instanceof Error) throw outcome;
-    return outcome;
-  }
-}
-
-function makeSUT({ failing = false, markers = [] as (number | Error)[] } = {}) {
+function makeSUT({ failing = false } = {}) {
   const reader = new DraftReaderStub(failing);
-  const marker = new ChangeMarkerStub(markers);
   const notices = new StashNoticesSpy();
-  const sut = new GuardedDraftReader(reader, marker, notices);
+  const sut = new GuardedDraftReader(reader, notices);
   trackForMemoryLeaks(sut, "GuardedDraftReader");
   trackForMemoryLeaks(reader, "DraftReaderStub");
-  trackForMemoryLeaks(marker, "ChangeMarkerStub");
   trackForMemoryLeaks(notices, "StashNoticesSpy");
-  return { sut, reader, marker, notices };
+  return { sut, reader, notices };
 }
