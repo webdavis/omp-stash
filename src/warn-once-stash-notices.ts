@@ -19,7 +19,7 @@ export class WarnOnceStashNotices implements StashNotices {
   }
 
   notDeleted(reason: StoreFailure): void {
-    this.notices.notDeleted(reason);
+    this.once(`notDeleted ${reason}`, () => this.notices.notDeleted(reason));
   }
 
   notRemoved(reason: StoreFailure): void {
