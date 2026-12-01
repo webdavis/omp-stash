@@ -1,8 +1,7 @@
 import { statSync } from "node:fs";
 import { dirname } from "node:path";
 import { expect, test } from "bun:test";
-import { closeAfterTest, scratchDatabasePath } from "./support/scratch.ts";
-import { openStack } from "./support/stack.ts";
+import { makeSUT } from "./support/make-sut.ts";
 
 const PERMISSION_BITS = 0o777;
 
@@ -11,9 +10,7 @@ function modeOf(path: string): number {
 }
 
 test("a new database, its folder and its journal files have private modes", () => {
-  const databasePath = scratchDatabasePath();
-  const { writer, database } = openStack(databasePath);
-  closeAfterTest(database);
+  const { writer, databasePath } = makeSUT();
 
   writer.add({ text: "kept private", origin: {} });
 

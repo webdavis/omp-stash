@@ -2,8 +2,8 @@ import { Database } from "bun:sqlite";
 import { expect, test } from "bun:test";
 import type { ScopeFilter } from "../../src/scope.ts";
 import { runChildren } from "./support/children.ts";
-import { closeAfterTest, scratchDatabasePath } from "./support/scratch.ts";
-import { openStack } from "./support/stack.ts";
+import { makeSUT } from "./support/make-sut.ts";
+import { scratchDatabasePath } from "./support/scratch.ts";
 
 const EVERYTHING: ScopeFilter = { kind: "all" };
 const PROCESS_COUNT = 8;
@@ -28,9 +28,7 @@ test("three processes migrating a new database all end at version 1", async () =
 });
 
 test("two writers that each keep stashing until the other has stashed a thousand lose no draft", async () => {
-  const databasePath = scratchDatabasePath();
-  const { reader, database } = openStack(databasePath);
-  closeAfterTest(database);
+  const { reader, databasePath } = makeSUT();
   reader.count(EVERYTHING);
   const draftsEach = 1000;
 

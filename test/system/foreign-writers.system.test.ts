@@ -1,15 +1,12 @@
 import { expect, test } from "bun:test";
 import type { ScopeFilter } from "../../src/scope.ts";
-import { closeAfterTest, scratchDatabasePath } from "./support/scratch.ts";
-import { openStack } from "./support/stack.ts";
+import { makeSUT } from "./support/make-sut.ts";
 
 const EVERYTHING: ScopeFilter = { kind: "all" };
 const LOCK_WAIT_SECONDS = 5;
 
 function listAfterForeignInsert(insert: (databasePath: string) => void) {
-  const databasePath = scratchDatabasePath();
-  const { reader, database } = openStack(databasePath);
-  closeAfterTest(database);
+  const { reader, databasePath } = makeSUT();
   reader.count(EVERYTHING);
 
   insert(databasePath);

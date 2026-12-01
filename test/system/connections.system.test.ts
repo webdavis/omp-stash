@@ -1,21 +1,13 @@
 import { existsSync, unlinkSync } from "node:fs";
 import { expect, test } from "bun:test";
 import type { ScopeFilter } from "../../src/scope.ts";
-import { closeAfterTest, scratchDatabasePath } from "./support/scratch.ts";
-import { openStack } from "./support/stack.ts";
+import { makeSUT } from "./support/make-sut.ts";
 
 const EVERYTHING: ScopeFilter = { kind: "all" };
 
-function openClosingAfterTest(databasePath: string) {
-  const stack = openStack(databasePath);
-  closeAfterTest(stack.database);
-  return stack;
-}
-
 test("a draft added on one connection is listed by a second", () => {
-  const databasePath = scratchDatabasePath();
-  const first = openClosingAfterTest(databasePath);
-  const second = openClosingAfterTest(databasePath);
+  const first = makeSUT();
+  const second = makeSUT(first.databasePath);
 
   first.writer.add({ text: "shared", origin: {} });
 
@@ -23,9 +15,8 @@ test("a draft added on one connection is listed by a second", () => {
 });
 
 test("the data version moves when another connection commits and not on the connection's own commit", () => {
-  const databasePath = scratchDatabasePath();
-  const watcher = openClosingAfterTest(databasePath);
-  const other = openClosingAfterTest(databasePath);
+  const watcher = makeSUT();
+  const other = makeSUT(watcher.databasePath);
   const before = watcher.marker.changeMarker();
 
   watcher.writer.add({ text: "own", origin: {} });
@@ -38,20 +29,18 @@ test("the data version moves when another connection commits and not on the conn
 });
 
 test("closing and reopening keeps the stack", () => {
-  const databasePath = scratchDatabasePath();
-  const first = openStack(databasePath);
+  const first = makeSUT();
   first.writer.add({ text: "one", origin: {} });
   first.writer.add({ text: "two", origin: {} });
   first.database.close();
 
-  const second = openClosingAfterTest(databasePath);
+  const second = makeSUT(first.databasePath);
 
   expect(second.reader.list(EVERYTHING).map((draft) => draft.text)).toEqual(["two", "one"]);
 });
 
 test("deleting the file under an open connection leaves the next call opening a new, empty database", () => {
-  const databasePath = scratchDatabasePath();
-  const { writer, reader } = openClosingAfterTest(databasePath);
+  const { writer, reader, databasePath } = makeSUT();
   writer.add({ text: "doomed", origin: {} });
   for (const suffix of ["", "-wal", "-shm"]) if (existsSync(databasePath + suffix)) unlinkSync(databasePath + suffix);
 
