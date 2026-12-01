@@ -55,11 +55,13 @@ test("the write lock is taken before the version is read", () => {
   expect(runner.messages).toEqual(["begin", "PRAGMA user_version", "end"]);
 });
 
-function makeSUT() {
-  const { handle, database } = memoryDatabase();
-  const sut = new UserVersionSchema();
-  trackForMemoryLeaks(sut, "UserVersionSchema");
-  return { sut, handle, database };
+function namesOf(handle: Database, type: string): string[] {
+  const rows = handle.query("select name from sqlite_master where type = ?").all(type) as { name: string }[];
+  return rows.map(({ name }) => name).filter((name) => !name.startsWith("sqlite_"));
+}
+
+function versionOf(handle: Database): number {
+  return (handle.query("PRAGMA user_version").get() as { user_version: number }).user_version;
 }
 
 function makeSpiedSUT(version: number) {
@@ -70,11 +72,9 @@ function makeSpiedSUT(version: number) {
   return { sut, runner };
 }
 
-function namesOf(handle: Database, type: string): string[] {
-  const rows = handle.query("select name from sqlite_master where type = ?").all(type) as { name: string }[];
-  return rows.map(({ name }) => name).filter((name) => !name.startsWith("sqlite_"));
-}
-
-function versionOf(handle: Database): number {
-  return (handle.query("PRAGMA user_version").get() as { user_version: number }).user_version;
+function makeSUT() {
+  const { handle, database } = memoryDatabase();
+  const sut = new UserVersionSchema();
+  trackForMemoryLeaks(sut, "UserVersionSchema");
+  return { sut, handle, database };
 }

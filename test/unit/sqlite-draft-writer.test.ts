@@ -74,6 +74,14 @@ test("remove on a locked database is reported locked", () => {
   expect(result).toEqual({ failed: "locked" });
 });
 
+function makeSpiedSUT(failure?: { code: string }) {
+  const database = new DatabaseSpy({ failure });
+  const sut = new SqliteDraftWriter(database);
+  trackForMemoryLeaks(sut, "SqliteDraftWriter");
+  trackForMemoryLeaks(database, "DatabaseSpy");
+  return { sut, database };
+}
+
 function makeSUT() {
   const schema = new UserVersionSchema();
   const { handle, database } = memoryDatabase(schema);
@@ -81,12 +89,4 @@ function makeSUT() {
   trackForMemoryLeaks(sut, "SqliteDraftWriter");
   trackForMemoryLeaks(schema, "UserVersionSchema");
   return { sut, handle };
-}
-
-function makeSpiedSUT(failure?: { code: string }) {
-  const database = new DatabaseSpy({ failure });
-  const sut = new SqliteDraftWriter(database);
-  trackForMemoryLeaks(sut, "SqliteDraftWriter");
-  trackForMemoryLeaks(database, "DatabaseSpy");
-  return { sut, database };
 }

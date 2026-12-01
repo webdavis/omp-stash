@@ -172,6 +172,14 @@ const UNCHECKED_TABLE =
   "CREATE TABLE drafts (id INTEGER PRIMARY KEY AUTOINCREMENT, text, stashed_at, path, project_root, project_name, branch, repo, remote, session, profile)";
 const EVERYTHING = { kind: "all" } as const;
 
+function makeSpiedSUT(failure?: { code: string }) {
+  const database = new DatabaseSpy({ failure });
+  const sut = new SqliteDraftReader(database);
+  trackForMemoryLeaks(sut, "SqliteDraftReader");
+  trackForMemoryLeaks(database, "DatabaseSpy");
+  return { sut, database };
+}
+
 function makeSUT({ unchecked = false }: { unchecked?: boolean } = {}) {
   const schema = new UserVersionSchema();
   const { handle, database } = memoryDatabase(schema);
@@ -185,12 +193,4 @@ function makeSUT({ unchecked = false }: { unchecked?: boolean } = {}) {
   trackForMemoryLeaks(writer, "SqliteDraftWriter");
   trackForMemoryLeaks(schema, "UserVersionSchema");
   return { sut, writer, handle };
-}
-
-function makeSpiedSUT(failure?: { code: string }) {
-  const database = new DatabaseSpy({ failure });
-  const sut = new SqliteDraftReader(database);
-  trackForMemoryLeaks(sut, "SqliteDraftReader");
-  trackForMemoryLeaks(database, "DatabaseSpy");
-  return { sut, database };
 }

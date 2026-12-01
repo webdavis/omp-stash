@@ -60,14 +60,14 @@ const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
 const DAY = 24 * HOUR;
 
+function ago(milliseconds: number): Date {
+  return new Date(NOW.getTime() - milliseconds);
+}
+
 function makeSUT({ asked = true }: { asked?: boolean } = {}) {
   const clock = new ClockStub(asked ? NOW : undefined);
   const sut = new RelativeAge(clock);
   trackForMemoryLeaks(sut, "RelativeAge");
   trackForMemoryLeaks(clock, "ClockStub");
   return { sut, clock };
-}
-
-function ago(milliseconds: number): Date {
-  return new Date(NOW.getTime() - milliseconds);
 }
