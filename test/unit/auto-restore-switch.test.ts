@@ -4,7 +4,7 @@ import { SettingsStub } from "../helpers/settings-stub.ts";
 import { trackForMemoryLeaks } from "../helpers/track-for-memory-leaks.ts";
 
 test("constructing it does not message its collaborators", () => {
-  makeSUT({ asked: false });
+  expect(() => makeSUT({ asked: false })).not.toThrow();
 });
 
 test("it starts at the setting", () => {
