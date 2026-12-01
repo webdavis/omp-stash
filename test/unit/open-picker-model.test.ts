@@ -29,7 +29,7 @@ const COMMANDS: Record<string, PickerCommand> = {
   up: { do: "move", by: -1 },
   x: { do: "type", text: "x" },
   backspace: { do: "backspace" },
-  tab: { do: "cycle-scope" },
+  "ctrl+space": { do: "cycle-scope" },
 };
 
 function press(id: string): PickerKey {
@@ -167,7 +167,7 @@ test("a backspace command widens the list's query", () => {
 test("a cycle-scope command cycles the list's scope", () => {
   const { sut, list } = makeSUT();
 
-  sut.press(press("tab"));
+  sut.press(press("ctrl+space"));
 
   expect(list.messages).toEqual(["cycleScope"]);
 });
