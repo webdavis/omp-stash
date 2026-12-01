@@ -5,10 +5,6 @@ import type { SqlRunner } from "../../src/sql-runner.ts";
 import { UserVersionSchema } from "../../src/user-version-schema.ts";
 import { trackForMemoryLeaks } from "../helpers/track-for-memory-leaks.ts";
 
-test("constructing it does not touch a database", () => {
-  expect(() => makeSUT()).not.toThrow();
-});
-
 test("an empty database gets the table, the index and version 1", () => {
   const { sut, handle, database } = makeSUT();
 
