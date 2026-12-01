@@ -111,7 +111,7 @@ test("a draft the database refused to remove is warned in the same words as a re
 
 function makeSUT() {
   const notifier = new NotifierSpy();
-  const sut = new EnglishStashNotices(notifier);
+  const sut = new EnglishStashNotices(notifier, 1_000_000);
   trackForMemoryLeaks(sut, "EnglishStashNotices");
   trackForMemoryLeaks(notifier, "NotifierSpy");
   return { sut, notifier };

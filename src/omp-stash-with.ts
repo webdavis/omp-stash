@@ -91,7 +91,10 @@ export async function ompStashWith(outside: Outside): Promise<void> {
   const { omp } = outside;
   const current = new CurrentContext<ExtensionContext>();
   const notifier = new HeldNotifier(new OmpNotifier(current.get));
-  const stashNotices = new WarnOnceStashNotices(new EnglishStashNotices(notifier), new KeyedOnceGuard());
+  const stashNotices = new WarnOnceStashNotices(
+    new EnglishStashNotices(notifier, MAX_DRAFT_CHARACTERS),
+    new KeyedOnceGuard(),
+  );
   const setupNotices = new WarnOnceSetupNotices(new EnglishSetupNotices(notifier), new KeyedOnceGuard());
   const settings = new OmpSettings(new OmpPluginSettingsStore(outside.pluginSettings), setupNotices);
   const session = new OmpSessionKind(current.get);

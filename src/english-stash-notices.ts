@@ -11,18 +11,21 @@ const STASH_FAILURE_TEXT: Record<StoreFailure, string> = {
 };
 
 export class EnglishStashNotices implements StashNotices {
-  constructor(private readonly notifier: Notifier) {}
+  constructor(
+    private readonly notifier: Notifier,
+    private readonly cap: number,
+  ) {}
 
   nothingStashed(): void {
     this.notifier.info("nothing stashed");
   }
 
   refused(reason: Refusal): void {
-    const text =
-      reason === "chip"
-        ? "the prompt holds a pasted chip. ctrl+shift+v pastes plain text"
-        : "the prompt is over 1,000,000 characters";
-    this.notifier.warning(`couldn't stash: ${text}`);
+    const text: Record<Refusal, string> = {
+      chip: "the prompt holds a pasted chip. ctrl+shift+v pastes plain text",
+      "too long": `the prompt is over ${this.cap.toLocaleString("en-US")} characters`,
+    };
+    this.notifier.warning(`couldn't stash: ${text[reason]}`);
   }
 
   failed(reason: StoreFailure): void {
