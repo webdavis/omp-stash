@@ -9,6 +9,16 @@ test("constructing it does not message its collaborators", () => {
   expect(marker.asked).toBe(0);
 });
 
+test("a working marker passes each new value through", () => {
+  const { sut, marker } = makeSUT(5);
+  const first = sut.changeMarker();
+  marker.value = 6;
+
+  const second = sut.changeMarker();
+
+  expect([first, second]).toEqual([5, 6]);
+});
+
 test("a failing marker returns the last one", () => {
   const { sut, marker } = makeSUT(5);
   sut.changeMarker();
