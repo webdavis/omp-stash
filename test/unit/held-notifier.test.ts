@@ -21,6 +21,15 @@ test("the release tells the held notices in the order they came", () => {
   expect(notifier.messages).toEqual(["warning first", "info second"]);
 });
 
+test("a notice told after the release passes at once", () => {
+  const { sut, notifier } = makeSUT();
+  sut.release();
+
+  sut.info("late");
+
+  expect(notifier.messages).toEqual(["info late"]);
+});
+
 function makeSUT() {
   const notifier = new NotifierSpy();
   const sut = new HeldNotifier(notifier);
