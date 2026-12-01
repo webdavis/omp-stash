@@ -1,9 +1,11 @@
+import type { OnceGuard } from "./once-guard.ts";
 import type { KeyUse, SetupNotices } from "./setup-notices.ts";
 
 export class WarnOnceSetupNotices implements SetupNotices {
-  private readonly told = new Set<string>();
-
-  constructor(private readonly notices: SetupNotices) {}
+  constructor(
+    private readonly notices: SetupNotices,
+    private readonly guard: OnceGuard,
+  ) {}
 
   settingsUnreadable(): void {
     this.once("settingsUnreadable", () => this.notices.settingsUnreadable());
@@ -22,8 +24,6 @@ export class WarnOnceSetupNotices implements SetupNotices {
   }
 
   private once(key: string, tell: () => void): void {
-    if (this.told.has(key)) return;
-    this.told.add(key);
-    tell();
+    if (this.guard.firstTime(key)) tell();
   }
 }

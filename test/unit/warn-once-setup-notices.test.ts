@@ -1,4 +1,5 @@
 import { expect, test } from "bun:test";
+import { KeyedOnceGuard } from "../../src/keyed-once-guard.ts";
 import { WarnOnceSetupNotices } from "../../src/warn-once-setup-notices.ts";
 import { SetupNoticesSpy } from "../helpers/setup-notices-spy.ts";
 import { trackForMemoryLeaks } from "../helpers/track-for-memory-leaks.ts";
@@ -57,7 +58,7 @@ test("a different taken key passes too", () => {
 
 function makeSUT() {
   const notices = new SetupNoticesSpy();
-  const sut = new WarnOnceSetupNotices(notices);
+  const sut = new WarnOnceSetupNotices(notices, new KeyedOnceGuard());
   trackForMemoryLeaks(sut, "WarnOnceSetupNotices");
   trackForMemoryLeaks(notices, "SetupNoticesSpy");
   return { sut, notices };

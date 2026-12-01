@@ -21,6 +21,7 @@ import { HeldNotifier } from "./held-notifier.ts";
 import { HomePathLabel } from "./home-path-label.ts";
 import { IndicatorStoreObserver } from "./indicator-store-observer.ts";
 import { KeyRegistration } from "./key-registration.ts";
+import { KeyedOnceGuard } from "./keyed-once-guard.ts";
 import { LabelChipDetector } from "./label-chip-detector.ts";
 import { LastKnownChangeMarker } from "./last-known-change-marker.ts";
 import { NotifyingDraftWriter } from "./notifying-draft-writer.ts";
@@ -90,8 +91,8 @@ export async function ompStashWith(outside: Outside): Promise<void> {
   const { omp } = outside;
   const current = new CurrentContext<ExtensionContext>();
   const notifier = new HeldNotifier(new OmpNotifier(current.get));
-  const stashNotices = new WarnOnceStashNotices(new EnglishStashNotices(notifier));
-  const setupNotices = new WarnOnceSetupNotices(new EnglishSetupNotices(notifier));
+  const stashNotices = new WarnOnceStashNotices(new EnglishStashNotices(notifier), new KeyedOnceGuard());
+  const setupNotices = new WarnOnceSetupNotices(new EnglishSetupNotices(notifier), new KeyedOnceGuard());
   const settings = new OmpSettings(new OmpPluginSettingsStore(outside.pluginSettings), setupNotices);
   const session = new OmpSessionKind(current.get);
   const prompt = new OmpPrompt(current.get);

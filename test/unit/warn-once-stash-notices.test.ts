@@ -1,4 +1,5 @@
 import { expect, test } from "bun:test";
+import { KeyedOnceGuard } from "../../src/keyed-once-guard.ts";
 import { WarnOnceStashNotices } from "../../src/warn-once-stash-notices.ts";
 import { StashNoticesSpy } from "../helpers/stash-notices-spy.ts";
 import { trackForMemoryLeaks } from "../helpers/track-for-memory-leaks.ts";
@@ -77,7 +78,7 @@ test("an unreadable stash passes once per reason", () => {
 
 function makeSUT() {
   const notices = new StashNoticesSpy();
-  const sut = new WarnOnceStashNotices(notices);
+  const sut = new WarnOnceStashNotices(notices, new KeyedOnceGuard());
   trackForMemoryLeaks(sut, "WarnOnceStashNotices");
   trackForMemoryLeaks(notices, "StashNoticesSpy");
   return { sut, notices };

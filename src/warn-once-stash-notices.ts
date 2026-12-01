@@ -1,10 +1,12 @@
+import type { OnceGuard } from "./once-guard.ts";
 import type { StashNotices } from "./stash-notices.ts";
 import type { StoreFailure } from "./store-result.ts";
 
 export class WarnOnceStashNotices implements StashNotices {
-  private readonly told = new Set<string>();
-
-  constructor(private readonly notices: StashNotices) {}
+  constructor(
+    private readonly notices: StashNotices,
+    private readonly guard: OnceGuard,
+  ) {}
 
   nothingStashed(): void {
     this.notices.nothingStashed();
@@ -31,8 +33,6 @@ export class WarnOnceStashNotices implements StashNotices {
   }
 
   private once(key: string, tell: () => void): void {
-    if (this.told.has(key)) return;
-    this.told.add(key);
-    tell();
+    if (this.guard.firstTime(key)) tell();
   }
 }
