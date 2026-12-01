@@ -1,2 +1,2 @@
 [test]
-preload = ["./test/helpers/track-for-memory-leaks.ts"]
+preload = ["./test/system/support/scratch.ts", "./test/helpers/track-for-memory-leaks.ts"]
