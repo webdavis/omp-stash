@@ -1,6 +1,9 @@
 import type { IndicatorRow, IndicatorSnapshot } from "./indicator.ts";
 import type { Placement, View } from "./stash-settings.ts";
 
+export type IndicatorOptions = { view: View; placement: Placement; listSize: number };
+
 export interface IndicatorRows {
-  rowsFor(snapshot: IndicatorSnapshot, options: { view: View; placement: Placement; listSize: number }): IndicatorRow[];
+  draftsNeeded(options: IndicatorOptions): number;
+  rowsFor(snapshot: IndicatorSnapshot, options: IndicatorOptions): IndicatorRow[];
 }

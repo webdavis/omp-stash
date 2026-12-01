@@ -119,6 +119,24 @@ test("preview adds the first words of the newest draft", () => {
   ]);
 });
 
+test("a list needs as many drafts as the list size", () => {
+  const { sut } = makeSUT();
+
+  expect(sut.draftsNeeded({ view: "list", placement: "above", listSize: 3 })).toBe(3);
+});
+
+test("a summary needs one draft", () => {
+  const { sut } = makeSUT();
+
+  expect(sut.draftsNeeded({ view: "summary", placement: "above", listSize: 3 })).toBe(1);
+});
+
+test("a preview needs one draft", () => {
+  const { sut } = makeSUT();
+
+  expect(sut.draftsNeeded({ view: "preview", placement: "above", listSize: 3 })).toBe(1);
+});
+
 function draft(id: number, text: string): Draft {
   return { id, text, stashedAt: new Date(0), origin: {} };
 }

@@ -1,8 +1,8 @@
 import { expect, test } from "bun:test";
 import type { NewDraft } from "../../src/draft.ts";
 import { NotifyingDraftWriter } from "../../src/notifying-draft-writer.ts";
-import type { StoreObserver } from "../../src/store-observer.ts";
 import { DraftWriterSpy } from "../helpers/draft-writer-spy.ts";
+import { StoreObserverSpy } from "../helpers/store-observer-spy.ts";
 import { trackForMemoryLeaks } from "../helpers/track-for-memory-leaks.ts";
 
 const DRAFT: NewDraft = { text: "a thought", origin: {} };
@@ -49,14 +49,6 @@ test("a failed remove does not tell the observer", () => {
   expect(result).toEqual({ failed: "locked" });
   expect(observer.messages).toEqual([]);
 });
-
-class StoreObserverSpy implements StoreObserver {
-  readonly messages: string[] = [];
-
-  changed(): void {
-    this.messages.push("changed");
-  }
-}
 
 function makeSUT({ failing = false }: { failing?: boolean } = {}) {
   const writer = new DraftWriterSpy(

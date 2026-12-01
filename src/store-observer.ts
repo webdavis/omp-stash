@@ -1,3 +1,3 @@
 export interface StoreObserver {
-  changed(): void;
+  changed(): Promise<void>;
 }

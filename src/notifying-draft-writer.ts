@@ -11,13 +11,13 @@ export class NotifyingDraftWriter implements DraftWriter {
 
   add(draft: NewDraft): AddResult {
     const result = this.writer.add(draft);
-    if ("stashed" in result) this.observer.changed();
+    if ("stashed" in result) void this.observer.changed();
     return result;
   }
 
   remove(ids: number[]): RemoveResult {
     const result = this.writer.remove(ids);
-    if ("removed" in result) this.observer.changed();
+    if ("removed" in result) void this.observer.changed();
     return result;
   }
 }

@@ -1,14 +1,12 @@
 import { expect, test } from "bun:test";
-import type { ChangeMarker } from "../../src/change-marker.ts";
-import type { CurrentScope } from "../../src/current-scope.ts";
 import type { Draft } from "../../src/draft.ts";
 import { IndicatorStoreObserver } from "../../src/indicator-store-observer.ts";
 import type { IndicatorRow, IndicatorSnapshot } from "../../src/indicator.ts";
-import type { IndicatorRows } from "../../src/indicator-rows.ts";
+import type { IndicatorOptions, IndicatorRows } from "../../src/indicator-rows.ts";
 import type { IndicatorSurface } from "../../src/indicator-surface.ts";
 import type { ScopeFilter } from "../../src/scope.ts";
-import type { Placement, StashSettings, View } from "../../src/stash-settings.ts";
-import type { Ticker } from "../../src/ticker.ts";
+import type { Placement, StashSettings } from "../../src/stash-settings.ts";
+import { CurrentScopeStub } from "../helpers/current-scope-stub.ts";
 import { DraftReaderStub } from "../helpers/draft-reader-stub.ts";
 import { SessionKindStub } from "../helpers/session-kind-stub.ts";
 import { SettingsStub } from "../helpers/settings-stub.ts";
@@ -22,18 +20,17 @@ const OLDER: Draft = { id: 8, text: "write the readme", origin: {} };
 const ROW: IndicatorRow = { kind: "draft", text: "fix the retry loop" };
 
 test("constructing it does not message its collaborators", () => {
-  const { reader, indicatorRows, surface, ticker } = makeSUT();
+  const { reader, indicatorRows, surface } = makeSUT();
 
   expect(reader.messages).toEqual([]);
   expect(indicatorRows.snapshots).toEqual([]);
   expect(surface.messages).toEqual([]);
-  expect(ticker.messages).toEqual([]);
 });
 
-test("start draws the rows for the scope", async () => {
+test("a store change draws the rows for the scope", async () => {
   const { sut, reader, surface } = makeSUT();
 
-  await sut.start();
+  await sut.changed();
 
   expect(reader.filters[0]).toEqual(IN_SCOPE);
   expect(surface.messages).toEqual(["show fix the retry loop above"]);
@@ -42,7 +39,7 @@ test("start draws the rows for the scope", async () => {
 test("the snapshot holds the drafts, the count, auto-restore and both keys", async () => {
   const { sut, indicatorRows } = makeSUT({ settings: { stashKey: "ctrl+s", pickKey: "ctrl+p" }, autoRestore: true });
 
-  await sut.start();
+  await sut.changed();
 
   expect(indicatorRows.snapshots).toEqual([
     { drafts: [NEWEST, OLDER], count: 2, autoRestore: true, stashKey: "ctrl+s", pickKey: "ctrl+p" },
@@ -52,138 +49,44 @@ test("the snapshot holds the drafts, the count, auto-restore and both keys", asy
 test("the rows follow the view, placement and list size settings", async () => {
   const { sut, indicatorRows, surface } = makeSUT({ settings: { view: "preview", placement: "below", listSize: 3 } });
 
-  await sut.start();
+  await sut.changed();
 
   expect(indicatorRows.options).toEqual([{ view: "preview", placement: "below", listSize: 3 }]);
   expect(surface.messages).toEqual(["show fix the retry loop below"]);
 });
 
-test("a list view reads as many drafts as the list size", async () => {
-  const { sut, reader } = makeSUT({ settings: { view: "list", listSize: 3 } });
+test("it reads as many drafts as the rows need", async () => {
+  const { sut, reader } = makeSUT({ draftsNeeded: 3 });
 
-  await sut.start();
+  await sut.changed();
 
   expect(reader.messages[0]).toBe("list path 3");
 });
 
-test("a summary view reads one draft", async () => {
-  const { sut, reader } = makeSUT({ settings: { view: "summary", listSize: 3 } });
-
-  await sut.start();
-
-  expect(reader.messages[0]).toBe("list path 1");
-});
-
-test("a preview view reads one draft", async () => {
-  const { sut, reader } = makeSUT({ settings: { view: "preview", listSize: 3 } });
-
-  await sut.start();
-
-  expect(reader.messages[0]).toBe("list path 1");
-});
-
-test("start with nothing stashed draws nothing", async () => {
+test("no rows hide the indicator", async () => {
   const { sut, surface } = makeSUT({ drafts: [], rows: [] });
 
-  await sut.start();
+  await sut.changed();
 
   expect(surface.messages).toEqual(["hide"]);
 });
 
-test("a store change redraws", async () => {
+test("a later store change redraws", async () => {
   const { sut, indicatorRows, surface } = makeSUT();
-
-  await sut.start();
+  await sut.changed();
   indicatorRows.rows = [{ kind: "draft", text: "newer thought" }];
+
   await sut.changed();
 
   expect(surface.messages).toEqual(["show fix the retry loop above", "show newer thought above"]);
 });
 
-test("emptying the stack hides the indicator", async () => {
-  const { sut, indicatorRows, surface } = makeSUT();
+test("a store change with no screen or in a subagent draws nothing", async () => {
+  const { sut, reader, surface } = makeSUT({ interactiveMain: false });
 
-  await sut.start();
-  indicatorRows.rows = [];
   await sut.changed();
-
-  expect(surface.messages).toEqual(["show fix the retry loop above", "hide"]);
-});
-
-test("the ticker runs every 250 milliseconds", async () => {
-  const { sut, ticker } = makeSUT();
-
-  await sut.start();
-
-  expect(ticker.messages).toEqual(["every 250"]);
-});
-
-test("a tick with a moved marker redraws", async () => {
-  const { sut, marker, indicatorRows, surface } = makeSUT();
-
-  await sut.start();
-  marker.value = 2;
-  indicatorRows.rows = [{ kind: "draft", text: "from another program" }];
-  await sut.tick();
-
-  expect(surface.messages).toEqual(["show fix the retry loop above", "show from another program above"]);
-});
-
-test("a tick with the same marker does nothing", async () => {
-  const { sut, surface } = makeSUT();
-
-  await sut.start();
-  await sut.tick();
-
-  expect(surface.messages).toEqual(["show fix the retry loop above"]);
-});
-
-test("a tick after a change of scope redraws", async () => {
-  const { sut, scope, indicatorRows, surface } = makeSUT();
-
-  await sut.start();
-  scope.scope = ELSEWHERE;
-  indicatorRows.rows = [{ kind: "draft", text: "from another folder" }];
-  await sut.tick();
-
-  expect(surface.messages).toEqual(["show fix the retry loop above", "show from another folder above"]);
-});
-
-test("the ticker's run checks for a change", async () => {
-  const { sut, marker, ticker, indicatorRows, surface } = makeSUT();
-
-  await sut.start();
-  marker.value = 2;
-  indicatorRows.rows = [{ kind: "draft", text: "from another program" }];
-  await ticker.fire();
-
-  expect(surface.messages).toEqual(["show fix the retry loop above", "show from another program above"]);
-});
-
-test("starting again stops the previous ticker", async () => {
-  const { sut, ticker } = makeSUT();
-
-  await sut.start();
-  await sut.start();
-
-  expect(ticker.messages).toEqual(["every 250", "stop", "every 250"]);
-});
-
-test("start with no screen or in a subagent draws nothing", async () => {
-  const { sut, reader, surface, ticker } = makeSUT({ interactiveMain: false });
-
-  await sut.start();
 
   expect(reader.messages).toEqual([]);
-  expect(surface.messages).toEqual([]);
-  expect(ticker.messages).toEqual([]);
-});
-
-test("a store change with no screen draws nothing", async () => {
-  const { sut, surface } = makeSUT({ interactiveMain: false });
-
-  await sut.changed();
-
   expect(surface.messages).toEqual([]);
 });
 
@@ -205,23 +108,7 @@ test("overlapping draws leave only the latest rows", async () => {
   expect(reader.filters).toEqual([ELSEWHERE, ELSEWHERE]);
 });
 
-class ChangeMarkerStub implements ChangeMarker {
-  constructor(public value: number) {}
-
-  changeMarker(): number {
-    return this.value;
-  }
-}
-
-class ScopeStub implements CurrentScope {
-  constructor(public scope: ScopeFilter) {}
-
-  async filter(): Promise<ScopeFilter> {
-    return this.scope;
-  }
-}
-
-class GatedScope extends ScopeStub {
+class GatedScopeStub extends CurrentScopeStub {
   constructor(
     scope: ScopeFilter,
     private readonly gates: Promise<ScopeFilter>[],
@@ -236,14 +123,18 @@ class GatedScope extends ScopeStub {
 
 class IndicatorRowsSpy implements IndicatorRows {
   readonly snapshots: IndicatorSnapshot[] = [];
-  readonly options: { view: View; placement: Placement; listSize: number }[] = [];
+  readonly options: IndicatorOptions[] = [];
 
-  constructor(public rows: IndicatorRow[]) {}
+  constructor(
+    public rows: IndicatorRow[],
+    private readonly needed: number,
+  ) {}
 
-  rowsFor(
-    snapshot: IndicatorSnapshot,
-    options: { view: View; placement: Placement; listSize: number },
-  ): IndicatorRow[] {
+  draftsNeeded(): number {
+    return this.needed;
+  }
+
+  rowsFor(snapshot: IndicatorSnapshot, options: IndicatorOptions): IndicatorRow[] {
     this.snapshots.push(snapshot);
     this.options.push(options);
     return this.rows;
@@ -262,58 +153,30 @@ class IndicatorSurfaceSpy implements IndicatorSurface {
   }
 }
 
-class TickerSpy implements Ticker {
-  readonly messages: string[] = [];
-  private run: (() => void) | undefined;
-
-  every(milliseconds: number, run: () => void): () => void {
-    this.messages.push(`every ${milliseconds}`);
-    this.run = run;
-    return () => this.messages.push("stop");
-  }
-
-  fire(): void {
-    return this.run?.();
-  }
-}
-
 function makeSUT({
   drafts = [NEWEST, OLDER] as Draft[],
   rows = [ROW] as IndicatorRow[],
+  draftsNeeded = 2,
   settings: overrides = {} as Partial<StashSettings>,
   autoRestore = false,
   interactiveMain = true,
   gates = [] as Promise<ScopeFilter>[],
 } = {}) {
   const reader = new DraftReaderStub(drafts);
-  const marker = new ChangeMarkerStub(1);
-  const scope = new GatedScope(IN_SCOPE, gates);
+  const scope = new GatedScopeStub(IN_SCOPE, gates);
   const settings = new SettingsStub(overrides);
   const autoRestoreSwitch = new SwitchStub(autoRestore);
-  const indicatorRows = new IndicatorRowsSpy(rows);
+  const indicatorRows = new IndicatorRowsSpy(rows, draftsNeeded);
   const surface = new IndicatorSurfaceSpy();
-  const ticker = new TickerSpy();
   const kind = new SessionKindStub(interactiveMain);
-  const sut = new IndicatorStoreObserver(
-    reader,
-    marker,
-    scope,
-    settings,
-    autoRestoreSwitch,
-    indicatorRows,
-    surface,
-    ticker,
-    kind,
-  );
+  const sut = new IndicatorStoreObserver(reader, scope, settings, autoRestoreSwitch, indicatorRows, surface, kind);
   trackForMemoryLeaks(sut, "IndicatorStoreObserver");
   trackForMemoryLeaks(reader, "DraftReaderStub");
-  trackForMemoryLeaks(marker, "ChangeMarkerStub");
-  trackForMemoryLeaks(scope, "ScopeStub");
+  trackForMemoryLeaks(scope, "GatedScopeStub");
   trackForMemoryLeaks(settings, "SettingsStub");
   trackForMemoryLeaks(autoRestoreSwitch, "SwitchStub");
   trackForMemoryLeaks(indicatorRows, "IndicatorRowsSpy");
   trackForMemoryLeaks(surface, "IndicatorSurfaceSpy");
-  trackForMemoryLeaks(ticker, "TickerSpy");
   trackForMemoryLeaks(kind, "SessionKindStub");
-  return { sut, reader, marker, scope, settings, indicatorRows, surface, ticker };
+  return { sut, reader, indicatorRows, surface };
 }
