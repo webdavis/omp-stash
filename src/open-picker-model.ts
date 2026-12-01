@@ -14,7 +14,7 @@ export class OpenPickerModel implements PickerModel {
     private readonly keys: PickerKeys,
     private readonly restorer: Restorer,
     private readonly writer: DraftWriter,
-    private readonly notices: Pick<StashNotices, "notRemoved">,
+    private readonly notices: Pick<StashNotices, "notRemoved" | "notDeleted">,
   ) {}
 
   snapshot(): PickerSnapshot {
@@ -71,6 +71,8 @@ export class OpenPickerModel implements PickerModel {
 
   private commitDeletes(): void {
     const ids = this.deletes.ids();
-    if (ids.length > 0) this.writer.remove(ids);
+    if (ids.length === 0) return;
+    const removal = this.writer.remove(ids);
+    if ("failed" in removal) this.notices.notDeleted(removal.failed);
   }
 }

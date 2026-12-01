@@ -190,6 +190,15 @@ test("the snapshot shows the scope, the query, the rows and the selection", () =
   expect(snapshot).toEqual(SNAPSHOT);
 });
 
+test("deleted drafts that could not be removed when the picker closes are reported", () => {
+  const { sut, notices } = makeSUT({ removed: { failed: "locked" } });
+  sut.press(press("ctrl+x"));
+
+  sut.press(press("escape"));
+
+  expect(notices.messages).toEqual(["notDeleted locked"]);
+});
+
 test("a restored draft that could not be removed is reported", () => {
   const { sut, notices } = makeSUT({ removed: { failed: "locked" } });
 
