@@ -105,6 +105,17 @@ test("with auto-restore turned on by the stash command, the draft comes back aft
   expect(omp.promptText).toBe("half a thought");
 });
 
+test("a user message the agent sent does not bring the draft back", async () => {
+  const { omp } = await makeSUT({ settings: { autoRestore: true } });
+  omp.promptText = "half a thought";
+  await omp.startSession();
+  await omp.press(STASH_KEY);
+
+  await omp.fire("message_start", { message: { role: "user", attribution: "agent" } });
+
+  expect(omp.promptText).toBe("");
+});
+
 class IdentityRealPaths implements RealPaths {
   realPath(path: string): string {
     return path;
