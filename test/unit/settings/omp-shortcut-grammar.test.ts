@@ -45,10 +45,10 @@ const EMITTED = new Set(
   ),
 );
 
-test("every key omp's decoder emits and an extension shortcut can match is a shortcut name", () => {
+test("every key omp's decoder emits and an extension shortcut can match is a shortcut name, also in lower case", () => {
   const matchable = [...EMITTED].filter((id) => canonicalKeyId(id.toLowerCase()) === id);
 
-  const rejected = matchable.filter((id) => !isShortcutName(id));
+  const rejected = matchable.flatMap((id) => [id, id.toLowerCase()]).filter((name) => !isShortcutName(name));
 
   expect(rejected).toEqual([]);
 });
