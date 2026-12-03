@@ -16,3 +16,7 @@ test("a shortcut whose key omp has no name for is not one omp accepts", () => {
 test("a shortcut may name any function key omp's decoder emits, up to f35", () => {
   expect(["alt+f13", "f35"].map(isShortcutName)).toEqual([true, true]);
 });
+
+test("a shortcut may name the double quote, a printable key omp's decoder emits", () => {
+  expect(['"', 'alt+"'].map(isShortcutName)).toEqual([true, true]);
+});

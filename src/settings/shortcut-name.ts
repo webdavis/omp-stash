@@ -1,5 +1,5 @@
 const MODIFIERS = ["ctrl", "alt", "shift", "super"];
-const CHARACTERS = "abcdefghijklmnopqrstuvwxyz0123456789`-=[]\\;',./!@#$%^&*()_+|~{}:<>?";
+const CHARACTERS = "abcdefghijklmnopqrstuvwxyz0123456789`-=[]\\;',./!@#$%^&*()_+|~{}:<>?\"";
 const NAMED = [
   "escape",
   "esc",
