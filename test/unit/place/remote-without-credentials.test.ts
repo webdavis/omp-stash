@@ -104,3 +104,9 @@ test("a remote whose scheme holds an underscore is no url and keeps no user info
     "my_scheme://example.invalid/repo",
   );
 });
+
+test("a path inside an ext helper command stays whole", () => {
+  expect(remoteWithoutCredentials("ext::git upload-pack /srv/https://release@backup/repo.git")).toBe(
+    "ext::git upload-pack /srv/https://release@backup/repo.git",
+  );
+});

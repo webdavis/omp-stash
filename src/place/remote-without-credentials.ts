@@ -3,8 +3,9 @@ const HTTP = /^https?$/i;
 
 export function remoteWithoutCredentials(remote: string): string {
   const separator = remote.indexOf("://");
-  if (separator === -1) return remote;
-  const scheme = SCHEME.exec(remote.slice(0, separator))?.[1];
+  const prefix = remote.slice(0, separator);
+  if (separator === -1 || /[\s/]/.test(prefix)) return remote;
+  const scheme = SCHEME.exec(prefix)?.[1];
   const start = separator + 3;
   const end = authorityEnd(remote, start);
   const authority = remote.slice(start, end);
