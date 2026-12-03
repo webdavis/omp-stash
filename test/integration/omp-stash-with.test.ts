@@ -90,6 +90,24 @@ test("the indicator is not drawn when a subagent session starts", async () => {
   expect(omp.widget).toBeUndefined();
 });
 
+test("a store change while a subagent session is current draws nothing", async () => {
+  const { omp } = await makeSUT();
+  omp.promptText = "first thought";
+  await omp.startSession();
+  await omp.press(STASH_KEY);
+  omp.promptText = "second thought";
+  await omp.press(STASH_KEY);
+  await omp.press(PICK_KEY);
+  await omp.fire("message_start", { message: { role: "user" } }, "sub");
+  omp.widget = undefined;
+
+  omp.picker?.onKey({ id: "ctrl+x" });
+  omp.picker?.onKey({ id: "escape" });
+  await Bun.sleep(0);
+
+  expect(omp.widget).toBeUndefined();
+});
+
 test("a rejected setting found at startup is warned once the session starts", async () => {
   const { omp } = await makeSUT({ settings: { view: "grid" } });
 
