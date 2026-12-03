@@ -192,7 +192,7 @@ test("the hints name typing and then each action after the first key that does i
 
   expect(hints).toEqual([
     "type to filter",
-    "↑↓ move",
+    "↑/↓ move",
     "enter insert",
     "ctrl+a at start",
     "ctrl+e at end",
@@ -200,6 +200,29 @@ test("the hints name typing and then each action after the first key that does i
     "ctrl+- undo",
     "ctrl+space scope",
     "esc close",
+  ]);
+});
+
+test("the hints show the first key of each setting", () => {
+  const { sut } = makeSUT({
+    pickerUpKeys: "k up",
+    pickerDownKeys: "j",
+    pickerInsertKeys: "ctrl+m enter",
+    pickerCloseKeys: "q",
+  });
+
+  const hints = sut.hints();
+
+  expect(hints).toEqual([
+    "type to filter",
+    "k/j move",
+    "ctrl+m insert",
+    "ctrl+a at start",
+    "ctrl+e at end",
+    "ctrl+x delete",
+    "ctrl+- undo",
+    "ctrl+space scope",
+    "q close",
   ]);
 });
 

@@ -7,17 +7,19 @@ import type { PickerKeySetting } from "./stash-settings.ts";
 type Action = { setting: PickerKeySetting; command: PickerCommand; hint?: string };
 
 const TYPING_HINT = "type to filter";
+const MOVE_HINT = "move";
 const BACKSPACE = "backspace";
+const SHOWN: Record<string, string> = { up: "↑", down: "↓", escape: "esc" };
 const ACTIONS: Action[] = [
   { setting: "pickerUpKeys", command: { do: "move", by: -1 } },
-  { setting: "pickerDownKeys", command: { do: "move", by: 1 }, hint: "↑↓ move" },
-  { setting: "pickerInsertKeys", command: { do: "insert" }, hint: "enter insert" },
-  { setting: "pickerStartKeys", command: { do: "prepend" }, hint: "ctrl+a at start" },
-  { setting: "pickerEndKeys", command: { do: "append" }, hint: "ctrl+e at end" },
-  { setting: "pickerDeleteKeys", command: { do: "delete" }, hint: "ctrl+x delete" },
-  { setting: "pickerUndoKeys", command: { do: "undo" }, hint: "ctrl+- undo" },
-  { setting: "pickerScopeKeys", command: { do: "cycle-scope" }, hint: "ctrl+space scope" },
-  { setting: "pickerCloseKeys", command: { do: "close" }, hint: "esc close" },
+  { setting: "pickerDownKeys", command: { do: "move", by: 1 } },
+  { setting: "pickerInsertKeys", command: { do: "insert" }, hint: "insert" },
+  { setting: "pickerStartKeys", command: { do: "prepend" }, hint: "at start" },
+  { setting: "pickerEndKeys", command: { do: "append" }, hint: "at end" },
+  { setting: "pickerDeleteKeys", command: { do: "delete" }, hint: "delete" },
+  { setting: "pickerUndoKeys", command: { do: "undo" }, hint: "undo" },
+  { setting: "pickerScopeKeys", command: { do: "cycle-scope" }, hint: "scope" },
+  { setting: "pickerCloseKeys", command: { do: "close" }, hint: "close" },
 ];
 
 export class SettingPickerKeys implements PickerKeys {
@@ -33,6 +35,13 @@ export class SettingPickerKeys implements PickerKeys {
   }
 
   hints(): string[] {
-    return [TYPING_HINT, ...ACTIONS.flatMap(({ hint }) => (hint ? [hint] : []))];
+    const move = `${this.shown("pickerUpKeys")}/${this.shown("pickerDownKeys")} ${MOVE_HINT}`;
+    const actions = ACTIONS.flatMap(({ setting, hint }) => (hint ? [`${this.shown(setting)} ${hint}`] : []));
+    return [TYPING_HINT, move, ...actions];
+  }
+
+  private shown(setting: PickerKeySetting): string {
+    const [first] = keyNamesIn(this.settings.current()[setting]);
+    return SHOWN[first] ?? first;
   }
 }
