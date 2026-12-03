@@ -96,6 +96,17 @@ test("a transaction keeps its handle when the stash file changes identity inside
   expect(first.messages).toEqual(["begin", "insert", "update", "select rows", "dataVersion", "end"]);
 });
 
+test("a vnode error inside a transaction reruns the whole transaction on a new handle", () => {
+  const broken = new DatabaseSpy({ failure: VNODE, failOn: "insert" });
+  const fresh = new DatabaseSpy();
+  const { sut } = makeSUT(broken, fresh);
+
+  sut.inTransaction(() => sut.run("insert"));
+
+  expect(broken.messages).toEqual(["begin", "insert", "end", "close"]);
+  expect(fresh.messages).toEqual(["begin", "insert", "end"]);
+});
+
 function makeSUT(...databases: DatabaseSpy[]) {
   const opener = new DatabaseOpenerSpy(...databases);
   const file = new FileIdentityStub("1:1");
