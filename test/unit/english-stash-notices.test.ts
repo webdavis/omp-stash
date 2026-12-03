@@ -1,5 +1,7 @@
 import { expect, test } from "bun:test";
 import { EnglishStashNotices } from "../../src/english-stash-notices.ts";
+import { KeyedOnceGuard } from "../../src/keyed-once-guard.ts";
+import { WarnOnceStashNotices } from "../../src/warn-once-stash-notices.ts";
 import { NotifierSpy } from "../helpers/notifier-spy.ts";
 import { trackForMemoryLeaks } from "../helpers/track-for-memory-leaks.ts";
 
@@ -109,10 +111,99 @@ test("a draft the database refused to remove is warned in the same words as a re
   ]);
 });
 
+test("nothing stashed shows every time", () => {
+  const { sut, notifier } = makeSUT();
+
+  sut.nothingStashed();
+  sut.nothingStashed();
+
+  expect(notifier.messages).toEqual([`info nothing stashed`, `info nothing stashed`]);
+});
+
+test("refusals show every time", () => {
+  const { sut, notifier } = makeSUT();
+
+  sut.refused("too long");
+  sut.refused("too long");
+
+  expect(notifier.messages).toEqual([
+    `warning couldn't stash: the prompt is over 1,000,000 characters`,
+    `warning couldn't stash: the prompt is over 1,000,000 characters`,
+  ]);
+});
+
+test("a failed stash shows once per reason", () => {
+  const { sut, notifier } = makeSUT();
+
+  sut.failed("locked");
+  sut.failed("locked");
+  sut.failed("read-only");
+
+  expect(notifier.messages).toEqual([
+    `warning couldn't stash: the database is locked`,
+    `warning couldn't stash: the database is read only`,
+  ]);
+});
+
+test("a failed remove shows once per reason", () => {
+  const { sut, notifier } = makeSUT();
+
+  sut.notRemoved("locked");
+  sut.notRemoved("locked");
+  sut.notRemoved("read-only");
+
+  expect(notifier.messages).toEqual([
+    `warning restored, but couldn't remove the draft: the database is locked`,
+    `warning restored, but couldn't remove the draft: the database is read only`,
+  ]);
+});
+
+test("a failed delete shows once per reason", () => {
+  const { sut, notifier } = makeSUT();
+
+  sut.notDeleted("locked");
+  sut.notDeleted("locked");
+  sut.notDeleted("read-only");
+
+  expect(notifier.messages).toEqual([
+    `warning couldn't delete the drafts: the database is locked`,
+    `warning couldn't delete the drafts: the database is read only`,
+  ]);
+});
+
+test("an unreadable stash shows once per reason", () => {
+  const { sut, notifier } = makeSUT();
+
+  sut.unreadable("locked");
+  sut.unreadable("locked");
+  sut.unreadable("read-only");
+
+  expect(notifier.messages).toEqual([
+    `warning couldn't read the stash: the database is locked`,
+    `warning couldn't read the stash: the database is read only`,
+  ]);
+});
+
+test("one reason shows once for each kind of failure", () => {
+  const { sut, notifier } = makeSUT();
+
+  sut.failed("locked");
+  sut.notDeleted("locked");
+  sut.unreadable("locked");
+  sut.notRemoved("locked");
+
+  expect(notifier.messages).toEqual([
+    `warning couldn't stash: the database is locked`,
+    `warning couldn't delete the drafts: the database is locked`,
+    `warning couldn't read the stash: the database is locked`,
+    `warning restored, but couldn't remove the draft: the database is locked`,
+  ]);
+});
+
 function makeSUT() {
   const notifier = new NotifierSpy();
-  const sut = new EnglishStashNotices(notifier, 1_000_000);
-  trackForMemoryLeaks(sut, "EnglishStashNotices");
+  const sut = new WarnOnceStashNotices(new EnglishStashNotices(notifier, 1_000_000), new KeyedOnceGuard());
+  trackForMemoryLeaks(sut, "WarnOnceStashNotices");
   trackForMemoryLeaks(notifier, "NotifierSpy");
   return { sut, notifier };
 }

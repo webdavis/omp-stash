@@ -1,5 +1,7 @@
 import { expect, test } from "bun:test";
 import { EnglishSetupNotices } from "../../src/english-setup-notices.ts";
+import { KeyedOnceGuard } from "../../src/keyed-once-guard.ts";
+import { WarnOnceSetupNotices } from "../../src/warn-once-setup-notices.ts";
 import { NotifierSpy } from "../helpers/notifier-spy.ts";
 import { trackForMemoryLeaks } from "../helpers/track-for-memory-leaks.ts";
 
@@ -51,10 +53,54 @@ test("a taken pick key is warned as not opening the picker", () => {
   ]);
 });
 
+test("unreadable settings show once", () => {
+  const { sut, notifier } = makeSUT();
+
+  sut.settingsUnreadable();
+  sut.settingsUnreadable();
+
+  expect(notifier.messages).toEqual([`warning couldn't read the settings, using the defaults`]);
+});
+
+test("a newer database shows once", () => {
+  const { sut, notifier } = makeSUT();
+
+  sut.databaseNewer();
+  sut.databaseNewer();
+
+  expect(notifier.messages).toEqual([`warning the database is from a newer version, so it is read only`]);
+});
+
+test("a rejected setting shows once per name", () => {
+  const { sut, notifier } = makeSUT();
+
+  sut.settingRejected("view", "x", "list");
+  sut.settingRejected("view", "y", "list");
+  sut.settingRejected("scope", "z", "path");
+
+  expect(notifier.messages).toEqual([
+    `warning view "x" is not allowed, using list`,
+    `warning scope "z" is not allowed, using path`,
+  ]);
+});
+
+test("a taken key shows once per key", () => {
+  const { sut, notifier } = makeSUT();
+
+  sut.keyTaken("alt+s", "omp", "stash");
+  sut.keyTaken("alt+s", "other", "pick");
+  sut.keyTaken("alt+shift+s", "omp", "pick");
+
+  expect(notifier.messages).toEqual([
+    `warning alt+s is already used by omp, so it will not stash`,
+    `warning alt+shift+s is already used by omp, so it will not open the picker`,
+  ]);
+});
+
 function makeSUT() {
   const notifier = new NotifierSpy();
-  const sut = new EnglishSetupNotices(notifier);
-  trackForMemoryLeaks(sut, "EnglishSetupNotices");
+  const sut = new WarnOnceSetupNotices(new EnglishSetupNotices(notifier), new KeyedOnceGuard());
+  trackForMemoryLeaks(sut, "WarnOnceSetupNotices");
   trackForMemoryLeaks(notifier, "NotifierSpy");
   return { sut, notifier };
 }
