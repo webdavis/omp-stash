@@ -18,3 +18,9 @@ test("an scp-style remote stays whole", () => {
     "git@github.com:webdavis/omp-stash.git",
   );
 });
+
+test("a token as the only user of an https remote is removed", () => {
+  expect(remoteWithoutCredentials("https://TOKEN@github.com/webdavis/omp-stash.git")).toBe(
+    "https://github.com/webdavis/omp-stash.git",
+  );
+});
