@@ -9,6 +9,7 @@ export class OmpSpy {
   promptText = "";
   widget: unknown;
   tickers = 0;
+  sessionId = "session-1";
   picker: PickerProps | undefined;
   readonly notices: string[] = [];
   private readonly handlers = new Map<string, (event: never, ctx: never) => unknown>();
@@ -88,7 +89,7 @@ export class OmpSpy {
       cwd: "/work",
       hasUI: true,
       agent: { kind },
-      sessionManager: { getSessionId: () => "session-1" },
+      sessionManager: { getSessionId: () => this.sessionId },
       ui: this.ui,
       setInterval: () => {
         this.tickers += 1;

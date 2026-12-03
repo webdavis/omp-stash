@@ -94,7 +94,7 @@ export async function ompStashWith(outside: Outside): Promise<void> {
   const reader = new GuardedDraftReader(new SqliteDraftReader(database), stashNotices);
   const marker = new LastKnownChangeMarker(new SqliteChangeMarker(database));
 
-  const autoRestore = new AutoRestoreSwitch(settings);
+  const autoRestore = new AutoRestoreSwitch(settings, workplace);
   const home = outside.environment.get("HOME");
   const indicator = new IndicatorStoreObserver(
     reader,

@@ -3,7 +3,7 @@ import type { Workplace } from "../../src/workplace.ts";
 export type WorkplaceFields = { path: string; session?: string; profile?: string };
 
 export class WorkplaceStub implements Workplace {
-  constructor(private readonly fields: WorkplaceFields | undefined) {}
+  constructor(public fields: WorkplaceFields | undefined) {}
 
   path(): string {
     return this.asked().path;

@@ -1,6 +1,7 @@
 import { expect, test } from "bun:test";
 import { AutoRestoreSwitch } from "../../src/auto-restore-switch.ts";
 import { SettingsStub } from "../helpers/settings-stub.ts";
+import { WorkplaceStub } from "../helpers/workplace-stub.ts";
 import { trackForMemoryLeaks } from "../helpers/track-for-memory-leaks.ts";
 
 test("constructing it does not message its collaborators", () => {
@@ -43,10 +44,20 @@ test("a reloaded setting does not undo a toggle", () => {
   expect(sut.isOn()).toBe(true);
 });
 
-test("entering a session returns the switch to the setting", () => {
+test("entering the session the toggle was made in keeps the toggle", () => {
   const { sut } = makeSUT({ autoRestore: false });
 
   sut.toggle();
+  sut.enterSession();
+
+  expect(sut.isOn()).toBe(true);
+});
+
+test("entering another session returns the switch to the setting", () => {
+  const { sut, workplace } = makeSUT({ autoRestore: false });
+
+  sut.toggle();
+  workplace.fields = { path: "/work", session: "session-2" };
   sut.enterSession();
 
   expect(sut.isOn()).toBe(false);
@@ -54,8 +65,10 @@ test("entering a session returns the switch to the setting", () => {
 
 function makeSUT({ asked = true, autoRestore = false } = {}) {
   const settings = new SettingsStub(asked ? { autoRestore } : undefined);
-  const sut = new AutoRestoreSwitch(settings);
+  const workplace = new WorkplaceStub(asked ? { path: "/work", session: "session-1" } : undefined);
+  const sut = new AutoRestoreSwitch(settings, workplace);
   trackForMemoryLeaks(sut, "AutoRestoreSwitch");
   trackForMemoryLeaks(settings, "SettingsStub");
-  return { sut, settings };
+  trackForMemoryLeaks(workplace, "WorkplaceStub");
+  return { sut, settings, workplace };
 }

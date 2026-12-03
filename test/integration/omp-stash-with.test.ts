@@ -193,6 +193,7 @@ test("auto-restore turned on by the stash command is off again in a new session"
   await omp.startSession();
   await omp.press(STASH_KEY);
   await omp.run("stash", "auto");
+  omp.sessionId = "session-2";
 
   await omp.fire("session_switch", { type: "session_switch", reason: "new" });
   await omp.fire("message_start", { message: { role: "user" } });
