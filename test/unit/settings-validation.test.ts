@@ -102,6 +102,13 @@ test("a key setting that names two keys uses the default and is rejected", () =>
   expect(rejected).toEqual([{ name: "pickKey", value: "alt+s alt+d", using: DEFAULTS.pickKey }]);
 });
 
+test("a key setting that holds an unknown key name uses the default and is rejected", () => {
+  const { settings, rejected } = validateSettings({ stashKey: "esc" });
+
+  expect(settings.stashKey).toBe(DEFAULTS.stashKey);
+  expect(rejected).toEqual([{ name: "stashKey", value: "esc", using: DEFAULTS.stashKey }]);
+});
+
 test("settings the extension does not know are ignored", () => {
   expect(validateSettings({ colour: "red" })).toStrictEqual({ settings: DEFAULTS, rejected: [] });
 });
