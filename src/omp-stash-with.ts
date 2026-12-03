@@ -108,9 +108,8 @@ export async function ompStashWith(outside: Outside): Promise<void> {
     outside.clock,
   );
   const startIndicator = gate.guard(() => indicator.start());
-  const writer = new NotifyingDraftWriter(new SqliteDraftWriter(database), {
-    changed: gate.guard(() => indicator.changed()),
-  });
+  const storeObserver = { changed: gate.guard(() => indicator.changed()) };
+  const writer = new NotifyingDraftWriter(new SqliteDraftWriter(database), storeObserver);
 
   const restore = new PromptDraftRestore(
     scope,
@@ -154,6 +153,7 @@ export async function ompStashWith(outside: Outside): Promise<void> {
   const afterMessage = gate.guard((message: AcceptedMessage) => accepted.afterMessage(message));
   const command = new StashCommand(
     autoRestore,
+    storeObserver,
     settings,
     reader,
     scope,

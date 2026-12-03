@@ -7,6 +7,7 @@ import { CurrentScopeStub } from "../helpers/current-scope-stub.ts";
 import { DraftReaderSpy } from "../helpers/draft-reader-spy.ts";
 import { SettingsStub } from "../helpers/settings-stub.ts";
 import { StashPathStub } from "../helpers/stash-path-stub.ts";
+import { StoreObserverSpy } from "../helpers/store-observer-spy.ts";
 import { SwitchStub } from "../helpers/switch-stub.ts";
 import { trackForMemoryLeaks } from "../helpers/track-for-memory-leaks.ts";
 
@@ -84,18 +85,20 @@ class CommandNoticesSpy implements CommandNotices {
 
 function makeSUT({ on = false, scope = "path" as Scope, drafts = [] as Draft[] } = {}) {
   const autoRestore = new SwitchStub(on);
+  const observer = new StoreObserverSpy();
   const settings = new SettingsStub({ scope });
   const reader = new DraftReaderSpy(drafts);
   const filter = new CurrentScopeStub(IN_SCOPE);
   const path = new StashPathStub(DATABASE_PATH);
   const notices = new CommandNoticesSpy();
-  const sut = new StashCommand(autoRestore, settings, reader, filter, path, notices);
+  const sut = new StashCommand(autoRestore, observer, settings, reader, filter, path, notices);
   trackForMemoryLeaks(sut, "StashCommand");
   trackForMemoryLeaks(autoRestore, "SwitchStub");
+  trackForMemoryLeaks(observer, "StoreObserverSpy");
   trackForMemoryLeaks(settings, "SettingsStub");
   trackForMemoryLeaks(reader, "DraftReaderSpy");
   trackForMemoryLeaks(filter, "CurrentScopeStub");
   trackForMemoryLeaks(path, "StashPathStub");
   trackForMemoryLeaks(notices, "CommandNoticesSpy");
-  return { sut, autoRestore, reader, notices };
+  return { sut, autoRestore, observer, reader, notices };
 }

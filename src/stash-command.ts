@@ -3,11 +3,13 @@ import type { CurrentScope } from "./current-scope.ts";
 import type { DraftReader } from "./draft-reader.ts";
 import type { Settings } from "./settings.ts";
 import type { StashPath } from "./stash-path.ts";
+import type { StoreObserver } from "./store-observer.ts";
 import type { Switch } from "./switch.ts";
 
 export class StashCommand {
   constructor(
     private readonly autoRestore: Switch,
+    private readonly observer: StoreObserver,
     private readonly settings: Settings,
     private readonly reader: DraftReader,
     private readonly scope: CurrentScope,
@@ -19,6 +21,7 @@ export class StashCommand {
     const args = rawArgs.trim();
     if (args === "auto") {
       this.notices.autoRestore(this.autoRestore.toggle());
+      await this.observer.changed();
       return;
     }
     if (args !== "") {

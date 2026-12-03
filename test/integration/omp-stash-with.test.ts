@@ -200,6 +200,17 @@ test("auto-restore turned on by the stash command is off again in a new session"
   expect(omp.promptText).toBe("");
 });
 
+test("the indicator summary shows auto-restore turned on by the stash command at once", async () => {
+  const { omp } = await makeSUT({ settings: { view: "summary" } });
+  omp.promptText = "half a thought";
+  await omp.startSession();
+  await omp.press(STASH_KEY);
+
+  await omp.run("stash", "auto");
+
+  expect(omp.indicatorLines()[0]).toEndWith("auto on");
+});
+
 test("the picker shows how to use it under the drafts", async () => {
   const { omp } = await makeSUT();
   omp.promptText = "half a thought";
