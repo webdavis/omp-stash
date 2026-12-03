@@ -94,3 +94,7 @@ test("an ssh remote with a port and no user stays whole", () => {
 test("an https remote with a port and no user stays whole", () => {
   expect(remoteWithoutCredentials("https://host:8443/repo")).toBe("https://host:8443/repo");
 });
+
+test("a remote whose scheme starts with a digit keeps its user and loses its password", () => {
+  expect(remoteWithoutCredentials("2ssh://user:secret@example.invalid/repo")).toBe("2ssh://user@example.invalid/repo");
+});
