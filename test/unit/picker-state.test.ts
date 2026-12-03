@@ -103,6 +103,10 @@ test("backspace removes a joined emoji whole", () => {
   expect(shortened.query).toBe("fix");
 });
 
+test("backspace leaves an empty query empty", () => {
+  expect(queryShortened(START).query).toBe("");
+});
+
 test("the selection returns to the first row when the query changes", () => {
   const typed = queryTyped(selectionMoved(START, 1, ROWS), "e");
 
