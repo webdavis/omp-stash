@@ -6,7 +6,7 @@ const CREATE_DRAFTS_TABLE = `CREATE TABLE IF NOT EXISTS drafts (
   id           INTEGER PRIMARY KEY AUTOINCREMENT,
   text         TEXT NOT NULL
                CHECK (typeof(text) = 'text' AND trim(text, ' ' || char(9, 10, 13)) <> ''
-                      AND length(text) <= 1000000),
+                      AND length(text) <= 1000000 AND instr(text, char(0)) = 0),
   stashed_at   TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
                CHECK (stashed_at GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]*'
                       AND datetime(stashed_at) IS NOT NULL),

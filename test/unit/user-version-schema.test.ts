@@ -37,6 +37,18 @@ test("a database from a newer version is reported newer and left alone", () => {
   expect(versionOf(handle)).toBe(2);
 });
 
+test.each([
+  ["at the start", "\0draft"],
+  ["in the middle", "dr\0aft"],
+])("an insert of a text with a NUL character %s is refused", (_, text) => {
+  const { sut, handle, database } = makeSUT();
+  sut.ensure(database);
+
+  const insert = () => handle.run("insert into drafts (text) values (?)", [text]);
+
+  expect(insert).toThrow("CHECK constraint failed");
+});
+
 test("the steps run in one transaction", () => {
   const { sut, runner } = makeSpiedSUT(0);
 

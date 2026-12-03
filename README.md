@@ -81,7 +81,7 @@ The picker keys have their own settings. Refer to [The picker](#the-picker).
 - When you restore a draft, the extension does not restore the cursor position, the Vim mode or the attached images.
 - In Vim Visual mode, the picker inserts the draft at the cursor and does not change the selection.
 - A prompt with a pasted chip or an attached image, such as `📄 #1` or `📷 #1`, does not go in the stash. omp does not let an extension read the content behind the label. The extension shows a warning. To paste plain text, press `Ctrl+Shift+V`.
-- A draft can contain a maximum of 1,000,000 characters.
+- A draft can contain a maximum of 1,000,000 characters. A draft cannot contain a NUL character.
 - The picker and the indicator show only in an interactive session. Subagents do not use the stash.
 
 ## Storage
