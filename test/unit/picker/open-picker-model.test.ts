@@ -236,6 +236,18 @@ test("undo after a scope change brings the delete back", () => {
   expect(writer.messages).toEqual([]);
 });
 
+test("undo in a scope that does not show the deleted draft cancels its delete", () => {
+  const { sut, writer } = makeSUT({ scope: "all", byScope: EVERY_SCOPE });
+  press(sut, "down", "down", "ctrl+x", "ctrl+space");
+
+  press(sut, "ctrl+-");
+  const rows = texts(sut);
+  press(sut, "escape");
+
+  expect(rows).toEqual(["fix the retry loop"]);
+  expect(writer.messages).toEqual([]);
+});
+
 test("closing with nothing deleted leaves the store alone", () => {
   const { sut, writer } = makeSUT();
 
