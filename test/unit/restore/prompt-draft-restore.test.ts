@@ -83,14 +83,14 @@ test("a failed remove leaves the draft in the prompt and is reported", async () 
   expect(notices.messages).toEqual(["notRemoved locked"]);
 });
 
-test("a restored newest draft that changed in the stash and stays there is told", async () => {
+test("a restored newest draft that changed or was removed in the stash is told", async () => {
   const { sut, prompt, notices } = makeSUT({ removed: { removed: 0 } });
 
   const answer = await sut.newestIntoBlankPrompt();
 
   expect(answer).toBe("restored");
   expect(prompt.messages).toEqual([{ replace: "older thought" }]);
-  expect(notices.messages).toEqual(["draftStays"]);
+  expect(notices.messages).toEqual(["draftNotRemovedAsSeen"]);
 });
 
 test("a chosen draft inserted goes in at the cursor and its row is removed at once", () => {
@@ -153,12 +153,12 @@ test("a chosen draft that could not be removed is reported", () => {
   expect(notices.messages).toEqual(["notRemoved locked"]);
 });
 
-test("a chosen draft that changed in the stash and stays there is told", () => {
+test("a chosen draft that changed or was removed in the stash is told", () => {
   const { sut, notices } = makeSUT({ removed: { removed: 0 } });
 
   sut.chosen(SELECTED, "insert");
 
-  expect(notices.messages).toEqual(["draftStays"]);
+  expect(notices.messages).toEqual(["draftNotRemovedAsSeen"]);
 });
 
 function makeSUT({

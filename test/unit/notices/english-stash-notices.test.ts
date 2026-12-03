@@ -21,7 +21,7 @@ test("nothing stashed is told as info", () => {
 test("a draft that changed or was removed in the stash is told as info", () => {
   const { sut, notifier } = makeSUT();
 
-  sut.draftStays();
+  sut.draftNotRemovedAsSeen();
 
   expect(notifier.messages).toEqual([`info the draft changed or was removed in the stash since you saw it`]);
 });

@@ -8,5 +8,5 @@ export interface StashNotices {
   notRemoved(reason: StoreFailure): void;
   unreadable(reason: StoreFailure): void;
   notDeleted(reason: StoreFailure): void;
-  draftStays(): void;
+  draftNotRemovedAsSeen(): void;
 }

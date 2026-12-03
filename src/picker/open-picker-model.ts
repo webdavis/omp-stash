@@ -33,7 +33,7 @@ export class OpenPickerModel implements PickerModel {
     private readonly keys: PickerKeys,
     private readonly drafts: DraftRestore,
     private readonly writer: DraftWriter,
-    private readonly notices: Pick<StashNotices, "notDeleted" | "draftStays">,
+    private readonly notices: Pick<StashNotices, "notDeleted" | "draftNotRemovedAsSeen">,
     private readonly clock: Clock,
     private readonly home: string | undefined,
     private readonly place: Place,
@@ -107,6 +107,6 @@ export class OpenPickerModel implements PickerModel {
     if (this.state.deleted.length === 0) return;
     const removal = this.writer.remove(this.state.deleted);
     if ("failed" in removal) this.notices.notDeleted(removal.failed);
-    else if (removal.removed < this.state.deleted.length) this.notices.draftStays();
+    else if (removal.removed < this.state.deleted.length) this.notices.draftNotRemovedAsSeen();
   }
 }

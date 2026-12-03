@@ -345,13 +345,13 @@ test("deleted drafts that could not be removed when the picker closes are report
   expect(notices.messages).toEqual(["notDeleted locked"]);
 });
 
-test("a pending delete that changed in the stash and stays there is told when the picker closes", () => {
+test("a pending delete that changed or was removed in the stash is told when the picker closes", () => {
   const { sut, notices } = makeSUT({ removed: { removed: 1 } });
   press(sut, "ctrl+x", "ctrl+x");
 
   press(sut, "escape");
 
-  expect(notices.messages).toEqual(["draftStays"]);
+  expect(notices.messages).toEqual(["draftNotRemovedAsSeen"]);
 });
 
 test("the hints are the keys' hints", () => {
