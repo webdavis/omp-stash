@@ -3,11 +3,13 @@ import { BufferedPendingDeletes } from "../../src/buffered-pending-deletes.ts";
 import type { Draft } from "../../src/draft.ts";
 import type { PickerCommand, PickerKey, PickerSnapshot } from "../../src/picker.ts";
 import { OpenPickerModel } from "../../src/open-picker-model.ts";
+import { PromptRestorer } from "../../src/prompt-restorer.ts";
 import type { RemoveResult } from "../../src/store-result.ts";
 import { DraftWriterSpy } from "../helpers/draft-writer-spy.ts";
 import { PickerKeysStub } from "../helpers/picker-keys-stub.ts";
 import { PickerListSpy } from "../helpers/picker-list-spy.ts";
-import { RestorerSpy } from "../helpers/restorer-spy.ts";
+import { PromptInsertionSpy } from "../helpers/prompt-insertion-spy.ts";
+import { PromptSpy } from "../helpers/prompt-spy.ts";
 import { StashNoticesSpy } from "../helpers/stash-notices-spy.ts";
 import { trackForMemoryLeaks } from "../helpers/track-for-memory-leaks.ts";
 
@@ -37,47 +39,65 @@ function press(id: string): PickerKey {
 }
 
 test("constructing it does not message its collaborators", () => {
-  const { list, deletes, restorer, writer } = makeSUT();
+  const { list, deletes, prompt, insertion, writer } = makeSUT();
 
   expect(list.messages).toEqual([]);
   expect(deletes.ids()).toEqual([]);
-  expect(restorer.messages).toEqual([]);
+  expect(prompt.messages).toEqual([]);
+  expect(insertion.messages).toEqual([]);
   expect(writer.messages).toEqual([]);
 });
 
 test("enter inserts the selected draft at the cursor and removes its row at once", () => {
-  const { sut, restorer, writer } = makeSUT();
+  const { sut, insertion, writer } = makeSUT({ prompt: "typed" });
 
   sut.press(press("enter"));
 
-  expect(restorer.messages).toEqual(["insert fix the retry loop"]);
+  expect(insertion.messages).toEqual([{ insertAtCursor: "fix the retry loop" }]);
   expect(writer.messages).toEqual(["remove 9"]);
 });
 
-test("ctrl+a prepends the selected draft and removes its row", () => {
-  const { sut, restorer, writer } = makeSUT();
+test("ctrl+a prepends the selected draft before the text with one newline and removes its row", () => {
+  const { sut, prompt, writer } = makeSUT({ prompt: "typed" });
 
   sut.press(press("ctrl+a"));
 
-  expect(restorer.messages).toEqual(["prepend fix the retry loop"]);
+  expect(prompt.messages).toEqual([{ replace: "fix the retry loop\ntyped" }]);
   expect(writer.messages).toEqual(["remove 9"]);
 });
 
-test("ctrl+e appends the selected draft and removes its row", () => {
-  const { sut, restorer, writer } = makeSUT();
+test("ctrl+e appends the selected draft after the text with one newline and removes its row", () => {
+  const { sut, prompt, writer } = makeSUT({ prompt: "typed" });
 
   sut.press(press("ctrl+e"));
 
-  expect(restorer.messages).toEqual(["append fix the retry loop"]);
+  expect(prompt.messages).toEqual([{ replace: "typed\nfix the retry loop" }]);
   expect(writer.messages).toEqual(["remove 9"]);
 });
 
+test("ctrl+a onto a blank prompt adds no newline", () => {
+  const { sut, prompt } = makeSUT({ prompt: " \n" });
+
+  sut.press(press("ctrl+a"));
+
+  expect(prompt.messages).toEqual([{ replace: "fix the retry loop" }]);
+});
+
+test("ctrl+e onto a blank prompt adds no newline", () => {
+  const { sut, prompt } = makeSUT({ prompt: " \n" });
+
+  sut.press(press("ctrl+e"));
+
+  expect(prompt.messages).toEqual([{ replace: "fix the retry loop" }]);
+});
+
 test("enter with no rows does nothing", () => {
-  const { sut, restorer, writer } = makeSUT({ withRows: false });
+  const { sut, prompt, insertion, writer } = makeSUT({ withRows: false });
 
   const state = sut.press(press("enter"));
 
-  expect(restorer.messages).toEqual([]);
+  expect(prompt.messages).toEqual([]);
+  expect(insertion.messages).toEqual([]);
   expect(writer.messages).toEqual([]);
   expect(state).toBe("open");
 });
@@ -213,11 +233,13 @@ test("the hints are the keys' hints", () => {
   expect(sut.hints()).toEqual(["enter insert", "esc close"]);
 });
 
-function makeSUT({ withRows = true, removed = { removed: 1 } as RemoveResult } = {}) {
+function makeSUT({ withRows = true, removed = { removed: 1 } as RemoveResult, prompt: current = "" } = {}) {
   const list = new PickerListSpy(withRows ? SELECTED : undefined, SNAPSHOT);
   const deletes = new BufferedPendingDeletes();
   const keys = new PickerKeysStub(COMMANDS, ["enter insert", "esc close"]);
-  const restorer = new RestorerSpy();
+  const prompt = new PromptSpy(current);
+  const insertion = new PromptInsertionSpy();
+  const restorer = new PromptRestorer(prompt, insertion);
   const writer = new DraftWriterSpy({ stashed: 1 }, removed);
   const notices = new StashNoticesSpy();
   const sut = new OpenPickerModel(list, deletes, keys, restorer, writer, notices);
@@ -225,8 +247,10 @@ function makeSUT({ withRows = true, removed = { removed: 1 } as RemoveResult } =
   trackForMemoryLeaks(list, "PickerListSpy");
   trackForMemoryLeaks(deletes, "BufferedPendingDeletes");
   trackForMemoryLeaks(keys, "PickerKeysStub");
-  trackForMemoryLeaks(restorer, "RestorerSpy");
+  trackForMemoryLeaks(prompt, "PromptSpy");
+  trackForMemoryLeaks(insertion, "PromptInsertionSpy");
+  trackForMemoryLeaks(restorer, "PromptRestorer");
   trackForMemoryLeaks(writer, "DraftWriterSpy");
   trackForMemoryLeaks(notices, "StashNoticesSpy");
-  return { sut, list, deletes, restorer, writer, notices };
+  return { sut, list, deletes, prompt, insertion, writer, notices };
 }
