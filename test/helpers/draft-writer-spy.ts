@@ -5,6 +5,7 @@ import type { AddResult, RemoveResult } from "../../src/store-result.ts";
 export class DraftWriterSpy implements DraftWriter {
   readonly messages: string[] = [];
   readonly drafts: NewDraft[] = [];
+  readonly removals: (readonly Draft[])[] = [];
 
   constructor(
     private readonly added: AddResult,
@@ -20,6 +21,7 @@ export class DraftWriterSpy implements DraftWriter {
   }
 
   remove(drafts: readonly Draft[]): RemoveResult {
+    this.removals.push(drafts);
     const ids = drafts.map((draft) => draft.id).join(",");
     this.messages.push(`remove ${ids}`);
     this.journal.push(`remove ${ids}`);

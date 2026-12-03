@@ -106,6 +106,14 @@ test("ctrl+a restores the selected draft by prepending it", () => {
   expect(drafts.messages).toEqual(["prepend 2"]);
 });
 
+test("a restore hands over the draft with the text the picker showed", () => {
+  const { sut, drafts } = makeSUT();
+
+  press(sut, "enter");
+
+  expect(drafts.chosenDrafts).toEqual([NEWER]);
+});
+
 test("ctrl+e restores the selected draft by appending it", () => {
   const { sut, drafts } = makeSUT();
 
@@ -219,6 +227,14 @@ test("closing commits the pending deletes in one removal", () => {
 
   expect(writer.messages).toEqual(["remove 2,1"]);
   expect(state).toBe("closed");
+});
+
+test("closing hands the writer the deleted drafts with the text the picker showed", () => {
+  const { sut, writer } = makeSUT();
+
+  press(sut, "ctrl+x", "ctrl+x", "escape");
+
+  expect(writer.removals).toEqual([[NEWER, OLDER]]);
 });
 
 test("undone deletes are not committed", () => {

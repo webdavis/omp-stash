@@ -3,6 +3,7 @@ import type { DraftRestore, NewestOutcome, RestoreHow } from "../../src/draft-re
 
 export class DraftRestoreSpy implements DraftRestore {
   readonly messages: string[] = [];
+  readonly chosenDrafts: Draft[] = [];
 
   constructor(
     private readonly newest: NewestOutcome = "restored",
@@ -15,6 +16,7 @@ export class DraftRestoreSpy implements DraftRestore {
   }
 
   chosen(draft: Draft, how: RestoreHow): void {
+    this.chosenDrafts.push(draft);
     this.record(`${how} ${draft.id}`);
   }
 

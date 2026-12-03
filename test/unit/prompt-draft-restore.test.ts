@@ -83,6 +83,14 @@ test("a chosen draft inserted goes in at the cursor and its row is removed at on
   expect(writer.messages).toEqual(["remove 9"]);
 });
 
+test("a chosen draft is removed only as the text that was chosen", () => {
+  const { sut, writer } = makeSUT();
+
+  sut.chosen(SELECTED, "insert");
+
+  expect(writer.removals).toEqual([[SELECTED]]);
+});
+
 test("a chosen draft prepended goes before the text with one newline and its row is removed", () => {
   const { sut, prompt, writer } = makeSUT({ prompt: "typed" });
 
