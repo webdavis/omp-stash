@@ -86,3 +86,7 @@ test("a newline and a tab in the user information leave nothing behind in an htt
     "https://example.invalid/repo",
   );
 });
+
+test("an ssh remote with a port and no user stays whole", () => {
+  expect(remoteWithoutCredentials("ssh://host:22/repo")).toBe("ssh://host:22/repo");
+});
