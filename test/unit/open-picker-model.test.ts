@@ -226,6 +226,16 @@ test("undo brings the last delete back and leaves the store alone", () => {
   expect(state).toBe("open");
 });
 
+test("undo after a scope change brings the delete back", () => {
+  const { sut, writer } = makeSUT({ byScope: EVERY_SCOPE });
+  press(sut, "ctrl+x", "ctrl+space");
+
+  press(sut, "ctrl+-");
+
+  expect(texts(sut)).toEqual(["fix the retry loop", "write the readme"]);
+  expect(writer.messages).toEqual([]);
+});
+
 test("closing with nothing deleted leaves the store alone", () => {
   const { sut, writer } = makeSUT();
 
