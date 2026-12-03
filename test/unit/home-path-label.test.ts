@@ -1,56 +1,24 @@
 import { expect, test } from "bun:test";
-import { HomePathLabel } from "../../src/home-path-label.ts";
-import { EnvironmentStub } from "../helpers/environment-stub.ts";
-import { trackForMemoryLeaks } from "../helpers/track-for-memory-leaks.ts";
+import { homePathLabelOf } from "../../src/home-path-label.ts";
 
-test("constructing it does not ask the environment", () => {
-  expect(() => makeSUT({ asked: false })).not.toThrow();
-});
+const HOME = "/home/me";
 
 test("a path under home starts with a tilde", () => {
-  const { sut } = makeSUT();
-
-  const label = sut.of("/home/me/scratch");
-
-  expect(label).toBe("~/scratch");
+  expect(homePathLabelOf("/home/me/scratch", HOME)).toBe("~/scratch");
 });
 
 test("a path elsewhere stays whole", () => {
-  const { sut } = makeSUT();
-
-  const label = sut.of("/tmp/scratch");
-
-  expect(label).toBe("/tmp/scratch");
+  expect(homePathLabelOf("/tmp/scratch", HOME)).toBe("/tmp/scratch");
 });
 
 test("home itself reads a tilde", () => {
-  const { sut } = makeSUT();
-
-  const label = sut.of("/home/me");
-
-  expect(label).toBe("~");
+  expect(homePathLabelOf("/home/me", HOME)).toBe("~");
 });
 
 test("a path that only begins with home's name is not shortened", () => {
-  const { sut } = makeSUT();
-
-  const label = sut.of("/home/me2/scratch");
-
-  expect(label).toBe("/home/me2/scratch");
+  expect(homePathLabelOf("/home/me2/scratch", HOME)).toBe("/home/me2/scratch");
 });
 
 test("with no home every path stays whole", () => {
-  const { sut } = makeSUT({ home: "" });
-
-  const label = sut.of("/home/me/scratch");
-
-  expect(label).toBe("/home/me/scratch");
+  expect(homePathLabelOf("/home/me/scratch", undefined)).toBe("/home/me/scratch");
 });
-
-function makeSUT({ home = "/home/me", asked = true }: { home?: string; asked?: boolean } = {}) {
-  const environment = new EnvironmentStub(asked ? (home === "" ? {} : { HOME: home }) : undefined);
-  const sut = new HomePathLabel(environment);
-  trackForMemoryLeaks(sut, "HomePathLabel");
-  trackForMemoryLeaks(environment, "EnvironmentStub");
-  return { sut, environment };
-}
