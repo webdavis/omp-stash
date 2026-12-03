@@ -155,3 +155,13 @@ test("a pick key that is not text uses the default and is rejected", () => {
 test("a setting left unset is not rejected", () => {
   expect(validateSettings({ view: "summary" }).rejected).toEqual([]);
 });
+
+test("a stash key and a pick key that name the same key both use their defaults and are rejected", () => {
+  const { settings, rejected } = validateSettings({ stashKey: "ctrl+k", pickKey: "ctrl+k" });
+
+  expect([settings.stashKey, settings.pickKey]).toEqual([DEFAULTS.stashKey, DEFAULTS.pickKey]);
+  expect(rejected).toEqual([
+    { name: "stashKey", value: "ctrl+k", using: DEFAULTS.stashKey },
+    { name: "pickKey", value: "ctrl+k", using: DEFAULTS.pickKey },
+  ]);
+});

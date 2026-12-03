@@ -43,20 +43,24 @@ const VALID: Record<keyof StashSettings, (value: unknown) => boolean> = {
   >),
 };
 
+const GLOBAL_KEYS = ["stashKey", "pickKey"] as const;
+
 export function validateSettings(values: Record<string, unknown>): {
   settings: StashSettings;
   rejected: RejectedSetting[];
 } {
   const settings: Record<string, unknown> = {};
   const rejected: RejectedSetting[] = [];
+  const reject = (name: keyof StashSettings) => {
+    settings[name] = DEFAULT_SETTINGS[name];
+    rejected.push({ name, value: values[name], using: DEFAULT_SETTINGS[name] });
+  };
   for (const name of NAMES) {
     const value = values[name];
     if (value === undefined) settings[name] = DEFAULT_SETTINGS[name];
     else if (VALID[name](value)) settings[name] = value;
-    else {
-      settings[name] = DEFAULT_SETTINGS[name];
-      rejected.push({ name, value, using: DEFAULT_SETTINGS[name] });
-    }
+    else reject(name);
   }
+  if (settings.stashKey === settings.pickKey) for (const name of GLOBAL_KEYS) reject(name);
   return { settings: settings as StashSettings, rejected };
 }
