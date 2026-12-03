@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
-import type { Draft } from "../../../src/stash/draft.ts";
+import type { Draft } from "../../../src/draft/draft.ts";
 import { GuardedDraftReader } from "../../../src/stash/guarded-draft-reader.ts";
-import type { ScopeFilter } from "../../../src/stash/scope.ts";
+import type { ScopeFilter } from "../../../src/draft/scope.ts";
 import { DraftReaderSpy } from "../../helpers/draft-reader-spy.ts";
 import { StashNoticesSpy } from "../../helpers/stash-notices-spy.ts";
 import { trackForMemoryLeaks } from "../../helpers/track-for-memory-leaks.ts";

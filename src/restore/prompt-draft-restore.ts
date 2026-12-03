@@ -1,9 +1,9 @@
-import { isBlank } from "../stash/blank-text.ts";
-import type { CurrentScope } from "../stash/current-scope.ts";
-import type { Draft } from "../stash/draft.ts";
-import type { DraftReader } from "../stash/draft-reader.ts";
+import { isBlank } from "../draft/blank-text.ts";
+import type { CurrentScope } from "../draft/current-scope.ts";
+import type { Draft } from "../draft/draft.ts";
+import type { DraftReader } from "../draft/draft-reader.ts";
 import type { DraftRestore, NewestOutcome, RestoreHow } from "../stash/draft-restore.ts";
-import type { DraftWriter } from "../stash/draft-writer.ts";
+import type { DraftWriter } from "../draft/draft-writer.ts";
 import type { PromptInsertion } from "./prompt-insertion.ts";
 import type { Prompt } from "../stash/prompt.ts";
 import type { StashNotices } from "../stash/stash-notices.ts";

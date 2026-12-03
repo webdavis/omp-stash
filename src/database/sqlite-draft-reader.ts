@@ -1,6 +1,6 @@
-import { type Draft, projectAt } from "../stash/draft.ts";
-import type { DraftReader } from "../stash/draft-reader.ts";
-import type { ScopeFilter } from "../stash/scope.ts";
+import { type Draft, projectAt } from "../draft/draft.ts";
+import type { DraftReader } from "../draft/draft-reader.ts";
+import type { ScopeFilter } from "../draft/scope.ts";
 import type { SqlRunner } from "./sql-runner.ts";
 
 const NO_LIMIT = -1;

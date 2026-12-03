@@ -1,4 +1,4 @@
-import type { Draft } from "../stash/draft.ts";
+import type { Draft } from "../draft/draft.ts";
 
 export type IndicatorRow = { kind: "header" | "draft" | "summary" | "preview" | "blank"; text: string };
 export type IndicatorSnapshot = {

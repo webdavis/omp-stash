@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { DiskStashFile } from "../../../src/database/disk-stash-file.ts";
+import { DiskStashFile } from "../../../src/stash-file/disk-stash-file.ts";
 import { FileSystemSpy } from "../../helpers/file-system-spy.ts";
 import { trackForMemoryLeaks } from "../../helpers/track-for-memory-leaks.ts";
 

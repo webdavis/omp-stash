@@ -1,8 +1,8 @@
 import { expect, test } from "bun:test";
-import type { Draft } from "../../../src/stash/draft.ts";
+import type { Draft } from "../../../src/draft/draft.ts";
 import { PromptDraftRestore } from "../../../src/restore/prompt-draft-restore.ts";
-import type { ScopeFilter } from "../../../src/stash/scope.ts";
-import type { RemoveResult } from "../../../src/stash/store-result.ts";
+import type { ScopeFilter } from "../../../src/draft/scope.ts";
+import type { RemoveResult } from "../../../src/draft/store-result.ts";
 import { CurrentScopeStub } from "../../helpers/current-scope-stub.ts";
 import { DraftReaderSpy } from "../../helpers/draft-reader-spy.ts";
 import { DraftWriterSpy } from "../../helpers/draft-writer-spy.ts";

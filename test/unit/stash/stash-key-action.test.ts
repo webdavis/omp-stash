@@ -1,9 +1,9 @@
 import { expect, test } from "bun:test";
-import type { Origin } from "../../../src/stash/draft.ts";
+import type { Origin } from "../../../src/draft/draft.ts";
 import type { NewestOutcome } from "../../../src/stash/draft-restore.ts";
 import { StashKeyAction } from "../../../src/stash/stash-key-action.ts";
-import type { AddResult } from "../../../src/stash/store-result.ts";
-import type { Verdict } from "../../../src/stash/verdict.ts";
+import type { AddResult } from "../../../src/draft/store-result.ts";
+import type { Verdict } from "../../../src/draft/verdict.ts";
 import { AdmissionStub } from "../../helpers/admission-stub.ts";
 import { DraftRestoreSpy } from "../../helpers/draft-restore-spy.ts";
 import { DraftWriterSpy } from "../../helpers/draft-writer-spy.ts";

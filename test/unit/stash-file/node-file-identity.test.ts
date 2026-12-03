@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { NodeFileIdentity } from "../../../src/database/node-file-identity.ts";
+import { NodeFileIdentity } from "../../../src/stash-file/node-file-identity.ts";
 import { DiskSpy } from "../../helpers/disk-spy.ts";
 import { StashPathStub } from "../../helpers/stash-path-stub.ts";
 import { trackForMemoryLeaks } from "../../helpers/track-for-memory-leaks.ts";

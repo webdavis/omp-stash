@@ -1,4 +1,4 @@
-import type { FileIdentity } from "../../src/database/file-identity.ts";
+import type { FileIdentity } from "../../src/stash-file/file-identity.ts";
 
 export class FileIdentityStub implements FileIdentity {
   constructor(public identity: string | undefined) {}

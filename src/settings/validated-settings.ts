@@ -1,5 +1,5 @@
 import type { PluginSettingsStore } from "./plugin-settings-store.ts";
-import type { SetupNotices } from "../notices/setup-notices.ts";
+import type { SetupNotices } from "./setup-notices.ts";
 import type { Settings } from "./settings.ts";
 import { validateSettings } from "./settings-validation.ts";
 import { DEFAULT_SETTINGS, type StashSettings } from "./stash-settings.ts";

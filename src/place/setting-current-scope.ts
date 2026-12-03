@@ -1,6 +1,6 @@
 import type { CurrentPlace } from "./current-place.ts";
-import type { CurrentScope } from "../stash/current-scope.ts";
-import { filterFor, type ScopeFilter } from "../stash/scope.ts";
+import type { CurrentScope } from "../draft/current-scope.ts";
+import { filterFor, type ScopeFilter } from "../draft/scope.ts";
 import type { Settings } from "../settings/settings.ts";
 
 export class SettingCurrentScope implements CurrentScope {

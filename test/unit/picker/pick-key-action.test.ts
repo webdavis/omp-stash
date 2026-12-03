@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import type { PickerModel } from "../../../src/picker/picker-model.ts";
 import { PickKeyAction } from "../../../src/picker/pick-key-action.ts";
-import type { Place } from "../../../src/stash/scope.ts";
+import type { Place } from "../../../src/draft/scope.ts";
 import { CurrentPlaceStub } from "../../helpers/current-place-stub.ts";
 import { PickerModelSpy } from "../../helpers/picker-model-spy.ts";
 import { PickerViewSpy } from "../../helpers/picker-view-spy.ts";

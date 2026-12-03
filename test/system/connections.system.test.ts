@@ -1,6 +1,6 @@
 import { existsSync, unlinkSync } from "node:fs";
 import { expect, test } from "bun:test";
-import type { ScopeFilter } from "../../src/stash/scope.ts";
+import type { ScopeFilter } from "../../src/draft/scope.ts";
 import { makeSUT } from "./support/make-sut.ts";
 
 const EVERYTHING: ScopeFilter = { kind: "all" };

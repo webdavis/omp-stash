@@ -1,4 +1,4 @@
-import type { Scope } from "../stash/scope.ts";
+import type { Scope } from "../draft/scope.ts";
 
 export type PickerKey = { id: string; printable?: string };
 export type PickerCommand =

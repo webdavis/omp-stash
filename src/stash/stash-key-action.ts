@@ -1,7 +1,7 @@
 import type { Admission } from "./admission.ts";
-import { isBlank } from "./blank-text.ts";
+import { isBlank } from "../draft/blank-text.ts";
 import type { DraftRestore } from "./draft-restore.ts";
-import type { DraftWriter } from "./draft-writer.ts";
+import type { DraftWriter } from "../draft/draft-writer.ts";
 import type { KeyAction } from "../keys/key-action.ts";
 import type { Origins } from "./origins.ts";
 import type { Prompt } from "./prompt.ts";

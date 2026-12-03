@@ -1,4 +1,4 @@
-import type { Draft } from "../stash/draft.ts";
+import type { Draft } from "../draft/draft.ts";
 import type { IndicatorOptions, IndicatorRows } from "./indicator-rows.ts";
 import type { IndicatorRow, IndicatorSnapshot } from "./indicator.ts";
 import { relativeAgeOf } from "../picker/relative-age.ts";

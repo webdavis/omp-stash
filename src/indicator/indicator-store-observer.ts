@@ -1,10 +1,10 @@
 import type { ChangeMarker } from "../database/change-marker.ts";
-import type { Clock } from "../stash/clock.ts";
-import type { CurrentScope } from "../stash/current-scope.ts";
-import type { DraftReader } from "../stash/draft-reader.ts";
+import type { Clock } from "../clock/clock.ts";
+import type { CurrentScope } from "../draft/current-scope.ts";
+import type { DraftReader } from "../draft/draft-reader.ts";
 import type { IndicatorRows } from "./indicator-rows.ts";
 import type { IndicatorSurface } from "./indicator-surface.ts";
-import type { ScopeFilter } from "../stash/scope.ts";
+import type { ScopeFilter } from "../draft/scope.ts";
 import type { Settings } from "../settings/settings.ts";
 import type { StoreObserver } from "../stash/store-observer.ts";
 import type { Switch } from "../settings/switch.ts";

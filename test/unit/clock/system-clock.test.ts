@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { SystemClock } from "../../../src/stash/system-clock.ts";
+import { SystemClock } from "../../../src/clock/system-clock.ts";
 import { TimeSpy } from "../../helpers/time-spy.ts";
 import { trackForMemoryLeaks } from "../../helpers/track-for-memory-leaks.ts";
 

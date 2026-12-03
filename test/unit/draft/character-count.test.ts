@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { characterCount } from "../../../src/stash/character-count.ts";
+import { characterCount } from "../../../src/draft/character-count.ts";
 
 test("counts a plain text by its characters", () => {
   expect(characterCount("short")).toBe(5);

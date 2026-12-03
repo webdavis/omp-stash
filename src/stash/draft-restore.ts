@@ -1,4 +1,4 @@
-import type { Draft } from "./draft.ts";
+import type { Draft } from "../draft/draft.ts";
 
 export type NewestOutcome = "restored" | "nothing stashed" | "prompt taken";
 export type RestoreHow = "insert" | "prepend" | "append";

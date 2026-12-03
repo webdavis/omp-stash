@@ -1,5 +1,5 @@
-import type { StoreFailure } from "./store-result.ts";
-import type { Refusal } from "./verdict.ts";
+import type { StoreFailure } from "../draft/store-result.ts";
+import type { Refusal } from "../draft/verdict.ts";
 
 export interface StashNotices {
   nothingStashed(): void;

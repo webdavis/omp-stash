@@ -1,6 +1,6 @@
 import type { Notifier } from "./notifier.ts";
 import type { OnceGuard } from "./once-guard.ts";
-import type { KeyUse, SetupNotices } from "./setup-notices.ts";
+import type { KeyUse, SetupNotices } from "../settings/setup-notices.ts";
 
 const LOST_USE: Record<KeyUse, string> = { stash: "stash", pick: "open the picker" };
 

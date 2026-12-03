@@ -1,9 +1,9 @@
-import type { Clock } from "../stash/clock.ts";
-import type { Draft } from "../stash/draft.ts";
+import type { Clock } from "../clock/clock.ts";
+import type { Draft } from "../draft/draft.ts";
 import type { DraftRanker } from "./draft-ranker.ts";
-import type { DraftReader } from "../stash/draft-reader.ts";
+import type { DraftReader } from "../draft/draft-reader.ts";
 import type { DraftRestore, RestoreHow } from "../stash/draft-restore.ts";
-import type { DraftWriter } from "../stash/draft-writer.ts";
+import type { DraftWriter } from "../draft/draft-writer.ts";
 import type { PickerKey, PickerSnapshot } from "./picker.ts";
 import type { PickerModel } from "./picker-model.ts";
 import type { PickerKeys } from "./picker-keys.ts";
@@ -20,7 +20,7 @@ import {
   visibleDrafts,
   type PickerState,
 } from "./picker-state.ts";
-import { filterFor, type Place, type Scope } from "../stash/scope.ts";
+import { filterFor, type Place, type Scope } from "../draft/scope.ts";
 import type { StashNotices } from "../stash/stash-notices.ts";
 
 export class OpenPickerModel implements PickerModel {

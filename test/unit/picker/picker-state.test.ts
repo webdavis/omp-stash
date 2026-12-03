@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import type { Draft } from "../../../src/stash/draft.ts";
+import type { Draft } from "../../../src/draft/draft.ts";
 import {
   lastDeleteUndone,
   pickerSnapshotOf,

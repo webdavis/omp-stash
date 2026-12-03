@@ -1,4 +1,4 @@
-import type { Origin } from "../stash/draft.ts";
+import type { Origin } from "../draft/draft.ts";
 import { homePathLabelOf } from "./home-path-label.ts";
 import { SEPARATOR } from "./row-text.ts";
 

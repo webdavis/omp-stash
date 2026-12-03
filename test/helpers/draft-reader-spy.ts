@@ -1,6 +1,6 @@
-import type { Draft } from "../../src/stash/draft.ts";
-import type { DraftReader } from "../../src/stash/draft-reader.ts";
-import type { ScopeFilter } from "../../src/stash/scope.ts";
+import type { Draft } from "../../src/draft/draft.ts";
+import type { DraftReader } from "../../src/draft/draft-reader.ts";
+import type { ScopeFilter } from "../../src/draft/scope.ts";
 
 export class DraftReaderSpy implements DraftReader {
   readonly messages: string[] = [];

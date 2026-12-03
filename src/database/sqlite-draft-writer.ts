@@ -1,8 +1,8 @@
-import type { Draft, NewDraft } from "../stash/draft.ts";
-import type { DraftWriter } from "../stash/draft-writer.ts";
+import type { Draft, NewDraft } from "../draft/draft.ts";
+import type { DraftWriter } from "../draft/draft-writer.ts";
 import type { SqlRunner } from "./sql-runner.ts";
 import { SQLITE_BUSY, SQLITE_CONSTRAINT, SQLITE_LOCKED, SQLITE_READONLY, hasSqliteCode } from "./sqlite-error.ts";
-import type { AddResult, RemoveResult, StoreFailure } from "../stash/store-result.ts";
+import type { AddResult, RemoveResult, StoreFailure } from "../draft/store-result.ts";
 
 const INSERT_DRAFT =
   "INSERT INTO drafts (text, path, project_root, project_name, branch, repo, remote, session, profile) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";

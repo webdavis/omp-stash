@@ -1,4 +1,4 @@
-import type { Place } from "../stash/scope.ts";
+import type { Place } from "../draft/scope.ts";
 
 export interface CurrentPlace {
   now(): Promise<Place>;

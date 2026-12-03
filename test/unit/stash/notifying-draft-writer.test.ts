@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import type { NewDraft } from "../../../src/stash/draft.ts";
+import type { NewDraft } from "../../../src/draft/draft.ts";
 import { NotifyingDraftWriter } from "../../../src/stash/notifying-draft-writer.ts";
 import { DraftWriterSpy } from "../../helpers/draft-writer-spy.ts";
 import { draft } from "../../helpers/drafts.ts";

@@ -1,4 +1,4 @@
-import type { Draft } from "../../src/stash/draft.ts";
+import type { Draft } from "../../src/draft/draft.ts";
 import type { DraftRestore, NewestOutcome, RestoreHow } from "../../src/stash/draft-restore.ts";
 
 export class DraftRestoreSpy implements DraftRestore {

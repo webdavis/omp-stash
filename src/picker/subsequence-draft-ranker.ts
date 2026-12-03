@@ -1,5 +1,5 @@
 import type { DraftRanker } from "./draft-ranker.ts";
-import type { Draft } from "../stash/draft.ts";
+import type { Draft } from "../draft/draft.ts";
 
 export class SubsequenceDraftRanker implements DraftRanker {
   rank(drafts: Draft[], query: string): Draft[] {

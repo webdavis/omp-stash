@@ -1,5 +1,5 @@
-import type { Clock } from "../stash/clock.ts";
-import type { Project } from "../stash/draft.ts";
+import type { Clock } from "../clock/clock.ts";
+import type { Project } from "../draft/draft.ts";
 import { isFresh } from "./cache-freshness.ts";
 import type { ProjectDetector } from "./project-detector.ts";
 

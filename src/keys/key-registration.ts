@@ -2,7 +2,7 @@ import type { KeyAction } from "./key-action.ts";
 import type { KeyBinder } from "./key-binder.ts";
 import type { KeyConflicts } from "./key-conflicts.ts";
 import type { Settings } from "../settings/settings.ts";
-import type { KeyUse, SetupNotices } from "../notices/setup-notices.ts";
+import type { KeyUse, SetupNotices } from "../settings/setup-notices.ts";
 
 export class KeyRegistration {
   constructor(
