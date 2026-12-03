@@ -4,16 +4,15 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { BunDatabase } from "../../src/bun-database.ts";
-import { ConfiguredDatabaseOpener } from "../../src/configured-database-opener.ts";
 import type { Database } from "../../src/database.ts";
-import { MigratedDatabaseOpener } from "../../src/migrated-database-opener.ts";
-import { RetryingDatabaseOpener } from "../../src/retrying-database-opener.ts";
 import type { Schema } from "../../src/schema.ts";
 import type { Sleeper } from "../../src/sleeper.ts";
+import { StashDatabaseOpener } from "../../src/stash-database-opener.ts";
 import type { StashFile } from "../../src/stash-file.ts";
 import { UserVersionSchema } from "../../src/user-version-schema.ts";
 import { DatabaseSpy } from "../helpers/database-spy.ts";
 import { SetupNoticesSpy } from "../helpers/setup-notices-spy.ts";
+import { StashPathStub } from "../helpers/stash-path-stub.ts";
 import { trackForMemoryLeaks } from "../helpers/track-for-memory-leaks.ts";
 
 const UNOPENABLE_PATH = "/nonexistent-omp-stash-folder/stash.db";
@@ -261,20 +260,10 @@ function makeSUT({
     connected.push(outcome);
     return outcome;
   };
-  const sut = new RetryingDatabaseOpener(
-    new MigratedDatabaseOpener(
-      new ConfiguredDatabaseOpener({
-        open: () => {
-          file.prepare(path);
-          return connect(path);
-        },
-      }),
-      schema,
-      notices,
-    ),
-    sleeper,
-  );
-  trackForMemoryLeaks(sut, "RetryingDatabaseOpener");
+  const stashPath = new StashPathStub(path);
+  const sut = new StashDatabaseOpener(stashPath, file, schema, sleeper, notices, connect);
+  trackForMemoryLeaks(sut, "StashDatabaseOpener");
+  trackForMemoryLeaks(stashPath, "StashPathStub");
   trackForMemoryLeaks(file, "StashFileSpy");
   trackForMemoryLeaks(sleeper, "SleeperSpy");
   trackForMemoryLeaks(notices, "SetupNoticesSpy");
