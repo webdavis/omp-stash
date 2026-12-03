@@ -54,6 +54,15 @@ test("add over the cap is reported rejected", () => {
   expect(result).toEqual({ failed: "rejected" });
 });
 
+test("add of a text with a NUL character is reported rejected and stores nothing", () => {
+  const { sut, handle } = makeSUT();
+
+  const result = sut.add(newDraft("dr\0aft"));
+
+  expect(result).toEqual({ failed: "rejected" });
+  expect(handle.query("SELECT id FROM drafts").all()).toEqual([]);
+});
+
 test("add on a locked database is reported locked", () => {
   const { sut } = makeSpiedSUT({ code: "SQLITE_BUSY" });
 
