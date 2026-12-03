@@ -150,6 +150,19 @@ test("a row the store cannot read is skipped and the others show", () => {
   expect(texts).toEqual(["readable"]);
 });
 
+test.each([
+  ["a number", "42"],
+  ["a blob", "X'6f6e65'"],
+])("a row whose text is %s is skipped and the others show", (_, value) => {
+  const { sut, handle } = makeSUT({ unchecked: true });
+  handle.run(`INSERT INTO drafts (text) VALUES (${value})`);
+  handle.run("INSERT INTO drafts (text) VALUES ('readable')");
+
+  const texts = sut.list(EVERYTHING).map((draft) => draft.text);
+
+  expect(texts).toEqual(["readable"]);
+});
+
 test("a time the store cannot read still shows the draft", () => {
   const { sut, handle } = makeSUT({ unchecked: true });
   handle.run("INSERT INTO drafts (text, stashed_at) VALUES ('timeless', 'not a time')");
