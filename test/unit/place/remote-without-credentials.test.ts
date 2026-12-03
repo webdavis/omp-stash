@@ -74,3 +74,9 @@ test("a token in an https remote with a transport prefix that starts with a digi
 test("a user with an at sign keeps no password in a non-http remote", () => {
   expect(remoteWithoutCredentials("ssh://a@b:pw@host/repo")).toBe("ssh://a@b@host/repo");
 });
+
+test("a newline and a tab in the user information keep no password in a non-http remote", () => {
+  expect(remoteWithoutCredentials("ssh://us\ner:pass\tword@example.invalid/repo")).toBe(
+    "ssh://us\ner@example.invalid/repo",
+  );
+});
