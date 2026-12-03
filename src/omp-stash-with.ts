@@ -20,7 +20,7 @@ import { InteractiveMainGate } from "./session/interactive-main-gate.ts";
 import { IndicatorStoreObserver } from "./indicator/indicator-store-observer.ts";
 import { KeyRegistration } from "./keys/key-registration.ts";
 import { CHIP_GLYPHS, LabelChipDetector } from "./stash/label-chip-detector.ts";
-import { LastKnownChangeMarker } from "./database/last-known-change-marker.ts";
+import { LastKnownChangeMarker } from "./indicator/last-known-change-marker.ts";
 import { NotifyingDraftWriter } from "./stash/notifying-draft-writer.ts";
 import { acceptedMessageOf } from "./restore/omp-accepted-message.ts";
 import { OmpCommandRunner } from "./place/omp-command-runner.ts";

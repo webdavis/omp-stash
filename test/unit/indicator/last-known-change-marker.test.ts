@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { LastKnownChangeMarker } from "../../../src/database/last-known-change-marker.ts";
+import { LastKnownChangeMarker } from "../../../src/indicator/last-known-change-marker.ts";
 import { ChangeMarkerSpy } from "../../helpers/change-marker-spy.ts";
 import { trackForMemoryLeaks } from "../../helpers/track-for-memory-leaks.ts";
 
