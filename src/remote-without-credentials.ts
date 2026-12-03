@@ -1,7 +1,7 @@
 const AUTHORITY = /^((?:[a-z][\w+.-]*::)?([a-z][\w+.-]*):\/\/)([^/?#]*)/i;
 const HTTP = /^https?$/i;
 const USER = /^.*@/;
-const PASSWORD = /^([^@:]*):[^@]*@/;
+const PASSWORD = /^([^@:]*):.*@/;
 
 export function remoteWithoutCredentials(remote: string): string {
   const match = AUTHORITY.exec(remote);
