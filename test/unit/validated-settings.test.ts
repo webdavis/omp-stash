@@ -94,6 +94,17 @@ test("a picker key setting that names no key uses the default and says so", asyn
   ]);
 });
 
+test("a picker key setting that holds an unknown key name uses the default and says so", async () => {
+  const { sut, notices } = makeSUT({ pickerCloseKeys: "esc ctrl+c" });
+
+  await sut.load(CWD);
+
+  expect(sut.current().pickerCloseKeys).toBe(DEFAULTS.pickerCloseKeys);
+  expect(notices.messages).toEqual([
+    `settingRejected pickerCloseKeys "esc ctrl+c" ${JSON.stringify(DEFAULTS.pickerCloseKeys)}`,
+  ]);
+});
+
 test("an empty key uses the default and says so", async () => {
   const { sut, notices } = makeSUT({ stashKey: "" });
 

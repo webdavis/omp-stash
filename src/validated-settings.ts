@@ -1,3 +1,4 @@
+import { isKeyName, keyNamesIn } from "./key-name.ts";
 import type { PluginSettingsStore } from "./plugin-settings-store.ts";
 import { SCOPES } from "./scope.ts";
 import type { SetupNotices } from "./setup-notices.ts";
@@ -24,7 +25,7 @@ function nonEmptyString(value: unknown): boolean {
 }
 
 function keyNames(value: unknown): boolean {
-  return typeof value === "string" && value.trim() !== "";
+  return typeof value === "string" && keyNamesIn(value).every(isKeyName);
 }
 
 const PICKER_KEY_NAMES = Object.keys(DEFAULT_PICKER_KEYS) as PickerKeySetting[];
