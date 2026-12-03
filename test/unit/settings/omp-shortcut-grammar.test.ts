@@ -18,7 +18,6 @@ const VERDICTS = [
   ompVerdict("?", true),
   ompVerdict("a", true),
   ompVerdict("ctrl+\u0000", false),
-  ompVerdict("alt+f13", false),
   ompVerdict("alt+alt+s", false),
   ompVerdict("hyper+s", false),
   ompVerdict("Alt+s", false),

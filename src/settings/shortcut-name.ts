@@ -20,7 +20,7 @@ const NAMED = [
   "left",
   "right",
 ];
-const FUNCTION_KEYS = Array.from({ length: 12 }, (_, index) => `f${index + 1}`);
+const FUNCTION_KEYS = Array.from({ length: 35 }, (_, index) => `f${index + 1}`);
 const BASE_KEYS = new Set([...CHARACTERS, ...NAMED, ...FUNCTION_KEYS]);
 const CHORD = /^((?:[a-z]+\+)*)(.+)$/;
 
