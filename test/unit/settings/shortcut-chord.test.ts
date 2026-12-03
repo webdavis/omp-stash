@@ -20,3 +20,7 @@ test("a chord names its key by omp's name for it, not by an alias", () => {
 test("shift alone on a symbol that shift types names the symbol, as omp's key press does", () => {
   expect(["shift+?", "?", "shift+_", "_"].map(shortcutChord)).toEqual(["?", "?", "_", "_"]);
 });
+
+test("shift on a letter stays in the chord", () => {
+  expect(["shift+a", "a"].map(shortcutChord)).toEqual(["shift+a", "a"]);
+});
