@@ -58,6 +58,15 @@ test("the stash key does nothing in a subagent session", async () => {
   expect(omp.promptText).toBe("half a thought");
 });
 
+test("the pick key does nothing in a subagent session", async () => {
+  const { omp } = await makeSUT();
+  await omp.startSession("sub");
+
+  await omp.press(PICK_KEY, "sub");
+
+  expect(omp.picker).toBeUndefined();
+});
+
 test("a rejected setting found at startup is warned once the session starts", async () => {
   const { omp } = await makeSUT({ settings: { view: "grid" } });
 
