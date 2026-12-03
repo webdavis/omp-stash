@@ -74,6 +74,8 @@ omp plugin config set @webdavis/omp-stash view summary
 
 `path` is the folder where omp runs. `project` is the git repository of that folder. Outside a git repository, `project` is the same as `path`. `all` is all drafts.
 
+If `stashKey` and `pickKey` name the same key, both use their defaults and the extension shows a warning.
+
 The picker keys have their own settings. Refer to [The picker](#the-picker).
 
 ## Limits
