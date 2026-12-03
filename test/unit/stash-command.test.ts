@@ -1,8 +1,8 @@
 import { expect, test } from "bun:test";
-import type { CommandNotices } from "../../src/command-notices.ts";
 import type { Draft } from "../../src/draft.ts";
 import type { Scope, ScopeFilter } from "../../src/scope.ts";
 import { StashCommand } from "../../src/stash-command.ts";
+import { CommandNoticesSpy } from "../helpers/command-notices-spy.ts";
 import { CurrentScopeStub } from "../helpers/current-scope-stub.ts";
 import { DraftReaderSpy } from "../helpers/draft-reader-spy.ts";
 import { SettingsStub } from "../helpers/settings-stub.ts";
@@ -74,22 +74,6 @@ test("an argument with surrounding spaces is read as that argument", async () =>
 
   expect(autoRestore.isOn()).toBe(true);
 });
-
-class CommandNoticesSpy implements CommandNotices {
-  readonly messages: string[] = [];
-
-  autoRestore(on: boolean): void {
-    this.messages.push(`autoRestore ${on}`);
-  }
-
-  summary(summary: { count: number; scope: Scope; autoRestore: boolean; databasePath: string }): void {
-    this.messages.push(`summary ${JSON.stringify(summary)}`);
-  }
-
-  usage(): void {
-    this.messages.push("usage");
-  }
-}
 
 function makeSUT({ on = false, scope = "path" as Scope, drafts = [] as Draft[] } = {}) {
   const autoRestore = new SwitchStub(on);

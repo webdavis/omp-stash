@@ -1,5 +1,7 @@
 import { expect, test } from "bun:test";
 import { NodeFileSystem } from "../../src/node-file-system.ts";
+import { FilesSpy } from "../helpers/files-spy.ts";
+import { FoldersSpy } from "../helpers/folders-spy.ts";
 import { trackForMemoryLeaks } from "../helpers/track-for-memory-leaks.ts";
 
 test("constructing it does not message its collaborators", () => {
@@ -38,24 +40,6 @@ test("fails when the file cannot be created for another reason", () => {
 
   expect(() => sut.createFile("/data/omp-stash/stash.db", 0o600)).toThrow("permission denied");
 });
-
-class FoldersSpy {
-  readonly messages: string[] = [];
-
-  makeFolder = (path: string, options: { recursive: true; mode: number }): void => {
-    this.messages.push(`makeFolder ${path} recursive ${options.recursive} mode ${options.mode}`);
-  };
-}
-
-class FilesSpy {
-  readonly messages: string[] = [];
-  failure: Error | undefined;
-
-  createFile = (path: string, mode: number): void => {
-    this.messages.push(`createFile ${path} mode ${mode}`);
-    if (this.failure) throw this.failure;
-  };
-}
 
 function makeSUT() {
   const folders = new FoldersSpy();

@@ -1,18 +1,18 @@
 import { expect, test } from "bun:test";
 import type { Draft } from "../../src/draft.ts";
 import { IndicatorStoreObserver } from "../../src/indicator-store-observer.ts";
-import type { IndicatorRow, IndicatorSnapshot } from "../../src/indicator.ts";
-import type { IndicatorOptions, IndicatorRows } from "../../src/indicator-rows.ts";
-import type { IndicatorSurface } from "../../src/indicator-surface.ts";
+import type { IndicatorRow } from "../../src/indicator.ts";
 import type { ScopeFilter } from "../../src/scope.ts";
-import type { Placement, StashSettings } from "../../src/stash-settings.ts";
-import type { Ticker } from "../../src/ticker.ts";
+import type { StashSettings } from "../../src/stash-settings.ts";
 import { ChangeMarkerSpy } from "../helpers/change-marker-spy.ts";
 import { ClockStub } from "../helpers/clock-stub.ts";
-import { CurrentScopeStub } from "../helpers/current-scope-stub.ts";
 import { DraftReaderSpy } from "../helpers/draft-reader-spy.ts";
+import { GatedScopeStub } from "../helpers/gated-scope-stub.ts";
+import { IndicatorRowsSpy } from "../helpers/indicator-rows-spy.ts";
+import { IndicatorSurfaceSpy } from "../helpers/indicator-surface-spy.ts";
 import { SettingsStub } from "../helpers/settings-stub.ts";
 import { SwitchStub } from "../helpers/switch-stub.ts";
+import { TickerSpy } from "../helpers/ticker-spy.ts";
 import { trackForMemoryLeaks } from "../helpers/track-for-memory-leaks.ts";
 
 const IN_SCOPE: ScopeFilter = { kind: "path", path: "/work/a" };
@@ -217,71 +217,6 @@ test("a redraw that fails is ignored", async () => {
 
   expect(surface.messages).toEqual([]);
 });
-
-class GatedScopeStub extends CurrentScopeStub {
-  asked = 0;
-
-  constructor(
-    scope: ScopeFilter,
-    private readonly gates: Promise<ScopeFilter>[],
-  ) {
-    super(scope);
-  }
-
-  override async filter(): Promise<ScopeFilter> {
-    this.asked += 1;
-    return this.gates.shift() ?? super.filter();
-  }
-}
-
-class TickerSpy implements Ticker {
-  readonly messages: string[] = [];
-  private run: (() => unknown) | undefined;
-
-  every(milliseconds: number, run: () => unknown): () => void {
-    this.messages.push(`every ${milliseconds}`);
-    this.run = run;
-    return () => this.messages.push("stop");
-  }
-
-  async fire(): Promise<void> {
-    await this.run?.();
-  }
-}
-
-class IndicatorRowsSpy implements IndicatorRows {
-  readonly snapshots: IndicatorSnapshot[] = [];
-  readonly options: IndicatorOptions[] = [];
-  readonly times: Date[] = [];
-
-  constructor(
-    public rows: IndicatorRow[],
-    private readonly needed: number,
-  ) {}
-
-  draftsNeeded(): number {
-    return this.needed;
-  }
-
-  rowsFor(snapshot: IndicatorSnapshot, options: IndicatorOptions, now: Date): IndicatorRow[] {
-    this.snapshots.push(snapshot);
-    this.options.push(options);
-    this.times.push(now);
-    return this.rows;
-  }
-}
-
-class IndicatorSurfaceSpy implements IndicatorSurface {
-  readonly messages: string[] = [];
-
-  show(rows: IndicatorRow[], placement: Placement): void {
-    this.messages.push(`show ${rows.map((row) => row.text).join("|")} ${placement}`);
-  }
-
-  hide(): void {
-    this.messages.push("hide");
-  }
-}
 
 function makeSUT({
   drafts = [NEWEST, OLDER] as Draft[],

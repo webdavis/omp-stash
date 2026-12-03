@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import { ValidatedSettings } from "../../src/validated-settings.ts";
-import type { PluginSettingsStore } from "../../src/plugin-settings-store.ts";
 import type { StashSettings } from "../../src/stash-settings.ts";
+import { PluginSettingsStoreSpy } from "../helpers/plugin-settings-store-spy.ts";
 import { SetupNoticesSpy } from "../helpers/setup-notices-spy.ts";
 import { trackForMemoryLeaks } from "../helpers/track-for-memory-leaks.ts";
 
@@ -65,18 +65,6 @@ test("a store that fails gives every default and says so", async () => {
   expect(sut.current()).toEqual(DEFAULTS);
   expect(notices.messages).toEqual(["settingsUnreadable"]);
 });
-
-class PluginSettingsStoreSpy implements PluginSettingsStore {
-  readonly messages: string[] = [];
-
-  constructor(private readonly answer: Record<string, unknown> | Error) {}
-
-  async read(plugin: string, cwd: string): Promise<Record<string, unknown>> {
-    this.messages.push(`read ${plugin} ${cwd}`);
-    if (this.answer instanceof Error) throw this.answer;
-    return this.answer;
-  }
-}
 
 function makeSUT(answer: Record<string, unknown> | Error = {}) {
   const store = new PluginSettingsStoreSpy(answer);

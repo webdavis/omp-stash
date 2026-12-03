@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { StashAdmission } from "../../src/stash-admission.ts";
-import type { ChipDetector } from "../../src/chip-detector.ts";
+import { ChipDetectorStub } from "../helpers/chip-detector-stub.ts";
 import { trackForMemoryLeaks } from "../helpers/track-for-memory-leaks.ts";
 
 test("constructing it does not ask the detector", () => {
@@ -54,15 +54,6 @@ test("text over the cap that holds a chip is refused as a chip", () => {
 
   expect(verdict).toEqual({ admitted: false, reason: "chip" });
 });
-
-class ChipDetectorStub implements ChipDetector {
-  constructor(private readonly answer: boolean | undefined) {}
-
-  holdsChip(): boolean {
-    if (this.answer === undefined) throw new Error("the detector was asked");
-    return this.answer;
-  }
-}
 
 function makeSUT({ chip, cap = 10 }: { chip?: boolean; cap?: number } = {}) {
   const detector = new ChipDetectorStub(chip);

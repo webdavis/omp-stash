@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
-import type { ExecOptions, ExecResult } from "@oh-my-pi/pi-coding-agent";
 import { OmpCommandRunner } from "../../src/omp-command-runner.ts";
+import { OmpExecSpy } from "../helpers/omp-exec-spy.ts";
 import { trackForMemoryLeaks } from "../helpers/track-for-memory-leaks.ts";
 
 const OPTIONS = { cwd: "/work", timeoutMs: 1000 };
@@ -46,18 +46,6 @@ test("a command omp cannot start is not ok", async () => {
 
   expect(await sut.run("git", [], OPTIONS)).toEqual({ ok: false, stdout: "" });
 });
-
-class OmpExecSpy {
-  readonly messages: string[] = [];
-  result: ExecResult = { stdout: "", stderr: "", code: 0, killed: false };
-  failure: Error | undefined;
-
-  exec = async (command: string, args: string[], options?: ExecOptions): Promise<ExecResult> => {
-    this.messages.push(`exec ${command} ${args.join(" ")} cwd ${options?.cwd} timeout ${options?.timeout}`);
-    if (this.failure) throw this.failure;
-    return this.result;
-  };
-}
 
 function makeSUT() {
   const omp = new OmpExecSpy();

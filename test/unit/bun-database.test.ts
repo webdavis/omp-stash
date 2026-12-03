@@ -1,6 +1,6 @@
-import { Database } from "bun:sqlite";
 import { expect, test } from "bun:test";
 import { BunDatabase } from "../../src/bun-database.ts";
+import { HandleSpy } from "../helpers/handle-spy.ts";
 import { trackForMemoryLeaks } from "../helpers/track-for-memory-leaks.ts";
 
 test("constructing it does not run any statement", () => {
@@ -82,19 +82,6 @@ test("closing closes the handle", () => {
 
   expect(() => handle.query("select 1").all()).toThrow();
 });
-
-class HandleSpy extends Database {
-  readonly statements: string[] = [];
-
-  constructor() {
-    super(":memory:");
-  }
-
-  override run(sql: string, ...bindings: never[]) {
-    this.statements.push(sql);
-    return super.run(sql, ...bindings);
-  }
-}
 
 function makeSUT() {
   const handle = new HandleSpy();

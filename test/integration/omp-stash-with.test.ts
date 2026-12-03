@@ -1,11 +1,11 @@
 import { expect, test } from "bun:test";
-import type { ExecResult } from "@oh-my-pi/pi-coding-agent";
 import { MeasuredTextCutter } from "../../src/measured-text-cutter.ts";
 import { ompStashWith, type Outside } from "../../src/omp-stash-with.ts";
 import { ProcessEnvironment } from "../../src/process-environment.ts";
 import { UserVersionSchema } from "../../src/user-version-schema.ts";
 import { ClockStub } from "../helpers/clock-stub.ts";
 import { memoryDatabase } from "../helpers/memory-database.ts";
+import { OmpSpy } from "../helpers/omp-spy.ts";
 import { RealPathsSpy } from "../helpers/real-paths-spy.ts";
 import { StashPathStub } from "../helpers/stash-path-stub.ts";
 import { trackForMemoryLeaks } from "../helpers/track-for-memory-leaks.ts";
@@ -246,105 +246,8 @@ test("the picker opens at the scope setting", async () => {
   expect(omp.picker?.paint(80)[0]).toBe("omp-stash · project · ");
 });
 
-type Kind = "main" | "sub";
-type PickerProps = Parameters<Outside["canvas"]>[0];
-
-class OmpFake {
-  promptText = "";
-  widget: unknown;
-  tickers = 0;
-  picker: PickerProps | undefined;
-  readonly notices: string[] = [];
-  private readonly handlers = new Map<string, (event: never, ctx: never) => unknown>();
-  private readonly shortcuts = new Map<string, (ctx: never) => unknown>();
-  private readonly commands = new Map<string, (args: string, ctx: never) => unknown>();
-  private readonly ui = {
-    getEditorText: () => this.promptText,
-    setEditorText: (text: string) => {
-      this.promptText = text;
-    },
-    pasteToEditor: (text: string) => {
-      this.promptText += text;
-    },
-    setWidget: (_key: string, content: unknown) => {
-      this.widget = content;
-    },
-    notify: (message: string, type?: string) => {
-      this.notices.push(`${type} ${message}`);
-    },
-    custom: (factory: (host: never, theme: never, keybindings: never, done: () => void) => unknown) =>
-      new Promise<void>((done) => {
-        factory(
-          { requestRender: () => {} } as never,
-          { fg: (_color: string, text: string) => text } as never,
-          undefined as never,
-          done,
-        );
-      }),
-  };
-
-  exec = async (): Promise<ExecResult> => ({ stdout: "", stderr: "", code: 1, killed: false });
-
-  on = (event: string, handler: (event: never, ctx: never) => unknown): void => {
-    this.handlers.set(event, handler);
-  };
-
-  registerShortcut = (key: string, options: { handler: (ctx: never) => unknown }): void => {
-    this.shortcuts.set(key, options.handler);
-  };
-
-  registerCommand = (name: string, options: { handler: (args: string, ctx: never) => unknown }): void => {
-    this.commands.set(name, options.handler);
-  };
-
-  getShortcutConflict = (): undefined => undefined;
-
-  canvas = (props: PickerProps) => {
-    this.picker = props;
-    return { render: () => props.paint(80) };
-  };
-
-  indicatorLines(): readonly string[] {
-    const draw = this.widget as (host: unknown, theme: unknown) => { render(width: number): readonly string[] };
-    return draw({ requestRender: () => {} }, { fg: (_color: string, text: string) => text }).render(80);
-  }
-
-  startSession(kind: Kind = "main"): unknown {
-    return this.fire("session_start", { type: "session_start" }, kind);
-  }
-
-  async fire(event: string, payload: object, kind: Kind = "main"): Promise<void> {
-    await this.handlers.get(event)!(payload as never, this.contextOf(kind));
-    await Bun.sleep(0);
-  }
-
-  async press(key: string, kind: Kind = "main"): Promise<void> {
-    void this.shortcuts.get(key)!(this.contextOf(kind));
-    await Bun.sleep(0);
-  }
-
-  async run(command: string, args = ""): Promise<void> {
-    await this.commands.get(command)!(args, this.contextOf("main"));
-  }
-
-  private contextOf(kind: Kind): never {
-    return {
-      cwd: "/work",
-      hasUI: true,
-      agent: { kind },
-      sessionManager: { getSessionId: () => "session-1" },
-      ui: this.ui,
-      setInterval: () => {
-        this.tickers += 1;
-        return {};
-      },
-      clearTimer: () => {},
-    } as never;
-  }
-}
-
 async function makeSUT({ settings = {} }: { settings?: Record<string, unknown> } = {}) {
-  const omp = new OmpFake();
+  const omp = new OmpSpy();
   const { database: memory } = memoryDatabase(new UserVersionSchema());
   const outside: Outside = {
     omp,
@@ -359,6 +262,6 @@ async function makeSUT({ settings = {} }: { settings?: Record<string, unknown> }
     textCutter: new MeasuredTextCutter(Bun.stringWidth),
   };
   await ompStashWith(outside);
-  trackForMemoryLeaks(omp, "OmpFake");
+  trackForMemoryLeaks(omp, "OmpSpy");
   return { omp };
 }

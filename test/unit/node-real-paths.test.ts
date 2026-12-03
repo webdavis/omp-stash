@@ -1,5 +1,6 @@
 import { expect, test } from "bun:test";
 import { NodeRealPaths } from "../../src/node-real-paths.ts";
+import { ResolverSpy } from "../helpers/resolver-spy.ts";
 import { trackForMemoryLeaks } from "../helpers/track-for-memory-leaks.ts";
 
 test("constructing it does not message its collaborators", () => {
@@ -16,15 +17,6 @@ test("gives the path the function resolves", () => {
   expect(path).toBe("/real/work");
   expect(resolver.messages).toEqual(["realpath /link/work"]);
 });
-
-class ResolverSpy {
-  readonly messages: string[] = [];
-
-  realpath = (path: string): string => {
-    this.messages.push(`realpath ${path}`);
-    return "/real/work";
-  };
-}
 
 function makeSUT() {
   const resolver = new ResolverSpy();

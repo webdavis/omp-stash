@@ -1,9 +1,8 @@
 import { expect, test } from "bun:test";
-import type { KeyAction } from "../../src/key-action.ts";
-import type { KeyBinder } from "../../src/key-binder.ts";
-import type { KeyConflicts } from "../../src/key-conflicts.ts";
 import { KeyRegistration } from "../../src/key-registration.ts";
 import { KeyActionSpy } from "../helpers/key-action-spy.ts";
+import { KeyBinderSpy } from "../helpers/key-binder-spy.ts";
+import { KeyConflictsStub } from "../helpers/key-conflicts-stub.ts";
 import { SettingsStub } from "../helpers/settings-stub.ts";
 import { SetupNoticesSpy } from "../helpers/setup-notices-spy.ts";
 import { trackForMemoryLeaks } from "../helpers/track-for-memory-leaks.ts";
@@ -60,24 +59,6 @@ test("register still binds a key omp already uses", () => {
 
   expect(binder.messages).toEqual(["bind alt+s", "bind alt+shift+s"]);
 });
-
-class KeyBinderSpy implements KeyBinder {
-  readonly messages: string[] = [];
-  readonly actions: KeyAction[] = [];
-
-  bind(key: string, action: KeyAction): void {
-    this.messages.push(`bind ${key}`);
-    this.actions.push(action);
-  }
-}
-
-class KeyConflictsStub implements KeyConflicts {
-  constructor(private readonly holders: Record<string, string>) {}
-
-  holderOf(key: string): string | undefined {
-    return this.holders[key];
-  }
-}
 
 function makeSUT(stashKey: string, pickKey: string, holders: Record<string, string> = {}) {
   const settings = new SettingsStub({ stashKey, pickKey });

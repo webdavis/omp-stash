@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
-import type { ShortcutConflict } from "@oh-my-pi/pi-coding-agent";
 import { OmpKeyConflicts } from "../../src/omp-key-conflicts.ts";
+import { OmpShortcutConflictSpy } from "../helpers/omp-shortcut-conflict-spy.ts";
 import { trackForMemoryLeaks } from "../helpers/track-for-memory-leaks.ts";
 
 test("constructing it does not message its collaborators", () => {
@@ -43,18 +43,6 @@ test("a key has no holder when omp throws while extensions load", () => {
 
   expect(sut.holderOf("alt+s")).toBeUndefined();
 });
-
-class OmpShortcutConflictSpy {
-  readonly messages: string[] = [];
-  conflict: ShortcutConflict | undefined;
-  failure: Error | undefined;
-
-  getShortcutConflict = (key: string): ShortcutConflict | undefined => {
-    this.messages.push(`getShortcutConflict ${key}`);
-    if (this.failure) throw this.failure;
-    return this.conflict;
-  };
-}
 
 function makeSUT() {
   const omp = new OmpShortcutConflictSpy();

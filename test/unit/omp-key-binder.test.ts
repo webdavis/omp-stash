@@ -1,9 +1,8 @@
 import { expect, test } from "bun:test";
 import { OmpKeyBinder } from "../../src/omp-key-binder.ts";
 import { KeyActionSpy } from "../helpers/key-action-spy.ts";
+import { OmpShortcutSpy, type FakeContext } from "../helpers/omp-shortcut-spy.ts";
 import { trackForMemoryLeaks } from "../helpers/track-for-memory-leaks.ts";
-
-type FakeContext = { name: string };
 
 test("constructing it does not message its collaborators", () => {
   const { omp, action } = makeSUT();
@@ -28,21 +27,6 @@ test("the handler runs the action after remembering the context", async () => {
 
   expect(journal).toEqual(["registerShortcut alt+s", "remember current", "run"]);
 });
-
-class OmpShortcutSpy {
-  constructor(readonly messages: string[]) {}
-
-  handlers: ((context: FakeContext) => Promise<void> | void)[] = [];
-
-  registerShortcut = (key: string, options: { handler: (context: FakeContext) => Promise<void> | void }): void => {
-    this.messages.push(`registerShortcut ${key}`);
-    this.handlers.push(options.handler);
-  };
-
-  remember = (context: FakeContext): void => {
-    this.messages.push(`remember ${context.name}`);
-  };
-}
 
 function makeSUT() {
   const journal: string[] = [];

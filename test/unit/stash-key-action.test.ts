@@ -1,13 +1,13 @@
 import { expect, test } from "bun:test";
-import type { Admission } from "../../src/admission.ts";
 import type { Origin } from "../../src/draft.ts";
 import type { NewestOutcome } from "../../src/draft-restore.ts";
-import type { Origins } from "../../src/origins.ts";
 import { StashKeyAction } from "../../src/stash-key-action.ts";
 import type { AddResult } from "../../src/store-result.ts";
 import type { Verdict } from "../../src/verdict.ts";
+import { AdmissionStub } from "../helpers/admission-stub.ts";
 import { DraftRestoreSpy } from "../helpers/draft-restore-spy.ts";
 import { DraftWriterSpy } from "../helpers/draft-writer-spy.ts";
+import { OriginsStub } from "../helpers/origins-stub.ts";
 import { PromptSpy } from "../helpers/prompt-spy.ts";
 import { StashNoticesSpy } from "../helpers/stash-notices-spy.ts";
 import { trackForMemoryLeaks } from "../helpers/track-for-memory-leaks.ts";
@@ -95,20 +95,6 @@ test("a failed write leaves the prompt alone and says why", async () => {
   expect(prompt.messages).toEqual([]);
 });
 
-class OriginsStub implements Origins {
-  async now(): Promise<Origin> {
-    return ORIGIN;
-  }
-}
-
-class AdmissionStub implements Admission {
-  constructor(private readonly verdict: Verdict) {}
-
-  check(): Verdict {
-    return this.verdict;
-  }
-}
-
 function makeSUT({
   prompt: current = "a thought" as string | string[],
   verdict = ADMITTED,
@@ -117,7 +103,7 @@ function makeSUT({
 } = {}) {
   const journal: string[] = [];
   const prompt = new PromptSpy(current, journal);
-  const origins = new OriginsStub();
+  const origins = new OriginsStub(ORIGIN);
   const admission = new AdmissionStub(verdict);
   const writer = new DraftWriterSpy(added, { removed: 1 }, journal);
   const drafts = new DraftRestoreSpy(restored);

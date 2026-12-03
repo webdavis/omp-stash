@@ -1,5 +1,6 @@
 import { expect, test } from "bun:test";
 import { OmpSessionKind } from "../../src/omp-session-kind.ts";
+import { OmpAgentSpy } from "../helpers/omp-agent-spy.ts";
 import { trackForMemoryLeaks } from "../helpers/track-for-memory-leaks.ts";
 
 test("constructing it does not message its collaborators", () => {
@@ -25,20 +26,6 @@ test("a session without a screen is not interactive", () => {
 
   expect(sut.isInteractiveMain()).toBe(false);
 });
-
-class OmpAgentSpy {
-  readonly messages: string[] = [];
-
-  constructor(
-    private readonly kind: "main" | "sub",
-    private readonly hasUI: boolean,
-  ) {}
-
-  context = () => {
-    this.messages.push("context");
-    return { agent: { kind: this.kind }, hasUI: this.hasUI };
-  };
-}
 
 function makeSUT(fixture: { kind: "main" | "sub"; hasUI: boolean }) {
   const omp = new OmpAgentSpy(fixture.kind, fixture.hasUI);

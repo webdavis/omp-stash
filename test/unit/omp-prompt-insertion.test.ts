@@ -1,5 +1,6 @@
 import { expect, test } from "bun:test";
 import { OmpPromptInsertion } from "../../src/omp-prompt-insertion.ts";
+import { OmpPasteSpy } from "../helpers/omp-paste-spy.ts";
 import { trackForMemoryLeaks } from "../helpers/track-for-memory-leaks.ts";
 
 test("constructing it does not message its collaborators", () => {
@@ -15,18 +16,6 @@ test("insertAtCursor pastes into the editor", () => {
 
   expect(editor.messages).toEqual(["pasteToEditor pasted"]);
 });
-
-class OmpPasteSpy {
-  readonly messages: string[] = [];
-
-  context = () => ({
-    ui: {
-      pasteToEditor: (text: string): void => {
-        this.messages.push(`pasteToEditor ${text}`);
-      },
-    },
-  });
-}
 
 function makeSUT() {
   const editor = new OmpPasteSpy();

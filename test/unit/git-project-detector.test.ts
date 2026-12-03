@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
-import type { CommandRunner } from "../../src/command-runner.ts";
 import { GitProjectDetector } from "../../src/git-project-detector.ts";
+import { CommandRunnerSpy, type Answers } from "../helpers/command-runner-spy.ts";
 import { trackForMemoryLeaks } from "../helpers/track-for-memory-leaks.ts";
 
 const ROOT = "/work/omp-stash";
@@ -9,8 +9,6 @@ const TOPLEVEL = "rev-parse --show-toplevel";
 const BRANCH = "symbolic-ref --short -q HEAD";
 const COMMON = "rev-parse --path-format=absolute --git-common-dir";
 const REMOTE = "config --get remote.origin.url";
-
-type Answers = Record<string, { ok: boolean; stdout: string }>;
 
 function said(stdout: string) {
   return { ok: true, stdout };
@@ -133,17 +131,6 @@ test("it starts every git call before any answers", async () => {
   expect(runner.messages).toHaveLength(4);
   await pending;
 });
-
-class CommandRunnerSpy implements CommandRunner {
-  readonly messages: string[] = [];
-
-  constructor(private readonly answers: Answers) {}
-
-  async run(command: string, args: string[], options: { cwd: string; timeoutMs: number }) {
-    this.messages.push(`${command} ${args.join(" ")} in ${options.cwd} within ${options.timeoutMs}`);
-    return this.answers[args.join(" ")] ?? failed();
-  }
-}
 
 function makeSUT(answers: Answers = {}) {
   const runner = new CommandRunnerSpy(answers);

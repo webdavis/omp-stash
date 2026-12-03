@@ -1,13 +1,9 @@
 import { expect, test } from "bun:test";
 import { MeasuredTextCutter } from "../../src/measured-text-cutter.ts";
 import { OmpPickerView } from "../../src/omp-picker-view.ts";
+import { OmpOverlaySpy } from "../helpers/omp-overlay-spy.ts";
 import { PickerModelSpy } from "../helpers/picker-model-spy.ts";
 import { trackForMemoryLeaks } from "../helpers/track-for-memory-leaks.ts";
-
-type Canvas = {
-  paint(width: number): readonly string[];
-  onKey(key: { id: string; text?: string; kind?: "press" | "repeat" | "release" }): boolean;
-};
 
 test("constructing it does not message its collaborators", () => {
   const { omp, model } = makeSUT();
@@ -118,40 +114,6 @@ test("a key hint wider than the picker is cut", () => {
 
   expect(omp.mount().paint(8).slice(1)).toEqual(["[dim]ctrl+x …"]);
 });
-
-class OmpOverlaySpy {
-  readonly messages: string[] = [];
-  private factory:
-    | ((
-        host: { requestRender(): void },
-        theme: { fg(color: string, text: string): string },
-        keybindings: unknown,
-        done: (result: void) => void,
-      ) => Canvas)
-    | undefined;
-
-  context = () => ({
-    ui: {
-      custom: (factory: NonNullable<OmpOverlaySpy["factory"]>, options?: { overlay?: boolean }): Promise<void> => {
-        this.messages.push(`custom overlay ${options?.overlay}`);
-        this.factory = factory;
-        return new Promise((resolve) => (this.closeOverlay = resolve));
-      },
-    },
-  });
-
-  private closeOverlay: () => void = () => {};
-
-  canvas = (props: Canvas): Canvas => props;
-
-  mount(): Canvas {
-    const host = { requestRender: () => this.messages.push("requestRender") };
-    return this.factory!(host, { fg: (color: string, text: string) => `[${color}]${text}` }, undefined, () => {
-      this.messages.push("done");
-      this.closeOverlay();
-    });
-  }
-}
 
 function makeSUT() {
   const omp = new OmpOverlaySpy();

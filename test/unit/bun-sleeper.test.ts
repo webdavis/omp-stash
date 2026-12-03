@@ -1,5 +1,6 @@
 import { expect, test } from "bun:test";
 import { BunSleeper } from "../../src/bun-sleeper.ts";
+import { PauseSpy } from "../helpers/pause-spy.ts";
 import { trackForMemoryLeaks } from "../helpers/track-for-memory-leaks.ts";
 
 test("constructing it does not message its collaborators", () => {
@@ -15,14 +16,6 @@ test("sleeps for the milliseconds it is given", () => {
 
   expect(pause.messages).toEqual(["sleep 250"]);
 });
-
-class PauseSpy {
-  readonly messages: string[] = [];
-
-  sleepSync = (milliseconds: number): void => {
-    this.messages.push(`sleep ${milliseconds}`);
-  };
-}
 
 function makeSUT() {
   const pause = new PauseSpy();

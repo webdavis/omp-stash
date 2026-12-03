@@ -1,5 +1,6 @@
 import { expect, test } from "bun:test";
 import { OmpPrompt } from "../../src/omp-prompt.ts";
+import { OmpEditorTextSpy } from "../helpers/omp-editor-text-spy.ts";
 import { trackForMemoryLeaks } from "../helpers/track-for-memory-leaks.ts";
 
 test("constructing it does not message its collaborators", () => {
@@ -22,23 +23,6 @@ test("replace sets the editor text", () => {
 
   expect(editor.messages).toEqual(["setEditorText new text"]);
 });
-
-class OmpEditorTextSpy {
-  readonly messages: string[] = [];
-  editorText = "";
-
-  context = () => ({
-    ui: {
-      getEditorText: (): string => {
-        this.messages.push("getEditorText");
-        return this.editorText;
-      },
-      setEditorText: (text: string): void => {
-        this.messages.push(`setEditorText ${text}`);
-      },
-    },
-  });
-}
 
 function makeSUT() {
   const editor = new OmpEditorTextSpy();

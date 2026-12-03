@@ -6,12 +6,13 @@ import { join } from "node:path";
 import { BunDatabase } from "../../src/bun-database.ts";
 import type { Database } from "../../src/database.ts";
 import type { Schema } from "../../src/schema.ts";
-import type { Sleeper } from "../../src/sleeper.ts";
 import { StashDatabaseOpener } from "../../src/stash-database-opener.ts";
-import type { StashFile } from "../../src/stash-file.ts";
 import { UserVersionSchema } from "../../src/user-version-schema.ts";
 import { DatabaseSpy } from "../helpers/database-spy.ts";
+import { FailingSchemaStub } from "../helpers/failing-schema-stub.ts";
 import { SetupNoticesSpy } from "../helpers/setup-notices-spy.ts";
+import { SleeperSpy } from "../helpers/sleeper-spy.ts";
+import { StashFileSpy } from "../helpers/stash-file-spy.ts";
 import { StashPathStub } from "../helpers/stash-path-stub.ts";
 import { trackForMemoryLeaks } from "../helpers/track-for-memory-leaks.ts";
 
@@ -206,30 +207,6 @@ test("an error that is not busy is thrown at once", () => {
   expect(log.filter((message) => message.startsWith("connect"))).toHaveLength(1);
   expect(sleeper.messages).toEqual([]);
 });
-
-class StashFileSpy implements StashFile {
-  constructor(private readonly log: string[]) {}
-
-  prepare(path: string): void {
-    this.log.push(`prepare ${path}`);
-  }
-}
-
-class SleeperSpy implements Sleeper {
-  readonly messages: number[] = [];
-
-  sleep(milliseconds: number): void {
-    this.messages.push(milliseconds);
-  }
-}
-
-class FailingSchemaStub implements Schema {
-  constructor(private readonly error: Error) {}
-
-  ensure(): "current" | "newer" {
-    throw this.error;
-  }
-}
 
 function busy(attempt: number): Error {
   return Object.assign(new Error(`busy ${attempt}`), { code: "SQLITE_BUSY" });

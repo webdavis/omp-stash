@@ -1,12 +1,12 @@
 import { expect, test } from "bun:test";
 import type { Draft } from "../../src/draft.ts";
-import type { DraftRanker } from "../../src/draft-ranker.ts";
 import type { PickerCommand } from "../../src/picker.ts";
 import type { PickerModel } from "../../src/picker-model.ts";
 import { OpenPickerModel } from "../../src/open-picker-model.ts";
 import type { Place, Scope, ScopeFilter } from "../../src/scope.ts";
 import type { RemoveResult } from "../../src/store-result.ts";
 import { ClockStub } from "../helpers/clock-stub.ts";
+import { DraftRankerSpy } from "../helpers/draft-ranker-spy.ts";
 import { DraftReaderSpy } from "../helpers/draft-reader-spy.ts";
 import { DraftRestoreSpy } from "../helpers/draft-restore-spy.ts";
 import { DraftWriterSpy } from "../helpers/draft-writer-spy.ts";
@@ -322,15 +322,6 @@ test("the hints are the keys' hints", () => {
 
   expect(sut.hints()).toEqual(["enter insert", "esc close"]);
 });
-
-class DraftRankerSpy implements DraftRanker {
-  readonly messages: string[] = [];
-
-  rank(drafts: Draft[], query: string): Draft[] {
-    this.messages.push(`rank ${drafts.length} ${query}`);
-    return drafts.filter((draft) => draft.text.includes(query));
-  }
-}
 
 function makeSUT({
   scope = "path" as Scope,

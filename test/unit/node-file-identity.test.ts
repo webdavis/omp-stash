@@ -1,5 +1,6 @@
 import { expect, test } from "bun:test";
 import { NodeFileIdentity } from "../../src/node-file-identity.ts";
+import { DiskSpy } from "../helpers/disk-spy.ts";
 import { StashPathStub } from "../helpers/stash-path-stub.ts";
 import { trackForMemoryLeaks } from "../helpers/track-for-memory-leaks.ts";
 
@@ -25,17 +26,6 @@ test("a missing stash file has no identity", () => {
 
   expect(identity).toBeUndefined();
 });
-
-class DiskSpy {
-  readonly messages: string[] = [];
-
-  constructor(private readonly found: { dev: number; ino: number } | undefined) {}
-
-  status = (path: string) => {
-    this.messages.push(`status ${path}`);
-    return this.found;
-  };
-}
 
 function makeSUT(found: { dev: number; ino: number } | undefined) {
   const disk = new DiskSpy(found);

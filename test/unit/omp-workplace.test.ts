@@ -1,6 +1,7 @@
 import { expect, test } from "bun:test";
 import { OmpWorkplace } from "../../src/omp-workplace.ts";
 import { EnvironmentStub } from "../helpers/environment-stub.ts";
+import { OmpSessionSpy } from "../helpers/omp-session-spy.ts";
 import { RealPathsSpy } from "../helpers/real-paths-spy.ts";
 import { trackForMemoryLeaks } from "../helpers/track-for-memory-leaks.ts";
 
@@ -40,20 +41,6 @@ test("an empty profile is absent", () => {
 
   expect(sut.profile()).toBeUndefined();
 });
-
-class OmpSessionSpy {
-  readonly messages: string[] = [];
-
-  constructor(
-    private readonly folder: string,
-    private readonly session: string,
-  ) {}
-
-  context = () => {
-    this.messages.push("context");
-    return { cwd: this.folder, sessionManager: { getSessionId: () => this.session } };
-  };
-}
 
 type Fixture = {
   environment?: Record<string, string> | undefined;
