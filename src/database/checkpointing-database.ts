@@ -4,7 +4,7 @@ const CHECKPOINT = "PRAGMA wal_checkpoint(PASSIVE)";
 
 export class CheckpointingDatabase implements Database {
   private writes = 0;
-  private inTransactionNow = false;
+  private depth = 0;
 
   constructor(
     private readonly database: Database,
@@ -14,7 +14,7 @@ export class CheckpointingDatabase implements Database {
   run(sql: string, params?: unknown[]): void {
     this.database.run(sql, params);
     this.writes += 1;
-    if (!this.inTransactionNow) this.checkpointWhenDue();
+    if (this.depth === 0) this.checkpointWhenDue();
   }
 
   all<Row>(sql: string, params?: unknown[]): Row[] {
@@ -22,14 +22,14 @@ export class CheckpointingDatabase implements Database {
   }
 
   inTransaction<Result>(work: () => Result): Result {
-    this.inTransactionNow = true;
+    this.depth += 1;
     let result: Result;
     try {
       result = this.database.inTransaction(work);
     } finally {
-      this.inTransactionNow = false;
+      this.depth -= 1;
     }
-    this.checkpointWhenDue();
+    if (this.depth === 0) this.checkpointWhenDue();
     return result;
   }
 

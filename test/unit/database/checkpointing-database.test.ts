@@ -98,6 +98,17 @@ test("a transaction that fails is not checkpointed and its own error reaches the
   expect(database.messages).toEqual(["begin", "a", "end"]);
 });
 
+test("a nested transaction leaves the checkpoint to the outermost transaction", () => {
+  const { sut, database } = makeSUT(1);
+
+  sut.inTransaction(() => {
+    sut.inTransaction(() => sut.run("a"));
+    sut.run("b");
+  });
+
+  expect(database.messages).toEqual(["begin", "begin", "a", "end", "b", "end", CHECKPOINT]);
+});
+
 function makeSUT(writesPerCheckpoint: number, failure: { failure?: { code: string }; failOn?: string } = {}) {
   const database = new DatabaseSpy({ answers: { "select rows": [{ value: 1 }] }, dataVersion: 42, ...failure });
   const sut = new CheckpointingDatabase(database, writesPerCheckpoint);
