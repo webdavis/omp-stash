@@ -4,6 +4,19 @@ export const PLACEMENTS = ["above", "below"] as const;
 export const VIEWS = ["list", "summary", "preview"] as const;
 export const LIST_SIZES = [1, 2, 3] as const;
 
+export const DEFAULT_PICKER_KEYS = {
+  pickerUpKeys: "up ctrl+p",
+  pickerDownKeys: "down ctrl+n",
+  pickerInsertKeys: "enter",
+  pickerStartKeys: "ctrl+a",
+  pickerEndKeys: "ctrl+e",
+  pickerDeleteKeys: "ctrl+x",
+  pickerUndoKeys: "ctrl+- ctrl+_ ctrl+shift+-",
+  pickerScopeKeys: "ctrl+space",
+  pickerCloseKeys: "escape ctrl+c",
+};
+
+export type PickerKeySetting = keyof typeof DEFAULT_PICKER_KEYS;
 export type Placement = (typeof PLACEMENTS)[number];
 export type View = (typeof VIEWS)[number];
 export type StashSettings = {
@@ -14,7 +27,7 @@ export type StashSettings = {
   pickKey: string;
   autoRestore: boolean;
   scope: Scope;
-};
+} & Record<PickerKeySetting, string>;
 
 export const DEFAULT_SETTINGS: StashSettings = {
   placement: "above",
@@ -24,4 +37,5 @@ export const DEFAULT_SETTINGS: StashSettings = {
   pickKey: "alt+shift+s",
   autoRestore: false,
   scope: "path",
+  ...DEFAULT_PICKER_KEYS,
 };

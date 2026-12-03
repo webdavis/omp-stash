@@ -78,6 +78,51 @@
         ],
         "default": "path",
         "description": "Which drafts the indicator and the picker start on: those stashed from this folder, from this project, or all. It applies once you restart omp."
+      },
+      "pickerUpKeys": {
+        "type": "string",
+        "default": "up ctrl+p",
+        "description": "Sets the picker keys that move up through the drafts. Put a space between key names. Restart omp to apply the change."
+      },
+      "pickerDownKeys": {
+        "type": "string",
+        "default": "down ctrl+n",
+        "description": "Sets the picker keys that move down through the drafts. Put a space between key names. Restart omp to apply the change."
+      },
+      "pickerInsertKeys": {
+        "type": "string",
+        "default": "enter",
+        "description": "Sets the picker keys that insert the draft at the cursor. Put a space between key names. Restart omp to apply the change."
+      },
+      "pickerStartKeys": {
+        "type": "string",
+        "default": "ctrl+a",
+        "description": "Sets the picker keys that put the draft at the start of the prompt. Put a space between key names. Restart omp to apply the change."
+      },
+      "pickerEndKeys": {
+        "type": "string",
+        "default": "ctrl+e",
+        "description": "Sets the picker keys that put the draft at the end of the prompt. Put a space between key names. Restart omp to apply the change."
+      },
+      "pickerDeleteKeys": {
+        "type": "string",
+        "default": "ctrl+x",
+        "description": "Sets the picker keys that delete the draft. Put a space between key names. Restart omp to apply the change."
+      },
+      "pickerUndoKeys": {
+        "type": "string",
+        "default": "ctrl+- ctrl+_ ctrl+shift+-",
+        "description": "Sets the picker keys that undo the last deletion. Put a space between key names. Restart omp to apply the change."
+      },
+      "pickerScopeKeys": {
+        "type": "string",
+        "default": "ctrl+space",
+        "description": "Sets the picker keys that change the scope. Put a space between key names. Restart omp to apply the change."
+      },
+      "pickerCloseKeys": {
+        "type": "string",
+        "default": "escape ctrl+c",
+        "description": "Sets the picker keys that close the picker. Put a space between key names. Restart omp to apply the change."
       }
     }
   },

@@ -2,7 +2,15 @@ import type { PluginSettingsStore } from "./plugin-settings-store.ts";
 import { SCOPES } from "./scope.ts";
 import type { SetupNotices } from "./setup-notices.ts";
 import type { Settings } from "./settings.ts";
-import { DEFAULT_SETTINGS, LIST_SIZES, PLACEMENTS, VIEWS, type StashSettings } from "./stash-settings.ts";
+import {
+  DEFAULT_PICKER_KEYS,
+  DEFAULT_SETTINGS,
+  LIST_SIZES,
+  PLACEMENTS,
+  VIEWS,
+  type PickerKeySetting,
+  type StashSettings,
+} from "./stash-settings.ts";
 
 const PLUGIN = "@webdavis/omp-stash";
 const NAMES = Object.keys(DEFAULT_SETTINGS) as (keyof StashSettings)[];
@@ -15,6 +23,12 @@ function nonEmptyString(value: unknown): boolean {
   return typeof value === "string" && value !== "";
 }
 
+function keyNames(value: unknown): boolean {
+  return typeof value === "string";
+}
+
+const PICKER_KEY_NAMES = Object.keys(DEFAULT_PICKER_KEYS) as PickerKeySetting[];
+
 const VALID: Record<keyof StashSettings, (value: unknown) => boolean> = {
   placement: oneOf(PLACEMENTS),
   view: oneOf(VIEWS),
@@ -23,6 +37,10 @@ const VALID: Record<keyof StashSettings, (value: unknown) => boolean> = {
   autoRestore: (value) => typeof value === "boolean",
   stashKey: nonEmptyString,
   pickKey: nonEmptyString,
+  ...(Object.fromEntries(PICKER_KEY_NAMES.map((name) => [name, keyNames])) as Record<
+    PickerKeySetting,
+    typeof keyNames
+  >),
 };
 
 export class ValidatedSettings implements Settings {

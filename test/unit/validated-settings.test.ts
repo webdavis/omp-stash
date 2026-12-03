@@ -15,6 +15,15 @@ const DEFAULTS: StashSettings = {
   pickKey: "alt+shift+s",
   autoRestore: false,
   scope: "path",
+  pickerUpKeys: "up ctrl+p",
+  pickerDownKeys: "down ctrl+n",
+  pickerInsertKeys: "enter",
+  pickerStartKeys: "ctrl+a",
+  pickerEndKeys: "ctrl+e",
+  pickerDeleteKeys: "ctrl+x",
+  pickerUndoKeys: "ctrl+- ctrl+_ ctrl+shift+-",
+  pickerScopeKeys: "ctrl+space",
+  pickerCloseKeys: "escape ctrl+c",
 };
 
 test("constructing it does not message its collaborators", () => {
@@ -64,6 +73,14 @@ test("a value of the wrong type uses the default and says so", async () => {
 
   expect(sut.current().autoRestore).toBe(DEFAULTS.autoRestore);
   expect(notices.messages).toEqual([`settingRejected autoRestore 1 ${JSON.stringify(DEFAULTS.autoRestore)}`]);
+});
+
+test("a loaded picker key setting replaces its default", async () => {
+  const { sut } = makeSUT({ pickerCloseKeys: "q escape" });
+
+  await sut.load(CWD);
+
+  expect(sut.current()).toEqual({ ...DEFAULTS, pickerCloseKeys: "q escape" });
 });
 
 test("an empty key uses the default and says so", async () => {
