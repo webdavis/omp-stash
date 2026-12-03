@@ -32,6 +32,7 @@ export class OpenPickerModel implements PickerModel {
 
   snapshot(): PickerSnapshot {
     const drafts = this.rows();
+    const position = this.position(drafts);
     const empty = this.shown().length === 0 ? "nothing stashed" : "no match";
     return {
       scope: this.scope,
@@ -41,7 +42,7 @@ export class OpenPickerModel implements PickerModel {
         text: draft.text,
         age: this.age.since(draft.stashedAt),
         context: this.labels.of(draft.origin),
-        selected: index === this.position(),
+        selected: index === position,
       })),
     };
   }
@@ -66,9 +67,11 @@ export class OpenPickerModel implements PickerModel {
       case "close":
         this.commitDeletes();
         return "closed";
-      case "move":
-        this.index = Math.max(0, Math.min(this.position() + command.by, this.rows().length - 1));
+      case "move": {
+        const rows = this.rows();
+        this.index = Math.max(0, Math.min(this.position(rows) + command.by, rows.length - 1));
         return "open";
+      }
       case "type":
         this.query += command.text;
         this.index = 0;
@@ -96,12 +99,13 @@ export class OpenPickerModel implements PickerModel {
     return this.ranker.rank(this.shown(), this.query);
   }
 
-  private position(): number {
-    return Math.min(this.index, this.rows().length - 1);
+  private position(rows: Draft[]): number {
+    return Math.min(this.index, rows.length - 1);
   }
 
   private selected(): Draft | undefined {
-    return this.rows()[this.position()];
+    const rows = this.rows();
+    return rows[this.position(rows)];
   }
 
   private restore(how: RestoreHow): "open" | "closed" {

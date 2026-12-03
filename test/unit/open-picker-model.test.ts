@@ -263,6 +263,14 @@ test("a query with no match reports no match", () => {
   expect(empty).toBe("no match");
 });
 
+test("one snapshot ranks the drafts once", () => {
+  const { sut, ranker } = makeSUT();
+
+  sut.snapshot();
+
+  expect(ranker.messages).toEqual(["rank 2 "]);
+});
+
 test("it reads each scope from the store once", () => {
   const { sut, reader } = makeSUT();
 
@@ -392,8 +400,11 @@ test("the hints are the keys' hints", () => {
   expect(sut.hints()).toEqual(["enter insert", "esc close"]);
 });
 
-class DraftRankerStub implements DraftRanker {
+class DraftRankerSpy implements DraftRanker {
+  readonly messages: string[] = [];
+
   rank(drafts: Draft[], query: string): Draft[] {
+    this.messages.push(`rank ${drafts.length} ${query}`);
     return drafts.filter((draft) => draft.text.includes(query));
   }
 }
@@ -411,7 +422,7 @@ function makeSUT({
 } = {}) {
   const journal: string[] = [];
   const reader = new DraftReaderSpy((filter) => byScope[filter.kind] ?? []);
-  const ranker = new DraftRankerStub();
+  const ranker = new DraftRankerSpy();
   const age = new AgeStub("4m");
   const labels = new ContextLabelStub();
   const keys = new PickerKeysStub(COMMANDS, ["enter insert", "esc close"]);
@@ -421,12 +432,12 @@ function makeSUT({
   const sut = new OpenPickerModel(reader, ranker, keys, drafts, writer, notices, age, labels, PLACE, scope);
   trackForMemoryLeaks(sut, "OpenPickerModel");
   trackForMemoryLeaks(reader, "DraftReaderSpy");
-  trackForMemoryLeaks(ranker, "DraftRankerStub");
+  trackForMemoryLeaks(ranker, "DraftRankerSpy");
   trackForMemoryLeaks(age, "AgeStub");
   trackForMemoryLeaks(labels, "ContextLabelStub");
   trackForMemoryLeaks(keys, "PickerKeysStub");
   trackForMemoryLeaks(drafts, "DraftRestoreSpy");
   trackForMemoryLeaks(writer, "DraftWriterSpy");
   trackForMemoryLeaks(notices, "StashNoticesSpy");
-  return { sut, journal, reader, drafts, writer, notices };
+  return { sut, journal, reader, ranker, drafts, writer, notices };
 }
