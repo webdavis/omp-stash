@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { ViewIndicatorRows } from "../../../src/indicator/view-indicator-rows.ts";
-import type { Draft } from "../../../src/stash/draft.ts";
+import type { Draft } from "../../../src/draft/draft.ts";
 import type { IndicatorSnapshot } from "../../../src/indicator/indicator.ts";
 import { draft } from "../../helpers/drafts.ts";
 import { trackForMemoryLeaks } from "../../helpers/track-for-memory-leaks.ts";

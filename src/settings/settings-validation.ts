@@ -1,5 +1,5 @@
 import { isKeyName, keyNamesIn } from "./key-name.ts";
-import { SCOPES } from "../stash/scope.ts";
+import { SCOPES } from "../draft/scope.ts";
 import { isShortcutName } from "./shortcut-name.ts";
 import { shortcutChord } from "./shortcut-chord.ts";
 import {

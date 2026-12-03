@@ -6,7 +6,7 @@ import type { Outside } from "./omp-stash-with.ts";
 import { ProcessEnvironment } from "./place/process-environment.ts";
 import { reactiveCanvas } from "./picker/reactive-canvas.ts";
 import { realDatabase } from "./database/real-database.ts";
-import { SystemClock } from "./stash/system-clock.ts";
+import { SystemClock } from "./clock/system-clock.ts";
 import { XdgStashPath } from "./database/xdg-stash-path.ts";
 
 function importOmpPluginLoaderOnFirstRead() {

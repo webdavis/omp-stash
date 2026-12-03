@@ -1,6 +1,6 @@
-import type { Draft, NewDraft } from "../../src/stash/draft.ts";
-import type { DraftWriter } from "../../src/stash/draft-writer.ts";
-import type { AddResult, RemoveResult } from "../../src/stash/store-result.ts";
+import type { Draft, NewDraft } from "../../src/draft/draft.ts";
+import type { DraftWriter } from "../../src/draft/draft-writer.ts";
+import type { AddResult, RemoveResult } from "../../src/draft/store-result.ts";
 
 export class DraftWriterSpy implements DraftWriter {
   readonly messages: string[] = [];

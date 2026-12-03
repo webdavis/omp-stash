@@ -1,4 +1,4 @@
-import type { Scope } from "../stash/scope.ts";
+import type { Scope } from "../draft/scope.ts";
 
 export const PLACEMENTS = ["above", "below"] as const;
 export const VIEWS = ["list", "summary", "preview"] as const;

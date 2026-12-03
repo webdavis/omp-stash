@@ -1,11 +1,11 @@
 import { expect, test } from "bun:test";
-import type { Clock } from "../../../src/stash/clock.ts";
-import type { Draft } from "../../../src/stash/draft.ts";
+import type { Clock } from "../../../src/clock/clock.ts";
+import type { Draft } from "../../../src/draft/draft.ts";
 import type { PickerCommand } from "../../../src/picker/picker.ts";
 import type { PickerModel } from "../../../src/picker/picker-model.ts";
 import { OpenPickerModel } from "../../../src/picker/open-picker-model.ts";
-import type { Place, Scope, ScopeFilter } from "../../../src/stash/scope.ts";
-import type { RemoveResult } from "../../../src/stash/store-result.ts";
+import type { Place, Scope, ScopeFilter } from "../../../src/draft/scope.ts";
+import type { RemoveResult } from "../../../src/draft/store-result.ts";
 import { AdvancingClockStub } from "../../helpers/advancing-clock-stub.ts";
 import { ClockStub } from "../../helpers/clock-stub.ts";
 import { DraftRankerSpy } from "../../helpers/draft-ranker-spy.ts";

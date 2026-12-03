@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { isBlank } from "../../../src/stash/blank-text.ts";
+import { isBlank } from "../../../src/draft/blank-text.ts";
 
 test("the empty text is blank", () => {
   expect(isBlank("")).toBe(true);

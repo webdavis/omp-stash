@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { CachedProjectDetector } from "../../../src/place/cached-project-detector.ts";
-import type { Project } from "../../../src/stash/draft.ts";
+import type { Project } from "../../../src/draft/draft.ts";
 import { ClockStub } from "../../helpers/clock-stub.ts";
 import { ProjectDetectorSpy } from "../../helpers/project-detector-spy.ts";
 import { trackForMemoryLeaks } from "../../helpers/track-for-memory-leaks.ts";

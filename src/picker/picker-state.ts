@@ -1,8 +1,8 @@
-import type { Draft } from "../stash/draft.ts";
+import type { Draft } from "../draft/draft.ts";
 import type { PickerSnapshot } from "./picker.ts";
 import { projectContextLabelOf } from "../place/project-context-label.ts";
 import { relativeAgeOf } from "./relative-age.ts";
-import { nextScope, type Scope } from "../stash/scope.ts";
+import { nextScope, type Scope } from "../draft/scope.ts";
 
 const GRAPHEMES = new Intl.Segmenter(undefined, { granularity: "grapheme" });
 

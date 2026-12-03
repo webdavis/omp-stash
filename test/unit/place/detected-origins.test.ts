@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { DetectedOrigins } from "../../../src/place/detected-origins.ts";
-import type { Project } from "../../../src/stash/draft.ts";
+import type { Project } from "../../../src/draft/draft.ts";
 import { WorkplaceStub, type WorkplaceFields } from "../../helpers/workplace-stub.ts";
 import { ProjectDetectorSpy } from "../../helpers/project-detector-spy.ts";
 import { trackForMemoryLeaks } from "../../helpers/track-for-memory-leaks.ts";

@@ -1,6 +1,6 @@
 import type { CommandNotices } from "./command-notices.ts";
-import type { CurrentScope } from "../stash/current-scope.ts";
-import type { DraftReader } from "../stash/draft-reader.ts";
+import type { CurrentScope } from "../draft/current-scope.ts";
+import type { DraftReader } from "../draft/draft-reader.ts";
 import type { Settings } from "../settings/settings.ts";
 import type { StashPath } from "../database/stash-path.ts";
 import type { StoreObserver } from "../stash/store-observer.ts";

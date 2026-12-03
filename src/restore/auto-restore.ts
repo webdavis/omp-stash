@@ -1,5 +1,5 @@
 import type { AcceptedMessage } from "./accepted-message.ts";
-import { isBlank } from "../stash/blank-text.ts";
+import { isBlank } from "../draft/blank-text.ts";
 import type { DraftRestore } from "../stash/draft-restore.ts";
 import type { Prompt } from "../stash/prompt.ts";
 import type { Switch } from "../settings/switch.ts";

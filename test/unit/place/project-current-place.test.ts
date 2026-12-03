@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import type { Project } from "../../../src/stash/draft.ts";
+import type { Project } from "../../../src/draft/draft.ts";
 import { ProjectCurrentPlace } from "../../../src/place/project-current-place.ts";
 import { ProjectDetectorSpy } from "../../helpers/project-detector-spy.ts";
 import { trackForMemoryLeaks } from "../../helpers/track-for-memory-leaks.ts";

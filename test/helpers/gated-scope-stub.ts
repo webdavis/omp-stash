@@ -1,4 +1,4 @@
-import type { ScopeFilter } from "../../src/stash/scope.ts";
+import type { ScopeFilter } from "../../src/draft/scope.ts";
 import { CurrentScopeStub } from "./current-scope-stub.ts";
 
 export class GatedScopeStub extends CurrentScopeStub {

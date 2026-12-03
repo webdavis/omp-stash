@@ -1,4 +1,4 @@
-import type { Verdict } from "./verdict.ts";
+import type { Verdict } from "../draft/verdict.ts";
 
 export interface Admission {
   check(text: string): Verdict;

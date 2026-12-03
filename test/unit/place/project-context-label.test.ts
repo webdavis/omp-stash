@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import type { Origin } from "../../../src/stash/draft.ts";
+import type { Origin } from "../../../src/draft/draft.ts";
 import { projectContextLabelOf } from "../../../src/place/project-context-label.ts";
 
 const HOME = "/home/me";

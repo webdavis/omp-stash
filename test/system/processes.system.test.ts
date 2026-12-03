@@ -1,6 +1,6 @@
 import { Database } from "bun:sqlite";
 import { expect, test } from "bun:test";
-import type { ScopeFilter } from "../../src/stash/scope.ts";
+import type { ScopeFilter } from "../../src/draft/scope.ts";
 import { runChildren } from "./support/children.ts";
 import { makeSUT } from "./support/make-sut.ts";
 import { scratchDatabasePath } from "./support/scratch.ts";

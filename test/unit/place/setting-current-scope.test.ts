@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { SettingCurrentScope } from "../../../src/place/setting-current-scope.ts";
-import type { Place, Scope } from "../../../src/stash/scope.ts";
+import type { Place, Scope } from "../../../src/draft/scope.ts";
 import { SettingsStub } from "../../helpers/settings-stub.ts";
 import { CurrentPlaceStub } from "../../helpers/current-place-stub.ts";
 import { trackForMemoryLeaks } from "../../helpers/track-for-memory-leaks.ts";

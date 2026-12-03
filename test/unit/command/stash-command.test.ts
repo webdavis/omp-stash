@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
-import type { Draft } from "../../../src/stash/draft.ts";
-import type { Scope, ScopeFilter } from "../../../src/stash/scope.ts";
+import type { Draft } from "../../../src/draft/draft.ts";
+import type { Scope, ScopeFilter } from "../../../src/draft/scope.ts";
 import { StashCommand } from "../../../src/command/stash-command.ts";
 import { CommandNoticesSpy } from "../../helpers/command-notices-spy.ts";
 import { CurrentScopeStub } from "../../helpers/current-scope-stub.ts";

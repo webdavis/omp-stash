@@ -1,4 +1,4 @@
-import type { Clock } from "../../src/stash/clock.ts";
+import type { Clock } from "../../src/clock/clock.ts";
 
 export class AdvancingClockStub implements Clock {
   constructor(

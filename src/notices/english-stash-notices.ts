@@ -1,8 +1,8 @@
 import type { Notifier } from "./notifier.ts";
 import type { OnceGuard } from "./once-guard.ts";
 import type { StashNotices } from "../stash/stash-notices.ts";
-import type { StoreFailure } from "../stash/store-result.ts";
-import type { Refusal } from "../stash/verdict.ts";
+import type { StoreFailure } from "../draft/store-result.ts";
+import type { Refusal } from "../draft/verdict.ts";
 
 const STASH_FAILURE_TEXT: Record<StoreFailure, string> = {
   locked: "the database is locked",

@@ -1,6 +1,6 @@
-import type { Draft } from "./draft.ts";
-import type { DraftReader } from "./draft-reader.ts";
-import type { ScopeFilter } from "./scope.ts";
+import type { Draft } from "../draft/draft.ts";
+import type { DraftReader } from "../draft/draft-reader.ts";
+import type { ScopeFilter } from "../draft/scope.ts";
 import type { StashNotices } from "./stash-notices.ts";
 
 export class GuardedDraftReader implements DraftReader {

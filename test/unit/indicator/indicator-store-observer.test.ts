@@ -1,8 +1,8 @@
 import { expect, test } from "bun:test";
-import type { Draft } from "../../../src/stash/draft.ts";
+import type { Draft } from "../../../src/draft/draft.ts";
 import { IndicatorStoreObserver } from "../../../src/indicator/indicator-store-observer.ts";
 import type { IndicatorRow } from "../../../src/indicator/indicator.ts";
-import type { ScopeFilter } from "../../../src/stash/scope.ts";
+import type { ScopeFilter } from "../../../src/draft/scope.ts";
 import type { StashSettings } from "../../../src/settings/stash-settings.ts";
 import { ChangeMarkerSpy } from "../../helpers/change-marker-spy.ts";
 import { ClockStub } from "../../helpers/clock-stub.ts";

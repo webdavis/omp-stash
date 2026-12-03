@@ -1,4 +1,4 @@
-import type { Origin } from "../stash/draft.ts";
+import type { Origin } from "../draft/draft.ts";
 import type { Origins } from "../stash/origins.ts";
 import type { ProjectDetector } from "./project-detector.ts";
 import type { Workplace } from "./workplace.ts";

@@ -1,6 +1,6 @@
 import type { CommandNotices } from "../command/command-notices.ts";
 import type { Notifier } from "./notifier.ts";
-import type { Scope } from "../stash/scope.ts";
+import type { Scope } from "../draft/scope.ts";
 
 export class EnglishCommandNotices implements CommandNotices {
   constructor(private readonly notifier: Notifier) {}

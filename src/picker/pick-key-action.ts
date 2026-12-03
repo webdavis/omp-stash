@@ -2,7 +2,7 @@ import type { CurrentPlace } from "../place/current-place.ts";
 import type { KeyAction } from "../keys/key-action.ts";
 import type { PickerModel } from "./picker-model.ts";
 import type { PickerView } from "./picker-view.ts";
-import type { Place } from "../stash/scope.ts";
+import type { Place } from "../draft/scope.ts";
 
 export class PickKeyAction implements KeyAction {
   constructor(

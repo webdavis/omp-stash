@@ -1,5 +1,5 @@
 import type { CommandRunner } from "./command-runner.ts";
-import { type Project, projectAt } from "../stash/draft.ts";
+import { type Project, projectAt } from "../draft/draft.ts";
 import type { ProjectDetector } from "./project-detector.ts";
 import { remoteWithoutCredentials } from "./remote-without-credentials.ts";
 

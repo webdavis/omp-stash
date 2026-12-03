@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { filterFor, nextScope, type Place } from "../../../src/stash/scope.ts";
+import { filterFor, nextScope, type Place } from "../../../src/draft/scope.ts";
 
 const PLACE: Place = { path: "/work/app/src", projectKey: "/work/app" };
 

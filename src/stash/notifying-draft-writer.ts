@@ -1,7 +1,7 @@
-import type { Draft, NewDraft } from "./draft.ts";
-import type { DraftWriter } from "./draft-writer.ts";
+import type { Draft, NewDraft } from "../draft/draft.ts";
+import type { DraftWriter } from "../draft/draft-writer.ts";
 import type { StoreObserver } from "./store-observer.ts";
-import type { AddResult, RemoveResult } from "./store-result.ts";
+import type { AddResult, RemoveResult } from "../draft/store-result.ts";
 
 export class NotifyingDraftWriter implements DraftWriter {
   constructor(
