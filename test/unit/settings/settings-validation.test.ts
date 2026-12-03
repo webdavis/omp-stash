@@ -185,3 +185,10 @@ test("a stash key and a pick key that name the same key by an alias both use the
     { name: "pickKey", value: "alt+enter", using: DEFAULTS.pickKey },
   ]);
 });
+
+test("a stash key that names the default pick key uses its default and is the only one rejected", () => {
+  const { settings, rejected } = validateSettings({ stashKey: "shift+alt+s" });
+
+  expect([settings.stashKey, settings.pickKey]).toEqual([DEFAULTS.stashKey, DEFAULTS.pickKey]);
+  expect(rejected).toEqual([{ name: "stashKey", value: "shift+alt+s", using: DEFAULTS.stashKey }]);
+});
