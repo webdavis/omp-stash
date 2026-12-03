@@ -1,4 +1,4 @@
-import type { CommandNotices } from "../../src/stash/command-notices.ts";
+import type { CommandNotices } from "../../src/command/command-notices.ts";
 import type { Scope } from "../../src/stash/scope.ts";
 
 export class CommandNoticesSpy implements CommandNotices {

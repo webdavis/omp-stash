@@ -1,4 +1,4 @@
-import type { Scope } from "./scope.ts";
+import type { Scope } from "../stash/scope.ts";
 
 export interface CommandNotices {
   autoRestore(on: boolean): void;

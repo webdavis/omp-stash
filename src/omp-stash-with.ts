@@ -47,7 +47,7 @@ import { SqliteChangeMarker } from "./database/sqlite-change-marker.ts";
 import { SqliteDraftReader } from "./database/sqlite-draft-reader.ts";
 import { SqliteDraftWriter } from "./database/sqlite-draft-writer.ts";
 import { StashAdmission } from "./stash/stash-admission.ts";
-import { StashCommand } from "./stash/stash-command.ts";
+import { StashCommand } from "./command/stash-command.ts";
 import { CHIP_GLYPHS, GIT_TIMEOUT_MS, MAX_DRAFT_CHARACTERS, PROJECT_CACHE_MS } from "./database/stash-constants.ts";
 import { StashKeyAction } from "./stash/stash-key-action.ts";
 import type { StashPath } from "./database/stash-path.ts";
