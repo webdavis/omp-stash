@@ -64,3 +64,9 @@ test("a user with a paragraph separator leaves no token in an https remote", () 
     "https://example.invalid/repo",
   );
 });
+
+test("a token in an https remote with a transport prefix that starts with a digit is removed", () => {
+  expect(remoteWithoutCredentials("1-example::https://user:dummy-token@example.invalid/repo")).toBe(
+    "1-example::https://example.invalid/repo",
+  );
+});

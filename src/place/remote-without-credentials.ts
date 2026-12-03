@@ -1,4 +1,4 @@
-const START = /^(?:[a-z][\w+.-]*::)?([a-z][\w+.-]*):\/\//i;
+const START = /^(?:(?:[a-z0-9][a-z0-9+.-]*)?::)?([a-z][\w+.-]*):\/\//i;
 const HTTP = /^https?$/i;
 const PASSWORD = /^([^@:]*):.*@/;
 
