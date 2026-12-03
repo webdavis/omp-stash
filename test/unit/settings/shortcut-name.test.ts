@@ -24,3 +24,19 @@ test("a shortcut may name the double quote, a printable key omp's decoder emits"
 test("a shortcut may name a printable character beyond ASCII, as omp's decoder emits it", () => {
   expect(["é", "ctrl+é"].map(isShortcutName)).toEqual([true, true]);
 });
+
+test("a shortcut names exactly one key after its modifiers", () => {
+  expect(["", "  ", "ctrl+", "alt+s alt+d"].map(isShortcutName)).toEqual([false, false, false, false]);
+});
+
+test("a shortcut names each modifier at most once", () => {
+  expect(isShortcutName("alt+alt+s")).toBe(false);
+});
+
+test("a shortcut's modifiers are ctrl, alt, shift and super", () => {
+  expect(isShortcutName("hyper+s")).toBe(false);
+});
+
+test("a shortcut is spelled in the case of omp's key ids: lower case, with pageUp and pageDown in camel case", () => {
+  expect(["Alt+s", "alt+S", "ctrl+pageup"].map(isShortcutName)).toEqual([false, false, false]);
+});
