@@ -1,5 +1,5 @@
 import type { Draft } from "../../src/draft/draft.ts";
-import type { DraftRestore, NewestOutcome, RestoreHow } from "../../src/stash/draft-restore.ts";
+import type { ChosenOutcome, DraftRestore, NewestOutcome, RestoreHow } from "../../src/stash/draft-restore.ts";
 
 export class DraftRestoreSpy implements DraftRestore {
   readonly messages: string[] = [];
@@ -8,6 +8,7 @@ export class DraftRestoreSpy implements DraftRestore {
   constructor(
     private readonly newest: NewestOutcome = "restored",
     private readonly journal: string[] = [],
+    private readonly chosenOutcome: ChosenOutcome = "removed",
   ) {}
 
   async newestIntoBlankPrompt(): Promise<NewestOutcome> {
@@ -15,9 +16,10 @@ export class DraftRestoreSpy implements DraftRestore {
     return this.newest;
   }
 
-  chosen(draft: Draft, how: RestoreHow): void {
+  chosen(draft: Draft, how: RestoreHow): ChosenOutcome {
     this.chosenDrafts.push(draft);
     this.record(`${how} ${draft.id}`);
+    return this.chosenOutcome;
   }
 
   private record(message: string): void {

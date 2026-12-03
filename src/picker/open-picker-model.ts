@@ -98,15 +98,17 @@ export class OpenPickerModel implements PickerModel {
   private restore(how: RestoreHow): "open" | "closed" {
     const draft = selectedDraft(this.state, this.rows());
     if (draft === undefined) return "open";
-    this.drafts.chosen(draft, how);
-    this.commitDeletes();
+    const outcome = this.drafts.chosen(draft, how);
+    this.commitDeletes(outcome === "changed in stash");
     return "closed";
   }
 
-  private commitDeletes(): void {
-    if (this.state.deleted.length === 0) return;
-    const removal = this.writer.remove(this.state.deleted);
-    if ("failed" in removal) this.notices.notDeleted(removal.failed);
-    else if (removal.removed < this.state.deleted.length) this.notices.draftNotRemovedAsSeen();
+  private commitDeletes(changed = false): void {
+    if (this.state.deleted.length > 0) {
+      const removal = this.writer.remove(this.state.deleted);
+      if ("failed" in removal) this.notices.notDeleted(removal.failed);
+      else changed ||= removal.removed < this.state.deleted.length;
+    }
+    if (changed) this.notices.draftNotRemovedAsSeen();
   }
 }

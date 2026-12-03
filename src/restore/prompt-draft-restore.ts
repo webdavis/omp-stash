@@ -2,7 +2,7 @@ import { isBlank } from "../draft/blank-text.ts";
 import type { CurrentScope } from "../draft/current-scope.ts";
 import type { Draft } from "../draft/draft.ts";
 import type { DraftReader } from "../draft/draft-reader.ts";
-import type { DraftRestore, NewestOutcome, RestoreHow } from "../stash/draft-restore.ts";
+import type { ChosenOutcome, DraftRestore, NewestOutcome, RestoreHow } from "../stash/draft-restore.ts";
 import type { DraftWriter } from "../draft/draft-writer.ts";
 import type { PromptInsertion } from "./prompt-insertion.ts";
 import type { Prompt } from "../stash/prompt.ts";
@@ -24,13 +24,13 @@ export class PromptDraftRestore implements DraftRestore {
     const [draft] = this.reader.list(filter, 1);
     if (draft === undefined) return "nothing stashed";
     this.prompt.replace(draft.text);
-    this.remove(draft);
+    if (this.remove(draft) === "changed in stash") this.notices.draftNotRemovedAsSeen();
     return "restored";
   }
 
-  chosen(draft: Draft, how: RestoreHow): void {
+  chosen(draft: Draft, how: RestoreHow): ChosenOutcome {
     this.place(draft.text, how);
-    this.remove(draft);
+    return this.remove(draft);
   }
 
   private place(text: string, how: RestoreHow): void {
@@ -40,9 +40,12 @@ export class PromptDraftRestore implements DraftRestore {
     else this.prompt.replace(how === "prepend" ? `${text}\n${current}` : `${current}\n${text}`);
   }
 
-  private remove(draft: Draft): void {
+  private remove(draft: Draft): ChosenOutcome {
     const removal = this.writer.remove([draft]);
-    if ("failed" in removal) this.notices.notRemoved(removal.failed);
-    else if (removal.removed < 1) this.notices.draftNotRemovedAsSeen();
+    if ("failed" in removal) {
+      this.notices.notRemoved(removal.failed);
+      return "failed";
+    }
+    return removal.removed < 1 ? "changed in stash" : "removed";
   }
 }

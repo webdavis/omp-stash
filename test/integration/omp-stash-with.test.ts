@@ -128,6 +128,22 @@ test("the pick key opens the picker on the stashed drafts and enter brings one b
   expect(omp.promptText).toBe("half a thought");
 });
 
+test("a picker restore tells once when the chosen draft and a deleted draft both changed in the stash", async () => {
+  const { omp, memory } = await makeSUT();
+  omp.promptText = "first thought";
+  await omp.startSession();
+  await omp.press(STASH_KEY);
+  omp.promptText = "second thought";
+  await omp.press(STASH_KEY);
+  await omp.press(PICK_KEY);
+  omp.picker?.onKey({ id: "ctrl+x" });
+  memory.run("DELETE FROM drafts");
+
+  omp.picker?.onKey({ id: "enter" });
+
+  expect(omp.notices).toEqual(["info omp-stash: the draft changed or was removed in the stash since you saw it"]);
+});
+
 test("the stash command reports the count, the scope, auto-restore and the database", async () => {
   const { omp } = await makeSUT();
   omp.promptText = "half a thought";
@@ -277,5 +293,5 @@ async function makeSUT({ settings = {} }: { settings?: Record<string, unknown> }
   };
   await ompStashWith(outside);
   trackForMemoryLeaks(omp, "OmpSpy");
-  return { omp };
+  return { omp, memory };
 }

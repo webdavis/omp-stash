@@ -148,17 +148,19 @@ test("a chosen draft appended onto a blank prompt adds no newline", () => {
 test("a chosen draft that could not be removed is reported", () => {
   const { sut, notices } = makeSUT({ removed: { failed: "locked" } });
 
-  sut.chosen(SELECTED, "insert");
+  const outcome = sut.chosen(SELECTED, "insert");
 
+  expect(outcome).toBe("failed");
   expect(notices.messages).toEqual(["notRemoved locked"]);
 });
 
-test("a chosen draft that changed or was removed in the stash is told", () => {
+test("a chosen draft that changed or was removed in the stash is answered, not told", () => {
   const { sut, notices } = makeSUT({ removed: { removed: 0 } });
 
-  sut.chosen(SELECTED, "insert");
+  const outcome = sut.chosen(SELECTED, "insert");
 
-  expect(notices.messages).toEqual(["draftNotRemovedAsSeen"]);
+  expect(outcome).toBe("changed in stash");
+  expect(notices.messages).toEqual([]);
 });
 
 function makeSUT({
