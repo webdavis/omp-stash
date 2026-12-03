@@ -153,6 +153,18 @@ test("the picker shows how to use it under the drafts", async () => {
   ]);
 });
 
+test("a picker key set in the settings works in the picker", async () => {
+  const { omp } = await makeSUT({ settings: { pickerScopeKeys: "tab" } });
+  omp.promptText = "half a thought";
+  await omp.startSession();
+  await omp.press(STASH_KEY);
+  await omp.press(PICK_KEY);
+
+  omp.picker?.onKey({ id: "tab" });
+
+  expect(omp.picker?.paint(80)[0]).toBe("omp-stash · project · ");
+});
+
 type Kind = "main" | "sub";
 type PickerProps = Parameters<Outside["canvas"]>[0];
 
