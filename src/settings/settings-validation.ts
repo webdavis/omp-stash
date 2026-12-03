@@ -1,6 +1,7 @@
 import { isKeyName, keyNamesIn } from "./key-name.ts";
 import { SCOPES } from "../stash/scope.ts";
 import { isShortcutName } from "./shortcut-name.ts";
+import { shortcutChord } from "./shortcut-chord.ts";
 import {
   DEFAULT_PICKER_KEYS,
   DEFAULT_SETTINGS,
@@ -61,6 +62,8 @@ export function validateSettings(values: Record<string, unknown>): {
     else if (VALID[name](value)) settings[name] = value;
     else reject(name);
   }
-  if (settings.stashKey === settings.pickKey) for (const name of GLOBAL_KEYS) reject(name);
+  if (shortcutChord(settings.stashKey as string) === shortcutChord(settings.pickKey as string)) {
+    for (const name of GLOBAL_KEYS) reject(name);
+  }
   return { settings: settings as StashSettings, rejected };
 }
