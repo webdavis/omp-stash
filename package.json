@@ -1,7 +1,7 @@
 {
   "name": "@webdavis/omp-stash",
   "version": "0.0.0",
-  "description": "Set a half-written prompt aside in omp, keep the drafts as a stack, and bring one back later.",
+  "description": "Put an incomplete prompt in a stash in omp, and restore the prompt later.",
   "keywords": [
     "omp",
     "oh-my-pi",
@@ -34,7 +34,7 @@
           "below"
         ],
         "default": "above",
-        "description": "Where the indicator sits: above or below the prompt. It applies once you restart omp."
+        "description": "Puts the indicator above or below the prompt. Restart omp to apply the change."
       },
       "view": {
         "type": "enum",
@@ -44,7 +44,7 @@
           "preview"
         ],
         "default": "list",
-        "description": "What the indicator shows: a list of drafts, one summary row, or the summary with the newest draft's first words. It applies once you restart omp."
+        "description": "Shows a list of drafts, one summary row, or the summary and the first words of the newest draft. Restart omp to apply the change."
       },
       "listSize": {
         "type": "number",
@@ -52,22 +52,22 @@
         "min": 1,
         "max": 3,
         "step": 1,
-        "description": "How many drafts the list view shows. It applies once you restart omp."
+        "description": "Sets the number of drafts in the list view. Restart omp to apply the change."
       },
       "stashKey": {
         "type": "string",
         "default": "alt+s",
-        "description": "The key that stashes the prompt, or brings the newest draft back when the prompt is empty. It applies once you restart omp."
+        "description": "Sets the key that puts the prompt in the stash. If the prompt is empty, the key restores the newest draft. Restart omp to apply the change."
       },
       "pickKey": {
         "type": "string",
         "default": "alt+shift+s",
-        "description": "The key that opens the picker. It applies once you restart omp."
+        "description": "Sets the key that opens the picker. Restart omp to apply the change."
       },
       "autoRestore": {
         "type": "boolean",
         "default": false,
-        "description": "Bring the newest draft back after the next prompt is sent. /stash auto toggles it for the current session. It applies once you restart omp."
+        "description": "Restores the newest draft after you send the next prompt. /stash auto sets auto-restore to on or off for the current session. Restart omp to apply the change."
       },
       "scope": {
         "type": "enum",
@@ -77,7 +77,7 @@
           "all"
         ],
         "default": "path",
-        "description": "Which drafts the indicator and the picker start on: those stashed from this folder, from this project, or all. It applies once you restart omp."
+        "description": "Sets the drafts that the indicator and the picker show at the start: this folder, this project, or all drafts. Restart omp to apply the change."
       },
       "pickerUpKeys": {
         "type": "string",
