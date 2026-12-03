@@ -103,10 +103,10 @@ test("a key setting that names two keys uses the default and is rejected", () =>
 });
 
 test("a key setting that holds an unknown key name uses the default and is rejected", () => {
-  const { settings, rejected } = validateSettings({ stashKey: "esc" });
+  const { settings, rejected } = validateSettings({ stashKey: "escap" });
 
   expect(settings.stashKey).toBe(DEFAULTS.stashKey);
-  expect(rejected).toEqual([{ name: "stashKey", value: "esc", using: DEFAULTS.stashKey }]);
+  expect(rejected).toEqual([{ name: "stashKey", value: "escap", using: DEFAULTS.stashKey }]);
 });
 
 test("a key setting that names one key is kept", () => {

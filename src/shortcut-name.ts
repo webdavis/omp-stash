@@ -1,5 +1,6 @@
 const MODIFIERS = ["ctrl", "alt", "shift", "super"];
-const NAMED = "escape|enter|tab|space|backspace|delete|insert|clear|home|end|pageUp|pageDown|up|down|left|right";
+const NAMED =
+  "escape|esc|enter|return|tab|space|backspace|delete|insert|clear|home|end|pageUp|pageDown|up|down|left|right";
 const FUNCTION = "f([1-9]|[12]\\d|3[0-5])";
 const BASE_KEY = new RegExp(`^(${NAMED}|${FUNCTION}|[^\\sA-Z])$`);
 const CHORD = /^((?:[a-z]+\+)*)(.+)$/;
