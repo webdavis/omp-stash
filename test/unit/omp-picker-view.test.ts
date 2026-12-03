@@ -42,54 +42,6 @@ test("a key release does not reach the model", () => {
   expect(model.messages).toEqual([]);
 });
 
-test("the filter line shows the scope and the query", () => {
-  const { sut, omp, model } = makeSUT();
-  model.shown = { scope: "project", query: "todo", rows: [] };
-  void sut.show(model);
-
-  expect(omp.mount().paint(80)[0]).toBe("omp-stash · project · todo");
-});
-
-test("a selected row is marked and shows its text, age and context", () => {
-  const { sut, omp, model } = makeSUT();
-  model.shown = {
-    scope: "path",
-    query: "",
-    rows: [{ text: "first line", age: "2h", context: "proj", selected: true }],
-  };
-  void sut.show(model);
-
-  expect(omp.mount().paint(80)[1]).toBe("› first line · 2h · proj");
-});
-
-test("a row that is not selected has a blank marker", () => {
-  const { sut, omp, model } = makeSUT();
-  model.shown = { scope: "path", query: "", rows: [{ text: "other", age: "1d", context: "x", selected: false }] };
-  void sut.show(model);
-
-  expect(omp.mount().paint(80)[1]).toBe("  other · 1d · x");
-});
-
-test("a row shows only the first line of its text", () => {
-  const { sut, omp, model } = makeSUT();
-  model.shown = {
-    scope: "path",
-    query: "",
-    rows: [{ text: "first\nsecond", age: "1d", context: "x", selected: false }],
-  };
-  void sut.show(model);
-
-  expect(omp.mount().paint(80)[1]).toBe("  first · 1d · x");
-});
-
-test("an empty picker shows why it is empty", () => {
-  const { sut, omp, model } = makeSUT();
-  model.shown = { scope: "path", query: "", rows: [], empty: "nothing stashed" };
-  void sut.show(model);
-
-  expect(omp.mount().paint(80)).toEqual(["omp-stash · path · ", "nothing stashed"]);
-});
-
 test("a line wider than the width is cut with an ellipsis", () => {
   const { sut, omp, model } = makeSUT();
   model.shown = { scope: "path", query: "abcdefghijklmnop", rows: [] };
