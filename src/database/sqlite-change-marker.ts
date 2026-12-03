@@ -1,4 +1,4 @@
-import type { ChangeMarker } from "./change-marker.ts";
+import type { ChangeMarker } from "../indicator/change-marker.ts";
 import type { Database } from "./database.ts";
 
 export class SqliteChangeMarker implements ChangeMarker {

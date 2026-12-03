@@ -19,8 +19,8 @@ import { HeldNotifier } from "./notices/held-notifier.ts";
 import { InteractiveMainGate } from "./session/interactive-main-gate.ts";
 import { IndicatorStoreObserver } from "./indicator/indicator-store-observer.ts";
 import { KeyRegistration } from "./keys/key-registration.ts";
-import { LabelChipDetector } from "./stash/label-chip-detector.ts";
-import { LastKnownChangeMarker } from "./database/last-known-change-marker.ts";
+import { CHIP_GLYPHS, LabelChipDetector } from "./stash/label-chip-detector.ts";
+import { LastKnownChangeMarker } from "./indicator/last-known-change-marker.ts";
 import { NotifyingDraftWriter } from "./stash/notifying-draft-writer.ts";
 import { acceptedMessageOf } from "./restore/omp-accepted-message.ts";
 import { OmpCommandRunner } from "./place/omp-command-runner.ts";
@@ -46,15 +46,17 @@ import type { SetupNotices } from "./settings/setup-notices.ts";
 import { SqliteChangeMarker } from "./database/sqlite-change-marker.ts";
 import { SqliteDraftReader } from "./database/sqlite-draft-reader.ts";
 import { SqliteDraftWriter } from "./database/sqlite-draft-writer.ts";
-import { StashAdmission } from "./stash/stash-admission.ts";
+import { MAX_DRAFT_CHARACTERS, StashAdmission } from "./stash/stash-admission.ts";
 import { StashCommand } from "./command/stash-command.ts";
-import { CHIP_GLYPHS, GIT_TIMEOUT_MS, MAX_DRAFT_CHARACTERS, PROJECT_CACHE_MS } from "./database/stash-constants.ts";
 import { StashKeyAction } from "./stash/stash-key-action.ts";
 import type { StashPath } from "./stash-file/stash-path.ts";
 import { SubsequenceDraftRanker } from "./picker/subsequence-draft-ranker.ts";
 import type { TextCutter } from "./picker/text-cutter.ts";
 import { ValidatedSettings } from "./settings/validated-settings.ts";
 import { ViewIndicatorRows } from "./indicator/view-indicator-rows.ts";
+
+const GIT_TIMEOUT_MS = 1000;
+const PROJECT_CACHE_MS = 30_000;
 
 type Omp = Pick<ExtensionAPI, "on" | "exec" | "registerShortcut" | "registerCommand" | "getShortcutConflict">;
 

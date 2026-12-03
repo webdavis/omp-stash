@@ -1,4 +1,4 @@
-import type { ChangeMarker } from "../database/change-marker.ts";
+import type { ChangeMarker } from "./change-marker.ts";
 import type { Clock } from "../clock/clock.ts";
 import type { CurrentScope } from "../draft/current-scope.ts";
 import type { DraftReader } from "../draft/draft-reader.ts";

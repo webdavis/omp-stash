@@ -1,5 +1,7 @@
 import type { ChipDetector } from "./chip-detector.ts";
 
+export const CHIP_GLYPHS = ["📄", "📷", "🎬", "\uf15c", "\uf03e", "\uf008"];
+
 export class LabelChipDetector implements ChipDetector {
   private readonly pattern: RegExp;
 
