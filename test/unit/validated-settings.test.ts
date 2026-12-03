@@ -83,6 +83,17 @@ test("a loaded picker key setting replaces its default", async () => {
   expect(sut.current()).toEqual({ ...DEFAULTS, pickerCloseKeys: "q escape" });
 });
 
+test("a picker key setting that names no key uses the default and says so", async () => {
+  const { sut, notices } = makeSUT({ pickerCloseKeys: "  " });
+
+  await sut.load(CWD);
+
+  expect(sut.current().pickerCloseKeys).toBe(DEFAULTS.pickerCloseKeys);
+  expect(notices.messages).toEqual([
+    `settingRejected pickerCloseKeys "  " ${JSON.stringify(DEFAULTS.pickerCloseKeys)}`,
+  ]);
+});
+
 test("an empty key uses the default and says so", async () => {
   const { sut, notices } = makeSUT({ stashKey: "" });
 

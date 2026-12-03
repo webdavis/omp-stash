@@ -24,7 +24,7 @@ function nonEmptyString(value: unknown): boolean {
 }
 
 function keyNames(value: unknown): boolean {
-  return typeof value === "string";
+  return typeof value === "string" && value.trim() !== "";
 }
 
 const PICKER_KEY_NAMES = Object.keys(DEFAULT_PICKER_KEYS) as PickerKeySetting[];
