@@ -165,6 +165,15 @@ test("a picker key set in the settings works in the picker", async () => {
   expect(omp.picker?.paint(80)[0]).toBe("omp-stash · project · ");
 });
 
+test("the picker opens at the scope setting", async () => {
+  const { omp } = await makeSUT({ settings: { scope: "project" } });
+  await omp.startSession();
+
+  await omp.press(PICK_KEY);
+
+  expect(omp.picker?.paint(80)[0]).toBe("omp-stash · project · ");
+});
+
 type Kind = "main" | "sub";
 type PickerProps = Parameters<Outside["canvas"]>[0];
 
