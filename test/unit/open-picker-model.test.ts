@@ -161,12 +161,13 @@ test("backspace widens the rows again", () => {
 
 test("cycling the scope reads the next scope's drafts", () => {
   const { sut, reader } = makeSUT({ byScope: EVERY_SCOPE });
+  sut.snapshot();
 
   const state = press(sut, "ctrl+space");
 
   expect(sut.snapshot().scope).toBe("project");
-  expect(texts(sut)).toHaveLength(2);
-  expect(reader.filters).toEqual([UNDER.project]);
+  expect(texts(sut)).toEqual(["fix the retry loop", "write the readme"]);
+  expect(reader.filters).toEqual([UNDER.path, UNDER.project]);
   expect(state).toBe("open");
 });
 
