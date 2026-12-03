@@ -78,7 +78,7 @@ test("an accepted prompt in a subagent session brings no draft back", async () =
   expect(omp.promptText).toBe("");
 });
 
-test("the indicator is not drawn when a subagent session starts", async () => {
+test("the indicator is not drawn or polled when a subagent session starts", async () => {
   const { omp } = await makeSUT();
   omp.promptText = "half a thought";
   await omp.startSession();
@@ -88,6 +88,7 @@ test("the indicator is not drawn when a subagent session starts", async () => {
   await omp.startSession("sub");
 
   expect(omp.widget).toBeUndefined();
+  expect(omp.tickers).toBe(1);
 });
 
 test("a store change while a subagent session is current draws nothing", async () => {
@@ -230,6 +231,7 @@ type PickerProps = Parameters<Outside["canvas"]>[0];
 class OmpFake {
   promptText = "";
   widget: unknown;
+  tickers = 0;
   picker: PickerProps | undefined;
   readonly notices: string[] = [];
   private readonly handlers = new Map<string, (event: never, ctx: never) => unknown>();
@@ -311,7 +313,10 @@ class OmpFake {
       agent: { kind },
       sessionManager: { getSessionId: () => "session-1" },
       ui: this.ui,
-      setInterval: () => ({}),
+      setInterval: () => {
+        this.tickers += 1;
+        return {};
+      },
       clearTimer: () => {},
     } as never;
   }

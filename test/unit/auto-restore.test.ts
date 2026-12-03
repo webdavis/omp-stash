@@ -56,19 +56,11 @@ test("a message that is not from the user does not count", async () => {
   expect(drafts.messages).toEqual([]);
 });
 
-test("no screen or a subagent does nothing", async () => {
-  const { sut, drafts } = makeSUT({ interactiveMain: false });
-
-  await sut.afterMessage(FROM_USER);
-
-  expect(drafts.messages).toEqual([]);
-});
-
-function makeSUT({ on = true, prompt: current = "", interactiveMain = true } = {}) {
+function makeSUT({ on = true, prompt: current = "" } = {}) {
   const autoRestore = new SwitchStub(on);
   const prompt = new PromptSpy(current);
   const drafts = new DraftRestoreSpy();
-  const kind = new SessionKindStub(interactiveMain);
+  const kind = new SessionKindStub(true);
   const sut = new AutoRestore(autoRestore, prompt, drafts, kind);
   trackForMemoryLeaks(sut, "AutoRestore");
   trackForMemoryLeaks(autoRestore, "SwitchStub");

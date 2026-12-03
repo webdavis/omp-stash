@@ -129,16 +129,6 @@ test("starting again stops the previous ticker", async () => {
   expect(ticker.messages).toEqual(["every 250", "stop", "every 250"]);
 });
 
-test("start with no screen or in a subagent does nothing", async () => {
-  const { sut, marker, surface, ticker } = makeSUT({ interactiveMain: false });
-
-  await sut.start();
-
-  expect(marker.asked).toBe(0);
-  expect(surface.messages).toEqual([]);
-  expect(ticker.messages).toEqual([]);
-});
-
 test("a store change draws the rows for the scope", async () => {
   const { sut, reader, surface } = makeSUT();
 
@@ -191,15 +181,6 @@ test("a later store change redraws", async () => {
   await sut.changed();
 
   expect(surface.messages).toEqual(["show fix the retry loop above", "show newer thought above"]);
-});
-
-test("a store change with no screen or in a subagent draws nothing", async () => {
-  const { sut, reader, surface } = makeSUT({ interactiveMain: false });
-
-  await sut.changed();
-
-  expect(reader.messages).toEqual([]);
-  expect(surface.messages).toEqual([]);
 });
 
 test("overlapping draws leave only the latest rows", async () => {
@@ -297,7 +278,6 @@ function makeSUT({
   draftsNeeded = 2,
   settings: overrides = {} as Partial<StashSettings>,
   autoRestore = false,
-  interactiveMain = true,
   gates = [] as Promise<ScopeFilter>[],
 } = {}) {
   const reader = new DraftReaderSpy(drafts);
@@ -306,7 +286,7 @@ function makeSUT({
   const autoRestoreSwitch = new SwitchStub(autoRestore);
   const indicatorRows = new IndicatorRowsSpy(rows, draftsNeeded);
   const surface = new IndicatorSurfaceSpy();
-  const kind = new SessionKindStub(interactiveMain);
+  const kind = new SessionKindStub(true);
   const marker = new ChangeMarkerSpy(1);
   const ticker = new TickerSpy();
   const sut = new IndicatorStoreObserver(
