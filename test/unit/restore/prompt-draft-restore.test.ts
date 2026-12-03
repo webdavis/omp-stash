@@ -83,12 +83,13 @@ test("a failed remove leaves the draft in the prompt and is reported", async () 
 });
 
 test("a chosen draft inserted goes in at the cursor and its row is removed at once", () => {
-  const { sut, insertion, writer } = makeSUT({ prompt: "typed" });
+  const { sut, insertion, writer, notices } = makeSUT({ prompt: "typed" });
 
   sut.chosen(SELECTED, "insert");
 
   expect(insertion.messages).toEqual([{ insertAtCursor: "fix the retry loop" }]);
   expect(writer.messages).toEqual(["remove 9"]);
+  expect(notices.messages).toEqual([]);
 });
 
 test("a chosen draft is removed only as the text that was chosen", () => {
@@ -139,6 +140,14 @@ test("a chosen draft that could not be removed is reported", () => {
   sut.chosen(SELECTED, "insert");
 
   expect(notices.messages).toEqual(["notRemoved locked"]);
+});
+
+test("a chosen draft that changed in the stash and stays there is told", () => {
+  const { sut, notices } = makeSUT({ removed: { removed: 0 } });
+
+  sut.chosen(SELECTED, "insert");
+
+  expect(notices.messages).toEqual(["draftStays"]);
 });
 
 function makeSUT({

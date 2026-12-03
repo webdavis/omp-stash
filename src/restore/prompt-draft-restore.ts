@@ -15,7 +15,7 @@ export class PromptDraftRestore implements DraftRestore {
     private readonly insertion: PromptInsertion,
     private readonly reader: DraftReader,
     private readonly writer: DraftWriter,
-    private readonly notices: Pick<StashNotices, "notRemoved">,
+    private readonly notices: Pick<StashNotices, "notRemoved" | "draftStays">,
   ) {}
 
   async newestIntoBlankPrompt(): Promise<NewestOutcome> {
@@ -43,5 +43,6 @@ export class PromptDraftRestore implements DraftRestore {
   private remove(draft: Draft): void {
     const removal = this.writer.remove([draft]);
     if ("failed" in removal) this.notices.notRemoved(removal.failed);
+    else if (removal.removed < 1) this.notices.draftStays();
   }
 }
