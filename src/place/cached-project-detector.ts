@@ -1,5 +1,6 @@
 import type { Clock } from "../stash/clock.ts";
 import type { Project } from "../stash/draft.ts";
+import { isFresh } from "./cache-freshness.ts";
 import type { ProjectDetector } from "./project-detector.ts";
 
 export class CachedProjectDetector implements ProjectDetector {
@@ -14,7 +15,7 @@ export class CachedProjectDetector implements ProjectDetector {
   async detect(path: string): Promise<Project | undefined> {
     const now = this.clock.now().getTime();
     const known = this.known.get(path);
-    if (known && now - known.at < this.ttlMs) return known.project;
+    if (known && isFresh(known.at, now, this.ttlMs)) return known.project;
     const project = await this.detector.detect(path);
     this.known.set(path, { project, at: now });
     return project;
