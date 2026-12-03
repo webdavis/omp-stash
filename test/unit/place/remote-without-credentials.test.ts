@@ -70,3 +70,7 @@ test("a token in an https remote with a transport prefix that starts with a digi
     "1-example::https://example.invalid/repo",
   );
 });
+
+test("a user with an at sign keeps no password in a non-http remote", () => {
+  expect(remoteWithoutCredentials("ssh://a@b:pw@host/repo")).toBe("ssh://a@b@host/repo");
+});

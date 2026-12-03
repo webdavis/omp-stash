@@ -1,6 +1,5 @@
 const START = /^(?:(?:[a-z0-9][a-z0-9+.-]*)?::)?([a-z][\w+.-]*):\/\//i;
 const HTTP = /^https?$/i;
-const PASSWORD = /^([^@:]*):.*@/;
 
 export function remoteWithoutCredentials(remote: string): string {
   const match = START.exec(remote);
@@ -8,7 +7,10 @@ export function remoteWithoutCredentials(remote: string): string {
   const [start, scheme] = match;
   const end = authorityEnd(remote, start.length);
   const authority = remote.slice(start.length, end);
-  const kept = HTTP.test(scheme) ? authority.slice(authority.lastIndexOf("@") + 1) : authority.replace(PASSWORD, "$1@");
+  const at = authority.lastIndexOf("@");
+  const host = authority.slice(at + 1);
+  const colon = authority.slice(0, Math.max(at, 0)).indexOf(":");
+  const kept = HTTP.test(scheme) ? host : colon === -1 ? authority : `${authority.slice(0, colon)}@${host}`;
   return start + kept + remote.slice(end);
 }
 
