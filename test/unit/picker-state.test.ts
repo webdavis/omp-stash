@@ -97,6 +97,12 @@ test("backspace removes an emoji outside the basic plane whole", () => {
   expect(shortened.query).toBe("fix");
 });
 
+test("backspace removes a joined emoji whole", () => {
+  const shortened = queryShortened(queryTyped(START, "fix👨‍👩‍👧"));
+
+  expect(shortened.query).toBe("fix");
+});
+
 test("the selection returns to the first row when the query changes", () => {
   const typed = queryTyped(selectionMoved(START, 1, ROWS), "e");
 
