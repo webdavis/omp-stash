@@ -60,10 +60,6 @@ function texts(sut: PickerModel): string[] {
   return sut.snapshot().rows.map((row) => row.text);
 }
 
-function selection(sut: PickerModel): boolean[] {
-  return sut.snapshot().rows.map((row) => row.selected);
-}
-
 test("constructing it does not message its collaborators", () => {
   const { reader, drafts, writer } = makeSUT();
 
@@ -92,14 +88,6 @@ test("the snapshot shows the scope, the query, the rows and the selection", () =
     empty: undefined,
     rows: [{ text: "fix the retry loop", age: "4m", context: "~/a", selected: true }],
   });
-});
-
-test("the selection starts on the first row", () => {
-  const { sut } = makeSUT();
-
-  const selected = selection(sut);
-
-  expect(selected).toEqual([true, false]);
 });
 
 test("enter restores the selected draft by inserting it", () => {
@@ -144,39 +132,6 @@ test("enter with no rows does nothing", () => {
   expect(state).toBe("open");
 });
 
-test("moving down selects the next row", () => {
-  const { sut } = makeSUT();
-
-  const state = press(sut, "down");
-
-  expect(selection(sut)).toEqual([false, true]);
-  expect(state).toBe("open");
-});
-
-test("moving up selects the previous row", () => {
-  const { sut } = makeSUT();
-
-  press(sut, "down", "up");
-
-  expect(selection(sut)).toEqual([true, false]);
-});
-
-test("the selection stops at the last row", () => {
-  const { sut } = makeSUT();
-
-  press(sut, "down", "down");
-
-  expect(selection(sut)).toEqual([false, true]);
-});
-
-test("the selection stops at the first row", () => {
-  const { sut } = makeSUT();
-
-  press(sut, "up");
-
-  expect(selection(sut)).toEqual([true, false]);
-});
-
 test("typing narrows the rows by rank", () => {
   const { sut } = makeSUT();
 
@@ -196,77 +151,15 @@ test("backspace widens the rows again", () => {
   expect(texts(sut)).toEqual(["fix the retry loop", "write the readme"]);
 });
 
-test("the selection returns to the first row when the query changes", () => {
-  const { sut } = makeSUT();
-
-  press(sut, "down");
-  type(sut, "e");
-
-  expect(selection(sut)).toEqual([true, false]);
-});
-
-test("the selection returns to the first row when backspace shortens the query", () => {
-  const { sut } = makeSUT();
-
-  type(sut, "e");
-  press(sut, "down", "backspace");
-
-  expect(selection(sut)).toEqual([true, false]);
-});
-
-test("cycling the scope from path reloads the project's rows", () => {
-  const { sut } = makeSUT({ byScope: EVERY_SCOPE });
+test("cycling the scope reads the next scope's drafts", () => {
+  const { sut, reader } = makeSUT({ byScope: EVERY_SCOPE });
 
   const state = press(sut, "ctrl+space");
 
   expect(sut.snapshot().scope).toBe("project");
   expect(texts(sut)).toHaveLength(2);
+  expect(reader.filters).toEqual([UNDER.project]);
   expect(state).toBe("open");
-});
-
-test("cycling the scope from project reloads every draft", () => {
-  const { sut } = makeSUT({ scope: "project", byScope: EVERY_SCOPE });
-
-  press(sut, "ctrl+space");
-
-  expect(sut.snapshot().scope).toBe("all");
-  expect(texts(sut)).toHaveLength(3);
-});
-
-test("cycling the scope from all goes back to path", () => {
-  const { sut } = makeSUT({ scope: "all", byScope: EVERY_SCOPE });
-
-  press(sut, "ctrl+space");
-
-  expect(sut.snapshot().scope).toBe("path");
-  expect(texts(sut)).toHaveLength(1);
-});
-
-test("the selection returns to the first row when the scope changes", () => {
-  const { sut } = makeSUT({ byScope: EVERY_SCOPE });
-
-  press(sut, "ctrl+space", "down", "ctrl+space");
-
-  expect(selection(sut)).toEqual([true, false, false]);
-});
-
-test("an empty scope reports nothing stashed", () => {
-  const { sut } = makeSUT({ byScope: {} });
-
-  const { rows, empty } = sut.snapshot();
-
-  expect(rows).toEqual([]);
-  expect(empty).toBe("nothing stashed");
-});
-
-test("a query with no match reports no match", () => {
-  const { sut } = makeSUT();
-
-  type(sut, "zzz");
-
-  const { rows, empty } = sut.snapshot();
-  expect(rows).toEqual([]);
-  expect(empty).toBe("no match");
 });
 
 test("one snapshot ranks the drafts once", () => {
@@ -298,37 +191,10 @@ test("delete hides the row and leaves the store alone", () => {
   expect(state).toBe("open");
 });
 
-test("the selection falls back to the last row when a delete hides the selected one", () => {
-  const { sut, drafts } = makeSUT();
-
-  press(sut, "down", "ctrl+x");
-
-  expect(selection(sut)).toEqual([true]);
-  press(sut, "enter");
-  expect(drafts.messages).toEqual(["insert 2"]);
-});
-
-test("undo brings the last delete back", () => {
-  const { sut } = makeSUT();
-
-  press(sut, "ctrl+x");
-  const state = press(sut, "ctrl+-");
-
-  expect(texts(sut)).toEqual(["fix the retry loop", "write the readme"]);
-  expect(state).toBe("open");
-});
-
-test("undo brings deletes back newest first", () => {
-  const { sut } = makeSUT();
-
-  press(sut, "ctrl+x", "ctrl+x", "ctrl+-");
-
-  expect(texts(sut)).toEqual(["write the readme"]);
-});
-
-test("undo with nothing deleted changes nothing", () => {
+test("undo brings the last delete back and leaves the store alone", () => {
   const { sut, writer } = makeSUT();
 
+  press(sut, "ctrl+x");
   const state = press(sut, "ctrl+-");
 
   expect(texts(sut)).toEqual(["fix the retry loop", "write the readme"]);

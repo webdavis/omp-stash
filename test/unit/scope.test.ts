@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { filterFor, type Place } from "../../src/scope.ts";
+import { filterFor, nextScope, type Place } from "../../src/scope.ts";
 
 const PLACE: Place = { path: "/work/app/src", projectKey: "/work/app" };
 
@@ -13,4 +13,16 @@ test("path gives the place's path", () => {
 
 test("project gives the place's project key", () => {
   expect(filterFor("project", PLACE)).toEqual({ kind: "project", key: "/work/app" });
+});
+
+test("path is followed by project", () => {
+  expect(nextScope("path")).toBe("project");
+});
+
+test("project is followed by all", () => {
+  expect(nextScope("project")).toBe("all");
+});
+
+test("all is followed by path again", () => {
+  expect(nextScope("all")).toBe("path");
 });
