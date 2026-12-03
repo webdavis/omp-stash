@@ -40,6 +40,14 @@ test("auto turns auto-restore off when it is on and says so", async () => {
   expect(notices.messages).toEqual(["autoRestore false"]);
 });
 
+test("auto tells the observer that the state changed", async () => {
+  const { sut, observer } = makeSUT();
+
+  await sut.run("auto");
+
+  expect(observer.messages).toEqual(["changed"]);
+});
+
 test("the summary names the count in scope, the scope, auto-restore and the database path", async () => {
   const { sut, reader, notices } = makeSUT({ on: true, scope: "project", drafts: [DRAFT, DRAFT, DRAFT] });
 
