@@ -67,6 +67,17 @@ test("the pick key does nothing in a subagent session", async () => {
   expect(omp.picker).toBeUndefined();
 });
 
+test("an accepted prompt in a subagent session brings no draft back", async () => {
+  const { omp } = await makeSUT({ settings: { autoRestore: true } });
+  omp.promptText = "half a thought";
+  await omp.startSession();
+  await omp.press(STASH_KEY);
+
+  await omp.fire("message_start", { message: { role: "user" } }, "sub");
+
+  expect(omp.promptText).toBe("");
+});
+
 test("a rejected setting found at startup is warned once the session starts", async () => {
   const { omp } = await makeSUT({ settings: { view: "grid" } });
 
