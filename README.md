@@ -98,6 +98,8 @@ sqlite3 -cmd ".timeout 5000" ~/.local/share/omp-stash/stash.db "insert into draf
 
 To show a draft in the scope of a folder, set `path` to the real path of that folder. The table also has the columns `project_root`, `project_name`, `branch`, `repo`, `remote`, `session` and `profile`.
 
+If a different program changes a draft after omp reads it, a restore or a delete leaves that draft in the stash. The extension shows a message.
+
 If your program writes to the database, obey these rules:
 
 - Set a lock wait. By default, SQLite does not wait for a lock, and a write fails if a different program writes at the same time. Use `.timeout 5000` in `sqlite3`, or `sqlite3.connect(path, timeout=5)` in Python.
