@@ -14,4 +14,8 @@ export class AutoRestoreSwitch implements Switch {
     this.toggled = !this.isOn();
     return this.toggled;
   }
+
+  forget(): void {
+    this.toggled = undefined;
+  }
 }
