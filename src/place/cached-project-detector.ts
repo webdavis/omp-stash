@@ -17,6 +17,9 @@ export class CachedProjectDetector implements ProjectDetector {
     const known = this.known.get(path);
     if (known && isFresh(known.at, now, this.ttlMs)) return known.project;
     const project = await this.detector.detect(path);
+    for (const [knownPath, entry] of this.known) {
+      if (!isFresh(entry.at, now, this.ttlMs)) this.known.delete(knownPath);
+    }
     this.known.set(path, { project, at: now });
     return project;
   }

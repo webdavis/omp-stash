@@ -65,6 +65,19 @@ test("a missing project is remembered too", async () => {
   expect(detector.messages).toEqual(["detect /tmp/nowhere"]);
 });
 
+test("storing a path forgets an entry for another path that is older than the time", async () => {
+  const { sut, detector, clock } = makeSUT({ answers: { "/work/omp-stash": PROJECT, "/work/other": OTHER } });
+
+  await sut.detect("/work/omp-stash");
+  clock.time = new Date(START.getTime() + TTL_MS);
+  await sut.detect("/work/other");
+  clock.time = START;
+  const project = await sut.detect("/work/omp-stash");
+
+  expect(project).toEqual(PROJECT);
+  expect(detector.messages).toEqual(["detect /work/omp-stash", "detect /work/other", "detect /work/omp-stash"]);
+});
+
 function makeSUT({ answers = {} as Record<string, Project | undefined>, asked = true } = {}) {
   const detector = new ProjectDetectorSpy(answers);
   const clock = new ClockStub(asked ? START : undefined);
