@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { FixedPickerKeys } from "../../src/fixed-picker-keys.ts";
+import { SettingPickerKeys } from "../../src/setting-picker-keys.ts";
 import type { PickerKey } from "../../src/picker.ts";
 import { trackForMemoryLeaks } from "../helpers/track-for-memory-leaks.ts";
 
@@ -193,7 +193,7 @@ test("the hints name typing and then each action after the first key that does i
 });
 
 function makeSUT() {
-  const sut = new FixedPickerKeys();
-  trackForMemoryLeaks(sut, "FixedPickerKeys");
+  const sut = new SettingPickerKeys();
+  trackForMemoryLeaks(sut, "SettingPickerKeys");
   return { sut };
 }

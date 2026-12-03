@@ -13,7 +13,7 @@ import { EnglishCommandNotices } from "./english-command-notices.ts";
 import { EnglishSetupNotices } from "./english-setup-notices.ts";
 import { EnglishStashNotices } from "./english-stash-notices.ts";
 import type { Environment } from "./environment.ts";
-import { FixedPickerKeys } from "./fixed-picker-keys.ts";
+import { SettingPickerKeys } from "./setting-picker-keys.ts";
 import { GitProjectDetector } from "./git-project-detector.ts";
 import { GuardedDraftReader } from "./guarded-draft-reader.ts";
 import { GuardedKeyAction } from "./guarded-key-action.ts";
@@ -132,7 +132,7 @@ export async function ompStashWith(outside: Outside): Promise<void> {
     () => new BufferedPendingDeletes(),
     (deletes, place, pickerScope) =>
       new DraftPickerList(reader, new SubsequenceDraftRanker(), filters, deletes, age, labels, place, pickerScope),
-    (list, deletes) => new OpenPickerModel(list, deletes, new FixedPickerKeys(), restorer, writer, stashNotices),
+    (list, deletes) => new OpenPickerModel(list, deletes, new SettingPickerKeys(), restorer, writer, stashNotices),
   );
   const pick = new GuardedKeyAction(
     new PickKeyAction(places, settings, sessions, new OmpPickerView(current.get, outside.canvas, outside.textCutter)),

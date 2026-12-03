@@ -17,7 +17,7 @@ const BINDINGS: Binding[] = [
   { keys: ["backspace"], command: { do: "backspace" } },
 ];
 
-export class FixedPickerKeys implements PickerKeys {
+export class SettingPickerKeys implements PickerKeys {
   commandFor(key: PickerKey): PickerCommand {
     const binding = BINDINGS.find(({ keys }) => keys.includes(key.id));
     if (binding) return binding.command;
