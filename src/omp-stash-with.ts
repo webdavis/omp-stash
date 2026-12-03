@@ -22,6 +22,7 @@ import { KeyRegistration } from "./key-registration.ts";
 import { LabelChipDetector } from "./label-chip-detector.ts";
 import { LastKnownChangeMarker } from "./last-known-change-marker.ts";
 import { NotifyingDraftWriter } from "./notifying-draft-writer.ts";
+import { acceptedMessageOf } from "./omp-accepted-message.ts";
 import { OmpCommandRunner } from "./omp-command-runner.ts";
 import { OmpIndicatorSurface } from "./omp-indicator-surface.ts";
 import { OmpKeyBinder } from "./omp-key-binder.ts";
@@ -180,12 +181,7 @@ export async function ompStashWith(outside: Outside): Promise<void> {
   omp.on("session_branch", restartIndicator);
   omp.on(
     "message_start",
-    current.tracking((event) =>
-      afterMessage({
-        role: event.message.role,
-        fromAgent: "attribution" in event.message && event.message.attribution === "agent",
-      }),
-    ),
+    current.tracking((event) => afterMessage(acceptedMessageOf(event))),
   );
   omp.registerCommand("stash", {
     description: "Show the prompt stash, or toggle auto-restore with /stash auto",
