@@ -58,3 +58,9 @@ test("a password with an at sign leaves nothing behind in an https remote", () =
 test("a password with a colon and an at sign leaves nothing behind in a non-http remote", () => {
   expect(remoteWithoutCredentials("ssh://user:se:c@ret@example.invalid/repo")).toBe("ssh://user@example.invalid/repo");
 });
+
+test("a user with a paragraph separator leaves no token in an https remote", () => {
+  expect(remoteWithoutCredentials("https://service\u2029account:dummy-token@example.invalid/repo")).toBe(
+    "https://example.invalid/repo",
+  );
+});
