@@ -27,7 +27,7 @@ export class SettingPickerKeys implements PickerKeys {
 
   commandFor(key: PickerKey): PickerCommand {
     const settings = this.settings.current();
-    const action = ACTIONS.find(({ setting }) => keyNamesIn(settings[setting]).includes(key.id));
+    const action = ACTIONS.findLast(({ setting }) => keyNamesIn(settings[setting]).includes(key.id));
     if (action) return action.command;
     if (key.id === BACKSPACE) return { do: "backspace" };
     if (key.printable) return { do: "type", text: key.printable };

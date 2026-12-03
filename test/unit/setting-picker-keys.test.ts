@@ -185,6 +185,15 @@ test("a key named in a setting does that setting's action", () => {
   expect(command).toEqual({ do: "cycle-scope" });
 });
 
+test("a key that closes and also does another action closes", () => {
+  const { sut } = makeSUT({ pickerInsertKeys: "enter", pickerCloseKeys: "enter" });
+  const key: PickerKey = { id: "enter" };
+
+  const command = sut.commandFor(key);
+
+  expect(command).toEqual({ do: "close" });
+});
+
 test("the hints name typing and then each action after the first key that does it", () => {
   const { sut } = makeSUT();
 
