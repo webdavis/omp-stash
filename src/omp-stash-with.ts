@@ -174,7 +174,7 @@ export async function ompStashWith(outside: Outside): Promise<void> {
     }),
   );
   const changeSession = current.tracking(async (_event, ctx: ExtensionContext) => {
-    autoRestore.forget();
+    autoRestore.enterSession();
     await settings.load(ctx.cwd);
     await startIndicator();
   });

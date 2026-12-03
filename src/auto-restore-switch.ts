@@ -15,7 +15,7 @@ export class AutoRestoreSwitch implements Switch {
     return this.toggled;
   }
 
-  forget(): void {
+  enterSession(): void {
     this.toggled = undefined;
   }
 }

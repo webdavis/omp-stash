@@ -43,11 +43,11 @@ test("a reloaded setting does not undo a toggle", () => {
   expect(sut.isOn()).toBe(true);
 });
 
-test("forgetting the toggle returns the switch to the setting", () => {
+test("entering a session returns the switch to the setting", () => {
   const { sut } = makeSUT({ autoRestore: false });
 
   sut.toggle();
-  sut.forget();
+  sut.enterSession();
 
   expect(sut.isOn()).toBe(false);
 });
