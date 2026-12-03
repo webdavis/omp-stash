@@ -78,6 +78,18 @@ test("an accepted prompt in a subagent session brings no draft back", async () =
   expect(omp.promptText).toBe("");
 });
 
+test("the indicator is not drawn when a subagent session starts", async () => {
+  const { omp } = await makeSUT();
+  omp.promptText = "half a thought";
+  await omp.startSession();
+  await omp.press(STASH_KEY);
+  omp.widget = undefined;
+
+  await omp.startSession("sub");
+
+  expect(omp.widget).toBeUndefined();
+});
+
 test("a rejected setting found at startup is warned once the session starts", async () => {
   const { omp } = await makeSUT({ settings: { view: "grid" } });
 
