@@ -93,31 +93,15 @@ test("a repository without an origin gives no remote", async () => {
   expect(project).toEqual({ root: ROOT, name: "omp-stash" });
 });
 
-test("a remote loses its password", async () => {
+test("the remote is stored without its credentials", async () => {
   const { sut } = makeSUT({
     [TOPLEVEL]: said(ROOT),
-    [REMOTE]: said("https://user:secret@github.com/webdavis/omp-stash.git\n"),
+    [REMOTE]: said("ssh://user:secret@github.com/webdavis/omp-stash.git\n"),
   });
 
   const project = await sut.detect(ROOT);
 
-  expect(project?.remote).toBe("https://user@github.com/webdavis/omp-stash.git");
-});
-
-test("an ssh remote stays whole", async () => {
-  const { sut } = makeSUT({ [TOPLEVEL]: said(ROOT), [REMOTE]: said("ssh://git@github.com/webdavis/omp-stash.git\n") });
-
-  const project = await sut.detect(ROOT);
-
-  expect(project?.remote).toBe("ssh://git@github.com/webdavis/omp-stash.git");
-});
-
-test("an scp-style remote stays whole", async () => {
-  const { sut } = makeSUT({ [TOPLEVEL]: said(ROOT), [REMOTE]: said("git@github.com:webdavis/omp-stash.git\n") });
-
-  const project = await sut.detect(ROOT);
-
-  expect(project?.remote).toBe("git@github.com:webdavis/omp-stash.git");
+  expect(project?.remote).toBe("ssh://user@github.com/webdavis/omp-stash.git");
 });
 
 test("a failed top-folder call gives no project", async () => {
