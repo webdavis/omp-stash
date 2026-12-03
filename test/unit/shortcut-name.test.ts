@@ -4,3 +4,7 @@ import { isShortcutName } from "../../src/shortcut-name.ts";
 test("a shortcut may name a key by an alias omp knows", () => {
   expect(["alt+return", "esc"].map(isShortcutName)).toEqual([true, true]);
 });
+
+test("a shortcut whose key is a control character is not one omp accepts", () => {
+  expect(isShortcutName("ctrl+\u0000")).toBe(false);
+});
