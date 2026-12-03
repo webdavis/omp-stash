@@ -105,6 +105,17 @@ test("a picker key setting that holds an unknown key name uses the default and s
   ]);
 });
 
+test("a picker key whose modifiers are not in the order omp names them uses the default and says so", async () => {
+  const { sut, notices } = makeSUT({ pickerDeleteKeys: "shift+ctrl+x" });
+
+  await sut.load(CWD);
+
+  expect(sut.current().pickerDeleteKeys).toBe(DEFAULTS.pickerDeleteKeys);
+  expect(notices.messages).toEqual([
+    `settingRejected pickerDeleteKeys "shift+ctrl+x" ${JSON.stringify(DEFAULTS.pickerDeleteKeys)}`,
+  ]);
+});
+
 test("an empty key uses the default and says so", async () => {
   const { sut, notices } = makeSUT({ stashKey: "" });
 
