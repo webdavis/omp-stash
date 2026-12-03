@@ -22,10 +22,14 @@ export class CheckpointingDatabase implements Database {
   }
 
   inTransaction<Result>(work: () => Result): Result {
+    const writesBefore = this.writes;
     this.depth += 1;
     let result: Result;
     try {
       result = this.database.inTransaction(work);
+    } catch (error) {
+      this.writes = writesBefore;
+      throw error;
     } finally {
       this.depth -= 1;
     }
