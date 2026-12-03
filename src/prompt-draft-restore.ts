@@ -41,7 +41,7 @@ export class PromptDraftRestore implements DraftRestore {
   }
 
   private remove(draft: Draft): void {
-    const removal = this.writer.remove([draft.id]);
+    const removal = this.writer.remove([draft]);
     if ("failed" in removal) this.notices.notRemoved(removal.failed);
   }
 }

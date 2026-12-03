@@ -105,7 +105,7 @@ export class OpenPickerModel implements PickerModel {
 
   private commitDeletes(): void {
     if (this.state.deleted.length === 0) return;
-    const removal = this.writer.remove(this.state.deleted.map((draft) => draft.id));
+    const removal = this.writer.remove(this.state.deleted);
     if ("failed" in removal) this.notices.notDeleted(removal.failed);
   }
 }

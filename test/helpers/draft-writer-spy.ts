@@ -1,4 +1,4 @@
-import type { NewDraft } from "../../src/draft.ts";
+import type { Draft, NewDraft } from "../../src/draft.ts";
 import type { DraftWriter } from "../../src/draft-writer.ts";
 import type { AddResult, RemoveResult } from "../../src/store-result.ts";
 
@@ -19,9 +19,10 @@ export class DraftWriterSpy implements DraftWriter {
     return this.added;
   }
 
-  remove(ids: number[]): RemoveResult {
-    this.messages.push(`remove ${ids.join(",")}`);
-    this.journal.push(`remove ${ids.join(",")}`);
+  remove(drafts: readonly Draft[]): RemoveResult {
+    const ids = drafts.map((draft) => draft.id).join(",");
+    this.messages.push(`remove ${ids}`);
+    this.journal.push(`remove ${ids}`);
     return this.removed;
   }
 }

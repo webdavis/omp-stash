@@ -2,7 +2,7 @@ import { expect, test } from "bun:test";
 import { SqliteDraftWriter } from "../../src/sqlite-draft-writer.ts";
 import { UserVersionSchema } from "../../src/user-version-schema.ts";
 import { DatabaseSpy } from "../helpers/database-spy.ts";
-import { newDraft } from "../helpers/drafts.ts";
+import { draft, newDraft } from "../helpers/drafts.ts";
 import { memoryDatabase } from "../helpers/memory-database.ts";
 import { trackForMemoryLeaks } from "../helpers/track-for-memory-leaks.ts";
 
@@ -28,10 +28,22 @@ test("remove deletes the rows", () => {
   sut.add(newDraft("two"));
   sut.add(newDraft("three"));
 
-  const result = sut.remove([1, 3]);
+  const result = sut.remove([draft(1, "one"), draft(3, "three")]);
 
   expect(result).toEqual({ removed: 2 });
   expect(handle.query("SELECT text FROM drafts").all()).toEqual([{ text: "two" }]);
+});
+
+test("remove leaves a row whose text changed after it was read", () => {
+  const { sut, handle } = makeSUT();
+  sut.add(newDraft("one"));
+  sut.add(newDraft("two"));
+  handle.run("UPDATE drafts SET text = 'two, edited elsewhere' WHERE id = 2");
+
+  const result = sut.remove([draft(1, "one"), draft(2, "two")]);
+
+  expect(result).toEqual({ removed: 1 });
+  expect(handle.query("SELECT id, text FROM drafts").all()).toEqual([{ id: 2, text: "two, edited elsewhere" }]);
 });
 
 test("add over the cap is reported rejected", () => {
@@ -69,7 +81,7 @@ test("any other failure is reported unavailable", () => {
 test("remove on a locked database is reported locked", () => {
   const { sut } = makeSpiedSUT({ code: "SQLITE_LOCKED" });
 
-  const result = sut.remove([1]);
+  const result = sut.remove([draft(1, "one")]);
 
   expect(result).toEqual({ failed: "locked" });
 });

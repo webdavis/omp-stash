@@ -1,4 +1,4 @@
-import type { NewDraft } from "./draft.ts";
+import type { Draft, NewDraft } from "./draft.ts";
 import type { DraftWriter } from "./draft-writer.ts";
 import type { StoreObserver } from "./store-observer.ts";
 import type { AddResult, RemoveResult } from "./store-result.ts";
@@ -15,8 +15,8 @@ export class NotifyingDraftWriter implements DraftWriter {
     return result;
   }
 
-  remove(ids: number[]): RemoveResult {
-    const result = this.writer.remove(ids);
+  remove(drafts: readonly Draft[]): RemoveResult {
+    const result = this.writer.remove(drafts);
     if ("removed" in result) void this.observer.changed();
     return result;
   }

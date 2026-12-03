@@ -1,4 +1,4 @@
-import type { NewDraft } from "./draft.ts";
+import type { Draft, NewDraft } from "./draft.ts";
 import type { DraftWriter } from "./draft-writer.ts";
 import type { SqlRunner } from "./sql-runner.ts";
 import { SQLITE_BUSY, SQLITE_CONSTRAINT, SQLITE_LOCKED, SQLITE_READONLY, hasSqliteCode } from "./sqlite-error.ts";
@@ -37,11 +37,12 @@ export class SqliteDraftWriter implements DraftWriter {
     });
   }
 
-  remove(ids: number[]): RemoveResult {
-    const placeholders = ids.map(() => "?").join(", ");
+  remove(drafts: readonly Draft[]): RemoveResult {
+    const rows = drafts.map(() => "(?, ?)").join(", ");
+    const params = drafts.flatMap((draft) => [draft.id, draft.text]);
     try {
       const removed = this.database.inTransaction(() => {
-        this.database.run(`DELETE FROM drafts WHERE id IN (${placeholders})`, ids);
+        this.database.run(`DELETE FROM drafts WHERE (id, text) IN (VALUES ${rows})`, params);
         return this.database.all<{ total: number }>("SELECT changes() AS total")[0].total;
       });
       return { removed };

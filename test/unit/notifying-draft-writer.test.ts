@@ -2,6 +2,7 @@ import { expect, test } from "bun:test";
 import type { NewDraft } from "../../src/draft.ts";
 import { NotifyingDraftWriter } from "../../src/notifying-draft-writer.ts";
 import { DraftWriterSpy } from "../helpers/draft-writer-spy.ts";
+import { draft } from "../helpers/drafts.ts";
 import { StoreObserverSpy } from "../helpers/store-observer-spy.ts";
 import { trackForMemoryLeaks } from "../helpers/track-for-memory-leaks.ts";
 
@@ -35,7 +36,7 @@ test("a failed add does not tell the observer", () => {
 test("a successful remove tells the observer", () => {
   const { sut, observer } = makeSUT();
 
-  const result = sut.remove([3]);
+  const result = sut.remove([draft(3, "a thought")]);
 
   expect(result).toEqual({ removed: 1 });
   expect(observer.messages).toEqual(["changed"]);
@@ -44,7 +45,7 @@ test("a successful remove tells the observer", () => {
 test("a failed remove does not tell the observer", () => {
   const { sut, observer } = makeSUT({ failing: true });
 
-  const result = sut.remove([3]);
+  const result = sut.remove([draft(3, "a thought")]);
 
   expect(result).toEqual({ failed: "locked" });
   expect(observer.messages).toEqual([]);
