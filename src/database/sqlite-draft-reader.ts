@@ -5,9 +5,8 @@ import type { SqlRunner } from "./sql-runner.ts";
 
 const NO_LIMIT = -1;
 const SELECT_DRAFTS =
-  "SELECT id, CASE typeof(text) WHEN 'text' THEN CAST(text AS BLOB) END AS stored_bytes, stashed_at, path, project_root, project_name, branch, repo, remote, session, profile FROM drafts";
+  "SELECT id, text, CAST(text AS BLOB) AS stored_bytes, stashed_at, path, project_root, project_name, branch, repo, remote, session, profile FROM drafts";
 const REPLACEMENT_CHARACTER = "\uFFFD";
-const UTF8 = new TextDecoder("utf-8", { ignoreBOM: true });
 
 type Row = Record<string, unknown>;
 
@@ -40,8 +39,7 @@ function optional(value: unknown): string | undefined {
 }
 
 function draftOf(row: Row): Draft | undefined {
-  if (typeof row.id !== "number" || !(row.stored_bytes instanceof Uint8Array)) return undefined;
-  const text = UTF8.decode(row.stored_bytes);
+  if (typeof row.id !== "number" || typeof row.text !== "string") return undefined;
   const root = optional(row.project_root);
   const project = root
     ? {
@@ -53,8 +51,8 @@ function draftOf(row: Row): Draft | undefined {
     : undefined;
   return {
     id: row.id,
-    text,
-    storedBytes: text.includes(REPLACEMENT_CHARACTER) ? row.stored_bytes : undefined,
+    text: row.text,
+    storedBytes: row.text.includes(REPLACEMENT_CHARACTER) ? (row.stored_bytes as Uint8Array) : undefined,
     stashedAt: timeOf(row.stashed_at),
     origin: {
       path: optional(row.path),

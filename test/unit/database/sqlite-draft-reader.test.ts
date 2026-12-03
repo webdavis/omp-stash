@@ -189,6 +189,16 @@ test.each([
   expect(draft?.storedBytes?.toHex()).toBe(storedBytes);
 });
 
+test.each(["UTF-16le", "UTF-16be"])("a draft in a %s database reads back exactly", (encoding) => {
+  const { sut, writer } = makeSUT({ encoding });
+  writer.add(newDraft("héllo 😀"));
+
+  const [draft] = sut.list(EVERYTHING);
+
+  expect(draft?.text).toBe("héllo 😀");
+  expect(draft?.storedBytes).toBeUndefined();
+});
+
 const UNCHECKED_TABLE =
   "CREATE TABLE drafts (id INTEGER PRIMARY KEY AUTOINCREMENT, text, stashed_at, path, project_root, project_name, branch, repo, remote, session, profile)";
 const EVERYTHING = { kind: "all" } as const;
@@ -201,9 +211,9 @@ function makeSpiedSUT(failure?: { code: string }) {
   return { sut, database };
 }
 
-function makeSUT({ unchecked = false }: { unchecked?: boolean } = {}) {
+function makeSUT({ unchecked = false, encoding }: { unchecked?: boolean; encoding?: string } = {}) {
   const schema = new UserVersionSchema();
-  const { handle, database } = memoryDatabase(schema);
+  const { handle, database } = memoryDatabase(schema, encoding);
   if (unchecked) {
     handle.run("DROP TABLE drafts");
     handle.run(UNCHECKED_TABLE);
