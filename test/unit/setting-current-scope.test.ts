@@ -1,42 +1,36 @@
 import { expect, test } from "bun:test";
+import { PlaceScopeFilters } from "../../src/place-scope-filters.ts";
 import { SettingCurrentScope } from "../../src/setting-current-scope.ts";
-import type { Place, Scope, ScopeFilter } from "../../src/scope.ts";
+import type { Place, Scope } from "../../src/scope.ts";
 import { SettingsStub } from "../helpers/settings-stub.ts";
-import { ScopeFiltersSpy } from "../helpers/scope-filters-spy.ts";
 import { CurrentPlaceStub } from "../helpers/current-place-stub.ts";
 import { trackForMemoryLeaks } from "../helpers/track-for-memory-leaks.ts";
 
 const FIRST: Place = { path: "/work/a", projectKey: "/work" };
 const SECOND: Place = { path: "/work/b", projectKey: "/work" };
-const UNDER: Record<Scope, ScopeFilter> = {
-  path: { kind: "path", path: "/work/a" },
-  project: { kind: "project", key: "/work" },
-  all: { kind: "all" },
-};
-
 test("constructing it does not message its collaborators", () => {
-  const { filters } = makeSUT({ asked: false });
-
-  expect(filters.messages).toEqual([]);
+  expect(() => makeSUT({ asked: false })).not.toThrow();
 });
 
 test("it returns the filter for the setting's scope", async () => {
-  const { sut, filters } = makeSUT({ scope: "project" });
+  const { sut } = makeSUT({ scope: "project" });
 
   const filter = await sut.filter();
 
-  expect(filter).toEqual(UNDER.project);
-  expect(filters.messages).toEqual(["filterFor project /work/a"]);
+  expect(filter).toEqual({ kind: "project", key: "/work" });
 });
 
 test("it follows a change of path", async () => {
-  const { sut, places, filters } = makeSUT();
+  const { sut, places } = makeSUT();
 
-  await sut.filter();
+  const first = await sut.filter();
   places.place = SECOND;
-  await sut.filter();
+  const second = await sut.filter();
 
-  expect(filters.messages).toEqual(["filterFor path /work/a", "filterFor path /work/b"]);
+  expect([first, second]).toEqual([
+    { kind: "path", path: "/work/a" },
+    { kind: "path", path: "/work/b" },
+  ]);
 });
 
 test("it follows a reloaded setting", async () => {
@@ -46,17 +40,17 @@ test("it follows a reloaded setting", async () => {
   settings.values = { scope: "all" };
   const filter = await sut.filter();
 
-  expect(filter).toEqual(UNDER.all);
+  expect(filter).toEqual({ kind: "all" });
 });
 
 function makeSUT({ asked = true, scope = "path" as Scope } = {}) {
   const settings = new SettingsStub(asked ? { scope } : undefined);
   const places = new CurrentPlaceStub(asked ? FIRST : undefined);
-  const filters = new ScopeFiltersSpy(UNDER);
+  const filters = new PlaceScopeFilters();
   const sut = new SettingCurrentScope(settings, places, filters);
   trackForMemoryLeaks(sut, "SettingCurrentScope");
   trackForMemoryLeaks(settings, "SettingsStub");
   trackForMemoryLeaks(places, "CurrentPlaceStub");
-  trackForMemoryLeaks(filters, "ScopeFiltersSpy");
-  return { sut, settings, places, filters };
+  trackForMemoryLeaks(filters, "PlaceScopeFilters");
+  return { sut, settings, places };
 }

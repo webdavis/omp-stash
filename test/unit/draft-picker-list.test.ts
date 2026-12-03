@@ -2,12 +2,12 @@ import { expect, test } from "bun:test";
 import type { ContextLabel } from "../../src/context-label.ts";
 import { BufferedPendingDeletes } from "../../src/buffered-pending-deletes.ts";
 import { DraftPickerList } from "../../src/draft-picker-list.ts";
+import { PlaceScopeFilters } from "../../src/place-scope-filters.ts";
 import type { DraftRanker } from "../../src/draft-ranker.ts";
 import type { Draft, Origin } from "../../src/draft.ts";
 import type { Place, Scope, ScopeFilter } from "../../src/scope.ts";
 import { AgeStub } from "../helpers/age-stub.ts";
 import { DraftReaderSpy } from "../helpers/draft-reader-spy.ts";
-import { ScopeFiltersSpy } from "../helpers/scope-filters-spy.ts";
 import { trackForMemoryLeaks } from "../helpers/track-for-memory-leaks.ts";
 
 const PLACE: Place = { path: "/work/a", projectKey: "/work" };
@@ -21,19 +21,17 @@ const OLDER: Draft = { id: 1, text: "write the readme", origin: { path: "/work/a
 const ELSEWHERE: Draft = { id: 3, text: "plan the release", origin: { path: "/work/b" } };
 
 test("constructing it does not message its collaborators", () => {
-  const { reader, filters } = makeSUT();
+  const { reader } = makeSUT();
 
   expect(reader.messages).toEqual([]);
-  expect(filters.messages).toEqual([]);
 });
 
 test("it starts with the scope's drafts, newest first", () => {
-  const { sut, reader, filters } = makeSUT({ byScope: { path: [NEWER, OLDER] } });
+  const { sut, reader } = makeSUT({ byScope: { path: [NEWER, OLDER] } });
 
   const { rows } = sut.snapshot();
 
   expect(rows.map((row) => row.text)).toEqual(["fix the retry loop", "write the readme"]);
-  expect(filters.messages).toEqual(["filterFor path /work/a"]);
   expect(reader.filters).toEqual([UNDER.path]);
 });
 
@@ -272,7 +270,7 @@ class ContextLabelStub implements ContextLabel {
 function makeSUT({ scope = "path" as Scope, byScope = {} as Partial<Record<Scope, Draft[]>> } = {}) {
   const reader = new DraftReaderSpy((filter) => byScope[filter.kind] ?? []);
   const ranker = new DraftRankerStub();
-  const filters = new ScopeFiltersSpy(UNDER);
+  const filters = new PlaceScopeFilters();
   const deletes = new BufferedPendingDeletes();
   const age = new AgeStub("4m");
   const labels = new ContextLabelStub();
@@ -280,9 +278,9 @@ function makeSUT({ scope = "path" as Scope, byScope = {} as Partial<Record<Scope
   trackForMemoryLeaks(sut, "DraftPickerList");
   trackForMemoryLeaks(reader, "DraftReaderSpy");
   trackForMemoryLeaks(ranker, "DraftRankerStub");
-  trackForMemoryLeaks(filters, "ScopeFiltersSpy");
+  trackForMemoryLeaks(filters, "PlaceScopeFilters");
   trackForMemoryLeaks(deletes, "BufferedPendingDeletes");
   trackForMemoryLeaks(age, "AgeStub");
   trackForMemoryLeaks(labels, "ContextLabelStub");
-  return { sut, reader, filters, deletes };
+  return { sut, reader, deletes };
 }
