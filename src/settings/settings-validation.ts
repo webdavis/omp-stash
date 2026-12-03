@@ -63,7 +63,7 @@ export function validateSettings(values: Record<string, unknown>): {
     else reject(name);
   }
   if (shortcutChord(settings.stashKey as string) === shortcutChord(settings.pickKey as string)) {
-    for (const name of GLOBAL_KEYS) if (values[name] !== undefined) reject(name);
+    for (const name of GLOBAL_KEYS) if (settings[name] === values[name]) reject(name);
   }
   return { settings: settings as StashSettings, rejected };
 }
