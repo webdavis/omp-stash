@@ -47,7 +47,7 @@ export function selectedDeleted(state: PickerState, rows: readonly Draft[]): Pic
 }
 
 export function lastDeleteUndone(state: PickerState): PickerState {
-  return { ...state, deleted: state.deleted.slice(0, -1) };
+  return { ...state, deleted: state.deleted.slice(0, state.deleted.length - 1) };
 }
 
 export function pickerSnapshotOf(
