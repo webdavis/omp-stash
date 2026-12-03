@@ -15,7 +15,6 @@ import { SettingPickerKeys } from "./setting-picker-keys.ts";
 import { GitProjectDetector } from "./git-project-detector.ts";
 import { GuardedDraftReader } from "./guarded-draft-reader.ts";
 import { HeldNotifier } from "./held-notifier.ts";
-import { HomePathLabel } from "./home-path-label.ts";
 import { IndicatorStoreObserver } from "./indicator-store-observer.ts";
 import { KeyRegistration } from "./key-registration.ts";
 import { LabelChipDetector } from "./label-chip-detector.ts";
@@ -35,7 +34,6 @@ import { OmpTicker } from "./omp-ticker.ts";
 import { OmpWorkplace } from "./omp-workplace.ts";
 import { OpenPickerModel } from "./open-picker-model.ts";
 import { PickKeyAction } from "./pick-key-action.ts";
-import { ProjectContextLabel } from "./project-context-label.ts";
 import { ProjectCurrentPlace } from "./project-current-place.ts";
 import { PromptDraftRestore } from "./prompt-draft-restore.ts";
 import type { RealPaths } from "./real-paths.ts";
@@ -101,7 +99,7 @@ export async function ompStashWith(outside: Outside): Promise<void> {
 
   const autoRestore = new AutoRestoreSwitch(settings);
   const age = new RelativeAge(outside.clock);
-  const labels = new ProjectContextLabel(new HomePathLabel(outside.environment));
+  const home = outside.environment.get("HOME");
   const indicator = new IndicatorStoreObserver(
     reader,
     scope,
@@ -136,8 +134,8 @@ export async function ompStashWith(outside: Outside): Promise<void> {
       restore,
       writer,
       stashNotices,
-      age,
-      labels,
+      outside.clock,
+      home,
       place,
       settings.current().scope,
     );

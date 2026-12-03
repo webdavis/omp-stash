@@ -1,5 +1,4 @@
-import type { Age } from "./age.ts";
-import type { ContextLabel } from "./context-label.ts";
+import type { Clock } from "./clock.ts";
 import type { Draft } from "./draft.ts";
 import type { DraftRanker } from "./draft-ranker.ts";
 import type { DraftReader } from "./draft-reader.ts";
@@ -8,6 +7,8 @@ import type { DraftWriter } from "./draft-writer.ts";
 import type { PickerKey, PickerSnapshot } from "./picker.ts";
 import type { PickerModel } from "./picker-model.ts";
 import type { PickerKeys } from "./picker-keys.ts";
+import { projectContextLabelOf } from "./project-context-label.ts";
+import { relativeAgeOf } from "./relative-age.ts";
 import { filterFor, SCOPES, type Place, type Scope } from "./scope.ts";
 import type { StashNotices } from "./stash-notices.ts";
 
@@ -24,8 +25,8 @@ export class OpenPickerModel implements PickerModel {
     private readonly drafts: DraftRestore,
     private readonly writer: DraftWriter,
     private readonly notices: Pick<StashNotices, "notDeleted">,
-    private readonly age: Age,
-    private readonly labels: ContextLabel,
+    private readonly clock: Clock,
+    private readonly home: string | undefined,
     private readonly place: Place,
     private scope: Scope,
   ) {}
@@ -34,14 +35,15 @@ export class OpenPickerModel implements PickerModel {
     const drafts = this.rows();
     const position = this.position(drafts);
     const empty = this.shown().length === 0 ? "nothing stashed" : "no match";
+    const now = this.clock.now();
     return {
       scope: this.scope,
       query: this.query,
       empty: drafts.length === 0 ? empty : undefined,
       rows: drafts.map((draft, index) => ({
         text: draft.text,
-        age: this.age.since(draft.stashedAt),
-        context: this.labels.of(draft.origin),
+        age: relativeAgeOf(draft.stashedAt, now),
+        context: projectContextLabelOf(draft.origin, this.home),
         selected: index === position,
       })),
     };

@@ -1,13 +1,12 @@
 import { expect, test } from "bun:test";
-import type { ContextLabel } from "../../src/context-label.ts";
-import type { Draft, Origin } from "../../src/draft.ts";
+import type { Draft } from "../../src/draft.ts";
 import type { DraftRanker } from "../../src/draft-ranker.ts";
 import type { PickerCommand } from "../../src/picker.ts";
 import type { PickerModel } from "../../src/picker-model.ts";
 import { OpenPickerModel } from "../../src/open-picker-model.ts";
 import type { Place, Scope, ScopeFilter } from "../../src/scope.ts";
 import type { RemoveResult } from "../../src/store-result.ts";
-import { AgeStub } from "../helpers/age-stub.ts";
+import { ClockStub } from "../helpers/clock-stub.ts";
 import { DraftReaderSpy } from "../helpers/draft-reader-spy.ts";
 import { DraftRestoreSpy } from "../helpers/draft-restore-spy.ts";
 import { DraftWriterSpy } from "../helpers/draft-writer-spy.ts";
@@ -15,13 +14,20 @@ import { PickerKeysStub } from "../helpers/picker-keys-stub.ts";
 import { StashNoticesSpy } from "../helpers/stash-notices-spy.ts";
 import { trackForMemoryLeaks } from "../helpers/track-for-memory-leaks.ts";
 
+const NOW = new Date("2026-01-10T12:00:00.000Z");
+const HOME = "/work";
 const PLACE: Place = { path: "/work/a", projectKey: "/work" };
 const UNDER: Record<Scope, ScopeFilter> = {
   path: { kind: "path", path: "/work/a" },
   project: { kind: "project", key: "/work" },
   all: { kind: "all" },
 };
-const NEWER: Draft = { id: 2, text: "fix the retry loop", origin: { path: "/work/a" } };
+const NEWER: Draft = {
+  id: 2,
+  text: "fix the retry loop",
+  stashedAt: new Date(NOW.getTime() - 4 * 60_000),
+  origin: { path: "/work/a" },
+};
 const OLDER: Draft = { id: 1, text: "write the readme", origin: { path: "/work/a" } };
 const ELSEWHERE: Draft = { id: 3, text: "plan the release", origin: { path: "/work/b" } };
 const EVERY_SCOPE = { path: [NEWER], project: [NEWER, OLDER], all: [NEWER, OLDER, ELSEWHERE] };
@@ -84,7 +90,7 @@ test("the snapshot shows the scope, the query, the rows and the selection", () =
     scope: "path",
     query: "",
     empty: undefined,
-    rows: [{ text: "fix the retry loop", age: "4m", context: "in /work/a", selected: true }],
+    rows: [{ text: "fix the retry loop", age: "4m", context: "~/a", selected: true }],
   });
 });
 
@@ -409,12 +415,6 @@ class DraftRankerSpy implements DraftRanker {
   }
 }
 
-class ContextLabelStub implements ContextLabel {
-  of(origin: Origin): string {
-    return `in ${origin.path}`;
-  }
-}
-
 function makeSUT({
   scope = "path" as Scope,
   byScope = { path: [NEWER, OLDER] } as Partial<Record<Scope, Draft[]>>,
@@ -423,18 +423,16 @@ function makeSUT({
   const journal: string[] = [];
   const reader = new DraftReaderSpy((filter) => byScope[filter.kind] ?? []);
   const ranker = new DraftRankerSpy();
-  const age = new AgeStub("4m");
-  const labels = new ContextLabelStub();
+  const clock = new ClockStub(NOW);
   const keys = new PickerKeysStub(COMMANDS, ["enter insert", "esc close"]);
   const drafts = new DraftRestoreSpy("restored", journal);
   const writer = new DraftWriterSpy({ stashed: 1 }, removed, journal);
   const notices = new StashNoticesSpy();
-  const sut = new OpenPickerModel(reader, ranker, keys, drafts, writer, notices, age, labels, PLACE, scope);
+  const sut = new OpenPickerModel(reader, ranker, keys, drafts, writer, notices, clock, HOME, PLACE, scope);
   trackForMemoryLeaks(sut, "OpenPickerModel");
   trackForMemoryLeaks(reader, "DraftReaderSpy");
   trackForMemoryLeaks(ranker, "DraftRankerSpy");
-  trackForMemoryLeaks(age, "AgeStub");
-  trackForMemoryLeaks(labels, "ContextLabelStub");
+  trackForMemoryLeaks(clock, "ClockStub");
   trackForMemoryLeaks(keys, "PickerKeysStub");
   trackForMemoryLeaks(drafts, "DraftRestoreSpy");
   trackForMemoryLeaks(writer, "DraftWriterSpy");
