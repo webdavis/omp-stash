@@ -177,6 +177,21 @@ test("a busy open is retried after 100 ms, then 200, then 400", () => {
   expect(sleeper.messages).toEqual([100, 200, 400]);
 });
 
+test("a lock while it sets up the database closes that handle and retries on a new one", () => {
+  const locked = new DatabaseSpy({
+    answers: { "PRAGMA journal_mode": [{ journal_mode: "delete" }] },
+    failure: { code: "SQLITE_BUSY" },
+    failOn: SET_WAL,
+  });
+  const { sut, sleeper } = makeSUT({ connections: [locked] });
+
+  const opened = sut.open();
+
+  expect(opened).toBe(connected[1]!);
+  expect(locked.messages.at(-1)).toBe("close");
+  expect(sleeper.messages).toEqual([100]);
+});
+
 test("four busy opens in a row throw the last error", () => {
   const { sut, log } = makeSUT({ connections: [busy(1), busy(2), busy(3), busy(4)] });
 
