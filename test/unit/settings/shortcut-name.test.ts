@@ -37,6 +37,10 @@ test("a shortcut's modifiers are ctrl, alt, shift and super", () => {
   expect(isShortcutName("hyper+s")).toBe(false);
 });
 
-test("a shortcut is spelled in the case of omp's key ids: lower case, with pageUp and pageDown in camel case", () => {
-  expect(["Alt+s", "alt+S", "ctrl+pageup"].map(isShortcutName)).toEqual([false, false, false]);
+test("a shortcut spells its modifiers and its printable key in lower case, as omp's key ids do", () => {
+  expect(["Alt+s", "alt+S"].map(isShortcutName)).toEqual([false, false]);
+});
+
+test("a shortcut may name pageUp and pageDown in lower case, with modifiers, as omp reads them", () => {
+  expect(["ctrl+pageup", "shift+pagedown"].map(isShortcutName)).toEqual([true, true]);
 });
