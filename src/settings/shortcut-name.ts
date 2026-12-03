@@ -1,5 +1,4 @@
 const MODIFIERS = ["ctrl", "alt", "shift", "super"];
-const CHARACTERS = "abcdefghijklmnopqrstuvwxyz0123456789`-=[]\\;',./!@#$%^&*()_+|~{}:<>?\"";
 const NAMED = [
   "escape",
   "esc",
@@ -21,7 +20,8 @@ const NAMED = [
   "right",
 ];
 const FUNCTION_KEYS = Array.from({ length: 35 }, (_, index) => `f${index + 1}`);
-const BASE_KEYS = new Set([...CHARACTERS, ...NAMED, ...FUNCTION_KEYS]);
+const NAMED_KEYS = new Set([...NAMED, ...FUNCTION_KEYS]);
+const PRINTABLE_CHARACTER = /^[^\p{Cc}\p{White_Space}]$/u;
 const CHORD = /^((?:[a-z]+\+)*)(.+)$/;
 
 export function isShortcutName(text: string): boolean {
@@ -32,6 +32,6 @@ export function isShortcutName(text: string): boolean {
   return (
     modifiers.every((modifier) => MODIFIERS.includes(modifier)) &&
     new Set(modifiers).size === modifiers.length &&
-    BASE_KEYS.has(base)
+    (NAMED_KEYS.has(base) || (PRINTABLE_CHARACTER.test(base) && base === base.toLowerCase()))
   );
 }

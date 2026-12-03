@@ -23,7 +23,6 @@ const VERDICTS = [
   ompVerdict("Alt+s", false),
   ompVerdict("alt+S", false),
   ompVerdict("ctrl+pageup", false),
-  ompVerdict("ctrl+é", false),
   ompVerdict("ctrl+", false),
   ompVerdict("alt+s alt+d", false),
   ompVerdict("  ", false),

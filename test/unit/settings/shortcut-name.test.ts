@@ -20,3 +20,7 @@ test("a shortcut may name any function key omp's decoder emits, up to f35", () =
 test("a shortcut may name the double quote, a printable key omp's decoder emits", () => {
   expect(['"', 'alt+"'].map(isShortcutName)).toEqual([true, true]);
 });
+
+test("a shortcut may name a printable character beyond ASCII, as omp's decoder emits it", () => {
+  expect(["é", "ctrl+é"].map(isShortcutName)).toEqual([true, true]);
+});
