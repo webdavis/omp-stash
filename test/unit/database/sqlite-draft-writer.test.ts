@@ -137,6 +137,20 @@ test.each(["UTF-16le", "UTF-16be"])(
   },
 );
 
+test.each([
+  ["UTF-16le", "410000D8"],
+  ["UTF-16be", "0041D800"],
+])("remove deletes a row of a %s database whose stored text is not valid UTF-16", (encoding, stored) => {
+  const { sut, handle, reader } = makeSUT({ encoding });
+  handle.run(`INSERT INTO drafts (text) VALUES (CAST(X'${stored}' AS TEXT))`);
+  const drafts = reader.list({ kind: "all" });
+
+  const result = sut.remove(drafts);
+
+  expect(result).toEqual({ removed: 1 });
+  expect(handle.query("SELECT id FROM drafts").all()).toEqual([]);
+});
+
 test("add over the cap is reported rejected", () => {
   const { sut } = makeSUT();
 
