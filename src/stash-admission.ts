@@ -1,6 +1,7 @@
 import type { Admission } from "./admission.ts";
 import type { ChipDetector } from "./chip-detector.ts";
 import type { Verdict } from "./verdict.ts";
+import { characterCount } from "./character-count.ts";
 
 export class StashAdmission implements Admission {
   constructor(
@@ -10,7 +11,8 @@ export class StashAdmission implements Admission {
 
   check(text: string): Verdict {
     if (this.chips.holdsChip(text)) return { admitted: false, reason: "chip" };
-    if (text.length > this.cap) return { admitted: false, reason: "too long" };
+    if (text.length <= this.cap) return { admitted: true };
+    if (characterCount(text) > this.cap) return { admitted: false, reason: "too long" };
     return { admitted: true };
   }
 }
