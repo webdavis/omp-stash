@@ -91,6 +91,12 @@ test("backspace removes the query's last character", () => {
   expect(shortened.query).toBe("z");
 });
 
+test("backspace removes an emoji outside the basic plane whole", () => {
+  const shortened = queryShortened(queryTyped(START, "fix😀"));
+
+  expect(shortened.query).toBe("fix");
+});
+
 test("the selection returns to the first row when the query changes", () => {
   const typed = queryTyped(selectionMoved(START, 1, ROWS), "e");
 

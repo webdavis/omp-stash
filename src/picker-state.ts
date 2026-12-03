@@ -4,6 +4,8 @@ import { projectContextLabelOf } from "./project-context-label.ts";
 import { relativeAgeOf } from "./relative-age.ts";
 import { nextScope, type Scope } from "./scope.ts";
 
+const GRAPHEMES = new Intl.Segmenter(undefined, { granularity: "grapheme" });
+
 export type PickerState = {
   readonly scope: Scope;
   readonly query: string;
@@ -32,7 +34,7 @@ export function queryTyped(state: PickerState, text: string): PickerState {
 }
 
 export function queryShortened(state: PickerState): PickerState {
-  return { ...state, query: state.query.slice(0, -1), index: 0 };
+  return { ...state, query: withoutLastCharacter(state.query), index: 0 };
 }
 
 export function scopeCycled(state: PickerState): PickerState {
@@ -71,4 +73,8 @@ export function pickerSnapshotOf(
 
 function positionOf(state: PickerState, rows: readonly Draft[]): number {
   return Math.min(state.index, rows.length - 1);
+}
+
+function withoutLastCharacter(text: string): string {
+  return text.slice(0, GRAPHEMES.segment(text).containing(text.length - 1)?.index ?? 0);
 }
