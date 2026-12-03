@@ -80,3 +80,9 @@ test("a newline and a tab in the user information keep no password in a non-http
     "ssh://us\ner@example.invalid/repo",
   );
 });
+
+test("a newline and a tab in the user information leave nothing behind in an https remote", () => {
+  expect(remoteWithoutCredentials("https://us\ner:dummy\t-token@example.invalid/repo")).toBe(
+    "https://example.invalid/repo",
+  );
+});
