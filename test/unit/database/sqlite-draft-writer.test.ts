@@ -107,6 +107,21 @@ test("remove leaves a row that was rewritten as a blob with the same bytes after
   ]);
 });
 
+test.each(["UTF-16le", "UTF-16be"])(
+  "remove deletes a draft read from a %s database and leaves the others",
+  (encoding) => {
+    const { sut, handle, reader } = makeSUT({ encoding });
+    sut.add(newDraft("other"));
+    sut.add(newDraft("héllo 😀"));
+    const drafts = reader.list({ kind: "all" }, 1);
+
+    const result = sut.remove(drafts);
+
+    expect(result).toEqual({ removed: 1 });
+    expect(handle.query("SELECT text FROM drafts").all()).toEqual([{ text: "other" }]);
+  },
+);
+
 test("add over the cap is reported rejected", () => {
   const { sut } = makeSUT();
 
@@ -167,9 +182,9 @@ function makeSpiedSUT(failure?: { code: string }) {
 const UNCHECKED_TABLE =
   "CREATE TABLE drafts (id INTEGER PRIMARY KEY AUTOINCREMENT, text, stashed_at, path, project_root, project_name, branch, repo, remote, session, profile)";
 
-function makeSUT({ unchecked = false }: { unchecked?: boolean } = {}) {
+function makeSUT({ unchecked = false, encoding }: { unchecked?: boolean; encoding?: string } = {}) {
   const schema = new UserVersionSchema();
-  const { handle, database } = memoryDatabase(schema);
+  const { handle, database } = memoryDatabase(schema, encoding);
   if (unchecked) {
     handle.run("DROP TABLE drafts");
     handle.run(UNCHECKED_TABLE);
