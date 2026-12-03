@@ -6,7 +6,6 @@ import type { IndicatorOptions, IndicatorRows } from "../../src/indicator-rows.t
 import type { IndicatorSurface } from "../../src/indicator-surface.ts";
 import type { ScopeFilter } from "../../src/scope.ts";
 import type { Placement, StashSettings } from "../../src/stash-settings.ts";
-import { StoreChangePoller } from "../../src/store-change-poller.ts";
 import type { Ticker } from "../../src/ticker.ts";
 import { ChangeMarkerSpy } from "../helpers/change-marker-spy.ts";
 import { CurrentScopeStub } from "../helpers/current-scope-stub.ts";
@@ -295,11 +294,18 @@ function makeSUT({
   const kind = new SessionKindStub(interactiveMain);
   const marker = new ChangeMarkerSpy(1);
   const ticker = new TickerSpy();
-  const observer = new IndicatorStoreObserver(reader, scope, settings, autoRestoreSwitch, indicatorRows, surface, kind);
-  const poller = new StoreChangePoller(marker, scope, observer, ticker, kind);
-  const sut = { start: () => poller.start(), changed: () => observer.changed() };
-  trackForMemoryLeaks(observer, "IndicatorStoreObserver");
-  trackForMemoryLeaks(poller, "StoreChangePoller");
+  const sut = new IndicatorStoreObserver(
+    reader,
+    scope,
+    settings,
+    autoRestoreSwitch,
+    indicatorRows,
+    surface,
+    kind,
+    marker,
+    ticker,
+  );
+  trackForMemoryLeaks(sut, "IndicatorStoreObserver");
   trackForMemoryLeaks(marker, "ChangeMarkerSpy");
   trackForMemoryLeaks(ticker, "TickerSpy");
   trackForMemoryLeaks(reader, "DraftReaderSpy");

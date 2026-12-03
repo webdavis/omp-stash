@@ -51,7 +51,6 @@ import { StashCommand } from "./stash-command.ts";
 import { CHIP_GLYPHS, GIT_TIMEOUT_MS, MAX_DRAFT_CHARACTERS, PROJECT_CACHE_MS } from "./stash-constants.ts";
 import { StashKeyAction } from "./stash-key-action.ts";
 import type { StashPath } from "./stash-path.ts";
-import { StoreChangePoller } from "./store-change-poller.ts";
 import { SubsequenceDraftRanker } from "./subsequence-draft-ranker.ts";
 import type { TextCutter } from "./text-cutter.ts";
 import { ValidatedSettings } from "./validated-settings.ts";
@@ -106,8 +105,9 @@ export async function ompStashWith(outside: Outside): Promise<void> {
     new ViewIndicatorRows(age),
     new OmpIndicatorSurface(current.get, outside.textCutter),
     session,
+    marker,
+    new OmpTicker(current.get),
   );
-  const poller = new StoreChangePoller(marker, scope, indicator, new OmpTicker(current.get), session);
   const writer = new NotifyingDraftWriter(new SqliteDraftWriter(database), indicator);
 
   const restore = new PromptDraftRestore(
@@ -167,12 +167,12 @@ export async function ompStashWith(outside: Outside): Promise<void> {
       notifier.release();
       await settings.load(ctx.cwd);
       registration.warnOfConflicts();
-      await poller.start();
+      await indicator.start();
     }),
   );
   const restartIndicator = current.tracking(async (_event, ctx: ExtensionContext) => {
     await settings.load(ctx.cwd);
-    await poller.start();
+    await indicator.start();
   });
   omp.on("session_switch", restartIndicator);
   omp.on("session_branch", restartIndicator);
