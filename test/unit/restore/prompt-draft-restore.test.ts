@@ -26,7 +26,7 @@ test("constructing it does not message its collaborators", () => {
 });
 
 test("the newest draft in scope goes into the blank prompt and leaves the stack", async () => {
-  const { sut, reader, prompt, writer } = makeSUT({ prompt: " \n" });
+  const { sut, reader, prompt, writer, notices } = makeSUT({ prompt: " \n" });
 
   const answer = await sut.newestIntoBlankPrompt();
 
@@ -35,6 +35,7 @@ test("the newest draft in scope goes into the blank prompt and leaves the stack"
   expect(reader.filters).toEqual([IN_SCOPE]);
   expect(prompt.messages).toEqual([{ replace: "older thought" }]);
   expect(writer.messages).toEqual(["remove 9"]);
+  expect(notices.messages).toEqual([]);
 });
 
 test("the newest draft is removed only as the text put in the prompt", async () => {
@@ -82,13 +83,24 @@ test("a failed remove leaves the draft in the prompt and is reported", async () 
   expect(notices.messages).toEqual(["notRemoved locked"]);
 });
 
+test("a restored newest draft that changed or was removed in the stash is told", async () => {
+  const { sut, prompt, notices } = makeSUT({ removed: { removed: 0 } });
+
+  const answer = await sut.newestIntoBlankPrompt();
+
+  expect(answer).toBe("restored");
+  expect(prompt.messages).toEqual([{ replace: "older thought" }]);
+  expect(notices.messages).toEqual(["draftNotRemovedAsSeen"]);
+});
+
 test("a chosen draft inserted goes in at the cursor and its row is removed at once", () => {
-  const { sut, insertion, writer } = makeSUT({ prompt: "typed" });
+  const { sut, insertion, writer, notices } = makeSUT({ prompt: "typed" });
 
   sut.chosen(SELECTED, "insert");
 
   expect(insertion.messages).toEqual([{ insertAtCursor: "fix the retry loop" }]);
   expect(writer.messages).toEqual(["remove 9"]);
+  expect(notices.messages).toEqual([]);
 });
 
 test("a chosen draft is removed only as the text that was chosen", () => {
@@ -139,6 +151,14 @@ test("a chosen draft that could not be removed is reported", () => {
   sut.chosen(SELECTED, "insert");
 
   expect(notices.messages).toEqual(["notRemoved locked"]);
+});
+
+test("a chosen draft that changed or was removed in the stash is told", () => {
+  const { sut, notices } = makeSUT({ removed: { removed: 0 } });
+
+  sut.chosen(SELECTED, "insert");
+
+  expect(notices.messages).toEqual(["draftNotRemovedAsSeen"]);
 });
 
 function makeSUT({

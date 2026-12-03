@@ -18,6 +18,14 @@ test("nothing stashed is told as info", () => {
   expect(notifier.messages).toEqual([`info nothing stashed`]);
 });
 
+test("a draft that changed or was removed in the stash is told as info", () => {
+  const { sut, notifier } = makeSUT();
+
+  sut.draftNotRemovedAsSeen();
+
+  expect(notifier.messages).toEqual([`info the draft changed or was removed in the stash since you saw it`]);
+});
+
 test("a refused chip is warned", () => {
   const { sut, notifier } = makeSUT();
 

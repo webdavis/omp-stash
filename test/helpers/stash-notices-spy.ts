@@ -28,4 +28,8 @@ export class StashNoticesSpy implements StashNotices {
   notRemoved(reason: StoreFailure): void {
     this.messages.push(`notRemoved ${reason}`);
   }
+
+  draftNotRemovedAsSeen(): void {
+    this.messages.push("draftNotRemovedAsSeen");
+  }
 }

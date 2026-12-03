@@ -1,10 +1,12 @@
 import { expect, test } from "bun:test";
+import type { Clock } from "../../../src/stash/clock.ts";
 import type { Draft } from "../../../src/stash/draft.ts";
 import type { PickerCommand } from "../../../src/picker/picker.ts";
 import type { PickerModel } from "../../../src/picker/picker-model.ts";
 import { OpenPickerModel } from "../../../src/picker/open-picker-model.ts";
 import type { Place, Scope, ScopeFilter } from "../../../src/stash/scope.ts";
 import type { RemoveResult } from "../../../src/stash/store-result.ts";
+import { AdvancingClockStub } from "../../helpers/advancing-clock-stub.ts";
 import { ClockStub } from "../../helpers/clock-stub.ts";
 import { DraftRankerSpy } from "../../helpers/draft-ranker-spy.ts";
 import { DraftReaderSpy } from "../../helpers/draft-reader-spy.ts";
@@ -88,6 +90,19 @@ test("the snapshot shows the scope, the query, the rows and the selection", () =
     empty: undefined,
     rows: [{ text: "fix the retry loop", age: "4m", context: "~/a", selected: true }],
   });
+});
+
+test("every row of one snapshot shows its age from the same moment", () => {
+  const stashedAt = new Date(NOW.getTime() - 4 * 60_000);
+  const both = [
+    { ...NEWER, stashedAt },
+    { ...OLDER, stashedAt },
+  ];
+  const { sut } = makeSUT({ byScope: { path: both }, clock: new AdvancingClockStub(NOW, 60 * 60_000) });
+
+  const ages = sut.snapshot().rows.map((row) => row.age);
+
+  expect(ages).toEqual(["4m", "4m"]);
 });
 
 test("enter restores the selected draft by inserting it", () => {
@@ -236,6 +251,18 @@ test("undo after a scope change brings the delete back", () => {
   expect(writer.messages).toEqual([]);
 });
 
+test("undo in a scope that does not show the deleted draft cancels its delete", () => {
+  const { sut, writer } = makeSUT({ scope: "all", byScope: EVERY_SCOPE });
+  press(sut, "down", "down", "ctrl+x", "ctrl+space");
+
+  press(sut, "ctrl+-");
+  const rows = texts(sut);
+  press(sut, "escape");
+
+  expect(rows).toEqual(["fix the retry loop"]);
+  expect(writer.messages).toEqual([]);
+});
+
 test("closing with nothing deleted leaves the store alone", () => {
   const { sut, writer } = makeSUT();
 
@@ -246,12 +273,13 @@ test("closing with nothing deleted leaves the store alone", () => {
 });
 
 test("closing commits the pending deletes in one removal", () => {
-  const { sut, writer } = makeSUT();
+  const { sut, writer, notices } = makeSUT({ removed: { removed: 2 } });
 
   press(sut, "ctrl+x", "ctrl+x");
   const state = press(sut, "escape");
 
   expect(writer.messages).toEqual(["remove 2,1"]);
+  expect(notices.messages).toEqual([]);
   expect(state).toBe("closed");
 });
 
@@ -317,6 +345,15 @@ test("deleted drafts that could not be removed when the picker closes are report
   expect(notices.messages).toEqual(["notDeleted locked"]);
 });
 
+test("a pending delete that changed or was removed in the stash is told when the picker closes", () => {
+  const { sut, notices } = makeSUT({ removed: { removed: 1 } });
+  press(sut, "ctrl+x", "ctrl+x");
+
+  press(sut, "escape");
+
+  expect(notices.messages).toEqual(["draftNotRemovedAsSeen"]);
+});
+
 test("the hints are the keys' hints", () => {
   const { sut } = makeSUT();
 
@@ -327,11 +364,11 @@ function makeSUT({
   scope = "path" as Scope,
   byScope = { path: [NEWER, OLDER] } as Partial<Record<Scope, Draft[]>>,
   removed = { removed: 1 } as RemoveResult,
+  clock = new ClockStub(NOW) as Clock,
 } = {}) {
   const journal: string[] = [];
   const reader = new DraftReaderSpy((filter) => byScope[filter.kind] ?? []);
   const ranker = new DraftRankerSpy();
-  const clock = new ClockStub(NOW);
   const keys = new PickerKeysStub(COMMANDS, ["enter insert", "esc close"]);
   const drafts = new DraftRestoreSpy("restored", journal);
   const writer = new DraftWriterSpy({ stashed: 1 }, removed, journal);
@@ -340,7 +377,7 @@ function makeSUT({
   trackForMemoryLeaks(sut, "OpenPickerModel");
   trackForMemoryLeaks(reader, "DraftReaderSpy");
   trackForMemoryLeaks(ranker, "DraftRankerSpy");
-  trackForMemoryLeaks(clock, "ClockStub");
+  trackForMemoryLeaks(clock, "Clock");
   trackForMemoryLeaks(keys, "PickerKeysStub");
   trackForMemoryLeaks(drafts, "DraftRestoreSpy");
   trackForMemoryLeaks(writer, "DraftWriterSpy");

@@ -22,6 +22,10 @@ export class EnglishStashNotices implements StashNotices {
     this.notifier.info("nothing stashed");
   }
 
+  draftNotRemovedAsSeen(): void {
+    this.notifier.info("the draft changed or was removed in the stash since you saw it");
+  }
+
   refused(reason: Refusal): void {
     const text: Record<Refusal, string> = {
       chip: "the prompt holds a pasted chip. ctrl+shift+v pastes plain text",

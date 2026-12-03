@@ -150,6 +150,19 @@ test("a row the store cannot read is skipped and the others show", () => {
   expect(texts).toEqual(["readable"]);
 });
 
+test.each([
+  ["a number", "42"],
+  ["a blob", "X'6f6e65'"],
+])("a row whose text is %s is skipped and the others show", (_, value) => {
+  const { sut, handle } = makeSUT({ unchecked: true });
+  handle.run(`INSERT INTO drafts (text) VALUES (${value})`);
+  handle.run("INSERT INTO drafts (text) VALUES ('readable')");
+
+  const texts = sut.list(EVERYTHING).map((draft) => draft.text);
+
+  expect(texts).toEqual(["readable"]);
+});
+
 test("a time the store cannot read still shows the draft", () => {
   const { sut, handle } = makeSUT({ unchecked: true });
   handle.run("INSERT INTO drafts (text, stashed_at) VALUES ('timeless', 'not a time')");
@@ -157,6 +170,33 @@ test("a time the store cannot read still shows the draft", () => {
   const [draft] = sut.list(EVERYTHING);
 
   expect(draft).toMatchObject({ text: "timeless", stashedAt: undefined });
+});
+
+test.each([
+  ["valid UTF-8", "68c3a96c6c6f20f09f9880", "héllo 😀", undefined],
+  ["a real replacement character", "41efbfbd42", "A\uFFFDB", "41efbfbd42"],
+  ["an invalid byte", "41ff42", "A\uFFFDB", "41ff42"],
+  ["a truncated multi-byte sequence", "41e282", "A\uFFFD", "41e282"],
+  ["an empty text", "", "", undefined],
+  ["a leading byte order mark", "efbbbf41", "\uFEFFA", undefined],
+])("a text stored as %s reads as SQLite reads it", (_, stored, text, storedBytes) => {
+  const { sut, handle } = makeSUT({ unchecked: true });
+  handle.run(`INSERT INTO drafts (text) VALUES (CAST(X'${stored}' AS TEXT))`);
+
+  const [draft] = sut.list(EVERYTHING);
+
+  expect(draft?.text).toBe(text);
+  expect(draft?.storedBytes?.toHex()).toBe(storedBytes);
+});
+
+test.each(["UTF-16le", "UTF-16be"])("a draft in a %s database reads back exactly", (encoding) => {
+  const { sut, writer } = makeSUT({ encoding });
+  writer.add(newDraft("héllo 😀"));
+
+  const [draft] = sut.list(EVERYTHING);
+
+  expect(draft?.text).toBe("héllo 😀");
+  expect(draft?.storedBytes).toBeUndefined();
 });
 
 const UNCHECKED_TABLE =
@@ -171,9 +211,9 @@ function makeSpiedSUT(failure?: { code: string }) {
   return { sut, database };
 }
 
-function makeSUT({ unchecked = false }: { unchecked?: boolean } = {}) {
+function makeSUT({ unchecked = false, encoding }: { unchecked?: boolean; encoding?: string } = {}) {
   const schema = new UserVersionSchema();
-  const { handle, database } = memoryDatabase(schema);
+  const { handle, database } = memoryDatabase(schema, encoding);
   if (unchecked) {
     handle.run("DROP TABLE drafts");
     handle.run(UNCHECKED_TABLE);

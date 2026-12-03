@@ -49,6 +49,19 @@ test.each([
   expect(insert).toThrow("CHECK constraint failed");
 });
 
+test.each([
+  ["an insert", "insert into drafts (text) values (X'41FF42')"],
+  ["an update", "update drafts set text = cast(text as blob)"],
+])("%s of a text as a blob is refused", (_, statement) => {
+  const { sut, handle, database } = makeSUT();
+  sut.ensure(database);
+  handle.run("insert into drafts (text) values (cast(X'41FF42' as text))");
+
+  const write = () => handle.run(statement);
+
+  expect(write).toThrow("CHECK constraint failed");
+});
+
 test("the steps run in one transaction", () => {
   const { sut, runner } = makeSpiedSUT(0);
 

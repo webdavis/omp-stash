@@ -74,6 +74,8 @@ omp plugin config set @webdavis/omp-stash view summary
 
 `path` is the folder where omp runs. `project` is the git repository of that folder. Outside a git repository, `project` is the same as `path`. `all` is all drafts.
 
+If `stashKey` and `pickKey` name the same key, both use their defaults and the extension shows a warning.
+
 The picker keys have their own settings. Refer to [The picker](#the-picker).
 
 ## Limits
@@ -95,6 +97,8 @@ sqlite3 -cmd ".timeout 5000" ~/.local/share/omp-stash/stash.db "insert into draf
 ```
 
 To show a draft in the scope of a folder, set `path` to the real path of that folder. The table also has the columns `project_root`, `project_name`, `branch`, `repo`, `remote`, `session` and `profile`.
+
+If a different program changes a draft after omp reads it, a restore or a delete leaves that draft in the stash. If a different program removes a draft after omp reads it, a restore or a delete removes nothing. The extension shows a message in both cases.
 
 If your program writes to the database, obey these rules:
 

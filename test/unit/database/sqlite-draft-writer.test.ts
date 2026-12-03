@@ -93,6 +93,64 @@ test("remove leaves a row whose invalid byte was changed to a real replacement c
   expect(handle.query("SELECT hex(text) AS bytes FROM drafts").all()).toEqual([{ bytes: "41EFBFBD42" }]);
 });
 
+test("remove leaves a row that was rewritten as a blob with the same bytes after it was read", () => {
+  const { sut, handle, reader } = makeSUT({ unchecked: true });
+  handle.run("INSERT INTO drafts (text) VALUES (CAST(X'41FF42' AS TEXT))");
+  const drafts = reader.list({ kind: "all" });
+  handle.run("UPDATE drafts SET text = CAST(text AS BLOB)");
+
+  const result = sut.remove(drafts);
+
+  expect(result).toEqual({ removed: 0 });
+  expect(handle.query("SELECT typeof(text) AS kind, hex(text) AS bytes FROM drafts").all()).toEqual([
+    { kind: "blob", bytes: "41FF42" },
+  ]);
+});
+
+test.each(["UTF-16le", "UTF-16be"])(
+  "remove deletes a draft read from a %s database and leaves the others",
+  (encoding) => {
+    const { sut, handle, reader } = makeSUT({ encoding });
+    sut.add(newDraft("other"));
+    sut.add(newDraft("héllo 😀"));
+    const drafts = reader.list({ kind: "all" }, 1);
+
+    const result = sut.remove(drafts);
+
+    expect(result).toEqual({ removed: 1 });
+    expect(handle.query("SELECT text FROM drafts").all()).toEqual([{ text: "other" }]);
+  },
+);
+
+test.each(["UTF-16le", "UTF-16be"])(
+  "remove leaves a row of a %s database whose text changed after it was read",
+  (encoding) => {
+    const { sut, handle, reader } = makeSUT({ encoding });
+    sut.add(newDraft("héllo 😀"));
+    const drafts = reader.list({ kind: "all" });
+    handle.run("UPDATE drafts SET text = 'héllo 😀, edited elsewhere'");
+
+    const result = sut.remove(drafts);
+
+    expect(result).toEqual({ removed: 0 });
+    expect(handle.query("SELECT text FROM drafts").all()).toEqual([{ text: "héllo 😀, edited elsewhere" }]);
+  },
+);
+
+test.each([
+  ["UTF-16le", "410000D8"],
+  ["UTF-16be", "0041D800"],
+])("remove deletes a row of a %s database whose stored text is not valid UTF-16", (encoding, stored) => {
+  const { sut, handle, reader } = makeSUT({ encoding });
+  handle.run(`INSERT INTO drafts (text) VALUES (CAST(X'${stored}' AS TEXT))`);
+  const drafts = reader.list({ kind: "all" });
+
+  const result = sut.remove(drafts);
+
+  expect(result).toEqual({ removed: 1 });
+  expect(handle.query("SELECT id FROM drafts").all()).toEqual([]);
+});
+
 test("add over the cap is reported rejected", () => {
   const { sut } = makeSUT();
 
@@ -150,9 +208,16 @@ function makeSpiedSUT(failure?: { code: string }) {
   return { sut, database };
 }
 
-function makeSUT() {
+const UNCHECKED_TABLE =
+  "CREATE TABLE drafts (id INTEGER PRIMARY KEY AUTOINCREMENT, text, stashed_at, path, project_root, project_name, branch, repo, remote, session, profile)";
+
+function makeSUT({ unchecked = false, encoding }: { unchecked?: boolean; encoding?: string } = {}) {
   const schema = new UserVersionSchema();
-  const { handle, database } = memoryDatabase(schema);
+  const { handle, database } = memoryDatabase(schema, encoding);
+  if (unchecked) {
+    handle.run("DROP TABLE drafts");
+    handle.run(UNCHECKED_TABLE);
+  }
   const sut = new SqliteDraftWriter(database);
   const reader = new SqliteDraftReader(database);
   trackForMemoryLeaks(sut, "SqliteDraftWriter");

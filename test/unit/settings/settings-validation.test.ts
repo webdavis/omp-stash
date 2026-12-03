@@ -155,3 +155,50 @@ test("a pick key that is not text uses the default and is rejected", () => {
 test("a setting left unset is not rejected", () => {
   expect(validateSettings({ view: "summary" }).rejected).toEqual([]);
 });
+
+test("a stash key and a pick key that name the same key both use their defaults and are rejected", () => {
+  const { settings, rejected } = validateSettings({ stashKey: "ctrl+k", pickKey: "ctrl+k" });
+
+  expect([settings.stashKey, settings.pickKey]).toEqual([DEFAULTS.stashKey, DEFAULTS.pickKey]);
+  expect(rejected).toEqual([
+    { name: "stashKey", value: "ctrl+k", using: DEFAULTS.stashKey },
+    { name: "pickKey", value: "ctrl+k", using: DEFAULTS.pickKey },
+  ]);
+});
+
+test("a stash key and a pick key that name the same key in another modifier order both use their defaults and are rejected", () => {
+  const { settings, rejected } = validateSettings({ stashKey: "alt+shift+z", pickKey: "shift+alt+z" });
+
+  expect([settings.stashKey, settings.pickKey]).toEqual([DEFAULTS.stashKey, DEFAULTS.pickKey]);
+  expect(rejected).toEqual([
+    { name: "stashKey", value: "alt+shift+z", using: DEFAULTS.stashKey },
+    { name: "pickKey", value: "shift+alt+z", using: DEFAULTS.pickKey },
+  ]);
+});
+
+test("a stash key and a pick key that name the same key by an alias both use their defaults and are rejected", () => {
+  const { settings, rejected } = validateSettings({ stashKey: "alt+return", pickKey: "alt+enter" });
+
+  expect([settings.stashKey, settings.pickKey]).toEqual([DEFAULTS.stashKey, DEFAULTS.pickKey]);
+  expect(rejected).toEqual([
+    { name: "stashKey", value: "alt+return", using: DEFAULTS.stashKey },
+    { name: "pickKey", value: "alt+enter", using: DEFAULTS.pickKey },
+  ]);
+});
+
+test("a stash key that names the default pick key uses its default and is the only one rejected", () => {
+  const { settings, rejected } = validateSettings({ stashKey: "shift+alt+s" });
+
+  expect([settings.stashKey, settings.pickKey]).toEqual([DEFAULTS.stashKey, DEFAULTS.pickKey]);
+  expect(rejected).toEqual([{ name: "stashKey", value: "shift+alt+s", using: DEFAULTS.stashKey }]);
+});
+
+test("a pick key that names the default of a rejected stash key uses its default, and each key is rejected once", () => {
+  const { settings, rejected } = validateSettings({ stashKey: "escap", pickKey: "alt+s" });
+
+  expect([settings.stashKey, settings.pickKey]).toEqual([DEFAULTS.stashKey, DEFAULTS.pickKey]);
+  expect(rejected).toEqual([
+    { name: "stashKey", value: "escap", using: DEFAULTS.stashKey },
+    { name: "pickKey", value: "alt+s", using: DEFAULTS.pickKey },
+  ]);
+});

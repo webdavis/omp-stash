@@ -86,3 +86,31 @@ test("a newline and a tab in the user information leave nothing behind in an htt
     "https://example.invalid/repo",
   );
 });
+
+test("an ssh remote with a port and no user stays whole", () => {
+  expect(remoteWithoutCredentials("ssh://host:22/repo")).toBe("ssh://host:22/repo");
+});
+
+test("an https remote with a port and no user stays whole", () => {
+  expect(remoteWithoutCredentials("https://host:8443/repo")).toBe("https://host:8443/repo");
+});
+
+test("a remote whose scheme starts with a digit keeps its user and loses its password", () => {
+  expect(remoteWithoutCredentials("2ssh://user:secret@example.invalid/repo")).toBe("2ssh://user@example.invalid/repo");
+});
+
+test("a remote whose scheme holds an underscore is no url and keeps no user information", () => {
+  expect(remoteWithoutCredentials("my_scheme://user:secret@example.invalid/repo")).toBe(
+    "my_scheme://example.invalid/repo",
+  );
+});
+
+test("a path inside an ext helper command stays whole", () => {
+  expect(remoteWithoutCredentials("ext::git upload-pack /srv/https://release@backup/repo.git")).toBe(
+    "ext::git upload-pack /srv/https://release@backup/repo.git",
+  );
+});
+
+test("an fd helper remote stays whole", () => {
+  expect(remoteWithoutCredentials("fd::17")).toBe("fd::17");
+});
