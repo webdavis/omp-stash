@@ -23,7 +23,7 @@ export class EnglishStashNotices implements StashNotices {
   }
 
   draftStays(): void {
-    this.notifier.info("the draft changed in the stash, so it stays there");
+    this.notifier.info("the draft changed or was removed in the stash since you saw it");
   }
 
   refused(reason: Refusal): void {
