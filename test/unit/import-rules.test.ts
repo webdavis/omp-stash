@@ -76,12 +76,15 @@ function shellViolations(sources: Sources): string[] {
     .filter(
       ([file]) => !shellFiles.includes(file) && !adapterPrefixes.some((prefix) => basename(file).startsWith(prefix)),
     )
-    .flatMap(([file, source]) => [
-      ...readImports(source)
-        .specifiers.filter((specifier) => /^(@oh-my-pi\/|node:|bun:|bun$)/.test(specifier))
-        .map((specifier) => `${file} imports ${specifier}`),
-      ...(source.includes("process.") ? [`${file} mentions process.`] : []),
-    ]);
+    .flatMap(([file, source]) => {
+      const { specifiers, touchesProcess } = readImports(source);
+      return [
+        ...specifiers
+          .filter((specifier) => /^(@oh-my-pi\/|node:|bun:|bun$)/.test(specifier))
+          .map((specifier) => `${file} imports ${specifier}`),
+        ...(touchesProcess ? [`${file} touches process`] : []),
+      ];
+    });
 }
 
 function unreadableImports(sources: Sources): string[] {
@@ -158,8 +161,54 @@ test("comments and strings that look like imports do not count", () => {
   expect(violations).toEqual([]);
 });
 
+test.each([
+  "const home = process.env.HOME;",
+  'const home = process["env"].HOME;',
+  "const { env } = process;",
+  "inspect(process);",
+  "const current = process;",
+])("a reference to the process counts: %s", (source) => {
+  const touching = new Map([["draft/verdict.ts", source]]);
+
+  const violations = shellViolations(touching);
+
+  expect(violations).toEqual(["draft/verdict.ts touches process"]);
+});
+
+test.each([
+  "// process.env.HOME",
+  'const text = "process.env.HOME";',
+  "const options = { process: true };",
+  "const id = child.process.pid;",
+])("process in a comment, string, key or member name does not count: %s", (source) => {
+  const lookalike = new Map([["draft/verdict.ts", source]]);
+
+  const violations = shellViolations(lookalike);
+
+  expect(violations).toEqual([]);
+});
+
 test("a dynamic import of a computed module fails", () => {
   const computed = new Map([["draft/verdict.ts", "const fs = await import(`node:${name}`);"]]);
+
+  const unreadable = unreadableImports(computed);
+
+  expect(unreadable).toEqual(["draft/verdict.ts imports a computed specifier"]);
+});
+
+test.each(['const fs = require("node:fs");', "const fs = require(`node:fs`);", 'import fs = require("node:fs");'])(
+  "a require counts as an import: %s",
+  (source) => {
+    const required = new Map([["draft/verdict.ts", source]]);
+
+    const violations = shellViolations(required);
+
+    expect(violations).toEqual(["draft/verdict.ts imports node:fs"]);
+  },
+);
+
+test("a require of a computed module fails", () => {
+  const computed = new Map([["draft/verdict.ts", "const fs = require(`node:${name}`);"]]);
 
   const unreadable = unreadableImports(computed);
 

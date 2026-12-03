@@ -1,86 +1,47 @@
-import { SyntaxKind } from "typescript/unstable/ast";
-import { createScanner, tokenIsIdentifierOrKeyword } from "typescript/unstable/ast/scanner";
+import { parse } from "@babel/parser";
 
-export type SourceImports = { specifiers: string[]; computed: number };
+export type SourceImports = { specifiers: string[]; computed: number; touchesProcess: boolean };
 
-type Token = { kind: SyntaxKind; value: string; endsExpression: boolean };
+type Node = { type: string; [key: string]: unknown };
 
-const expressionEnds = new Set([
-  SyntaxKind.NumericLiteral,
-  SyntaxKind.BigIntLiteral,
-  SyntaxKind.StringLiteral,
-  SyntaxKind.NoSubstitutionTemplateLiteral,
-  SyntaxKind.TemplateTail,
-  SyntaxKind.RegularExpressionLiteral,
-  SyntaxKind.CloseParenToken,
-  SyntaxKind.CloseBracketToken,
-  SyntaxKind.CloseBraceToken,
-  SyntaxKind.ThisKeyword,
-  SyntaxKind.SuperKeyword,
-  SyntaxKind.TrueKeyword,
-  SyntaxKind.FalseKeyword,
-  SyntaxKind.NullKeyword,
-  SyntaxKind.PlusPlusToken,
-  SyntaxKind.MinusMinusToken,
-]);
+const declarations = new Set(["ImportDeclaration", "ExportNamedDeclaration", "ExportAllDeclaration", "TSImportType"]);
 
-const clausePunctuation = new Set([
-  SyntaxKind.OpenBraceToken,
-  SyntaxKind.CloseBraceToken,
-  SyntaxKind.CommaToken,
-  SyntaxKind.AsteriskToken,
-]);
+function isNode(value: unknown): value is Node {
+  return typeof (value as Node | null)?.type === "string";
+}
 
-function tokensOf(source: string): Token[] {
-  const scanner = createScanner(true, undefined, source);
-  const tokens: Token[] = [];
-  const openBraces: boolean[] = [];
-  for (let kind = scanner.scan(); kind !== SyntaxKind.EndOfFile; kind = scanner.scan()) {
-    if ((kind === SyntaxKind.SlashToken || kind === SyntaxKind.SlashEqualsToken) && !tokens.at(-1)?.endsExpression) {
-      kind = scanner.reScanSlashToken();
-    }
-    if (kind === SyntaxKind.CloseBraceToken && openBraces.pop()) kind = scanner.reScanTemplateToken(false);
-    if (kind === SyntaxKind.OpenBraceToken || kind === SyntaxKind.TemplateHead || kind === SyntaxKind.TemplateMiddle) {
-      openBraces.push(kind !== SyntaxKind.OpenBraceToken);
-    }
-    tokens.push({
-      kind,
-      value: scanner.getTokenValue(),
-      endsExpression: scanner.isIdentifier() || expressionEnds.has(kind),
-    });
-  }
-  return tokens;
+function literalText(node: Node | undefined): string | undefined {
+  if (node?.type === "StringLiteral") return node.value as string;
+  if (node?.type !== "TemplateLiteral" || (node.expressions as Node[]).length > 0) return undefined;
+  return (node.quasis as { value: { cooked: string } }[])[0]!.value.cooked;
+}
+
+function isRequireCall(node: Node): boolean {
+  const callee = node.callee as Node | undefined;
+  return node.type === "CallExpression" && callee?.type === "Identifier" && callee.name === "require";
 }
 
 export function readImports(source: string): SourceImports {
-  const tokens = tokensOf(source);
-  const kindAt = (i: number) => tokens[i]?.kind;
   const specifiers: string[] = [];
   let computed = 0;
-  tokens.forEach((token, i) => {
-    if (token.kind !== SyntaxKind.ImportKeyword && token.kind !== SyntaxKind.ExportKeyword) return;
-    if (kindAt(i - 1) === SyntaxKind.DotToken || kindAt(i - 1) === SyntaxKind.QuestionDotToken) return;
-    if (token.kind === SyntaxKind.ImportKeyword && kindAt(i + 1) === SyntaxKind.OpenParenToken) {
-      const literal =
-        kindAt(i + 2) === SyntaxKind.StringLiteral || kindAt(i + 2) === SyntaxKind.NoSubstitutionTemplateLiteral;
-      if (literal && (kindAt(i + 3) === SyntaxKind.CloseParenToken || kindAt(i + 3) === SyntaxKind.CommaToken)) {
-        specifiers.push(tokens[i + 2]!.value);
-      } else {
-        computed++;
+  let touchesProcess = false;
+  const visit = (node: Node, isName = false) => {
+    if (!isName && node.type === "Identifier" && node.name === "process") touchesProcess = true;
+    if (declarations.has(node.type) && isNode(node.source)) specifiers.push(node.source.value as string);
+    if (node.type === "TSExternalModuleReference") specifiers.push((node.expression as Node).value as string);
+    if (node.type === "ImportExpression" || isRequireCall(node)) {
+      const argument = node.type === "ImportExpression" ? node.source : (node.arguments as Node[])[0];
+      const specifier = literalText(argument as Node | undefined);
+      if (specifier === undefined) computed++;
+      else specifiers.push(specifier);
+    }
+    for (const [key, value] of Object.entries(node)) {
+      for (const child of [value].flat()) {
+        if (isNode(child)) visit(child, !node.computed && (key === "key" || key === "property"));
       }
-      return;
     }
-    if (token.kind === SyntaxKind.ImportKeyword && kindAt(i + 1) === SyntaxKind.StringLiteral) {
-      specifiers.push(tokens[i + 1]!.value);
-      return;
-    }
-    for (let j = i + 1; j < tokens.length; j++) {
-      if (kindAt(j) === SyntaxKind.FromKeyword && kindAt(j + 1) === SyntaxKind.StringLiteral) {
-        specifiers.push(tokens[j + 1]!.value);
-        return;
-      }
-      if (!tokenIsIdentifierOrKeyword(kindAt(j)!) && !clausePunctuation.has(kindAt(j)!)) return;
-    }
-  });
-  return { specifiers, computed };
+  };
+  const { program } = parse(source, { sourceType: "module", plugins: ["typescript"], attachComment: false });
+  visit({ type: "File", program });
+  return { specifiers, computed, touchesProcess };
 }
