@@ -1,13 +1,11 @@
 import type { ExtensionAPI, ExtensionContext, ExtensionRender } from "@oh-my-pi/pi-coding-agent";
 import { AutoRestoreSwitch } from "./auto-restore-switch.ts";
 import { AutoRestore } from "./auto-restore.ts";
-import { BufferedPendingDeletes } from "./buffered-pending-deletes.ts";
 import { CachedProjectDetector } from "./cached-project-detector.ts";
 import type { Clock } from "./clock.ts";
 import { CurrentContext } from "./current-context.ts";
 import type { Database } from "./database.ts";
 import { DetectedOrigins } from "./detected-origins.ts";
-import { DraftPickerList } from "./draft-picker-list.ts";
 import { EnglishCommandNotices } from "./english-command-notices.ts";
 import { EnglishSetupNotices } from "./english-setup-notices.ts";
 import { EnglishStashNotices } from "./english-stash-notices.ts";
@@ -131,19 +129,19 @@ export async function ompStashWith(outside: Outside): Promise<void> {
     new StashKeyAction(prompt, origins, admission, writer, restore, stashNotices),
     session,
   );
-  const openPicker = (place: Place) => {
-    const deletes = new BufferedPendingDeletes();
-    const list = new DraftPickerList(
+  const openPicker = (place: Place) =>
+    new OpenPickerModel(
       reader,
       new SubsequenceDraftRanker(),
-      deletes,
+      new SettingPickerKeys(settings),
+      restore,
+      writer,
+      stashNotices,
       age,
       labels,
       place,
       settings.current().scope,
     );
-    return new OpenPickerModel(list, deletes, new SettingPickerKeys(settings), restore, writer, stashNotices);
-  };
   const pick = new GuardedKeyAction(
     new PickKeyAction(places, openPicker, new OmpPickerView(current.get, outside.canvas, outside.textCutter)),
     session,

@@ -1,8 +1,6 @@
 import { expect, test } from "bun:test";
-import { BufferedPendingDeletes } from "../../src/buffered-pending-deletes.ts";
 import type { ContextLabel } from "../../src/context-label.ts";
 import type { Draft, Origin } from "../../src/draft.ts";
-import { DraftPickerList } from "../../src/draft-picker-list.ts";
 import type { DraftRanker } from "../../src/draft-ranker.ts";
 import type { PickerCommand } from "../../src/picker.ts";
 import type { PickerModel } from "../../src/picker-model.ts";
@@ -420,9 +418,7 @@ function makeSUT({
   const drafts = new DraftRestoreSpy("restored", journal);
   const writer = new DraftWriterSpy({ stashed: 1 }, removed, journal);
   const notices = new StashNoticesSpy();
-  const deletes = new BufferedPendingDeletes();
-  const list = new DraftPickerList(reader, ranker, deletes, age, labels, PLACE, scope);
-  const sut = new OpenPickerModel(list, deletes, keys, drafts, writer, notices);
+  const sut = new OpenPickerModel(reader, ranker, keys, drafts, writer, notices, age, labels, PLACE, scope);
   trackForMemoryLeaks(sut, "OpenPickerModel");
   trackForMemoryLeaks(reader, "DraftReaderSpy");
   trackForMemoryLeaks(ranker, "DraftRankerStub");
