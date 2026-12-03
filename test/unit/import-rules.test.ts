@@ -166,6 +166,25 @@ test("a dynamic import of a computed module fails", () => {
   expect(unreadable).toEqual(["draft/verdict.ts imports a computed specifier"]);
 });
 
+test.each(['const fs = require("node:fs");', "const fs = require(`node:fs`);", 'import fs = require("node:fs");'])(
+  "a require counts as an import: %s",
+  (source) => {
+    const required = new Map([["draft/verdict.ts", source]]);
+
+    const violations = shellViolations(required);
+
+    expect(violations).toEqual(["draft/verdict.ts imports node:fs"]);
+  },
+);
+
+test("a require of a computed module fails", () => {
+  const computed = new Map([["draft/verdict.ts", "const fs = require(`node:${name}`);"]]);
+
+  const unreadable = unreadableImports(computed);
+
+  expect(unreadable).toEqual(["draft/verdict.ts imports a computed specifier"]);
+});
+
 test("a relative import of no file fails", () => {
   const missing = new Map([["draft/verdict.ts", 'export { clear } from "./missing.ts";']]);
 

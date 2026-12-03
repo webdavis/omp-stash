@@ -10,10 +10,15 @@ function isNode(value: unknown): value is Node {
   return typeof (value as Node | null)?.type === "string";
 }
 
-function literalText(node: Node): string | undefined {
-  if (node.type === "StringLiteral") return node.value as string;
-  if (node.type !== "TemplateLiteral" || (node.expressions as Node[]).length > 0) return undefined;
+function literalText(node: Node | undefined): string | undefined {
+  if (node?.type === "StringLiteral") return node.value as string;
+  if (node?.type !== "TemplateLiteral" || (node.expressions as Node[]).length > 0) return undefined;
   return (node.quasis as { value: { cooked: string } }[])[0]!.value.cooked;
+}
+
+function isRequireCall(node: Node): boolean {
+  const callee = node.callee as Node | undefined;
+  return node.type === "CallExpression" && callee?.type === "Identifier" && callee.name === "require";
 }
 
 export function readImports(source: string): SourceImports {
@@ -21,8 +26,10 @@ export function readImports(source: string): SourceImports {
   let computed = 0;
   const visit = (node: Node) => {
     if (declarations.has(node.type) && isNode(node.source)) specifiers.push(node.source.value as string);
-    if (node.type === "ImportExpression") {
-      const specifier = literalText(node.source as Node);
+    if (node.type === "TSExternalModuleReference") specifiers.push((node.expression as Node).value as string);
+    if (node.type === "ImportExpression" || isRequireCall(node)) {
+      const argument = node.type === "ImportExpression" ? node.source : (node.arguments as Node[])[0];
+      const specifier = literalText(argument as Node | undefined);
       if (specifier === undefined) computed++;
       else specifiers.push(specifier);
     }
