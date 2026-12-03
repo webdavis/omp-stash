@@ -122,6 +122,21 @@ test.each(["UTF-16le", "UTF-16be"])(
   },
 );
 
+test.each(["UTF-16le", "UTF-16be"])(
+  "remove leaves a row of a %s database whose text changed after it was read",
+  (encoding) => {
+    const { sut, handle, reader } = makeSUT({ encoding });
+    sut.add(newDraft("héllo 😀"));
+    const drafts = reader.list({ kind: "all" });
+    handle.run("UPDATE drafts SET text = 'héllo 😀, edited elsewhere'");
+
+    const result = sut.remove(drafts);
+
+    expect(result).toEqual({ removed: 0 });
+    expect(handle.query("SELECT text FROM drafts").all()).toEqual([{ text: "héllo 😀, edited elsewhere" }]);
+  },
+);
+
 test("add over the cap is reported rejected", () => {
   const { sut } = makeSUT();
 
