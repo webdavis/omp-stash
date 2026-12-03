@@ -57,6 +57,18 @@ test("a tick with a moved marker redraws", async () => {
   expect(surface.messages).toEqual(["show fix the retry loop above", "show fix the retry loop above"]);
 });
 
+test("a tick that redraws resolves the scope once", async () => {
+  const { sut, marker, scope, ticker, surface } = makeSUT();
+  await sut.start();
+  marker.value = 2;
+  const askedBefore = scope.asked;
+
+  await ticker.fire();
+
+  expect(scope.asked - askedBefore).toBe(1);
+  expect(surface.messages).toEqual(["show fix the retry loop above", "show fix the retry loop above"]);
+});
+
 test("a tick with the same marker draws nothing", async () => {
   const { sut, ticker, surface } = makeSUT();
   await sut.start();
@@ -217,6 +229,8 @@ test("a redraw that fails is ignored", async () => {
 });
 
 class GatedScopeStub extends CurrentScopeStub {
+  asked = 0;
+
   constructor(
     scope: ScopeFilter,
     private readonly gates: Promise<ScopeFilter>[],
@@ -225,6 +239,7 @@ class GatedScopeStub extends CurrentScopeStub {
   }
 
   override async filter(): Promise<ScopeFilter> {
+    this.asked += 1;
     return this.gates.shift() ?? super.filter();
   }
 }

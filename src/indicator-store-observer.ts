@@ -3,6 +3,7 @@ import type { CurrentScope } from "./current-scope.ts";
 import type { DraftReader } from "./draft-reader.ts";
 import type { IndicatorRows } from "./indicator-rows.ts";
 import type { IndicatorSurface } from "./indicator-surface.ts";
+import type { ScopeFilter } from "./scope.ts";
 import type { SessionKind } from "./session-kind.ts";
 import type { Settings } from "./settings.ts";
 import type { StoreObserver } from "./store-observer.ts";
@@ -31,7 +32,10 @@ export class IndicatorStoreObserver implements StoreObserver {
   async start(): Promise<void> {
     this.stopTicker?.();
     if (!this.kind.isInteractiveMain()) return;
-    this.seen = await this.state().catch(() => undefined);
+    this.seen = await this.scope
+      .filter()
+      .then((filter) => JSON.stringify([this.marker.changeMarker(), filter]))
+      .catch(() => undefined);
     await this.changed();
     this.stopTicker = this.ticker.every(POLL_INTERVAL_MS, () => this.poll().catch(() => {}));
   }
@@ -43,20 +47,17 @@ export class IndicatorStoreObserver implements StoreObserver {
   }
 
   private async poll(): Promise<void> {
-    const state = await this.state();
+    const filter = await this.scope.filter();
+    const state = JSON.stringify([this.marker.changeMarker(), filter]);
     if (state === this.seen) return;
     this.seen = state;
-    await this.changed();
+    await this.draw(filter);
   }
 
-  private async state(): Promise<string> {
-    return JSON.stringify([this.marker.changeMarker(), await this.scope.filter()]);
-  }
-
-  private async draw(): Promise<void> {
+  private async draw(known?: ScopeFilter): Promise<void> {
     if (!this.kind.isInteractiveMain()) return;
     const draw = ++this.latestDraw;
-    const filter = await this.scope.filter();
+    const filter = known ?? (await this.scope.filter());
     if (draw !== this.latestDraw) return;
     const settings = this.settings.current();
     const options = { view: settings.view, placement: settings.placement, listSize: settings.listSize };
