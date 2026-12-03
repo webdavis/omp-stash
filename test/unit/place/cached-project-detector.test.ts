@@ -78,6 +78,18 @@ test("storing a path forgets an entry for another path that is older than the ti
   expect(detector.messages).toEqual(["detect /work/omp-stash", "detect /work/other", "detect /work/omp-stash"]);
 });
 
+test("storing a path keeps an entry for another path that is still inside the time", async () => {
+  const { sut, detector, clock } = makeSUT({ answers: { "/work/omp-stash": PROJECT, "/work/other": OTHER } });
+
+  await sut.detect("/work/omp-stash");
+  clock.time = new Date(START.getTime() + TTL_MS - 1);
+  await sut.detect("/work/other");
+  const project = await sut.detect("/work/omp-stash");
+
+  expect(project).toEqual(PROJECT);
+  expect(detector.messages).toEqual(["detect /work/omp-stash", "detect /work/other"]);
+});
+
 function makeSUT({ answers = {} as Record<string, Project | undefined>, asked = true } = {}) {
   const detector = new ProjectDetectorSpy(answers);
   const clock = new ClockStub(asked ? START : undefined);
