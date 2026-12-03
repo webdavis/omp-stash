@@ -1,8 +1,8 @@
 import type { Admission } from "./admission.ts";
 import { isBlank } from "./blank-text.ts";
+import type { DraftRestore } from "./draft-restore.ts";
 import type { DraftWriter } from "./draft-writer.ts";
 import type { KeyAction } from "./key-action.ts";
-import type { NewestRestore } from "./newest-restore.ts";
 import type { Origins } from "./origins.ts";
 import type { Prompt } from "./prompt.ts";
 import type { StashNotices } from "./stash-notices.ts";
@@ -13,7 +13,7 @@ export class StashKeyAction implements KeyAction {
     private readonly origins: Origins,
     private readonly admission: Admission,
     private readonly writer: DraftWriter,
-    private readonly newest: NewestRestore,
+    private readonly drafts: DraftRestore,
     private readonly notices: Pick<StashNotices, "nothingStashed" | "refused" | "failed">,
   ) {}
 
@@ -23,7 +23,7 @@ export class StashKeyAction implements KeyAction {
   }
 
   private async restore(): Promise<void> {
-    if ((await this.newest.intoBlankPrompt()) === "nothing stashed") this.notices.nothingStashed();
+    if ((await this.drafts.newestIntoBlankPrompt()) === "nothing stashed") this.notices.nothingStashed();
   }
 
   private async stash(): Promise<void> {

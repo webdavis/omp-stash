@@ -3,13 +3,11 @@ import { BufferedPendingDeletes } from "../../src/buffered-pending-deletes.ts";
 import type { Draft } from "../../src/draft.ts";
 import type { PickerCommand, PickerKey, PickerSnapshot } from "../../src/picker.ts";
 import { OpenPickerModel } from "../../src/open-picker-model.ts";
-import { PromptRestorer } from "../../src/prompt-restorer.ts";
 import type { RemoveResult } from "../../src/store-result.ts";
+import { DraftRestoreSpy } from "../helpers/draft-restore-spy.ts";
 import { DraftWriterSpy } from "../helpers/draft-writer-spy.ts";
 import { PickerKeysStub } from "../helpers/picker-keys-stub.ts";
 import { PickerListSpy } from "../helpers/picker-list-spy.ts";
-import { PromptInsertionSpy } from "../helpers/prompt-insertion-spy.ts";
-import { PromptSpy } from "../helpers/prompt-spy.ts";
 import { StashNoticesSpy } from "../helpers/stash-notices-spy.ts";
 import { trackForMemoryLeaks } from "../helpers/track-for-memory-leaks.ts";
 
@@ -39,65 +37,44 @@ function press(id: string): PickerKey {
 }
 
 test("constructing it does not message its collaborators", () => {
-  const { list, deletes, prompt, insertion, writer } = makeSUT();
+  const { list, deletes, drafts, writer } = makeSUT();
 
   expect(list.messages).toEqual([]);
   expect(deletes.ids()).toEqual([]);
-  expect(prompt.messages).toEqual([]);
-  expect(insertion.messages).toEqual([]);
+  expect(drafts.messages).toEqual([]);
   expect(writer.messages).toEqual([]);
 });
 
-test("enter inserts the selected draft at the cursor and removes its row at once", () => {
-  const { sut, insertion, writer } = makeSUT({ prompt: "typed" });
+test("enter restores the selected draft by inserting it", () => {
+  const { sut, drafts } = makeSUT();
 
   sut.press(press("enter"));
 
-  expect(insertion.messages).toEqual([{ insertAtCursor: "fix the retry loop" }]);
-  expect(writer.messages).toEqual(["remove 9"]);
+  expect(drafts.messages).toEqual(["insert 9"]);
 });
 
-test("ctrl+a prepends the selected draft before the text with one newline and removes its row", () => {
-  const { sut, prompt, writer } = makeSUT({ prompt: "typed" });
+test("ctrl+a restores the selected draft by prepending it", () => {
+  const { sut, drafts } = makeSUT();
 
   sut.press(press("ctrl+a"));
 
-  expect(prompt.messages).toEqual([{ replace: "fix the retry loop\ntyped" }]);
-  expect(writer.messages).toEqual(["remove 9"]);
+  expect(drafts.messages).toEqual(["prepend 9"]);
 });
 
-test("ctrl+e appends the selected draft after the text with one newline and removes its row", () => {
-  const { sut, prompt, writer } = makeSUT({ prompt: "typed" });
+test("ctrl+e restores the selected draft by appending it", () => {
+  const { sut, drafts } = makeSUT();
 
   sut.press(press("ctrl+e"));
 
-  expect(prompt.messages).toEqual([{ replace: "typed\nfix the retry loop" }]);
-  expect(writer.messages).toEqual(["remove 9"]);
-});
-
-test("ctrl+a onto a blank prompt adds no newline", () => {
-  const { sut, prompt } = makeSUT({ prompt: " \n" });
-
-  sut.press(press("ctrl+a"));
-
-  expect(prompt.messages).toEqual([{ replace: "fix the retry loop" }]);
-});
-
-test("ctrl+e onto a blank prompt adds no newline", () => {
-  const { sut, prompt } = makeSUT({ prompt: " \n" });
-
-  sut.press(press("ctrl+e"));
-
-  expect(prompt.messages).toEqual([{ replace: "fix the retry loop" }]);
+  expect(drafts.messages).toEqual(["append 9"]);
 });
 
 test("enter with no rows does nothing", () => {
-  const { sut, prompt, insertion, writer } = makeSUT({ withRows: false });
+  const { sut, drafts, writer } = makeSUT({ withRows: false });
 
   const state = sut.press(press("enter"));
 
-  expect(prompt.messages).toEqual([]);
-  expect(insertion.messages).toEqual([]);
+  expect(drafts.messages).toEqual([]);
   expect(writer.messages).toEqual([]);
   expect(state).toBe("open");
 });
@@ -143,12 +120,12 @@ test("undone deletes are not committed", () => {
 });
 
 test("restoring a draft also commits the pending deletes", () => {
-  const { sut, deletes, writer } = makeSUT();
+  const { sut, deletes, journal } = makeSUT();
 
   deletes.delete({ id: 4, text: "other", origin: {} });
   sut.press(press("enter"));
 
-  expect(writer.messages).toEqual(["remove 9", "remove 4"]);
+  expect(journal).toEqual(["insert 9", "remove 4"]);
 });
 
 test("ctrl+c closes the picker", () => {
@@ -219,38 +196,27 @@ test("deleted drafts that could not be removed when the picker closes are report
   expect(notices.messages).toEqual(["notDeleted locked"]);
 });
 
-test("a restored draft that could not be removed is reported", () => {
-  const { sut, notices } = makeSUT({ removed: { failed: "locked" } });
-
-  sut.press(press("enter"));
-
-  expect(notices.messages).toEqual(["notRemoved locked"]);
-});
-
 test("the hints are the keys' hints", () => {
   const { sut } = makeSUT();
 
   expect(sut.hints()).toEqual(["enter insert", "esc close"]);
 });
 
-function makeSUT({ withRows = true, removed = { removed: 1 } as RemoveResult, prompt: current = "" } = {}) {
+function makeSUT({ withRows = true, removed = { removed: 1 } as RemoveResult } = {}) {
+  const journal: string[] = [];
   const list = new PickerListSpy(withRows ? SELECTED : undefined, SNAPSHOT);
   const deletes = new BufferedPendingDeletes();
   const keys = new PickerKeysStub(COMMANDS, ["enter insert", "esc close"]);
-  const prompt = new PromptSpy(current);
-  const insertion = new PromptInsertionSpy();
-  const restorer = new PromptRestorer(prompt, insertion);
-  const writer = new DraftWriterSpy({ stashed: 1 }, removed);
+  const drafts = new DraftRestoreSpy("restored", journal);
+  const writer = new DraftWriterSpy({ stashed: 1 }, removed, journal);
   const notices = new StashNoticesSpy();
-  const sut = new OpenPickerModel(list, deletes, keys, restorer, writer, notices);
+  const sut = new OpenPickerModel(list, deletes, keys, drafts, writer, notices);
   trackForMemoryLeaks(sut, "OpenPickerModel");
   trackForMemoryLeaks(list, "PickerListSpy");
   trackForMemoryLeaks(deletes, "BufferedPendingDeletes");
   trackForMemoryLeaks(keys, "PickerKeysStub");
-  trackForMemoryLeaks(prompt, "PromptSpy");
-  trackForMemoryLeaks(insertion, "PromptInsertionSpy");
-  trackForMemoryLeaks(restorer, "PromptRestorer");
+  trackForMemoryLeaks(drafts, "DraftRestoreSpy");
   trackForMemoryLeaks(writer, "DraftWriterSpy");
   trackForMemoryLeaks(notices, "StashNoticesSpy");
-  return { sut, list, deletes, prompt, insertion, writer, notices };
+  return { sut, journal, list, deletes, drafts, writer, notices };
 }

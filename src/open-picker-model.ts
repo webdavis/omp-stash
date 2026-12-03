@@ -1,10 +1,10 @@
+import type { DraftRestore, RestoreHow } from "./draft-restore.ts";
 import type { DraftWriter } from "./draft-writer.ts";
 import type { PendingDeletes } from "./pending-deletes.ts";
 import type { PickerKey, PickerSnapshot } from "./picker.ts";
 import type { PickerModel } from "./picker-model.ts";
 import type { PickerKeys } from "./picker-keys.ts";
 import type { PickerList } from "./picker-list.ts";
-import type { Restorer } from "./restorer.ts";
 import type { StashNotices } from "./stash-notices.ts";
 
 export class OpenPickerModel implements PickerModel {
@@ -12,9 +12,9 @@ export class OpenPickerModel implements PickerModel {
     private readonly list: PickerList,
     private readonly deletes: PendingDeletes,
     private readonly keys: PickerKeys,
-    private readonly restorer: Restorer,
+    private readonly drafts: DraftRestore,
     private readonly writer: DraftWriter,
-    private readonly notices: Pick<StashNotices, "notRemoved" | "notDeleted">,
+    private readonly notices: Pick<StashNotices, "notDeleted">,
   ) {}
 
   snapshot(): PickerSnapshot {
@@ -58,12 +58,10 @@ export class OpenPickerModel implements PickerModel {
     }
   }
 
-  private restore(how: "insert" | "prepend" | "append"): "open" | "closed" {
+  private restore(how: RestoreHow): "open" | "closed" {
     const draft = this.list.selected();
     if (draft === undefined) return "open";
-    this.restorer[how](draft.text);
-    const removal = this.writer.remove([draft.id]);
-    if ("failed" in removal) this.notices.notRemoved(removal.failed);
+    this.drafts.chosen(draft, how);
     this.commitDeletes();
     return "closed";
   }

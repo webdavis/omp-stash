@@ -41,10 +41,9 @@ import { OpenPickerModel } from "./open-picker-model.ts";
 import { PickKeyAction } from "./pick-key-action.ts";
 import { ProjectContextLabel } from "./project-context-label.ts";
 import { ProjectCurrentPlace } from "./project-current-place.ts";
-import { PromptRestorer } from "./prompt-restorer.ts";
+import { PromptDraftRestore } from "./prompt-draft-restore.ts";
 import type { RealPaths } from "./real-paths.ts";
 import { RelativeAge } from "./relative-age.ts";
-import { ScopedNewestRestore } from "./scoped-newest-restore.ts";
 import { SettingCurrentScope } from "./setting-current-scope.ts";
 import type { SetupNotices } from "./setup-notices.ts";
 import { SqliteChangeMarker } from "./sqlite-change-marker.ts";
@@ -119,11 +118,17 @@ export async function ompStashWith(outside: Outside): Promise<void> {
   const poller = new StoreChangePoller(marker, scope, indicator, new OmpTicker(current.get), session);
   const writer = new NotifyingDraftWriter(new SqliteDraftWriter(database), indicator);
 
-  const restorer = new PromptRestorer(prompt, new OmpPromptInsertion(current.get));
-  const newest = new ScopedNewestRestore(scope, prompt, reader, writer, stashNotices);
+  const restore = new PromptDraftRestore(
+    scope,
+    prompt,
+    new OmpPromptInsertion(current.get),
+    reader,
+    writer,
+    stashNotices,
+  );
   const admission = new StashAdmission(new LabelChipDetector(CHIP_GLYPHS), MAX_DRAFT_CHARACTERS);
   const stash = new GuardedKeyAction(
-    new StashKeyAction(prompt, origins, admission, writer, newest, stashNotices),
+    new StashKeyAction(prompt, origins, admission, writer, restore, stashNotices),
     session,
   );
   const sessions = new DraftPickerSessions(
@@ -131,7 +136,7 @@ export async function ompStashWith(outside: Outside): Promise<void> {
     (deletes, place, pickerScope) =>
       new DraftPickerList(reader, new SubsequenceDraftRanker(), deletes, age, labels, place, pickerScope),
     (list, deletes) =>
-      new OpenPickerModel(list, deletes, new SettingPickerKeys(settings), restorer, writer, stashNotices),
+      new OpenPickerModel(list, deletes, new SettingPickerKeys(settings), restore, writer, stashNotices),
   );
   const pick = new GuardedKeyAction(
     new PickKeyAction(places, settings, sessions, new OmpPickerView(current.get, outside.canvas, outside.textCutter)),
@@ -145,7 +150,7 @@ export async function ompStashWith(outside: Outside): Promise<void> {
     pick,
     setupNotices,
   );
-  const accepted = new AutoRestore(autoRestore, prompt, newest, session);
+  const accepted = new AutoRestore(autoRestore, prompt, restore, session);
   const command = new StashCommand(
     autoRestore,
     settings,

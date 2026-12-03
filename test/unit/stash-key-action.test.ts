@@ -1,13 +1,13 @@
 import { expect, test } from "bun:test";
 import type { Admission } from "../../src/admission.ts";
 import type { Origin } from "../../src/draft.ts";
-import type { NewestRestored } from "../../src/newest-restore.ts";
+import type { NewestOutcome } from "../../src/draft-restore.ts";
 import type { Origins } from "../../src/origins.ts";
 import { StashKeyAction } from "../../src/stash-key-action.ts";
 import type { AddResult } from "../../src/store-result.ts";
 import type { Verdict } from "../../src/verdict.ts";
+import { DraftRestoreSpy } from "../helpers/draft-restore-spy.ts";
 import { DraftWriterSpy } from "../helpers/draft-writer-spy.ts";
-import { NewestRestoreSpy } from "../helpers/newest-restore-spy.ts";
 import { PromptSpy } from "../helpers/prompt-spy.ts";
 import { StashNoticesSpy } from "../helpers/stash-notices-spy.ts";
 import { trackForMemoryLeaks } from "../helpers/track-for-memory-leaks.ts";
@@ -16,11 +16,11 @@ const ORIGIN: Origin = { path: "/work/a", session: "s1" };
 const ADMITTED: Verdict = { admitted: true };
 
 test("constructing it does not message its collaborators", () => {
-  const { prompt, writer, newest, notices } = makeSUT();
+  const { prompt, writer, drafts, notices } = makeSUT();
 
   expect(prompt.messages).toEqual([]);
   expect(writer.messages).toEqual([]);
-  expect(newest.asked).toBe(0);
+  expect(drafts.messages).toEqual([]);
   expect(notices.messages).toEqual([]);
 });
 
@@ -41,11 +41,11 @@ test("the prompt is emptied after the draft is stored", async () => {
 });
 
 test("a blank prompt brings back the newest draft and stashes nothing", async () => {
-  const { sut, newest, writer, notices } = makeSUT({ prompt: " \n" });
+  const { sut, drafts, writer, notices } = makeSUT({ prompt: " \n" });
 
   await sut.run();
 
-  expect(newest.asked).toBe(1);
+  expect(drafts.messages).toEqual(["newestIntoBlankPrompt"]);
   expect(writer.messages).toEqual([]);
   expect(notices.messages).toEqual([]);
 });
@@ -113,22 +113,22 @@ function makeSUT({
   prompt: current = "a thought" as string | string[],
   verdict = ADMITTED,
   added = { stashed: 1 } as AddResult,
-  restored = "restored" as NewestRestored,
+  restored = "restored" as NewestOutcome,
 } = {}) {
   const journal: string[] = [];
   const prompt = new PromptSpy(current, journal);
   const origins = new OriginsStub();
   const admission = new AdmissionStub(verdict);
   const writer = new DraftWriterSpy(added, { removed: 1 }, journal);
-  const newest = new NewestRestoreSpy(restored);
+  const drafts = new DraftRestoreSpy(restored);
   const notices = new StashNoticesSpy();
-  const sut = new StashKeyAction(prompt, origins, admission, writer, newest, notices);
+  const sut = new StashKeyAction(prompt, origins, admission, writer, drafts, notices);
   trackForMemoryLeaks(sut, "StashKeyAction");
   trackForMemoryLeaks(prompt, "PromptSpy");
   trackForMemoryLeaks(origins, "OriginsStub");
   trackForMemoryLeaks(admission, "AdmissionStub");
   trackForMemoryLeaks(writer, "DraftWriterSpy");
-  trackForMemoryLeaks(newest, "NewestRestoreSpy");
+  trackForMemoryLeaks(drafts, "DraftRestoreSpy");
   trackForMemoryLeaks(notices, "StashNoticesSpy");
-  return { sut, journal, prompt, writer, newest, notices };
+  return { sut, journal, prompt, writer, drafts, notices };
 }

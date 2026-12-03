@@ -1,22 +1,25 @@
 import { expect, test } from "bun:test";
 import type { Draft } from "../../src/draft.ts";
+import { PromptDraftRestore } from "../../src/prompt-draft-restore.ts";
 import type { ScopeFilter } from "../../src/scope.ts";
-import { ScopedNewestRestore } from "../../src/scoped-newest-restore.ts";
 import type { RemoveResult } from "../../src/store-result.ts";
 import { CurrentScopeStub } from "../helpers/current-scope-stub.ts";
 import { DraftReaderSpy } from "../helpers/draft-reader-spy.ts";
 import { DraftWriterSpy } from "../helpers/draft-writer-spy.ts";
+import { PromptInsertionSpy } from "../helpers/prompt-insertion-spy.ts";
 import { PromptSpy } from "../helpers/prompt-spy.ts";
 import { StashNoticesSpy } from "../helpers/stash-notices-spy.ts";
 import { trackForMemoryLeaks } from "../helpers/track-for-memory-leaks.ts";
 
 const IN_SCOPE: ScopeFilter = { kind: "path", path: "/work/a" };
 const NEWEST: Draft = { id: 9, text: "older thought", origin: {} };
+const SELECTED: Draft = { id: 9, text: "fix the retry loop", origin: {} };
 
 test("constructing it does not message its collaborators", () => {
-  const { prompt, reader, writer, notices } = makeSUT();
+  const { prompt, insertion, reader, writer, notices } = makeSUT();
 
   expect(prompt.messages).toEqual([]);
+  expect(insertion.messages).toEqual([]);
   expect(reader.messages).toEqual([]);
   expect(writer.messages).toEqual([]);
   expect(notices.messages).toEqual([]);
@@ -25,7 +28,7 @@ test("constructing it does not message its collaborators", () => {
 test("the newest draft in scope goes into the blank prompt and leaves the stack", async () => {
   const { sut, reader, prompt, writer } = makeSUT({ prompt: " \n" });
 
-  const answer = await sut.intoBlankPrompt();
+  const answer = await sut.newestIntoBlankPrompt();
 
   expect(answer).toBe("restored");
   expect(reader.messages).toEqual(["list path 1"]);
@@ -37,7 +40,7 @@ test("the newest draft in scope goes into the blank prompt and leaves the stack"
 test("the prompt is set before the row is removed", async () => {
   const { sut, journal } = makeSUT();
 
-  await sut.intoBlankPrompt();
+  await sut.newestIntoBlankPrompt();
 
   expect(journal).toEqual(['replace "older thought"', "remove 9"]);
 });
@@ -45,7 +48,7 @@ test("the prompt is set before the row is removed", async () => {
 test("nothing stashed changes nothing", async () => {
   const { sut, prompt, writer } = makeSUT({ drafts: [] });
 
-  const answer = await sut.intoBlankPrompt();
+  const answer = await sut.newestIntoBlankPrompt();
 
   expect(answer).toBe("nothing stashed");
   expect(prompt.messages).toEqual([]);
@@ -55,7 +58,7 @@ test("nothing stashed changes nothing", async () => {
 test("text typed while the scope was worked out is not overwritten", async () => {
   const { sut, prompt, writer } = makeSUT({ prompt: "typed meanwhile" });
 
-  const answer = await sut.intoBlankPrompt();
+  const answer = await sut.newestIntoBlankPrompt();
 
   expect(answer).toBe("prompt taken");
   expect(prompt.messages).toEqual([]);
@@ -65,9 +68,60 @@ test("text typed while the scope was worked out is not overwritten", async () =>
 test("a failed remove leaves the draft in the prompt and is reported", async () => {
   const { sut, prompt, notices } = makeSUT({ removed: { failed: "locked" } });
 
-  await sut.intoBlankPrompt();
+  await sut.newestIntoBlankPrompt();
 
   expect(prompt.messages).toEqual([{ replace: "older thought" }]);
+  expect(notices.messages).toEqual(["notRemoved locked"]);
+});
+
+test("a chosen draft inserted goes in at the cursor and its row is removed at once", () => {
+  const { sut, insertion, writer } = makeSUT({ prompt: "typed" });
+
+  sut.chosen(SELECTED, "insert");
+
+  expect(insertion.messages).toEqual([{ insertAtCursor: "fix the retry loop" }]);
+  expect(writer.messages).toEqual(["remove 9"]);
+});
+
+test("a chosen draft prepended goes before the text with one newline and its row is removed", () => {
+  const { sut, prompt, writer } = makeSUT({ prompt: "typed" });
+
+  sut.chosen(SELECTED, "prepend");
+
+  expect(prompt.messages).toEqual([{ replace: "fix the retry loop\ntyped" }]);
+  expect(writer.messages).toEqual(["remove 9"]);
+});
+
+test("a chosen draft appended goes after the text with one newline and its row is removed", () => {
+  const { sut, prompt, writer } = makeSUT({ prompt: "typed" });
+
+  sut.chosen(SELECTED, "append");
+
+  expect(prompt.messages).toEqual([{ replace: "typed\nfix the retry loop" }]);
+  expect(writer.messages).toEqual(["remove 9"]);
+});
+
+test("a chosen draft prepended onto a blank prompt adds no newline", () => {
+  const { sut, prompt } = makeSUT({ prompt: " \n" });
+
+  sut.chosen(SELECTED, "prepend");
+
+  expect(prompt.messages).toEqual([{ replace: "fix the retry loop" }]);
+});
+
+test("a chosen draft appended onto a blank prompt adds no newline", () => {
+  const { sut, prompt } = makeSUT({ prompt: " \n" });
+
+  sut.chosen(SELECTED, "append");
+
+  expect(prompt.messages).toEqual([{ replace: "fix the retry loop" }]);
+});
+
+test("a chosen draft that could not be removed is reported", () => {
+  const { sut, notices } = makeSUT({ removed: { failed: "locked" } });
+
+  sut.chosen(SELECTED, "insert");
+
   expect(notices.messages).toEqual(["notRemoved locked"]);
 });
 
@@ -79,15 +133,17 @@ function makeSUT({
   const journal: string[] = [];
   const scope = new CurrentScopeStub(IN_SCOPE);
   const prompt = new PromptSpy(current, journal);
+  const insertion = new PromptInsertionSpy();
   const reader = new DraftReaderSpy(drafts);
   const writer = new DraftWriterSpy({ stashed: 1 }, removed, journal);
   const notices = new StashNoticesSpy();
-  const sut = new ScopedNewestRestore(scope, prompt, reader, writer, notices);
-  trackForMemoryLeaks(sut, "ScopedNewestRestore");
+  const sut = new PromptDraftRestore(scope, prompt, insertion, reader, writer, notices);
+  trackForMemoryLeaks(sut, "PromptDraftRestore");
   trackForMemoryLeaks(scope, "CurrentScopeStub");
   trackForMemoryLeaks(prompt, "PromptSpy");
+  trackForMemoryLeaks(insertion, "PromptInsertionSpy");
   trackForMemoryLeaks(reader, "DraftReaderSpy");
   trackForMemoryLeaks(writer, "DraftWriterSpy");
   trackForMemoryLeaks(notices, "StashNoticesSpy");
-  return { sut, journal, prompt, reader, writer, notices };
+  return { sut, journal, prompt, insertion, reader, writer, notices };
 }
