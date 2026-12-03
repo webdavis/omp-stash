@@ -41,7 +41,9 @@ export class CheckpointingDatabase implements Database {
 
   private checkpointWhenDue(): void {
     if (this.writes < this.writesPerCheckpoint) return;
-    this.database.run(CHECKPOINT);
-    this.writes = 0;
+    try {
+      this.database.run(CHECKPOINT);
+      this.writes = 0;
+    } catch {}
   }
 }

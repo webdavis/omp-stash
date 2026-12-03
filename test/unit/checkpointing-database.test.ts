@@ -4,6 +4,7 @@ import { DatabaseSpy } from "../helpers/database-spy.ts";
 import { trackForMemoryLeaks } from "../helpers/track-for-memory-leaks.ts";
 
 const CHECKPOINT = "PRAGMA wal_checkpoint(PASSIVE)";
+const FAILING_CHECKPOINT = { failure: { code: "SQLITE_BUSY" }, failOn: CHECKPOINT };
 
 test("constructing it does not message the database", () => {
   const { database } = makeSUT(2);
@@ -65,8 +66,19 @@ test("a checkpoint waits for the transaction to end", () => {
   expect(database.messages).toEqual(["begin", "a", "b", "end", CHECKPOINT]);
 });
 
-function makeSUT(writesPerCheckpoint: number) {
-  const database = new DatabaseSpy({ answers: { "select rows": [{ value: 1 }] }, dataVersion: 42 });
+test("a transaction whose checkpoint fails still returns its result", () => {
+  const { sut } = makeSUT(1, FAILING_CHECKPOINT);
+
+  const result = sut.inTransaction(() => {
+    sut.run("a");
+    return "saved";
+  });
+
+  expect(result).toBe("saved");
+});
+
+function makeSUT(writesPerCheckpoint: number, failure: { failure?: { code: string }; failOn?: string } = {}) {
+  const database = new DatabaseSpy({ answers: { "select rows": [{ value: 1 }] }, dataVersion: 42, ...failure });
   const sut = new CheckpointingDatabase(database, writesPerCheckpoint);
   trackForMemoryLeaks(sut, "CheckpointingDatabase");
   trackForMemoryLeaks(database, "DatabaseSpy");
