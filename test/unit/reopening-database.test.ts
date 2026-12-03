@@ -79,6 +79,23 @@ test("a stash file that changed identity is closed and reopened before the call"
   expect(fresh.messages).toEqual(["second"]);
 });
 
+test("a transaction keeps its handle when the stash file changes identity inside it", () => {
+  const first = new DatabaseSpy();
+  const second = new DatabaseSpy();
+  const { sut, opener, file } = makeSUT(first, second);
+
+  sut.inTransaction(() => {
+    sut.run("insert");
+    file.identity = "2:2";
+    sut.run("update");
+    sut.all("select rows");
+    sut.dataVersion();
+  });
+
+  expect(opener.opened).toBe(1);
+  expect(first.messages).toEqual(["begin", "insert", "update", "select rows", "dataVersion", "end"]);
+});
+
 function makeSUT(...databases: DatabaseSpy[]) {
   const opener = new DatabaseOpenerSpy(...databases);
   const file = new FileIdentityStub("1:1");

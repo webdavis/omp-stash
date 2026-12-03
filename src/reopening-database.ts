@@ -6,6 +6,7 @@ import { SQLITE_IOERR_VNODE, hasSqliteCode } from "./sqlite-error.ts";
 export class ReopeningDatabase implements Database {
   private database: Database | undefined;
   private openedAs: string | undefined;
+  private transaction: Database | undefined;
 
   constructor(
     private readonly opener: DatabaseOpener,
@@ -21,7 +22,15 @@ export class ReopeningDatabase implements Database {
   }
 
   inTransaction<Result>(work: () => Result): Result {
-    return this.use((database) => database.inTransaction(work));
+    return this.use((database) => {
+      const outer = this.transaction;
+      this.transaction = database;
+      try {
+        return database.inTransaction(work);
+      } finally {
+        this.transaction = outer;
+      }
+    });
   }
 
   dataVersion(): number {
@@ -33,6 +42,7 @@ export class ReopeningDatabase implements Database {
   }
 
   private use<Result>(call: (database: Database) => Result): Result {
+    if (this.transaction) return call(this.transaction);
     try {
       return call(this.current());
     } catch (error) {
