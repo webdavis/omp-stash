@@ -7,3 +7,12 @@ test("a chord lists its modifiers in the order ctrl, alt, shift, super", () => {
     "ctrl+alt+shift+super+z",
   ]);
 });
+
+test("a chord names its key by omp's name for it, not by an alias", () => {
+  expect(["alt+return", "esc", "ctrl+pageup", "shift+pagedown"].map(shortcutChord)).toEqual([
+    "alt+enter",
+    "escape",
+    "ctrl+pageUp",
+    "shift+pageDown",
+  ]);
+});

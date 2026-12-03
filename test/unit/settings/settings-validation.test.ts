@@ -175,3 +175,13 @@ test("a stash key and a pick key that name the same key in another modifier orde
     { name: "pickKey", value: "shift+alt+z", using: DEFAULTS.pickKey },
   ]);
 });
+
+test("a stash key and a pick key that name the same key by an alias both use their defaults and are rejected", () => {
+  const { settings, rejected } = validateSettings({ stashKey: "alt+return", pickKey: "alt+enter" });
+
+  expect([settings.stashKey, settings.pickKey]).toEqual([DEFAULTS.stashKey, DEFAULTS.pickKey]);
+  expect(rejected).toEqual([
+    { name: "stashKey", value: "alt+return", using: DEFAULTS.stashKey },
+    { name: "pickKey", value: "alt+enter", using: DEFAULTS.pickKey },
+  ]);
+});
