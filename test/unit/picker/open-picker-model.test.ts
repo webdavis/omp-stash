@@ -1,5 +1,6 @@
 import { expect, test } from "bun:test";
 import type { Clock } from "../../../src/clock/clock.ts";
+import type { ChosenOutcome } from "../../../src/stash/draft-restore.ts";
 import type { Draft } from "../../../src/draft/draft.ts";
 import type { PickerCommand } from "../../../src/picker/picker.ts";
 import type { PickerModel } from "../../../src/picker/picker-model.ts";
@@ -354,6 +355,23 @@ test("a pending delete that changed or was removed in the stash is told when the
   expect(notices.messages).toEqual(["draftNotRemovedAsSeen"]);
 });
 
+test("a restored draft that changed or was removed in the stash is told", () => {
+  const { sut, notices } = makeSUT({ chosen: "changed in stash" });
+
+  press(sut, "enter");
+
+  expect(notices.messages).toEqual(["draftNotRemovedAsSeen"]);
+});
+
+test("a restored draft and a pending delete that both changed in the stash are told once", () => {
+  const { sut, notices } = makeSUT({ chosen: "changed in stash", removed: { removed: 0 } });
+  press(sut, "ctrl+x");
+
+  press(sut, "enter");
+
+  expect(notices.messages).toEqual(["draftNotRemovedAsSeen"]);
+});
+
 test("the hints are the keys' hints", () => {
   const { sut } = makeSUT();
 
@@ -364,13 +382,14 @@ function makeSUT({
   scope = "path" as Scope,
   byScope = { path: [NEWER, OLDER] } as Partial<Record<Scope, Draft[]>>,
   removed = { removed: 1 } as RemoveResult,
+  chosen = "removed" as ChosenOutcome,
   clock = new ClockStub(NOW) as Clock,
 } = {}) {
   const journal: string[] = [];
   const reader = new DraftReaderSpy((filter) => byScope[filter.kind] ?? []);
   const ranker = new DraftRankerSpy();
   const keys = new PickerKeysStub(COMMANDS, ["enter insert", "esc close"]);
-  const drafts = new DraftRestoreSpy("restored", journal);
+  const drafts = new DraftRestoreSpy("restored", journal, chosen);
   const writer = new DraftWriterSpy({ stashed: 1 }, removed, journal);
   const notices = new StashNoticesSpy();
   const sut = new OpenPickerModel(reader, ranker, keys, drafts, writer, notices, clock, HOME, PLACE, scope);
