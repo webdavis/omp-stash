@@ -255,6 +255,15 @@ test("closing commits the pending deletes in one removal", () => {
   expect(state).toBe("closed");
 });
 
+test("closing commits the deletes made in each scope in one removal", () => {
+  const { sut, writer } = makeSUT({ byScope: EVERY_SCOPE });
+  press(sut, "ctrl+x", "ctrl+space", "ctrl+x");
+
+  press(sut, "escape");
+
+  expect(writer.messages).toEqual(["remove 2,1"]);
+});
+
 test("closing hands the writer the deleted drafts with the text the picker showed", () => {
   const { sut, writer } = makeSUT();
 
