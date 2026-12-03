@@ -85,6 +85,19 @@ test("a failed checkpoint is tried again on the next write", () => {
   expect(database.messages).toEqual(["a", "b", CHECKPOINT, "c", CHECKPOINT]);
 });
 
+test("a transaction that fails is not checkpointed and its own error reaches the caller", () => {
+  const { sut, database } = makeSUT(1);
+
+  const attempt = () =>
+    sut.inTransaction(() => {
+      sut.run("a");
+      throw new Error("transaction failed");
+    });
+
+  expect(attempt).toThrow("transaction failed");
+  expect(database.messages).toEqual(["begin", "a", "end"]);
+});
+
 function makeSUT(writesPerCheckpoint: number, failure: { failure?: { code: string }; failOn?: string } = {}) {
   const database = new DatabaseSpy({ answers: { "select rows": [{ value: 1 }] }, dataVersion: 42, ...failure });
   const sut = new CheckpointingDatabase(database, writesPerCheckpoint);

@@ -23,12 +23,14 @@ export class CheckpointingDatabase implements Database {
 
   inTransaction<Result>(work: () => Result): Result {
     this.inTransactionNow = true;
+    let result: Result;
     try {
-      return this.database.inTransaction(work);
+      result = this.database.inTransaction(work);
     } finally {
       this.inTransactionNow = false;
-      this.checkpointWhenDue();
     }
+    this.checkpointWhenDue();
+    return result;
   }
 
   dataVersion(): number {
