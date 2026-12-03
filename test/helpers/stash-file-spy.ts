@@ -1,4 +1,4 @@
-import type { StashFile } from "../../src/stash-file.ts";
+import type { StashFile } from "../../src/database/stash-file.ts";
 
 export class StashFileSpy implements StashFile {
   constructor(private readonly log: string[]) {}

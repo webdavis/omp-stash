@@ -1,4 +1,4 @@
-import type { Notifier } from "../../src/notifier.ts";
+import type { Notifier } from "../../src/notices/notifier.ts";
 
 export class NotifierSpy implements Notifier {
   readonly messages: string[] = [];

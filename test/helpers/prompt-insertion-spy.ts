@@ -1,4 +1,4 @@
-import type { PromptInsertion } from "../../src/prompt-insertion.ts";
+import type { PromptInsertion } from "../../src/restore/prompt-insertion.ts";
 
 export class PromptInsertionSpy implements PromptInsertion {
   readonly messages: { insertAtCursor: string }[] = [];

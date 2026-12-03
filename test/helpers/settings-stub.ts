@@ -1,5 +1,5 @@
-import type { Settings } from "../../src/settings.ts";
-import { DEFAULT_SETTINGS, type StashSettings } from "../../src/stash-settings.ts";
+import type { Settings } from "../../src/settings/settings.ts";
+import { DEFAULT_SETTINGS, type StashSettings } from "../../src/settings/stash-settings.ts";
 
 export class SettingsStub implements Settings {
   constructor(public values: Partial<StashSettings> | undefined) {}

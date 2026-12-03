@@ -1,5 +1,5 @@
-import type { IndicatorRow, IndicatorSnapshot } from "../../src/indicator.ts";
-import type { IndicatorOptions, IndicatorRows } from "../../src/indicator-rows.ts";
+import type { IndicatorRow, IndicatorSnapshot } from "../../src/indicator/indicator.ts";
+import type { IndicatorOptions, IndicatorRows } from "../../src/indicator/indicator-rows.ts";
 
 export class IndicatorRowsSpy implements IndicatorRows {
   readonly snapshots: IndicatorSnapshot[] = [];

@@ -1,5 +1,5 @@
-import type { CurrentScope } from "../../src/current-scope.ts";
-import type { ScopeFilter } from "../../src/scope.ts";
+import type { CurrentScope } from "../../src/stash/current-scope.ts";
+import type { ScopeFilter } from "../../src/stash/scope.ts";
 
 export class CurrentScopeStub implements CurrentScope {
   constructor(public scope: ScopeFilter) {}

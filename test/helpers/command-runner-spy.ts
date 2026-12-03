@@ -1,4 +1,4 @@
-import type { CommandRunner } from "../../src/command-runner.ts";
+import type { CommandRunner } from "../../src/place/command-runner.ts";
 
 export type Answers = Record<string, { ok: boolean; stdout: string }>;
 

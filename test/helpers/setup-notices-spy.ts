@@ -1,4 +1,4 @@
-import type { KeyUse, SetupNotices } from "../../src/setup-notices.ts";
+import type { KeyUse, SetupNotices } from "../../src/notices/setup-notices.ts";
 
 export class SetupNoticesSpy implements SetupNotices {
   readonly messages: string[] = [];

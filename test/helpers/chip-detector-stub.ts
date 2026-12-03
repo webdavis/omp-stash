@@ -1,4 +1,4 @@
-import type { ChipDetector } from "../../src/chip-detector.ts";
+import type { ChipDetector } from "../../src/stash/chip-detector.ts";
 
 export class ChipDetectorStub implements ChipDetector {
   constructor(private readonly answer: boolean | undefined) {}

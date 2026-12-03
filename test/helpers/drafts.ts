@@ -1,4 +1,4 @@
-import type { Draft, NewDraft, Origin } from "../../src/draft.ts";
+import type { Draft, NewDraft, Origin } from "../../src/stash/draft.ts";
 
 export function newDraft(text: string, origin: Origin = {}): NewDraft {
   return { text, origin };

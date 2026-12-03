@@ -1,4 +1,4 @@
-import type { SessionKind } from "../../src/session-kind.ts";
+import type { SessionKind } from "../../src/session/session-kind.ts";
 
 export class SessionKindStub implements SessionKind {
   constructor(private readonly interactiveMain: boolean) {}

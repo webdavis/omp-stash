@@ -1,8 +1,8 @@
 import { expect, test } from "bun:test";
-import { MeasuredTextCutter } from "../../src/measured-text-cutter.ts";
+import { MeasuredTextCutter } from "../../src/picker/measured-text-cutter.ts";
 import { ompStashWith, type Outside } from "../../src/omp-stash-with.ts";
-import { ProcessEnvironment } from "../../src/process-environment.ts";
-import { UserVersionSchema } from "../../src/user-version-schema.ts";
+import { ProcessEnvironment } from "../../src/place/process-environment.ts";
+import { UserVersionSchema } from "../../src/database/user-version-schema.ts";
 import { ClockStub } from "../helpers/clock-stub.ts";
 import { memoryDatabase } from "../helpers/memory-database.ts";
 import { OmpSpy } from "../helpers/omp-spy.ts";

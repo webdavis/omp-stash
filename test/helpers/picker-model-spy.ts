@@ -1,5 +1,5 @@
-import type { PickerKey, PickerSnapshot } from "../../src/picker.ts";
-import type { PickerModel } from "../../src/picker-model.ts";
+import type { PickerKey, PickerSnapshot } from "../../src/picker/picker.ts";
+import type { PickerModel } from "../../src/picker/picker-model.ts";
 
 export class PickerModelSpy implements PickerModel {
   readonly messages: string[] = [];

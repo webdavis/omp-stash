@@ -1,5 +1,5 @@
-import type { CurrentPlace } from "../../src/current-place.ts";
-import type { Place } from "../../src/scope.ts";
+import type { CurrentPlace } from "../../src/place/current-place.ts";
+import type { Place } from "../../src/stash/scope.ts";
 
 export class CurrentPlaceStub implements CurrentPlace {
   constructor(public place: Place | undefined) {}

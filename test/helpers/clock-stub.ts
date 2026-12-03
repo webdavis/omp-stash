@@ -1,4 +1,4 @@
-import type { Clock } from "../../src/clock.ts";
+import type { Clock } from "../../src/stash/clock.ts";
 
 export class ClockStub implements Clock {
   constructor(public time: Date | undefined) {}

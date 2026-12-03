@@ -1,4 +1,4 @@
-import type { Environment } from "../../src/environment.ts";
+import type { Environment } from "../../src/place/environment.ts";
 
 export class EnvironmentStub implements Environment {
   constructor(private readonly variables: Record<string, string> | undefined) {}

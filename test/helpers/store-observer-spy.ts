@@ -1,4 +1,4 @@
-import type { StoreObserver } from "../../src/store-observer.ts";
+import type { StoreObserver } from "../../src/stash/store-observer.ts";
 
 export class StoreObserverSpy implements StoreObserver {
   readonly messages: string[] = [];

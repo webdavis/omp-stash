@@ -1,5 +1,5 @@
-import type { CommandNotices } from "../../src/command-notices.ts";
-import type { Scope } from "../../src/scope.ts";
+import type { CommandNotices } from "../../src/stash/command-notices.ts";
+import type { Scope } from "../../src/stash/scope.ts";
 
 export class CommandNoticesSpy implements CommandNotices {
   readonly messages: string[] = [];

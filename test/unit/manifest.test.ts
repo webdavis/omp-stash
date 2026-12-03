@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
-import { SCOPES } from "../../src/scope.ts";
-import { DEFAULT_SETTINGS, LIST_SIZES, PLACEMENTS, VIEWS } from "../../src/stash-settings.ts";
+import { SCOPES } from "../../src/stash/scope.ts";
+import { DEFAULT_SETTINGS, LIST_SIZES, PLACEMENTS, VIEWS } from "../../src/settings/stash-settings.ts";
 
 const { settings } = (await Bun.file(new URL("../../package.json", import.meta.url)).json()).omp;
 

@@ -1,6 +1,6 @@
-import type { StashNotices } from "../../src/stash-notices.ts";
-import type { StoreFailure } from "../../src/store-result.ts";
-import type { Refusal } from "../../src/verdict.ts";
+import type { StashNotices } from "../../src/stash/stash-notices.ts";
+import type { StoreFailure } from "../../src/stash/store-result.ts";
+import type { Refusal } from "../../src/stash/verdict.ts";
 
 export class StashNoticesSpy implements StashNotices {
   readonly messages: string[] = [];

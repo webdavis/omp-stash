@@ -1,5 +1,5 @@
-import type { Draft } from "../../src/draft.ts";
-import type { DraftRanker } from "../../src/draft-ranker.ts";
+import type { Draft } from "../../src/stash/draft.ts";
+import type { DraftRanker } from "../../src/picker/draft-ranker.ts";
 
 export class DraftRankerSpy implements DraftRanker {
   readonly messages: string[] = [];

@@ -1,0 +1,186 @@
+import { expect, test } from "bun:test";
+import type { Draft } from "../../../src/stash/draft.ts";
+import {
+  lastDeleteUndone,
+  pickerSnapshotOf,
+  pickerStateFor,
+  queryShortened,
+  queryTyped,
+  scopeCycled,
+  selectedDeleted,
+  selectedDraft,
+  selectionMoved,
+  visibleDrafts,
+  type PickerState,
+} from "../../../src/picker/picker-state.ts";
+
+const NOW = new Date("2026-01-10T12:00:00.000Z");
+const NEWER: Draft = {
+  id: 2,
+  text: "fix the retry loop",
+  stashedAt: new Date(NOW.getTime() - 4 * 60_000),
+  origin: { path: "/work/a" },
+};
+const OLDER: Draft = { id: 1, text: "write the readme", origin: { path: "/work/a" } };
+const ELSEWHERE: Draft = { id: 3, text: "plan the release", origin: { path: "/work/b" } };
+const ROWS = [NEWER, OLDER];
+const START = pickerStateFor("path");
+
+function selection(state: PickerState, rows: Draft[]): boolean[] {
+  return pickerSnapshotOf(state, rows, rows, NOW, "/work").rows.map((row) => row.selected);
+}
+
+test("the snapshot shows the scope, the query, the rows and the selection", () => {
+  const snapshot = pickerSnapshotOf(START, [NEWER], [NEWER], NOW, "/work");
+
+  expect(snapshot).toEqual({
+    scope: "path",
+    query: "",
+    empty: undefined,
+    rows: [{ text: "fix the retry loop", age: "4m", context: "~/a", selected: true }],
+  });
+});
+
+test("the selection starts on the first row", () => {
+  expect(selection(START, ROWS)).toEqual([true, false]);
+});
+
+test("moving down selects the next row", () => {
+  const moved = selectionMoved(START, 1, ROWS);
+
+  expect(selection(moved, ROWS)).toEqual([false, true]);
+});
+
+test("moving up selects the previous row", () => {
+  const moved = selectionMoved(selectionMoved(START, 1, ROWS), -1, ROWS);
+
+  expect(selection(moved, ROWS)).toEqual([true, false]);
+});
+
+test("the selection stops at the last row", () => {
+  const moved = selectionMoved(selectionMoved(START, 1, ROWS), 1, ROWS);
+
+  expect(selection(moved, ROWS)).toEqual([false, true]);
+});
+
+test("the selection stops at the first row", () => {
+  const moved = selectionMoved(START, -1, ROWS);
+
+  expect(selection(moved, ROWS)).toEqual([true, false]);
+});
+
+test("the selected draft is the one on the selected row", () => {
+  const moved = selectionMoved(START, 1, ROWS);
+
+  expect(selectedDraft(moved, ROWS)).toBe(OLDER);
+});
+
+test("there is no selected draft without rows", () => {
+  expect(selectedDraft(START, [])).toBeUndefined();
+});
+
+test("typing adds to the query", () => {
+  const typed = queryTyped(queryTyped(START, "re"), "try");
+
+  expect(typed.query).toBe("retry");
+});
+
+test("backspace removes the query's last character", () => {
+  const shortened = queryShortened(queryTyped(START, "zz"));
+
+  expect(shortened.query).toBe("z");
+});
+
+test("backspace removes an emoji outside the basic plane whole", () => {
+  const shortened = queryShortened(queryTyped(START, "fix😀"));
+
+  expect(shortened.query).toBe("fix");
+});
+
+test("backspace removes a joined emoji whole", () => {
+  const shortened = queryShortened(queryTyped(START, "fix👨‍👩‍👧"));
+
+  expect(shortened.query).toBe("fix");
+});
+
+test("backspace leaves an empty query empty", () => {
+  expect(queryShortened(START).query).toBe("");
+});
+
+test("the selection returns to the first row when the query changes", () => {
+  const typed = queryTyped(selectionMoved(START, 1, ROWS), "e");
+
+  expect(selection(typed, ROWS)).toEqual([true, false]);
+});
+
+test("the selection returns to the first row when backspace shortens the query", () => {
+  const shortened = queryShortened(selectionMoved(queryTyped(START, "e"), 1, ROWS));
+
+  expect(selection(shortened, ROWS)).toEqual([true, false]);
+});
+
+test("cycling the scope moves to the next scope", () => {
+  expect(scopeCycled(START).scope).toBe("project");
+});
+
+test("the selection returns to the first row when the scope changes", () => {
+  const rows = [NEWER, OLDER, ELSEWHERE];
+
+  const cycled = scopeCycled(selectionMoved(START, 1, rows));
+
+  expect(selection(cycled, rows)).toEqual([true, false, false]);
+});
+
+test("delete hides the selected draft", () => {
+  const deleted = selectedDeleted(START, ROWS);
+
+  expect(visibleDrafts(deleted, ROWS)).toEqual([OLDER]);
+});
+
+test("delete with no rows changes nothing", () => {
+  expect(selectedDeleted(START, [])).toBe(START);
+});
+
+test("the selection falls back to the last row when a delete hides the selected one", () => {
+  const deleted = selectedDeleted(selectionMoved(START, 1, ROWS), ROWS);
+  const rows = visibleDrafts(deleted, ROWS);
+
+  expect(selection(deleted, rows)).toEqual([true]);
+  expect(selectedDraft(deleted, rows)).toBe(NEWER);
+});
+
+test("undo brings the last delete back", () => {
+  const undone = lastDeleteUndone(selectedDeleted(START, ROWS));
+
+  expect(visibleDrafts(undone, ROWS)).toEqual(ROWS);
+});
+
+test("undo brings deletes back newest first", () => {
+  const once = selectedDeleted(START, ROWS);
+  const twice = selectedDeleted(once, visibleDrafts(once, ROWS));
+
+  const undone = lastDeleteUndone(twice);
+
+  expect(visibleDrafts(undone, ROWS)).toEqual([OLDER]);
+  expect(undone.deleted).toEqual([NEWER]);
+});
+
+test("undo with nothing deleted changes nothing", () => {
+  const undone = lastDeleteUndone(START);
+
+  expect(visibleDrafts(undone, ROWS)).toEqual(ROWS);
+});
+
+test("an empty scope reports nothing stashed", () => {
+  const { rows, empty } = pickerSnapshotOf(START, [], [], NOW, "/work");
+
+  expect(rows).toEqual([]);
+  expect(empty).toBe("nothing stashed");
+});
+
+test("a query with no match reports no match", () => {
+  const { rows, empty } = pickerSnapshotOf(queryTyped(START, "zzz"), ROWS, [], NOW, "/work");
+
+  expect(rows).toEqual([]);
+  expect(empty).toBe("no match");
+});

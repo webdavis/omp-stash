@@ -1,5 +1,5 @@
-import type { Project } from "../../src/draft.ts";
-import type { ProjectDetector } from "../../src/project-detector.ts";
+import type { Project } from "../../src/stash/draft.ts";
+import type { ProjectDetector } from "../../src/place/project-detector.ts";
 
 export class ProjectDetectorSpy implements ProjectDetector {
   readonly messages: string[] = [];

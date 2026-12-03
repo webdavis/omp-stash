@@ -1,5 +1,5 @@
-import type { KeyAction } from "../../src/key-action.ts";
-import type { KeyBinder } from "../../src/key-binder.ts";
+import type { KeyAction } from "../../src/keys/key-action.ts";
+import type { KeyBinder } from "../../src/keys/key-binder.ts";
 
 export class KeyBinderSpy implements KeyBinder {
   readonly messages: string[] = [];

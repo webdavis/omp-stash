@@ -1,13 +1,13 @@
 import { realpathSync } from "node:fs";
 import type { ExtensionAPI } from "@oh-my-pi/pi-coding-agent";
-import { MeasuredTextCutter } from "./measured-text-cutter.ts";
-import { NodeRealPaths } from "./node-real-paths.ts";
+import { MeasuredTextCutter } from "./picker/measured-text-cutter.ts";
+import { NodeRealPaths } from "./place/node-real-paths.ts";
 import type { Outside } from "./omp-stash-with.ts";
-import { ProcessEnvironment } from "./process-environment.ts";
-import { reactiveCanvas } from "./reactive-canvas.ts";
-import { realDatabase } from "./real-database.ts";
-import { SystemClock } from "./system-clock.ts";
-import { XdgStashPath } from "./xdg-stash-path.ts";
+import { ProcessEnvironment } from "./place/process-environment.ts";
+import { reactiveCanvas } from "./picker/reactive-canvas.ts";
+import { realDatabase } from "./database/real-database.ts";
+import { SystemClock } from "./stash/system-clock.ts";
+import { XdgStashPath } from "./database/xdg-stash-path.ts";
 
 function importOmpPluginLoaderOnFirstRead() {
   return import("@oh-my-pi/pi-coding-agent/extensibility/plugins/loader");

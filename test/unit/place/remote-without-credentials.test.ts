@@ -1,0 +1,60 @@
+import { expect, test } from "bun:test";
+import { remoteWithoutCredentials } from "../../../src/place/remote-without-credentials.ts";
+
+test("a non-http remote keeps its user and loses its password", () => {
+  expect(remoteWithoutCredentials("ssh://user:secret@github.com/webdavis/omp-stash.git")).toBe(
+    "ssh://user@github.com/webdavis/omp-stash.git",
+  );
+});
+
+test("the user and password of an http remote are both removed", () => {
+  expect(remoteWithoutCredentials("http://user:secret@github.com/webdavis/omp-stash.git")).toBe(
+    "http://github.com/webdavis/omp-stash.git",
+  );
+});
+
+test("an ssh remote stays whole", () => {
+  expect(remoteWithoutCredentials("ssh://git@github.com/webdavis/omp-stash.git")).toBe(
+    "ssh://git@github.com/webdavis/omp-stash.git",
+  );
+});
+
+test("an scp-style remote stays whole", () => {
+  expect(remoteWithoutCredentials("git@github.com:webdavis/omp-stash.git")).toBe(
+    "git@github.com:webdavis/omp-stash.git",
+  );
+});
+
+test("a token as the only user of an https remote is removed", () => {
+  expect(remoteWithoutCredentials("https://TOKEN@github.com/webdavis/omp-stash.git")).toBe(
+    "https://github.com/webdavis/omp-stash.git",
+  );
+});
+
+test("a token in an https remote with an uppercase scheme is removed", () => {
+  expect(remoteWithoutCredentials("HTTPS://TOKEN@example.invalid/repo")).toBe("HTTPS://example.invalid/repo");
+});
+
+test("a token in an https remote with a mixed-case scheme is removed", () => {
+  expect(remoteWithoutCredentials("HtTpS://TOKEN@example.invalid/repo")).toBe("HtTpS://example.invalid/repo");
+});
+
+test("a token in an https remote with an explicit transport prefix is removed", () => {
+  expect(remoteWithoutCredentials("https::https://TOKEN@example.invalid/repo")).toBe(
+    "https::https://example.invalid/repo",
+  );
+});
+
+test("the path of a remote stays whole after its credentials are removed", () => {
+  expect(remoteWithoutCredentials("https://user:secret@example.invalid/org//repo:branch@tag")).toBe(
+    "https://example.invalid/org//repo:branch@tag",
+  );
+});
+
+test("a password with an at sign leaves nothing behind in an https remote", () => {
+  expect(remoteWithoutCredentials("https://user:se@cret@example.invalid/repo")).toBe("https://example.invalid/repo");
+});
+
+test("a password with a colon and an at sign leaves nothing behind in a non-http remote", () => {
+  expect(remoteWithoutCredentials("ssh://user:se:c@ret@example.invalid/repo")).toBe("ssh://user@example.invalid/repo");
+});

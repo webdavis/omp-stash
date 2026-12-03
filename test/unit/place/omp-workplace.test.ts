@@ -1,0 +1,62 @@
+import { expect, test } from "bun:test";
+import { OmpWorkplace } from "../../../src/place/omp-workplace.ts";
+import { EnvironmentStub } from "../../helpers/environment-stub.ts";
+import { OmpSessionSpy } from "../../helpers/omp-session-spy.ts";
+import { RealPathsSpy } from "../../helpers/real-paths-spy.ts";
+import { trackForMemoryLeaks } from "../../helpers/track-for-memory-leaks.ts";
+
+test("constructing it does not message its collaborators", () => {
+  const { omp, realPaths } = makeSUT({ environment: undefined, realPaths: undefined });
+
+  expect(omp.messages).toEqual([]);
+  expect(realPaths.messages).toEqual([]);
+});
+
+test("the path is the real path of the working folder", () => {
+  const { sut, realPaths } = makeSUT({ environment: {}, realPaths: "/real/work", folder: "/link/work" });
+
+  expect(sut.path()).toBe("/real/work");
+  expect(realPaths.messages).toEqual(["realPath /link/work"]);
+});
+test("the session is the session id", () => {
+  const { sut } = makeSUT({ environment: {}, realPaths: "/real", session: "abc-123" });
+
+  expect(sut.sessionId()).toBe("abc-123");
+});
+
+test("the profile is the OMP_PROFILE variable", () => {
+  const { sut } = makeSUT({ environment: { OMP_PROFILE: "work" }, realPaths: "/real" });
+
+  expect(sut.profile()).toBe("work");
+});
+
+test("an unset profile is absent", () => {
+  const { sut } = makeSUT({ environment: {}, realPaths: "/real" });
+
+  expect(sut.profile()).toBeUndefined();
+});
+
+test("an empty profile is absent", () => {
+  const { sut } = makeSUT({ environment: { OMP_PROFILE: "" }, realPaths: "/real" });
+
+  expect(sut.profile()).toBeUndefined();
+});
+
+type Fixture = {
+  environment?: Record<string, string> | undefined;
+  realPaths?: string | undefined;
+  folder?: string;
+  session?: string;
+};
+
+function makeSUT(fixture: Fixture = { environment: {}, realPaths: "/real" }) {
+  const omp = new OmpSessionSpy(fixture.folder ?? "/link", fixture.session ?? "session-1");
+  const realPaths = new RealPathsSpy(fixture.realPaths);
+  const environment = new EnvironmentStub(fixture.environment);
+  const sut = new OmpWorkplace(omp.context, environment, realPaths);
+  trackForMemoryLeaks(sut, "OmpWorkplace");
+  trackForMemoryLeaks(omp, "OmpSessionSpy");
+  trackForMemoryLeaks(realPaths, "RealPathsSpy");
+  trackForMemoryLeaks(environment, "EnvironmentStub");
+  return { sut, omp, realPaths };
+}

@@ -1,4 +1,4 @@
-import type { KeyConflicts } from "../../src/key-conflicts.ts";
+import type { KeyConflicts } from "../../src/keys/key-conflicts.ts";
 
 export class KeyConflictsStub implements KeyConflicts {
   constructor(private readonly holders: Record<string, string>) {}

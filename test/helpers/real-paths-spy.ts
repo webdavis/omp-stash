@@ -1,4 +1,4 @@
-import type { RealPaths } from "../../src/real-paths.ts";
+import type { RealPaths } from "../../src/place/real-paths.ts";
 
 export class RealPathsSpy implements RealPaths {
   readonly messages: string[] = [];

@@ -1,5 +1,5 @@
-import type { PickerCommand, PickerKey } from "../../src/picker.ts";
-import type { PickerKeys } from "../../src/picker-keys.ts";
+import type { PickerCommand, PickerKey } from "../../src/picker/picker.ts";
+import type { PickerKeys } from "../../src/picker/picker-keys.ts";
 
 export class PickerKeysStub implements PickerKeys {
   constructor(

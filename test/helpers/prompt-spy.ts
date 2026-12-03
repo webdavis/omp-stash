@@ -1,4 +1,4 @@
-import type { Prompt } from "../../src/prompt.ts";
+import type { Prompt } from "../../src/stash/prompt.ts";
 
 export class PromptSpy implements Prompt {
   readonly messages: { replace: string }[] = [];

@@ -1,4 +1,4 @@
-import type { Workplace } from "../../src/workplace.ts";
+import type { Workplace } from "../../src/place/workplace.ts";
 
 export type WorkplaceFields = { path: string; session?: string; profile?: string };
 

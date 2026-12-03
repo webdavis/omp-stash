@@ -1,4 +1,4 @@
-import type { Switch } from "../../src/switch.ts";
+import type { Switch } from "../../src/settings/switch.ts";
 
 export class SwitchStub implements Switch {
   constructor(private on: boolean) {}

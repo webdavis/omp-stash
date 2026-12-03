@@ -1,8 +1,8 @@
-import type { Database } from "../../../src/database.ts";
-import { realDatabase } from "../../../src/real-database.ts";
-import { SqliteChangeMarker } from "../../../src/sqlite-change-marker.ts";
-import { SqliteDraftReader } from "../../../src/sqlite-draft-reader.ts";
-import { SqliteDraftWriter } from "../../../src/sqlite-draft-writer.ts";
+import type { Database } from "../../../src/database/database.ts";
+import { realDatabase } from "../../../src/database/real-database.ts";
+import { SqliteChangeMarker } from "../../../src/database/sqlite-change-marker.ts";
+import { SqliteDraftReader } from "../../../src/database/sqlite-draft-reader.ts";
+import { SqliteDraftWriter } from "../../../src/database/sqlite-draft-writer.ts";
 import { SetupNoticesSpy } from "../../helpers/setup-notices-spy.ts";
 import { StashPathStub } from "../../helpers/stash-path-stub.ts";
 

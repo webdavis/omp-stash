@@ -1,5 +1,5 @@
-import type { Draft } from "../../src/draft.ts";
-import type { DraftRestore, NewestOutcome, RestoreHow } from "../../src/draft-restore.ts";
+import type { Draft } from "../../src/stash/draft.ts";
+import type { DraftRestore, NewestOutcome, RestoreHow } from "../../src/stash/draft-restore.ts";
 
 export class DraftRestoreSpy implements DraftRestore {
   readonly messages: string[] = [];

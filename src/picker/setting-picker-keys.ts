@@ -1,0 +1,47 @@
+import { keyNamesIn } from "../settings/key-name.ts";
+import type { PickerCommand, PickerKey } from "./picker.ts";
+import type { PickerKeys } from "./picker-keys.ts";
+import type { Settings } from "../settings/settings.ts";
+import type { PickerKeySetting } from "../settings/stash-settings.ts";
+
+type Action = { setting: PickerKeySetting; command: PickerCommand; hint?: string };
+
+const TYPING_HINT = "type to filter";
+const MOVE_HINT = "move";
+const BACKSPACE = "backspace";
+const SHOWN: Record<string, string> = { up: "↑", down: "↓", escape: "esc" };
+const ACTIONS: Action[] = [
+  { setting: "pickerUpKeys", command: { do: "move", by: -1 } },
+  { setting: "pickerDownKeys", command: { do: "move", by: 1 } },
+  { setting: "pickerInsertKeys", command: { do: "insert" }, hint: "insert" },
+  { setting: "pickerStartKeys", command: { do: "prepend" }, hint: "at start" },
+  { setting: "pickerEndKeys", command: { do: "append" }, hint: "at end" },
+  { setting: "pickerDeleteKeys", command: { do: "delete" }, hint: "delete" },
+  { setting: "pickerUndoKeys", command: { do: "undo" }, hint: "undo" },
+  { setting: "pickerScopeKeys", command: { do: "cycle-scope" }, hint: "scope" },
+  { setting: "pickerCloseKeys", command: { do: "close" }, hint: "close" },
+];
+
+export class SettingPickerKeys implements PickerKeys {
+  constructor(private readonly settings: Settings) {}
+
+  commandFor(key: PickerKey): PickerCommand {
+    const settings = this.settings.current();
+    const action = ACTIONS.findLast(({ setting }) => keyNamesIn(settings[setting]).includes(key.id));
+    if (action) return action.command;
+    if (key.id === BACKSPACE) return { do: "backspace" };
+    if (key.printable) return { do: "type", text: key.printable };
+    return { do: "ignore" };
+  }
+
+  hints(): string[] {
+    const move = `${this.shown("pickerUpKeys")}/${this.shown("pickerDownKeys")} ${MOVE_HINT}`;
+    const actions = ACTIONS.flatMap(({ setting, hint }) => (hint ? [`${this.shown(setting)} ${hint}`] : []));
+    return [TYPING_HINT, move, ...actions];
+  }
+
+  private shown(setting: PickerKeySetting): string {
+    const [first] = keyNamesIn(this.settings.current()[setting]);
+    return SHOWN[first] ?? first;
+  }
+}

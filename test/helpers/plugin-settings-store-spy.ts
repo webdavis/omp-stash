@@ -1,4 +1,4 @@
-import type { PluginSettingsStore } from "../../src/plugin-settings-store.ts";
+import type { PluginSettingsStore } from "../../src/settings/plugin-settings-store.ts";
 
 export class PluginSettingsStoreSpy implements PluginSettingsStore {
   readonly messages: string[] = [];

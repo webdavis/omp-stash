@@ -1,5 +1,5 @@
-import type { Database } from "../../src/database.ts";
-import type { DatabaseOpener } from "../../src/database-opener.ts";
+import type { Database } from "../../src/database/database.ts";
+import type { DatabaseOpener } from "../../src/database/database-opener.ts";
 
 export class DatabaseOpenerSpy implements DatabaseOpener {
   opened = 0;

@@ -1,4 +1,4 @@
-import type { KeyAction } from "../../src/key-action.ts";
+import type { KeyAction } from "../../src/keys/key-action.ts";
 
 export class KeyActionSpy implements KeyAction {
   readonly messages: string[] = [];

@@ -2,7 +2,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach } from "bun:test";
-import type { Database } from "../../../src/database.ts";
+import type { Database } from "../../../src/database/database.ts";
 
 const folders: string[] = [];
 const databases: Database[] = [];
