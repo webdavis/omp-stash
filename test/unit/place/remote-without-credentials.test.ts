@@ -110,3 +110,7 @@ test("a path inside an ext helper command stays whole", () => {
     "ext::git upload-pack /srv/https://release@backup/repo.git",
   );
 });
+
+test("an fd helper remote stays whole", () => {
+  expect(remoteWithoutCredentials("fd::17")).toBe("fd::17");
+});
