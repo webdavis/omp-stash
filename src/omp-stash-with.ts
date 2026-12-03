@@ -173,12 +173,13 @@ export async function ompStashWith(outside: Outside): Promise<void> {
       await startIndicator();
     }),
   );
-  const restartIndicator = current.tracking(async (_event, ctx: ExtensionContext) => {
+  const changeSession = current.tracking(async (_event, ctx: ExtensionContext) => {
+    autoRestore.forget();
     await settings.load(ctx.cwd);
     await startIndicator();
   });
-  omp.on("session_switch", restartIndicator);
-  omp.on("session_branch", restartIndicator);
+  omp.on("session_switch", changeSession);
+  omp.on("session_branch", changeSession);
   omp.on(
     "message_start",
     current.tracking((event) => afterMessage(acceptedMessageOf(event))),

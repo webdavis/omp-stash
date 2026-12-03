@@ -187,6 +187,19 @@ test("the indicator is drawn again after a session branch", async () => {
   expect(omp.indicatorLines()).toContain("▌ 1 now half a thought");
 });
 
+test("auto-restore turned on by the stash command is off again in a new session", async () => {
+  const { omp } = await makeSUT();
+  omp.promptText = "half a thought";
+  await omp.startSession();
+  await omp.press(STASH_KEY);
+  await omp.run("stash", "auto");
+
+  await omp.fire("session_switch", { type: "session_switch", reason: "new" });
+  await omp.fire("message_start", { message: { role: "user" } });
+
+  expect(omp.promptText).toBe("");
+});
+
 test("the picker shows how to use it under the drafts", async () => {
   const { omp } = await makeSUT();
   omp.promptText = "half a thought";
