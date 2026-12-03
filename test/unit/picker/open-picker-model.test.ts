@@ -246,12 +246,13 @@ test("closing with nothing deleted leaves the store alone", () => {
 });
 
 test("closing commits the pending deletes in one removal", () => {
-  const { sut, writer } = makeSUT();
+  const { sut, writer, notices } = makeSUT({ removed: { removed: 2 } });
 
   press(sut, "ctrl+x", "ctrl+x");
   const state = press(sut, "escape");
 
   expect(writer.messages).toEqual(["remove 2,1"]);
+  expect(notices.messages).toEqual([]);
   expect(state).toBe("closed");
 });
 
@@ -315,6 +316,15 @@ test("deleted drafts that could not be removed when the picker closes are report
   press(sut, "escape");
 
   expect(notices.messages).toEqual(["notDeleted locked"]);
+});
+
+test("a pending delete that changed in the stash and stays there is told when the picker closes", () => {
+  const { sut, notices } = makeSUT({ removed: { removed: 1 } });
+  press(sut, "ctrl+x", "ctrl+x");
+
+  press(sut, "escape");
+
+  expect(notices.messages).toEqual(["draftStays"]);
 });
 
 test("the hints are the keys' hints", () => {
