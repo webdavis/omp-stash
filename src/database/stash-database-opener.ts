@@ -4,8 +4,8 @@ import type { Schema } from "./schema.ts";
 import type { SetupNotices } from "../settings/setup-notices.ts";
 import type { Sleeper } from "./sleeper.ts";
 import { SQLITE_BUSY, hasSqliteCode } from "./sqlite-error.ts";
-import type { StashFile } from "./stash-file.ts";
-import type { StashPath } from "./stash-path.ts";
+import type { StashFile } from "../stash-file/stash-file.ts";
+import type { StashPath } from "../stash-file/stash-path.ts";
 
 const RETRY_DELAYS_MILLISECONDS = [100, 200, 400];
 const READ_JOURNAL_MODE = "PRAGMA journal_mode";

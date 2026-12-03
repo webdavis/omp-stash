@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { NodeFileSystem } from "../../../src/database/node-file-system.ts";
+import { NodeFileSystem } from "../../../src/stash-file/node-file-system.ts";
 import { FilesSpy } from "../../helpers/files-spy.ts";
 import { FoldersSpy } from "../../helpers/folders-spy.ts";
 import { trackForMemoryLeaks } from "../../helpers/track-for-memory-leaks.ts";

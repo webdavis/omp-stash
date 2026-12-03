@@ -50,7 +50,7 @@ import { StashAdmission } from "./stash/stash-admission.ts";
 import { StashCommand } from "./command/stash-command.ts";
 import { CHIP_GLYPHS, GIT_TIMEOUT_MS, MAX_DRAFT_CHARACTERS, PROJECT_CACHE_MS } from "./database/stash-constants.ts";
 import { StashKeyAction } from "./stash/stash-key-action.ts";
-import type { StashPath } from "./database/stash-path.ts";
+import type { StashPath } from "./stash-file/stash-path.ts";
 import { SubsequenceDraftRanker } from "./picker/subsequence-draft-ranker.ts";
 import type { TextCutter } from "./picker/text-cutter.ts";
 import { ValidatedSettings } from "./settings/validated-settings.ts";

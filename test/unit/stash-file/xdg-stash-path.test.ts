@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { XdgStashPath } from "../../../src/database/xdg-stash-path.ts";
+import { XdgStashPath } from "../../../src/stash-file/xdg-stash-path.ts";
 import { EnvironmentStub } from "../../helpers/environment-stub.ts";
 import { trackForMemoryLeaks } from "../../helpers/track-for-memory-leaks.ts";
 

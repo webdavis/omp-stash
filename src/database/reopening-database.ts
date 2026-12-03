@@ -1,6 +1,6 @@
 import type { Database } from "./database.ts";
 import type { DatabaseOpener } from "./database-opener.ts";
-import type { FileIdentity } from "./file-identity.ts";
+import type { FileIdentity } from "../stash-file/file-identity.ts";
 import { SQLITE_IOERR_VNODE, hasSqliteCode } from "./sqlite-error.ts";
 
 export class ReopeningDatabase implements Database {

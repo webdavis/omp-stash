@@ -4,14 +4,14 @@ import { BunDatabase } from "./bun-database.ts";
 import { BunSleeper } from "./bun-sleeper.ts";
 import { CheckpointingDatabase } from "./checkpointing-database.ts";
 import type { Database } from "./database.ts";
-import { DiskStashFile } from "./disk-stash-file.ts";
-import { NodeFileIdentity } from "./node-file-identity.ts";
-import { NodeFileSystem } from "./node-file-system.ts";
+import { DiskStashFile } from "../stash-file/disk-stash-file.ts";
+import { NodeFileIdentity } from "../stash-file/node-file-identity.ts";
+import { NodeFileSystem } from "../stash-file/node-file-system.ts";
 import { ReopeningDatabase } from "./reopening-database.ts";
 import type { SetupNotices } from "../settings/setup-notices.ts";
 import { CHECKPOINT_EVERY_WRITES } from "./stash-constants.ts";
 import { StashDatabaseOpener } from "./stash-database-opener.ts";
-import type { StashPath } from "./stash-path.ts";
+import type { StashPath } from "../stash-file/stash-path.ts";
 import { UserVersionSchema } from "./user-version-schema.ts";
 
 export function realDatabase(stashPath: StashPath, notices: Pick<SetupNotices, "databaseNewer">): Database {

@@ -1,4 +1,4 @@
-import type { FileSystem } from "../../src/database/file-system.ts";
+import type { FileSystem } from "../../src/stash-file/file-system.ts";
 
 export class FileSystemSpy implements FileSystem {
   readonly messages: string[] = [];
