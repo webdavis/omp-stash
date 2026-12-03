@@ -1,7 +1,7 @@
 import type { Database } from "./database.ts";
 import type { DatabaseOpener } from "./database-opener.ts";
 import type { Schema } from "./schema.ts";
-import type { SetupNotices } from "../notices/setup-notices.ts";
+import type { SetupNotices } from "../settings/setup-notices.ts";
 import type { Sleeper } from "./sleeper.ts";
 import { SQLITE_BUSY, hasSqliteCode } from "./sqlite-error.ts";
 import type { StashFile } from "./stash-file.ts";

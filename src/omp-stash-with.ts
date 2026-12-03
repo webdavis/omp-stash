@@ -42,7 +42,7 @@ import { PromptDraftRestore } from "./restore/prompt-draft-restore.ts";
 import type { RealPaths } from "./place/real-paths.ts";
 import { SettingCurrentScope } from "./place/setting-current-scope.ts";
 import type { Place } from "./stash/scope.ts";
-import type { SetupNotices } from "./notices/setup-notices.ts";
+import type { SetupNotices } from "./settings/setup-notices.ts";
 import { SqliteChangeMarker } from "./database/sqlite-change-marker.ts";
 import { SqliteDraftReader } from "./database/sqlite-draft-reader.ts";
 import { SqliteDraftWriter } from "./database/sqlite-draft-writer.ts";

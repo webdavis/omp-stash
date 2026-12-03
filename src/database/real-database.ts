@@ -8,7 +8,7 @@ import { DiskStashFile } from "./disk-stash-file.ts";
 import { NodeFileIdentity } from "./node-file-identity.ts";
 import { NodeFileSystem } from "./node-file-system.ts";
 import { ReopeningDatabase } from "./reopening-database.ts";
-import type { SetupNotices } from "../notices/setup-notices.ts";
+import type { SetupNotices } from "../settings/setup-notices.ts";
 import { CHECKPOINT_EVERY_WRITES } from "./stash-constants.ts";
 import { StashDatabaseOpener } from "./stash-database-opener.ts";
 import type { StashPath } from "./stash-path.ts";
