@@ -44,3 +44,9 @@ test("a token in an https remote with an explicit transport prefix is removed", 
     "https::https://example.invalid/repo",
   );
 });
+
+test("the path of a remote stays whole after its credentials are removed", () => {
+  expect(remoteWithoutCredentials("https://user:secret@example.invalid/org//repo:branch@tag")).toBe(
+    "https://example.invalid/org//repo:branch@tag",
+  );
+});
