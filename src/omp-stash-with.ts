@@ -16,6 +16,7 @@ import { SettingPickerKeys } from "./setting-picker-keys.ts";
 import { GitProjectDetector } from "./git-project-detector.ts";
 import { GuardedDraftReader } from "./guarded-draft-reader.ts";
 import { HeldNotifier } from "./held-notifier.ts";
+import { InteractiveMainGate } from "./interactive-main-gate.ts";
 import { IndicatorStoreObserver } from "./indicator-store-observer.ts";
 import { KeyRegistration } from "./key-registration.ts";
 import { LabelChipDetector } from "./label-chip-detector.ts";
@@ -76,12 +77,7 @@ export async function ompStashWith(outside: Outside): Promise<void> {
   const stashNotices = new EnglishStashNotices(notifier, MAX_DRAFT_CHARACTERS, new KeyedOnceGuard());
   const setupNotices = new EnglishSetupNotices(notifier, new KeyedOnceGuard());
   const settings = new ValidatedSettings(new OmpPluginSettingsStore(outside.pluginSettings), setupNotices);
-  const session = new OmpSessionKind(current.get);
-  const interactiveMainOnly =
-    <Args extends unknown[]>(run: (...args: Args) => Promise<void>) =>
-    async (...args: Args): Promise<void> => {
-      if (session.isInteractiveMain()) await run(...args);
-    };
+  const gate = new InteractiveMainGate(new OmpSessionKind(current.get));
   const prompt = new OmpPrompt(current.get);
   const workplace = new OmpWorkplace(current.get, outside.environment, outside.realPaths);
 
@@ -110,9 +106,9 @@ export async function ompStashWith(outside: Outside): Promise<void> {
     new OmpTicker(current.get),
     outside.clock,
   );
-  const startIndicator = interactiveMainOnly(() => indicator.start());
+  const startIndicator = gate.guard(() => indicator.start());
   const writer = new NotifyingDraftWriter(new SqliteDraftWriter(database), {
-    changed: interactiveMainOnly(() => indicator.changed()),
+    changed: gate.guard(() => indicator.changed()),
   });
 
   const restore = new PromptDraftRestore(
@@ -125,7 +121,7 @@ export async function ompStashWith(outside: Outside): Promise<void> {
   );
   const admission = new StashAdmission(new LabelChipDetector(CHIP_GLYPHS), MAX_DRAFT_CHARACTERS);
   const stashAction = new StashKeyAction(prompt, origins, admission, writer, restore, stashNotices);
-  const stash = { run: interactiveMainOnly(() => stashAction.run()) };
+  const stash = { run: gate.guard(() => stashAction.run()) };
   const openPicker = (place: Place) =>
     new OpenPickerModel(
       reader,
@@ -144,7 +140,7 @@ export async function ompStashWith(outside: Outside): Promise<void> {
     openPicker,
     new OmpPickerView(current.get, outside.canvas, outside.textCutter),
   );
-  const pick = { run: interactiveMainOnly(() => pickAction.run()) };
+  const pick = { run: gate.guard(() => pickAction.run()) };
   const registration = new KeyRegistration(
     settings,
     new OmpKeyBinder((key, options) => omp.registerShortcut(key, options), current.remember),
@@ -154,7 +150,7 @@ export async function ompStashWith(outside: Outside): Promise<void> {
     setupNotices,
   );
   const accepted = new AutoRestore(autoRestore, prompt, restore);
-  const afterMessage = interactiveMainOnly((message: AcceptedMessage) => accepted.afterMessage(message));
+  const afterMessage = gate.guard((message: AcceptedMessage) => accepted.afterMessage(message));
   const command = new StashCommand(
     autoRestore,
     settings,
