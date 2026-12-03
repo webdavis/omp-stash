@@ -159,6 +159,23 @@ test("a time the store cannot read still shows the draft", () => {
   expect(draft).toMatchObject({ text: "timeless", stashedAt: undefined });
 });
 
+test.each([
+  ["valid UTF-8", "68c3a96c6c6f20f09f9880", "héllo 😀", undefined],
+  ["a real replacement character", "41efbfbd42", "A\uFFFDB", "41efbfbd42"],
+  ["an invalid byte", "41ff42", "A\uFFFDB", "41ff42"],
+  ["a truncated multi-byte sequence", "41e282", "A\uFFFD", "41e282"],
+  ["an empty text", "", "", undefined],
+  ["a leading byte order mark", "efbbbf41", "\uFEFFA", undefined],
+])("a text stored as %s reads as SQLite reads it", (_, stored, text, storedBytes) => {
+  const { sut, handle } = makeSUT({ unchecked: true });
+  handle.run(`INSERT INTO drafts (text) VALUES (CAST(X'${stored}' AS TEXT))`);
+
+  const [draft] = sut.list(EVERYTHING);
+
+  expect(draft?.text).toBe(text);
+  expect(draft?.storedBytes?.toHex()).toBe(storedBytes);
+});
+
 const UNCHECKED_TABLE =
   "CREATE TABLE drafts (id INTEGER PRIMARY KEY AUTOINCREMENT, text, stashed_at, path, project_root, project_name, branch, repo, remote, session, profile)";
 const EVERYTHING = { kind: "all" } as const;
