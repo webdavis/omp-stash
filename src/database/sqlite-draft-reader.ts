@@ -5,7 +5,8 @@ import type { SqlRunner } from "./sql-runner.ts";
 
 const NO_LIMIT = -1;
 const SELECT_DRAFTS =
-  "SELECT id, text, stashed_at, path, project_root, project_name, branch, repo, remote, session, profile FROM drafts";
+  "SELECT id, text, CAST(text AS BLOB) AS stored_bytes, stashed_at, path, project_root, project_name, branch, repo, remote, session, profile FROM drafts";
+const REPLACEMENT_CHARACTER = "\uFFFD";
 
 type Row = Record<string, unknown>;
 
@@ -51,6 +52,7 @@ function draftOf(row: Row): Draft | undefined {
   return {
     id: row.id,
     text: row.text,
+    storedBytes: row.text.includes(REPLACEMENT_CHARACTER) ? (row.stored_bytes as Uint8Array) : undefined,
     stashedAt: timeOf(row.stashed_at),
     origin: {
       path: optional(row.path),

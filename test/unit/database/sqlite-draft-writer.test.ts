@@ -58,6 +58,18 @@ test("remove deletes a row whose stored text is not valid UTF-8", () => {
   expect(handle.query("SELECT id FROM drafts").all()).toEqual([]);
 });
 
+test("remove leaves a row whose real replacement character was changed to an invalid byte after it was read", () => {
+  const { sut, handle, reader } = makeSUT();
+  handle.run("INSERT INTO drafts (text) VALUES (CAST(X'41EFBFBD42' AS TEXT))");
+  const drafts = reader.list({ kind: "all" });
+  handle.run("UPDATE drafts SET text = CAST(X'41FF42' AS TEXT)");
+
+  const result = sut.remove(drafts);
+
+  expect(result).toEqual({ removed: 0 });
+  expect(handle.query("SELECT hex(text) AS bytes FROM drafts").all()).toEqual([{ bytes: "41FF42" }]);
+});
+
 test("add over the cap is reported rejected", () => {
   const { sut } = makeSUT();
 
