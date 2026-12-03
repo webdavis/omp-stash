@@ -76,12 +76,15 @@ function shellViolations(sources: Sources): string[] {
     .filter(
       ([file]) => !shellFiles.includes(file) && !adapterPrefixes.some((prefix) => basename(file).startsWith(prefix)),
     )
-    .flatMap(([file, source]) => [
-      ...readImports(source)
-        .specifiers.filter((specifier) => /^(@oh-my-pi\/|node:|bun:|bun$)/.test(specifier))
-        .map((specifier) => `${file} imports ${specifier}`),
-      ...(source.includes("process.") ? [`${file} mentions process.`] : []),
-    ]);
+    .flatMap(([file, source]) => {
+      const { specifiers, touchesProcess } = readImports(source);
+      return [
+        ...specifiers
+          .filter((specifier) => /^(@oh-my-pi\/|node:|bun:|bun$)/.test(specifier))
+          .map((specifier) => `${file} imports ${specifier}`),
+        ...(touchesProcess ? [`${file} touches process`] : []),
+      ];
+    });
 }
 
 function unreadableImports(sources: Sources): string[] {
@@ -154,6 +157,33 @@ test("comments and strings that look like imports do not count", () => {
   ]);
 
   const violations = shellViolations(lookalikes);
+
+  expect(violations).toEqual([]);
+});
+
+test.each([
+  "const home = process.env.HOME;",
+  'const home = process["env"].HOME;',
+  "const { env } = process;",
+  "inspect(process);",
+  "const current = process;",
+])("a reference to the process counts: %s", (source) => {
+  const touching = new Map([["draft/verdict.ts", source]]);
+
+  const violations = shellViolations(touching);
+
+  expect(violations).toEqual(["draft/verdict.ts touches process"]);
+});
+
+test.each([
+  "// process.env.HOME",
+  'const text = "process.env.HOME";',
+  "const options = { process: true };",
+  "const id = child.process.pid;",
+])("process in a comment, string, key or member name does not count: %s", (source) => {
+  const lookalike = new Map([["draft/verdict.ts", source]]);
+
+  const violations = shellViolations(lookalike);
 
   expect(violations).toEqual([]);
 });

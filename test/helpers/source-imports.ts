@@ -1,6 +1,6 @@
 import { parse } from "@babel/parser";
 
-export type SourceImports = { specifiers: string[]; computed: number };
+export type SourceImports = { specifiers: string[]; computed: number; touchesProcess: boolean };
 
 type Node = { type: string; [key: string]: unknown };
 
@@ -24,7 +24,9 @@ function isRequireCall(node: Node): boolean {
 export function readImports(source: string): SourceImports {
   const specifiers: string[] = [];
   let computed = 0;
-  const visit = (node: Node) => {
+  let touchesProcess = false;
+  const visit = (node: Node, isName = false) => {
+    if (!isName && node.type === "Identifier" && node.name === "process") touchesProcess = true;
     if (declarations.has(node.type) && isNode(node.source)) specifiers.push(node.source.value as string);
     if (node.type === "TSExternalModuleReference") specifiers.push((node.expression as Node).value as string);
     if (node.type === "ImportExpression" || isRequireCall(node)) {
@@ -33,9 +35,13 @@ export function readImports(source: string): SourceImports {
       if (specifier === undefined) computed++;
       else specifiers.push(specifier);
     }
-    for (const value of Object.values(node)) for (const child of [value].flat()) if (isNode(child)) visit(child);
+    for (const [key, value] of Object.entries(node)) {
+      for (const child of [value].flat()) {
+        if (isNode(child)) visit(child, !node.computed && (key === "key" || key === "property"));
+      }
+    }
   };
   const { program } = parse(source, { sourceType: "module", plugins: ["typescript"], attachComment: false });
   visit({ type: "File", program });
-  return { specifiers, computed };
+  return { specifiers, computed, touchesProcess };
 }
