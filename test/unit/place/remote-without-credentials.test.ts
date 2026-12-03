@@ -98,3 +98,9 @@ test("an https remote with a port and no user stays whole", () => {
 test("a remote whose scheme starts with a digit keeps its user and loses its password", () => {
   expect(remoteWithoutCredentials("2ssh://user:secret@example.invalid/repo")).toBe("2ssh://user@example.invalid/repo");
 });
+
+test("a remote whose scheme holds an underscore is no url and keeps no user information", () => {
+  expect(remoteWithoutCredentials("my_scheme://user:secret@example.invalid/repo")).toBe(
+    "my_scheme://example.invalid/repo",
+  );
+});
