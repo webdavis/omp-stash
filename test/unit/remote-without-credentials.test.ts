@@ -50,3 +50,7 @@ test("the path of a remote stays whole after its credentials are removed", () =>
     "https://example.invalid/org//repo:branch@tag",
   );
 });
+
+test("a password with an at sign leaves nothing behind in an https remote", () => {
+  expect(remoteWithoutCredentials("https://user:se@cret@example.invalid/repo")).toBe("https://example.invalid/repo");
+});
