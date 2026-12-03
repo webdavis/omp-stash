@@ -1,7 +1,5 @@
 import { expect, test } from "bun:test";
 import { EnglishStashNotices } from "../../src/english-stash-notices.ts";
-import { KeyedOnceGuard } from "../../src/keyed-once-guard.ts";
-import { WarnOnceStashNotices } from "../../src/warn-once-stash-notices.ts";
 import { NotifierSpy } from "../helpers/notifier-spy.ts";
 import { trackForMemoryLeaks } from "../helpers/track-for-memory-leaks.ts";
 
@@ -202,8 +200,8 @@ test("one reason shows once for each kind of failure", () => {
 
 function makeSUT() {
   const notifier = new NotifierSpy();
-  const sut = new WarnOnceStashNotices(new EnglishStashNotices(notifier, 1_000_000), new KeyedOnceGuard());
-  trackForMemoryLeaks(sut, "WarnOnceStashNotices");
+  const sut = new EnglishStashNotices(notifier, 1_000_000);
+  trackForMemoryLeaks(sut, "EnglishStashNotices");
   trackForMemoryLeaks(notifier, "NotifierSpy");
   return { sut, notifier };
 }

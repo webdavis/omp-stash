@@ -4,21 +4,29 @@ import type { KeyUse, SetupNotices } from "./setup-notices.ts";
 const LOST_USE: Record<KeyUse, string> = { stash: "stash", pick: "open the picker" };
 
 export class EnglishSetupNotices implements SetupNotices {
+  private readonly shown = new Set<string>();
+
   constructor(private readonly notifier: Notifier) {}
 
   databaseNewer(): void {
-    this.notifier.warning("the database is from a newer version, so it is read only");
+    this.warnOnce("databaseNewer", "the database is from a newer version, so it is read only");
   }
 
   settingRejected(name: string, value: unknown, using: unknown): void {
-    this.notifier.warning(`${name} ${JSON.stringify(value)} is not allowed, using ${String(using)}`);
+    this.warnOnce(`settingRejected ${name}`, `${name} ${JSON.stringify(value)} is not allowed, using ${String(using)}`);
   }
 
   settingsUnreadable(): void {
-    this.notifier.warning("couldn't read the settings, using the defaults");
+    this.warnOnce("settingsUnreadable", "couldn't read the settings, using the defaults");
   }
 
   keyTaken(key: string, holder: string, use: KeyUse): void {
-    this.notifier.warning(`${key} is already used by ${holder}, so it will not ${LOST_USE[use]}`);
+    this.warnOnce(`keyTaken ${key}`, `${key} is already used by ${holder}, so it will not ${LOST_USE[use]}`);
+  }
+
+  private warnOnce(key: string, message: string): void {
+    if (this.shown.has(key)) return;
+    this.shown.add(key);
+    this.notifier.warning(message);
   }
 }

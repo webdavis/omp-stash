@@ -18,7 +18,6 @@ import { HeldNotifier } from "./held-notifier.ts";
 import { HomePathLabel } from "./home-path-label.ts";
 import { IndicatorStoreObserver } from "./indicator-store-observer.ts";
 import { KeyRegistration } from "./key-registration.ts";
-import { KeyedOnceGuard } from "./keyed-once-guard.ts";
 import { LabelChipDetector } from "./label-chip-detector.ts";
 import { LastKnownChangeMarker } from "./last-known-change-marker.ts";
 import { NotifyingDraftWriter } from "./notifying-draft-writer.ts";
@@ -57,8 +56,6 @@ import { SubsequenceDraftRanker } from "./subsequence-draft-ranker.ts";
 import type { TextCutter } from "./text-cutter.ts";
 import { ValidatedSettings } from "./validated-settings.ts";
 import { ViewIndicatorRows } from "./view-indicator-rows.ts";
-import { WarnOnceSetupNotices } from "./warn-once-setup-notices.ts";
-import { WarnOnceStashNotices } from "./warn-once-stash-notices.ts";
 
 type Omp = Pick<ExtensionAPI, "on" | "exec" | "registerShortcut" | "registerCommand" | "getShortcutConflict">;
 
@@ -79,11 +76,8 @@ export async function ompStashWith(outside: Outside): Promise<void> {
   const { omp } = outside;
   const current = new CurrentContext<ExtensionContext>();
   const notifier = new HeldNotifier(new OmpNotifier(current.get));
-  const stashNotices = new WarnOnceStashNotices(
-    new EnglishStashNotices(notifier, MAX_DRAFT_CHARACTERS),
-    new KeyedOnceGuard(),
-  );
-  const setupNotices = new WarnOnceSetupNotices(new EnglishSetupNotices(notifier), new KeyedOnceGuard());
+  const stashNotices = new EnglishStashNotices(notifier, MAX_DRAFT_CHARACTERS);
+  const setupNotices = new EnglishSetupNotices(notifier);
   const settings = new ValidatedSettings(new OmpPluginSettingsStore(outside.pluginSettings), setupNotices);
   const session = new OmpSessionKind(current.get);
   const prompt = new OmpPrompt(current.get);
