@@ -1,6 +1,5 @@
-import type { Draft } from "./draft.ts";
+import { type Draft, projectAt } from "./draft.ts";
 import type { DraftReader } from "./draft-reader.ts";
-import { folderNameOf } from "./folder-name.ts";
 import type { ScopeFilter } from "./scope.ts";
 import type { SqlRunner } from "./sql-runner.ts";
 
@@ -43,8 +42,7 @@ function draftOf(row: Row): Draft | undefined {
   const root = optional(row.project_root);
   const project = root
     ? {
-        root,
-        name: optional(row.project_name) ?? folderNameOf(root),
+        ...projectAt(root, optional(row.project_name)),
         branch: optional(row.branch),
         repo: optional(row.repo),
         remote: optional(row.remote),
