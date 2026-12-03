@@ -8,3 +8,7 @@ export function filterFor(scope: Scope, place: Place): ScopeFilter {
   if (scope === "project") return { kind: "project", key: place.projectKey };
   return { kind: "all" };
 }
+
+export function nextScope(scope: Scope): Scope {
+  return SCOPES[(SCOPES.indexOf(scope) + 1) % SCOPES.length];
+}

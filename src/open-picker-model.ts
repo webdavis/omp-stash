@@ -7,16 +7,25 @@ import type { DraftWriter } from "./draft-writer.ts";
 import type { PickerKey, PickerSnapshot } from "./picker.ts";
 import type { PickerModel } from "./picker-model.ts";
 import type { PickerKeys } from "./picker-keys.ts";
-import { projectContextLabelOf } from "./project-context-label.ts";
-import { relativeAgeOf } from "./relative-age.ts";
-import { filterFor, SCOPES, type Place, type Scope } from "./scope.ts";
+import {
+  lastDeleteUndone,
+  pickerSnapshotOf,
+  pickerStateFor,
+  queryShortened,
+  queryTyped,
+  scopeCycled,
+  selectedDeleted,
+  selectedDraft,
+  selectionMoved,
+  visibleDrafts,
+  type PickerState,
+} from "./picker-state.ts";
+import { filterFor, type Place, type Scope } from "./scope.ts";
 import type { StashNotices } from "./stash-notices.ts";
 
 export class OpenPickerModel implements PickerModel {
-  private index = 0;
-  private query = "";
+  private state: PickerState;
   private loaded: Draft[] | undefined;
-  private readonly deleted: Draft[] = [];
 
   constructor(
     private readonly reader: DraftReader,
@@ -28,25 +37,15 @@ export class OpenPickerModel implements PickerModel {
     private readonly clock: Clock,
     private readonly home: string | undefined,
     private readonly place: Place,
-    private scope: Scope,
-  ) {}
+    scope: Scope,
+  ) {
+    this.state = pickerStateFor(scope);
+  }
 
   snapshot(): PickerSnapshot {
-    const drafts = this.rows();
-    const position = this.position(drafts);
-    const empty = this.shown().length === 0 ? "nothing stashed" : "no match";
-    const now = this.clock.now();
-    return {
-      scope: this.scope,
-      query: this.query,
-      empty: drafts.length === 0 ? empty : undefined,
-      rows: drafts.map((draft, index) => ({
-        text: draft.text,
-        age: relativeAgeOf(draft.stashedAt, now),
-        context: projectContextLabelOf(draft.origin, this.home),
-        selected: index === position,
-      })),
-    };
+    const visible = this.visible();
+    const rows = this.ranker.rank(visible, this.state.query);
+    return pickerSnapshotOf(this.state, visible, rows, this.clock.now(), this.home);
   }
 
   hints(): string[] {
@@ -61,71 +60,52 @@ export class OpenPickerModel implements PickerModel {
       case "append":
         return this.restore(command.do);
       case "delete":
-        this.hideSelected();
+        this.state = selectedDeleted(this.state, this.rows());
         return "open";
       case "undo":
-        this.deleted.pop();
+        this.state = lastDeleteUndone(this.state);
         return "open";
       case "close":
         this.commitDeletes();
         return "closed";
-      case "move": {
-        const rows = this.rows();
-        this.index = Math.max(0, Math.min(this.position(rows) + command.by, rows.length - 1));
+      case "move":
+        this.state = selectionMoved(this.state, command.by, this.rows());
         return "open";
-      }
       case "type":
-        this.query += command.text;
-        this.index = 0;
+        this.state = queryTyped(this.state, command.text);
         return "open";
       case "backspace":
-        this.query = this.query.slice(0, -1);
-        this.index = 0;
+        this.state = queryShortened(this.state);
         return "open";
       case "cycle-scope":
-        this.scope = SCOPES[(SCOPES.indexOf(this.scope) + 1) % SCOPES.length];
+        this.state = scopeCycled(this.state);
         this.loaded = undefined;
-        this.index = 0;
         return "open";
       case "ignore":
         return "open";
     }
   }
 
-  private shown(): Draft[] {
-    this.loaded ??= this.reader.list(filterFor(this.scope, this.place));
-    return this.loaded.filter((draft) => !this.deleted.some((gone) => gone.id === draft.id));
+  private visible(): Draft[] {
+    this.loaded ??= this.reader.list(filterFor(this.state.scope, this.place));
+    return visibleDrafts(this.state, this.loaded);
   }
 
   private rows(): Draft[] {
-    return this.ranker.rank(this.shown(), this.query);
-  }
-
-  private position(rows: Draft[]): number {
-    return Math.min(this.index, rows.length - 1);
-  }
-
-  private selected(): Draft | undefined {
-    const rows = this.rows();
-    return rows[this.position(rows)];
+    return this.ranker.rank(this.visible(), this.state.query);
   }
 
   private restore(how: RestoreHow): "open" | "closed" {
-    const draft = this.selected();
+    const draft = selectedDraft(this.state, this.rows());
     if (draft === undefined) return "open";
     this.drafts.chosen(draft, how);
     this.commitDeletes();
     return "closed";
   }
 
-  private hideSelected(): void {
-    const draft = this.selected();
-    if (draft !== undefined) this.deleted.push(draft);
-  }
-
   private commitDeletes(): void {
-    if (this.deleted.length === 0) return;
-    const removal = this.writer.remove(this.deleted.map((draft) => draft.id));
+    if (this.state.deleted.length === 0) return;
+    const removal = this.writer.remove(this.state.deleted.map((draft) => draft.id));
     if ("failed" in removal) this.notices.notDeleted(removal.failed);
   }
 }
