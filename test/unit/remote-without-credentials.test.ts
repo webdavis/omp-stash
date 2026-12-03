@@ -30,3 +30,7 @@ test("a token as the only user of an https remote is removed", () => {
     "https://github.com/webdavis/omp-stash.git",
   );
 });
+
+test("a token in an https remote with an uppercase scheme is removed", () => {
+  expect(remoteWithoutCredentials("HTTPS://TOKEN@example.invalid/repo")).toBe("HTTPS://example.invalid/repo");
+});
