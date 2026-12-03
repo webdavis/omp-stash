@@ -37,6 +37,14 @@ test("the newest draft in scope goes into the blank prompt and leaves the stack"
   expect(writer.messages).toEqual(["remove 9"]);
 });
 
+test("the newest draft is removed only as the text put in the prompt", async () => {
+  const { sut, writer } = makeSUT();
+
+  await sut.newestIntoBlankPrompt();
+
+  expect(writer.removals).toEqual([[NEWEST]]);
+});
+
 test("the prompt is set before the row is removed", async () => {
   const { sut, journal } = makeSUT();
 
