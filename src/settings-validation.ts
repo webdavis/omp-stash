@@ -1,5 +1,6 @@
 import { isKeyName, keyNamesIn } from "./key-name.ts";
 import { SCOPES } from "./scope.ts";
+import { isShortcutName } from "./shortcut-name.ts";
 import {
   DEFAULT_PICKER_KEYS,
   DEFAULT_SETTINGS,
@@ -18,8 +19,8 @@ function oneOf(allowed: readonly unknown[]) {
   return (value: unknown) => allowed.includes(value);
 }
 
-function oneKeyName(value: unknown): boolean {
-  return typeof value === "string" && isKeyName(value);
+function oneShortcutName(value: unknown): boolean {
+  return typeof value === "string" && isShortcutName(value);
 }
 
 function keyNames(value: unknown): boolean {
@@ -34,8 +35,8 @@ const VALID: Record<keyof StashSettings, (value: unknown) => boolean> = {
   scope: oneOf(SCOPES),
   listSize: oneOf(LIST_SIZES),
   autoRestore: (value) => typeof value === "boolean",
-  stashKey: oneKeyName,
-  pickKey: oneKeyName,
+  stashKey: oneShortcutName,
+  pickKey: oneShortcutName,
   ...(Object.fromEntries(PICKER_KEY_NAMES.map((name) => [name, keyNames])) as Record<
     PickerKeySetting,
     typeof keyNames

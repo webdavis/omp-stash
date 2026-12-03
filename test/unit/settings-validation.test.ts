@@ -116,6 +116,13 @@ test("a key setting that names one key is kept", () => {
   });
 });
 
+test("a key setting whose modifiers are in another order than omp names them is kept", () => {
+  expect(validateSettings({ stashKey: "shift+alt+z", pickKey: "super+ctrl+p" })).toEqual({
+    settings: { ...DEFAULTS, stashKey: "shift+alt+z", pickKey: "super+ctrl+p" },
+    rejected: [],
+  });
+});
+
 test("the default stash and pick keys are accepted as stored values", () => {
   expect(validateSettings({ stashKey: DEFAULTS.stashKey, pickKey: DEFAULTS.pickKey }).rejected).toEqual([]);
 });
