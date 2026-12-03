@@ -6,9 +6,12 @@ const KEY_ALIASES: Record<string, string> = {
   pagedown: "pageDown",
 };
 const CHORD = /^((?:[a-z]+\+)*)(.+)$/;
+const SHIFTED_SYMBOLS = new Set("!@#$%^&*()_+{}|:<>?~");
 
 export function shortcutChord(name: string): string {
   const [, prefix = "", key = ""] = CHORD.exec(name) ?? [];
   const modifiers = prefix.split("+");
-  return [...MODIFIER_ORDER.filter((modifier) => modifiers.includes(modifier)), KEY_ALIASES[key] ?? key].join("+");
+  const held = MODIFIER_ORDER.filter((modifier) => modifiers.includes(modifier));
+  if (held.join() === "shift" && SHIFTED_SYMBOLS.has(key)) return key;
+  return [...held, KEY_ALIASES[key] ?? key].join("+");
 }
