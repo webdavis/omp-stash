@@ -1,6 +1,8 @@
 import { expect, test } from "bun:test";
 import { SettingPickerKeys } from "../../src/setting-picker-keys.ts";
 import type { PickerKey } from "../../src/picker.ts";
+import type { StashSettings } from "../../src/stash-settings.ts";
+import { SettingsStub } from "../helpers/settings-stub.ts";
 import { trackForMemoryLeaks } from "../helpers/track-for-memory-leaks.ts";
 
 test("up moves up", () => {
@@ -174,6 +176,15 @@ test("any other key is ignored", () => {
   expect(command).toEqual({ do: "ignore" });
 });
 
+test("a key named in a setting does that setting's action", () => {
+  const { sut } = makeSUT({ pickerScopeKeys: "tab" });
+  const key: PickerKey = { id: "tab" };
+
+  const command = sut.commandFor(key);
+
+  expect(command).toEqual({ do: "cycle-scope" });
+});
+
 test("the hints name typing and then each action after the first key that does it", () => {
   const { sut } = makeSUT();
 
@@ -192,8 +203,10 @@ test("the hints name typing and then each action after the first key that does i
   ]);
 });
 
-function makeSUT() {
-  const sut = new SettingPickerKeys();
+function makeSUT(values: Partial<StashSettings> = {}) {
+  const settings = new SettingsStub(values);
+  const sut = new SettingPickerKeys(settings);
   trackForMemoryLeaks(sut, "SettingPickerKeys");
+  trackForMemoryLeaks(settings, "SettingsStub");
   return { sut };
 }
