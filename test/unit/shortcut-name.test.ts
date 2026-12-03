@@ -8,3 +8,7 @@ test("a shortcut may name a key by an alias omp knows", () => {
 test("a shortcut whose key is a control character is not one omp accepts", () => {
   expect(isShortcutName("ctrl+\u0000")).toBe(false);
 });
+
+test("a shortcut whose key omp has no name for is not one omp accepts", () => {
+  expect(["alt+f13", "f12"].map(isShortcutName)).toEqual([false, true]);
+});

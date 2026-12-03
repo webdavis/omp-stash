@@ -20,8 +20,8 @@ const NAMED = [
   "left",
   "right",
 ];
-const FUNCTION = /^f([1-9]|[12]\d|3[0-5])$/;
-const BASE_KEYS = new Set([...CHARACTERS, ...NAMED]);
+const FUNCTION_KEYS = Array.from({ length: 12 }, (_, index) => `f${index + 1}`);
+const BASE_KEYS = new Set([...CHARACTERS, ...NAMED, ...FUNCTION_KEYS]);
 const CHORD = /^((?:[a-z]+\+)*)(.+)$/;
 
 export function isShortcutName(text: string): boolean {
@@ -32,6 +32,6 @@ export function isShortcutName(text: string): boolean {
   return (
     modifiers.every((modifier) => MODIFIERS.includes(modifier)) &&
     new Set(modifiers).size === modifiers.length &&
-    (BASE_KEYS.has(base) || FUNCTION.test(base))
+    BASE_KEYS.has(base)
   );
 }
