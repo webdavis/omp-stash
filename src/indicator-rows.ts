@@ -5,5 +5,5 @@ export type IndicatorOptions = { view: View; placement: Placement; listSize: num
 
 export interface IndicatorRows {
   draftsNeeded(options: IndicatorOptions): number;
-  rowsFor(snapshot: IndicatorSnapshot, options: IndicatorOptions): IndicatorRow[];
+  rowsFor(snapshot: IndicatorSnapshot, options: IndicatorOptions, now: Date): IndicatorRow[];
 }

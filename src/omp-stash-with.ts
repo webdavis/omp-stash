@@ -37,7 +37,6 @@ import { PickKeyAction } from "./pick-key-action.ts";
 import { ProjectCurrentPlace } from "./project-current-place.ts";
 import { PromptDraftRestore } from "./prompt-draft-restore.ts";
 import type { RealPaths } from "./real-paths.ts";
-import { RelativeAge } from "./relative-age.ts";
 import { SettingCurrentScope } from "./setting-current-scope.ts";
 import type { Place } from "./scope.ts";
 import type { SetupNotices } from "./setup-notices.ts";
@@ -98,17 +97,17 @@ export async function ompStashWith(outside: Outside): Promise<void> {
   const marker = new LastKnownChangeMarker(new SqliteChangeMarker(database));
 
   const autoRestore = new AutoRestoreSwitch(settings);
-  const age = new RelativeAge(outside.clock);
   const home = outside.environment.get("HOME");
   const indicator = new IndicatorStoreObserver(
     reader,
     scope,
     settings,
     autoRestore,
-    new ViewIndicatorRows(age),
+    new ViewIndicatorRows(),
     new OmpIndicatorSurface(current.get, outside.textCutter),
     marker,
     new OmpTicker(current.get),
+    outside.clock,
   );
   const startIndicator = interactiveMainOnly(() => indicator.start());
   const writer = new NotifyingDraftWriter(new SqliteDraftWriter(database), {

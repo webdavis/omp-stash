@@ -8,6 +8,7 @@ import type { ScopeFilter } from "../../src/scope.ts";
 import type { Placement, StashSettings } from "../../src/stash-settings.ts";
 import type { Ticker } from "../../src/ticker.ts";
 import { ChangeMarkerSpy } from "../helpers/change-marker-spy.ts";
+import { ClockStub } from "../helpers/clock-stub.ts";
 import { CurrentScopeStub } from "../helpers/current-scope-stub.ts";
 import { DraftReaderSpy } from "../helpers/draft-reader-spy.ts";
 import { SettingsStub } from "../helpers/settings-stub.ts";
@@ -19,6 +20,7 @@ const ELSEWHERE: ScopeFilter = { kind: "path", path: "/work/b" };
 const NEWEST: Draft = { id: 9, text: "fix the retry loop", origin: {} };
 const OLDER: Draft = { id: 8, text: "write the readme", origin: {} };
 const ROW: IndicatorRow = { kind: "draft", text: "fix the retry loop" };
+const NOW = new Date("2026-01-10T12:00:00.000Z");
 
 test("constructing it does not message its collaborators", () => {
   const { reader, indicatorRows, surface, marker, ticker } = makeSUT();
@@ -147,6 +149,14 @@ test("the snapshot holds the drafts, the count, auto-restore and both keys", asy
   ]);
 });
 
+test("the rows are drawn at the clock's time", async () => {
+  const { sut, indicatorRows } = makeSUT();
+
+  await sut.changed();
+
+  expect(indicatorRows.times).toEqual([NOW]);
+});
+
 test("the rows follow the view, placement and list size settings", async () => {
   const { sut, indicatorRows, surface } = makeSUT({ settings: { view: "preview", placement: "below", listSize: 3 } });
 
@@ -242,6 +252,7 @@ class TickerSpy implements Ticker {
 class IndicatorRowsSpy implements IndicatorRows {
   readonly snapshots: IndicatorSnapshot[] = [];
   readonly options: IndicatorOptions[] = [];
+  readonly times: Date[] = [];
 
   constructor(
     public rows: IndicatorRow[],
@@ -252,9 +263,10 @@ class IndicatorRowsSpy implements IndicatorRows {
     return this.needed;
   }
 
-  rowsFor(snapshot: IndicatorSnapshot, options: IndicatorOptions): IndicatorRow[] {
+  rowsFor(snapshot: IndicatorSnapshot, options: IndicatorOptions, now: Date): IndicatorRow[] {
     this.snapshots.push(snapshot);
     this.options.push(options);
+    this.times.push(now);
     return this.rows;
   }
 }
@@ -287,6 +299,7 @@ function makeSUT({
   const surface = new IndicatorSurfaceSpy();
   const marker = new ChangeMarkerSpy(1);
   const ticker = new TickerSpy();
+  const clock = new ClockStub(NOW);
   const sut = new IndicatorStoreObserver(
     reader,
     scope,
@@ -296,10 +309,12 @@ function makeSUT({
     surface,
     marker,
     ticker,
+    clock,
   );
   trackForMemoryLeaks(sut, "IndicatorStoreObserver");
   trackForMemoryLeaks(marker, "ChangeMarkerSpy");
   trackForMemoryLeaks(ticker, "TickerSpy");
+  trackForMemoryLeaks(clock, "ClockStub");
   trackForMemoryLeaks(reader, "DraftReaderSpy");
   trackForMemoryLeaks(scope, "GatedScopeStub");
   trackForMemoryLeaks(settings, "SettingsStub");

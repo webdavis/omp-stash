@@ -1,4 +1,5 @@
 import type { ChangeMarker } from "./change-marker.ts";
+import type { Clock } from "./clock.ts";
 import type { CurrentScope } from "./current-scope.ts";
 import type { DraftReader } from "./draft-reader.ts";
 import type { IndicatorRows } from "./indicator-rows.ts";
@@ -25,6 +26,7 @@ export class IndicatorStoreObserver implements StoreObserver {
     private readonly surface: IndicatorSurface,
     private readonly marker: ChangeMarker,
     private readonly ticker: Ticker,
+    private readonly clock: Clock,
   ) {}
 
   async start(): Promise<void> {
@@ -66,6 +68,7 @@ export class IndicatorStoreObserver implements StoreObserver {
         pickKey: settings.pickKey,
       },
       options,
+      this.clock.now(),
     );
     if (rows.length === 0) this.surface.hide();
     else this.surface.show(rows, settings.placement);
