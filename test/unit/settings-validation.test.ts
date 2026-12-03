@@ -88,6 +88,13 @@ test("an empty key uses the default and is rejected", () => {
   expect(rejected).toEqual([{ name: "stashKey", value: "", using: DEFAULTS.stashKey }]);
 });
 
+test("a key of only spaces uses the default and is rejected", () => {
+  const { settings, rejected } = validateSettings({ stashKey: "  " });
+
+  expect(settings.stashKey).toBe(DEFAULTS.stashKey);
+  expect(rejected).toEqual([{ name: "stashKey", value: "  ", using: DEFAULTS.stashKey }]);
+});
+
 test("settings the extension does not know are ignored", () => {
   expect(validateSettings({ colour: "red" })).toStrictEqual({ settings: DEFAULTS, rejected: [] });
 });

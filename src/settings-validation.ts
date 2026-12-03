@@ -18,8 +18,8 @@ function oneOf(allowed: readonly unknown[]) {
   return (value: unknown) => allowed.includes(value);
 }
 
-function nonEmptyString(value: unknown): boolean {
-  return typeof value === "string" && value !== "";
+function oneKeyName(value: unknown): boolean {
+  return typeof value === "string" && isKeyName(value);
 }
 
 function keyNames(value: unknown): boolean {
@@ -34,8 +34,8 @@ const VALID: Record<keyof StashSettings, (value: unknown) => boolean> = {
   scope: oneOf(SCOPES),
   listSize: oneOf(LIST_SIZES),
   autoRestore: (value) => typeof value === "boolean",
-  stashKey: nonEmptyString,
-  pickKey: nonEmptyString,
+  stashKey: oneKeyName,
+  pickKey: oneKeyName,
   ...(Object.fromEntries(PICKER_KEY_NAMES.map((name) => [name, keyNames])) as Record<
     PickerKeySetting,
     typeof keyNames
