@@ -1,12 +1,12 @@
 import type { CommandRunner } from "./command-runner.ts";
 import { type Project, projectAt } from "./draft.ts";
 import type { ProjectDetector } from "./project-detector.ts";
+import { remoteWithoutCredentials } from "./remote-without-credentials.ts";
 
 const TOPLEVEL_ARGS = ["rev-parse", "--show-toplevel"];
 const BRANCH_ARGS = ["symbolic-ref", "--short", "-q", "HEAD"];
 const COMMON_ARGS = ["rev-parse", "--path-format=absolute", "--git-common-dir"];
 const REMOTE_ARGS = ["config", "--get", "remote.origin.url"];
-const PASSWORD = /\/\/([^/@:]*):[^/@]*@/;
 
 export class GitProjectDetector implements ProjectDetector {
   constructor(
@@ -26,7 +26,7 @@ export class GitProjectDetector implements ProjectDetector {
       ...projectAt(root),
       ...(branch && { branch }),
       ...(repo && { repo }),
-      ...(remote && { remote: remote.replace(PASSWORD, "//$1@") }),
+      ...(remote && { remote: remoteWithoutCredentials(remote) }),
     };
   }
 
