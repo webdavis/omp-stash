@@ -1,0 +1,118 @@
+import { expect, test } from "bun:test";
+import { validateSettings } from "../../src/settings-validation.ts";
+import type { StashSettings } from "../../src/stash-settings.ts";
+
+const DEFAULTS: StashSettings = {
+  placement: "above",
+  view: "list",
+  listSize: 2,
+  stashKey: "alt+s",
+  pickKey: "alt+shift+s",
+  autoRestore: false,
+  scope: "path",
+  pickerUpKeys: "up ctrl+p",
+  pickerDownKeys: "down ctrl+n",
+  pickerInsertKeys: "enter",
+  pickerStartKeys: "ctrl+a",
+  pickerEndKeys: "ctrl+e",
+  pickerDeleteKeys: "ctrl+x",
+  pickerUndoKeys: "ctrl+- ctrl+_ ctrl+shift+-",
+  pickerScopeKeys: "ctrl+space",
+  pickerCloseKeys: "escape ctrl+c",
+};
+
+test("no stored values give every default", () => {
+  expect(validateSettings({})).toEqual({ settings: DEFAULTS, rejected: [] });
+});
+
+test("a stored value replaces its default", () => {
+  expect(validateSettings({ placement: "below" })).toEqual({
+    settings: { ...DEFAULTS, placement: "below" },
+    rejected: [],
+  });
+});
+
+test("a value outside an enum uses the default and is rejected", () => {
+  const { settings, rejected } = validateSettings({ placement: "sideways" });
+
+  expect(settings.placement).toBe(DEFAULTS.placement);
+  expect(rejected).toEqual([{ name: "placement", value: "sideways", using: DEFAULTS.placement }]);
+});
+
+test("a list size outside 1 to 3 uses the default and is rejected", () => {
+  const { settings, rejected } = validateSettings({ listSize: 4 });
+
+  expect(settings.listSize).toBe(DEFAULTS.listSize);
+  expect(rejected).toEqual([{ name: "listSize", value: 4, using: DEFAULTS.listSize }]);
+});
+
+test("a value of the wrong type uses the default and is rejected", () => {
+  const { settings, rejected } = validateSettings({ autoRestore: 1 });
+
+  expect(settings.autoRestore).toBe(DEFAULTS.autoRestore);
+  expect(rejected).toEqual([{ name: "autoRestore", value: 1, using: DEFAULTS.autoRestore }]);
+});
+
+test("a stored picker key setting replaces its default", () => {
+  expect(validateSettings({ pickerCloseKeys: "q escape" })).toEqual({
+    settings: { ...DEFAULTS, pickerCloseKeys: "q escape" },
+    rejected: [],
+  });
+});
+
+test("a picker key setting that names no key uses the default and is rejected", () => {
+  const { settings, rejected } = validateSettings({ pickerCloseKeys: "  " });
+
+  expect(settings.pickerCloseKeys).toBe(DEFAULTS.pickerCloseKeys);
+  expect(rejected).toEqual([{ name: "pickerCloseKeys", value: "  ", using: DEFAULTS.pickerCloseKeys }]);
+});
+
+test("a picker key setting that holds an unknown key name uses the default and is rejected", () => {
+  const { settings, rejected } = validateSettings({ pickerCloseKeys: "esc ctrl+c" });
+
+  expect(settings.pickerCloseKeys).toBe(DEFAULTS.pickerCloseKeys);
+  expect(rejected).toEqual([{ name: "pickerCloseKeys", value: "esc ctrl+c", using: DEFAULTS.pickerCloseKeys }]);
+});
+
+test("a picker key whose modifiers are not in the order omp names them uses the default and is rejected", () => {
+  const { settings, rejected } = validateSettings({ pickerDeleteKeys: "shift+ctrl+x" });
+
+  expect(settings.pickerDeleteKeys).toBe(DEFAULTS.pickerDeleteKeys);
+  expect(rejected).toEqual([{ name: "pickerDeleteKeys", value: "shift+ctrl+x", using: DEFAULTS.pickerDeleteKeys }]);
+});
+
+test("an empty key uses the default and is rejected", () => {
+  const { settings, rejected } = validateSettings({ stashKey: "" });
+
+  expect(settings.stashKey).toBe(DEFAULTS.stashKey);
+  expect(rejected).toEqual([{ name: "stashKey", value: "", using: DEFAULTS.stashKey }]);
+});
+
+test("settings the extension does not know are ignored", () => {
+  expect(validateSettings({ colour: "red" })).toStrictEqual({ settings: DEFAULTS, rejected: [] });
+});
+
+test("a view outside its values uses the default and is rejected", () => {
+  const { settings, rejected } = validateSettings({ view: "grid" });
+
+  expect(settings.view).toBe(DEFAULTS.view);
+  expect(rejected).toEqual([{ name: "view", value: "grid", using: DEFAULTS.view }]);
+});
+
+test("a scope outside its values uses the default and is rejected", () => {
+  const { settings, rejected } = validateSettings({ scope: "universe" });
+
+  expect(settings.scope).toBe(DEFAULTS.scope);
+  expect(rejected).toEqual([{ name: "scope", value: "universe", using: DEFAULTS.scope }]);
+});
+
+test("a pick key that is not text uses the default and is rejected", () => {
+  const { settings, rejected } = validateSettings({ pickKey: 5 });
+
+  expect(settings.pickKey).toBe(DEFAULTS.pickKey);
+  expect(rejected).toEqual([{ name: "pickKey", value: 5, using: DEFAULTS.pickKey }]);
+});
+
+test("a setting left unset is not rejected", () => {
+  expect(validateSettings({ view: "summary" }).rejected).toEqual([]);
+});
