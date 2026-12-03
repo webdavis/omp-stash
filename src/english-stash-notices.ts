@@ -1,4 +1,5 @@
 import type { Notifier } from "./notifier.ts";
+import type { OnceGuard } from "./once-guard.ts";
 import type { StashNotices } from "./stash-notices.ts";
 import type { StoreFailure } from "./store-result.ts";
 import type { Refusal } from "./verdict.ts";
@@ -11,11 +12,10 @@ const STASH_FAILURE_TEXT: Record<StoreFailure, string> = {
 };
 
 export class EnglishStashNotices implements StashNotices {
-  private readonly shown = new Set<string>();
-
   constructor(
     private readonly notifier: Notifier,
     private readonly cap: number,
+    private readonly guard: OnceGuard,
   ) {}
 
   nothingStashed(): void {
@@ -31,24 +31,24 @@ export class EnglishStashNotices implements StashNotices {
   }
 
   failed(reason: StoreFailure): void {
-    this.warnOnce(`failed ${reason}`, `couldn't stash: ${STASH_FAILURE_TEXT[reason]}`);
+    this.guard.once(`failed ${reason}`, () => this.notifier.warning(`couldn't stash: ${STASH_FAILURE_TEXT[reason]}`));
   }
 
   notDeleted(reason: StoreFailure): void {
-    this.warnOnce(`notDeleted ${reason}`, `couldn't delete the drafts: ${STASH_FAILURE_TEXT[reason]}`);
+    this.guard.once(`notDeleted ${reason}`, () =>
+      this.notifier.warning(`couldn't delete the drafts: ${STASH_FAILURE_TEXT[reason]}`),
+    );
   }
 
   unreadable(reason: StoreFailure): void {
-    this.warnOnce(`unreadable ${reason}`, `couldn't read the stash: ${STASH_FAILURE_TEXT[reason]}`);
+    this.guard.once(`unreadable ${reason}`, () =>
+      this.notifier.warning(`couldn't read the stash: ${STASH_FAILURE_TEXT[reason]}`),
+    );
   }
 
   notRemoved(reason: StoreFailure): void {
-    this.warnOnce(`notRemoved ${reason}`, `restored, but couldn't remove the draft: ${STASH_FAILURE_TEXT[reason]}`);
-  }
-
-  private warnOnce(key: string, message: string): void {
-    if (this.shown.has(key)) return;
-    this.shown.add(key);
-    this.notifier.warning(message);
+    this.guard.once(`notRemoved ${reason}`, () =>
+      this.notifier.warning(`restored, but couldn't remove the draft: ${STASH_FAILURE_TEXT[reason]}`),
+    );
   }
 }

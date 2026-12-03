@@ -8,6 +8,7 @@ import { CurrentContext } from "./current-context.ts";
 import type { Database } from "./database.ts";
 import { DetectedOrigins } from "./detected-origins.ts";
 import { EnglishCommandNotices } from "./english-command-notices.ts";
+import { KeyedOnceGuard } from "./keyed-once-guard.ts";
 import { EnglishSetupNotices } from "./english-setup-notices.ts";
 import { EnglishStashNotices } from "./english-stash-notices.ts";
 import type { Environment } from "./environment.ts";
@@ -72,8 +73,8 @@ export async function ompStashWith(outside: Outside): Promise<void> {
   const { omp } = outside;
   const current = new CurrentContext<ExtensionContext>();
   const notifier = new HeldNotifier(new OmpNotifier(current.get));
-  const stashNotices = new EnglishStashNotices(notifier, MAX_DRAFT_CHARACTERS);
-  const setupNotices = new EnglishSetupNotices(notifier);
+  const stashNotices = new EnglishStashNotices(notifier, MAX_DRAFT_CHARACTERS, new KeyedOnceGuard());
+  const setupNotices = new EnglishSetupNotices(notifier, new KeyedOnceGuard());
   const settings = new ValidatedSettings(new OmpPluginSettingsStore(outside.pluginSettings), setupNotices);
   const session = new OmpSessionKind(current.get);
   const interactiveMainOnly =

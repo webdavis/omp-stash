@@ -1,5 +1,6 @@
 import { expect, test } from "bun:test";
 import { EnglishSetupNotices } from "../../src/english-setup-notices.ts";
+import { KeyedOnceGuard } from "../../src/keyed-once-guard.ts";
 import { NotifierSpy } from "../helpers/notifier-spy.ts";
 import { trackForMemoryLeaks } from "../helpers/track-for-memory-leaks.ts";
 
@@ -97,8 +98,10 @@ test("a taken key shows once per key", () => {
 
 function makeSUT() {
   const notifier = new NotifierSpy();
-  const sut = new EnglishSetupNotices(notifier);
+  const guard = new KeyedOnceGuard();
+  const sut = new EnglishSetupNotices(notifier, guard);
   trackForMemoryLeaks(sut, "EnglishSetupNotices");
   trackForMemoryLeaks(notifier, "NotifierSpy");
+  trackForMemoryLeaks(guard, "KeyedOnceGuard");
   return { sut, notifier };
 }

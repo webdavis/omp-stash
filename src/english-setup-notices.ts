@@ -1,32 +1,36 @@
 import type { Notifier } from "./notifier.ts";
+import type { OnceGuard } from "./once-guard.ts";
 import type { KeyUse, SetupNotices } from "./setup-notices.ts";
 
 const LOST_USE: Record<KeyUse, string> = { stash: "stash", pick: "open the picker" };
 
 export class EnglishSetupNotices implements SetupNotices {
-  private readonly shown = new Set<string>();
-
-  constructor(private readonly notifier: Notifier) {}
+  constructor(
+    private readonly notifier: Notifier,
+    private readonly guard: OnceGuard,
+  ) {}
 
   databaseNewer(): void {
-    this.warnOnce("databaseNewer", "the database is from a newer version, so it is read only");
+    this.guard.once("databaseNewer", () =>
+      this.notifier.warning("the database is from a newer version, so it is read only"),
+    );
   }
 
   settingRejected(name: string, value: unknown, using: unknown): void {
-    this.warnOnce(`settingRejected ${name}`, `${name} ${JSON.stringify(value)} is not allowed, using ${String(using)}`);
+    this.guard.once(`settingRejected ${name}`, () =>
+      this.notifier.warning(`${name} ${JSON.stringify(value)} is not allowed, using ${String(using)}`),
+    );
   }
 
   settingsUnreadable(): void {
-    this.warnOnce("settingsUnreadable", "couldn't read the settings, using the defaults");
+    this.guard.once("settingsUnreadable", () =>
+      this.notifier.warning("couldn't read the settings, using the defaults"),
+    );
   }
 
   keyTaken(key: string, holder: string, use: KeyUse): void {
-    this.warnOnce(`keyTaken ${key}`, `${key} is already used by ${holder}, so it will not ${LOST_USE[use]}`);
-  }
-
-  private warnOnce(key: string, message: string): void {
-    if (this.shown.has(key)) return;
-    this.shown.add(key);
-    this.notifier.warning(message);
+    this.guard.once(`keyTaken ${key}`, () =>
+      this.notifier.warning(`${key} is already used by ${holder}, so it will not ${LOST_USE[use]}`),
+    );
   }
 }
