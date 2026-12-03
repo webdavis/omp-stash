@@ -5,7 +5,6 @@ import { PickKeyAction } from "../../src/pick-key-action.ts";
 import type { Place } from "../../src/scope.ts";
 import { CurrentPlaceStub } from "../helpers/current-place-stub.ts";
 import { PickerModelSpy } from "../helpers/picker-model-spy.ts";
-import { SettingsStub } from "../helpers/settings-stub.ts";
 import { trackForMemoryLeaks } from "../helpers/track-for-memory-leaks.ts";
 
 const PLACE: Place = { path: "/work/a", projectKey: "/work" };
@@ -44,17 +43,15 @@ class PickerViewSpy implements PickerView {
 function makeSUT({ asked = true } = {}) {
   const opened: Place[] = [];
   const places = new CurrentPlaceStub(asked ? PLACE : undefined);
-  const settings = new SettingsStub(asked ? { scope: "path" } : undefined);
   const model = new PickerModelSpy();
   const view = new PickerViewSpy();
   const open = (place: Place): PickerModel => {
     opened.push(place);
     return model;
   };
-  const sut = new PickKeyAction(places, settings, { open }, view);
+  const sut = new PickKeyAction(places, open, view);
   trackForMemoryLeaks(sut, "PickKeyAction");
   trackForMemoryLeaks(places, "CurrentPlaceStub");
-  trackForMemoryLeaks(settings, "SettingsStub");
   trackForMemoryLeaks(model, "PickerModelSpy");
   trackForMemoryLeaks(view, "PickerViewSpy");
   return { sut, opened, view, model };

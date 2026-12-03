@@ -1,20 +1,17 @@
 import type { CurrentPlace } from "./current-place.ts";
 import type { KeyAction } from "./key-action.ts";
-import type { PickerSessions } from "./picker-sessions.ts";
+import type { PickerModel } from "./picker-model.ts";
 import type { PickerView } from "./picker-view.ts";
-import type { Settings } from "./settings.ts";
+import type { Place } from "./scope.ts";
 
 export class PickKeyAction implements KeyAction {
   constructor(
     private readonly places: CurrentPlace,
-    private readonly settings: Settings,
-    private readonly sessions: PickerSessions,
+    private readonly open: (place: Place) => PickerModel,
     private readonly view: PickerView,
   ) {}
 
   async run(): Promise<void> {
-    const place = await this.places.now();
-    const model = this.sessions.open(place, this.settings.current().scope);
-    await this.view.show(model);
+    await this.view.show(this.open(await this.places.now()));
   }
 }

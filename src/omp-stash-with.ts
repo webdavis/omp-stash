@@ -8,7 +8,6 @@ import { CurrentContext } from "./current-context.ts";
 import type { Database } from "./database.ts";
 import { DetectedOrigins } from "./detected-origins.ts";
 import { DraftPickerList } from "./draft-picker-list.ts";
-import { DraftPickerSessions } from "./draft-picker-sessions.ts";
 import { EnglishCommandNotices } from "./english-command-notices.ts";
 import { EnglishSetupNotices } from "./english-setup-notices.ts";
 import { EnglishStashNotices } from "./english-stash-notices.ts";
@@ -45,6 +44,7 @@ import { PromptDraftRestore } from "./prompt-draft-restore.ts";
 import type { RealPaths } from "./real-paths.ts";
 import { RelativeAge } from "./relative-age.ts";
 import { SettingCurrentScope } from "./setting-current-scope.ts";
+import type { Place } from "./scope.ts";
 import type { SetupNotices } from "./setup-notices.ts";
 import { SqliteChangeMarker } from "./sqlite-change-marker.ts";
 import { SqliteDraftReader } from "./sqlite-draft-reader.ts";
@@ -131,15 +131,21 @@ export async function ompStashWith(outside: Outside): Promise<void> {
     new StashKeyAction(prompt, origins, admission, writer, restore, stashNotices),
     session,
   );
-  const sessions = new DraftPickerSessions(
-    () => new BufferedPendingDeletes(),
-    (deletes, place, pickerScope) =>
-      new DraftPickerList(reader, new SubsequenceDraftRanker(), deletes, age, labels, place, pickerScope),
-    (list, deletes) =>
-      new OpenPickerModel(list, deletes, new SettingPickerKeys(settings), restore, writer, stashNotices),
-  );
+  const openPicker = (place: Place) => {
+    const deletes = new BufferedPendingDeletes();
+    const list = new DraftPickerList(
+      reader,
+      new SubsequenceDraftRanker(),
+      deletes,
+      age,
+      labels,
+      place,
+      settings.current().scope,
+    );
+    return new OpenPickerModel(list, deletes, new SettingPickerKeys(settings), restore, writer, stashNotices);
+  };
   const pick = new GuardedKeyAction(
-    new PickKeyAction(places, settings, sessions, new OmpPickerView(current.get, outside.canvas, outside.textCutter)),
+    new PickKeyAction(places, openPicker, new OmpPickerView(current.get, outside.canvas, outside.textCutter)),
     session,
   );
   const registration = new KeyRegistration(
