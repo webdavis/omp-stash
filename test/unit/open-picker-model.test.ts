@@ -200,6 +200,21 @@ test("delete hides the row and leaves the store alone", () => {
   expect(state).toBe("open");
 });
 
+test("a pending delete stays hidden in each scope the picker changes to", () => {
+  const reread = { path: [NEWER], project: [{ ...NEWER }, OLDER], all: [{ ...NEWER }, OLDER, ELSEWHERE] };
+  const { sut, writer } = makeSUT({ byScope: reread });
+  press(sut, "ctrl+x");
+
+  press(sut, "ctrl+space");
+  const project = texts(sut);
+  press(sut, "ctrl+space");
+  const all = texts(sut);
+
+  expect(project).toEqual(["write the readme"]);
+  expect(all).toEqual(["write the readme", "plan the release"]);
+  expect(writer.messages).toEqual([]);
+});
+
 test("undo brings the last delete back and leaves the store alone", () => {
   const { sut, writer } = makeSUT();
 
