@@ -2,7 +2,6 @@ import { expect, test } from "bun:test";
 import type { ContextLabel } from "../../src/context-label.ts";
 import { BufferedPendingDeletes } from "../../src/buffered-pending-deletes.ts";
 import { DraftPickerList } from "../../src/draft-picker-list.ts";
-import { PlaceScopeFilters } from "../../src/place-scope-filters.ts";
 import type { DraftRanker } from "../../src/draft-ranker.ts";
 import type { Draft, Origin } from "../../src/draft.ts";
 import type { Place, Scope, ScopeFilter } from "../../src/scope.ts";
@@ -270,15 +269,13 @@ class ContextLabelStub implements ContextLabel {
 function makeSUT({ scope = "path" as Scope, byScope = {} as Partial<Record<Scope, Draft[]>> } = {}) {
   const reader = new DraftReaderSpy((filter) => byScope[filter.kind] ?? []);
   const ranker = new DraftRankerStub();
-  const filters = new PlaceScopeFilters();
   const deletes = new BufferedPendingDeletes();
   const age = new AgeStub("4m");
   const labels = new ContextLabelStub();
-  const sut = new DraftPickerList(reader, ranker, filters, deletes, age, labels, PLACE, scope);
+  const sut = new DraftPickerList(reader, ranker, deletes, age, labels, PLACE, scope);
   trackForMemoryLeaks(sut, "DraftPickerList");
   trackForMemoryLeaks(reader, "DraftReaderSpy");
   trackForMemoryLeaks(ranker, "DraftRankerStub");
-  trackForMemoryLeaks(filters, "PlaceScopeFilters");
   trackForMemoryLeaks(deletes, "BufferedPendingDeletes");
   trackForMemoryLeaks(age, "AgeStub");
   trackForMemoryLeaks(labels, "ContextLabelStub");

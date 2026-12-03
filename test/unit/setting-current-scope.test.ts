@@ -1,5 +1,4 @@
 import { expect, test } from "bun:test";
-import { PlaceScopeFilters } from "../../src/place-scope-filters.ts";
 import { SettingCurrentScope } from "../../src/setting-current-scope.ts";
 import type { Place, Scope } from "../../src/scope.ts";
 import { SettingsStub } from "../helpers/settings-stub.ts";
@@ -46,11 +45,9 @@ test("it follows a reloaded setting", async () => {
 function makeSUT({ asked = true, scope = "path" as Scope } = {}) {
   const settings = new SettingsStub(asked ? { scope } : undefined);
   const places = new CurrentPlaceStub(asked ? FIRST : undefined);
-  const filters = new PlaceScopeFilters();
-  const sut = new SettingCurrentScope(settings, places, filters);
+  const sut = new SettingCurrentScope(settings, places);
   trackForMemoryLeaks(sut, "SettingCurrentScope");
   trackForMemoryLeaks(settings, "SettingsStub");
   trackForMemoryLeaks(places, "CurrentPlaceStub");
-  trackForMemoryLeaks(filters, "PlaceScopeFilters");
   return { sut, settings, places };
 }

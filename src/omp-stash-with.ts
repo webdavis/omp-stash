@@ -39,7 +39,6 @@ import { OmpTicker } from "./omp-ticker.ts";
 import { OmpWorkplace } from "./omp-workplace.ts";
 import { OpenPickerModel } from "./open-picker-model.ts";
 import { PickKeyAction } from "./pick-key-action.ts";
-import { PlaceScopeFilters } from "./place-scope-filters.ts";
 import { ProjectContextLabel } from "./project-context-label.ts";
 import { ProjectCurrentPlace } from "./project-current-place.ts";
 import { PromptRestorer } from "./prompt-restorer.ts";
@@ -98,8 +97,7 @@ export async function ompStashWith(outside: Outside): Promise<void> {
     GIT_TIMEOUT_MS,
   );
   const places = new ProjectCurrentPlace(workplace, new CachedProjectDetector(git, outside.clock, PROJECT_CACHE_MS));
-  const filters = new PlaceScopeFilters();
-  const scope = new SettingCurrentScope(settings, places, filters);
+  const scope = new SettingCurrentScope(settings, places);
   const origins = new DetectedOrigins(workplace, git);
 
   const database = outside.database(setupNotices);
@@ -131,7 +129,7 @@ export async function ompStashWith(outside: Outside): Promise<void> {
   const sessions = new DraftPickerSessions(
     () => new BufferedPendingDeletes(),
     (deletes, place, pickerScope) =>
-      new DraftPickerList(reader, new SubsequenceDraftRanker(), filters, deletes, age, labels, place, pickerScope),
+      new DraftPickerList(reader, new SubsequenceDraftRanker(), deletes, age, labels, place, pickerScope),
     (list, deletes) =>
       new OpenPickerModel(list, deletes, new SettingPickerKeys(settings), restorer, writer, stashNotices),
   );

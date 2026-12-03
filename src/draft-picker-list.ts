@@ -6,8 +6,7 @@ import type { DraftRanker } from "./draft-ranker.ts";
 import type { DraftReader } from "./draft-reader.ts";
 import type { PickerSnapshot } from "./picker.ts";
 import type { PickerList } from "./picker-list.ts";
-import { SCOPES, type Place, type Scope } from "./scope.ts";
-import type { ScopeFilters } from "./scope-filters.ts";
+import { filterFor, SCOPES, type Place, type Scope } from "./scope.ts";
 
 function scopeAfter(scope: Scope): Scope {
   return SCOPES[(SCOPES.indexOf(scope) + 1) % SCOPES.length];
@@ -21,7 +20,6 @@ export class DraftPickerList implements PickerList {
   constructor(
     private readonly reader: DraftReader,
     private readonly ranker: DraftRanker,
-    private readonly filters: ScopeFilters,
     private readonly deletes: PendingDeletes,
     private readonly age: Age,
     private readonly labels: ContextLabel,
@@ -50,7 +48,7 @@ export class DraftPickerList implements PickerList {
   }
 
   private shown(): Draft[] {
-    this.loaded ??= this.reader.list(this.filters.filterFor(this.scope, this.place));
+    this.loaded ??= this.reader.list(filterFor(this.scope, this.place));
     return this.loaded.filter((draft) => !this.deletes.has(draft.id));
   }
 
