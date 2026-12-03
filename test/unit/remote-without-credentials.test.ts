@@ -1,9 +1,15 @@
 import { expect, test } from "bun:test";
 import { remoteWithoutCredentials } from "../../src/remote-without-credentials.ts";
 
-test("a remote loses its password", () => {
-  expect(remoteWithoutCredentials("https://user:secret@github.com/webdavis/omp-stash.git")).toBe(
-    "https://user@github.com/webdavis/omp-stash.git",
+test("a non-http remote keeps its user and loses its password", () => {
+  expect(remoteWithoutCredentials("ssh://user:secret@github.com/webdavis/omp-stash.git")).toBe(
+    "ssh://user@github.com/webdavis/omp-stash.git",
+  );
+});
+
+test("the user and password of an http remote are both removed", () => {
+  expect(remoteWithoutCredentials("http://user:secret@github.com/webdavis/omp-stash.git")).toBe(
+    "http://github.com/webdavis/omp-stash.git",
   );
 });
 
