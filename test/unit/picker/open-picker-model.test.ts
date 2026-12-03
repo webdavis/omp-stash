@@ -1,0 +1,349 @@
+import { expect, test } from "bun:test";
+import type { Draft } from "../../../src/stash/draft.ts";
+import type { PickerCommand } from "../../../src/picker/picker.ts";
+import type { PickerModel } from "../../../src/picker/picker-model.ts";
+import { OpenPickerModel } from "../../../src/picker/open-picker-model.ts";
+import type { Place, Scope, ScopeFilter } from "../../../src/stash/scope.ts";
+import type { RemoveResult } from "../../../src/stash/store-result.ts";
+import { ClockStub } from "../../helpers/clock-stub.ts";
+import { DraftRankerSpy } from "../../helpers/draft-ranker-spy.ts";
+import { DraftReaderSpy } from "../../helpers/draft-reader-spy.ts";
+import { DraftRestoreSpy } from "../../helpers/draft-restore-spy.ts";
+import { DraftWriterSpy } from "../../helpers/draft-writer-spy.ts";
+import { PickerKeysStub } from "../../helpers/picker-keys-stub.ts";
+import { StashNoticesSpy } from "../../helpers/stash-notices-spy.ts";
+import { trackForMemoryLeaks } from "../../helpers/track-for-memory-leaks.ts";
+
+const NOW = new Date("2026-01-10T12:00:00.000Z");
+const HOME = "/work";
+const PLACE: Place = { path: "/work/a", projectKey: "/work" };
+const UNDER: Record<Scope, ScopeFilter> = {
+  path: { kind: "path", path: "/work/a" },
+  project: { kind: "project", key: "/work" },
+  all: { kind: "all" },
+};
+const NEWER: Draft = {
+  id: 2,
+  text: "fix the retry loop",
+  stashedAt: new Date(NOW.getTime() - 4 * 60_000),
+  origin: { path: "/work/a" },
+};
+const OLDER: Draft = { id: 1, text: "write the readme", origin: { path: "/work/a" } };
+const ELSEWHERE: Draft = { id: 3, text: "plan the release", origin: { path: "/work/b" } };
+const EVERY_SCOPE = { path: [NEWER], project: [NEWER, OLDER], all: [NEWER, OLDER, ELSEWHERE] };
+const COMMANDS: Record<string, PickerCommand> = {
+  ...Object.fromEntries([..."abcdefghijklmnopqrstuvwxyz"].map((letter) => [letter, { do: "type", text: letter }])),
+  enter: { do: "insert" },
+  "ctrl+a": { do: "prepend" },
+  "ctrl+e": { do: "append" },
+  "ctrl+x": { do: "delete" },
+  "ctrl+-": { do: "undo" },
+  escape: { do: "close" },
+  "ctrl+c": { do: "close" },
+  down: { do: "move", by: 1 },
+  up: { do: "move", by: -1 },
+  backspace: { do: "backspace" },
+  "ctrl+space": { do: "cycle-scope" },
+};
+
+function press(sut: PickerModel, ...ids: string[]): "open" | "closed" {
+  let state: "open" | "closed" = "open";
+  for (const id of ids) state = sut.press({ id });
+  return state;
+}
+
+function type(sut: PickerModel, text: string): void {
+  press(sut, ...text);
+}
+
+function texts(sut: PickerModel): string[] {
+  return sut.snapshot().rows.map((row) => row.text);
+}
+
+test("constructing it does not message its collaborators", () => {
+  const { reader, drafts, writer } = makeSUT();
+
+  expect(reader.messages).toEqual([]);
+  expect(drafts.messages).toEqual([]);
+  expect(writer.messages).toEqual([]);
+});
+
+test("it starts with the scope's drafts, newest first", () => {
+  const { sut, reader } = makeSUT();
+
+  const rows = texts(sut);
+
+  expect(rows).toEqual(["fix the retry loop", "write the readme"]);
+  expect(reader.filters).toEqual([UNDER.path]);
+});
+
+test("the snapshot shows the scope, the query, the rows and the selection", () => {
+  const { sut } = makeSUT({ byScope: { path: [NEWER] } });
+
+  const snapshot = sut.snapshot();
+
+  expect(snapshot).toEqual({
+    scope: "path",
+    query: "",
+    empty: undefined,
+    rows: [{ text: "fix the retry loop", age: "4m", context: "~/a", selected: true }],
+  });
+});
+
+test("enter restores the selected draft by inserting it", () => {
+  const { sut, drafts } = makeSUT();
+
+  press(sut, "enter");
+
+  expect(drafts.messages).toEqual(["insert 2"]);
+});
+
+test("ctrl+a restores the selected draft by prepending it", () => {
+  const { sut, drafts } = makeSUT();
+
+  press(sut, "ctrl+a");
+
+  expect(drafts.messages).toEqual(["prepend 2"]);
+});
+
+test("a restore hands over the draft with the text the picker showed", () => {
+  const { sut, drafts } = makeSUT();
+
+  press(sut, "enter");
+
+  expect(drafts.chosenDrafts).toEqual([NEWER]);
+});
+
+test("ctrl+e restores the selected draft by appending it", () => {
+  const { sut, drafts } = makeSUT();
+
+  press(sut, "ctrl+e");
+
+  expect(drafts.messages).toEqual(["append 2"]);
+});
+
+test("the restored draft is the one on the selected row", () => {
+  const { sut, drafts } = makeSUT();
+
+  press(sut, "down", "enter");
+
+  expect(drafts.messages).toEqual(["insert 1"]);
+});
+
+test("enter with no rows does nothing", () => {
+  const { sut, drafts, writer } = makeSUT({ byScope: {} });
+
+  const state = press(sut, "enter");
+
+  expect(drafts.messages).toEqual([]);
+  expect(writer.messages).toEqual([]);
+  expect(state).toBe("open");
+});
+
+test("typing narrows the rows by rank", () => {
+  const { sut } = makeSUT();
+
+  type(sut, "retry");
+
+  expect(sut.snapshot().query).toBe("retry");
+  expect(texts(sut)).toEqual(["fix the retry loop"]);
+});
+
+test("backspace widens the rows again", () => {
+  const { sut } = makeSUT();
+
+  type(sut, "zz");
+  press(sut, "backspace", "backspace");
+
+  expect(sut.snapshot().query).toBe("");
+  expect(texts(sut)).toEqual(["fix the retry loop", "write the readme"]);
+});
+
+test("cycling the scope reads the next scope's drafts", () => {
+  const { sut, reader } = makeSUT({ byScope: EVERY_SCOPE });
+  sut.snapshot();
+
+  const state = press(sut, "ctrl+space");
+
+  expect(sut.snapshot().scope).toBe("project");
+  expect(texts(sut)).toEqual(["fix the retry loop", "write the readme"]);
+  expect(reader.filters).toEqual([UNDER.path, UNDER.project]);
+  expect(state).toBe("open");
+});
+
+test("one snapshot ranks the drafts once", () => {
+  const { sut, ranker } = makeSUT();
+
+  sut.snapshot();
+
+  expect(ranker.messages).toEqual(["rank 2 "]);
+});
+
+test("it reads each scope from the store once", () => {
+  const { sut, reader } = makeSUT();
+
+  sut.snapshot();
+  type(sut, "e");
+  press(sut, "ctrl+x");
+  sut.snapshot();
+
+  expect(reader.messages).toEqual(["list path undefined"]);
+});
+
+test("delete hides the row and leaves the store alone", () => {
+  const { sut, writer } = makeSUT();
+
+  const state = press(sut, "ctrl+x");
+
+  expect(texts(sut)).toEqual(["write the readme"]);
+  expect(writer.messages).toEqual([]);
+  expect(state).toBe("open");
+});
+
+test("a pending delete stays hidden in each scope the picker changes to", () => {
+  const reread = { path: [NEWER], project: [{ ...NEWER }, OLDER], all: [{ ...NEWER }, OLDER, ELSEWHERE] };
+  const { sut, writer } = makeSUT({ byScope: reread });
+  press(sut, "ctrl+x");
+
+  press(sut, "ctrl+space");
+  const project = texts(sut);
+  press(sut, "ctrl+space");
+  const all = texts(sut);
+
+  expect(project).toEqual(["write the readme"]);
+  expect(all).toEqual(["write the readme", "plan the release"]);
+  expect(writer.messages).toEqual([]);
+});
+
+test("undo brings the last delete back and leaves the store alone", () => {
+  const { sut, writer } = makeSUT();
+
+  press(sut, "ctrl+x");
+  const state = press(sut, "ctrl+-");
+
+  expect(texts(sut)).toEqual(["fix the retry loop", "write the readme"]);
+  expect(writer.messages).toEqual([]);
+  expect(state).toBe("open");
+});
+
+test("undo after a scope change brings the delete back", () => {
+  const { sut, writer } = makeSUT({ byScope: EVERY_SCOPE });
+  press(sut, "ctrl+x", "ctrl+space");
+
+  press(sut, "ctrl+-");
+
+  expect(texts(sut)).toEqual(["fix the retry loop", "write the readme"]);
+  expect(writer.messages).toEqual([]);
+});
+
+test("closing with nothing deleted leaves the store alone", () => {
+  const { sut, writer } = makeSUT();
+
+  const state = press(sut, "escape");
+
+  expect(writer.messages).toEqual([]);
+  expect(state).toBe("closed");
+});
+
+test("closing commits the pending deletes in one removal", () => {
+  const { sut, writer } = makeSUT();
+
+  press(sut, "ctrl+x", "ctrl+x");
+  const state = press(sut, "escape");
+
+  expect(writer.messages).toEqual(["remove 2,1"]);
+  expect(state).toBe("closed");
+});
+
+test("closing commits the deletes made in each scope in one removal", () => {
+  const { sut, writer } = makeSUT({ byScope: EVERY_SCOPE });
+  press(sut, "ctrl+x", "ctrl+space", "ctrl+x");
+
+  press(sut, "escape");
+
+  expect(writer.messages).toEqual(["remove 2,1"]);
+});
+
+test("closing hands the writer the deleted drafts with the text the picker showed", () => {
+  const { sut, writer } = makeSUT();
+
+  press(sut, "ctrl+x", "ctrl+x", "escape");
+
+  expect(writer.removals).toEqual([[NEWER, OLDER]]);
+});
+
+test("undone deletes are not committed", () => {
+  const { sut, writer } = makeSUT();
+
+  press(sut, "ctrl+x", "ctrl+x", "ctrl+-", "escape");
+
+  expect(writer.messages).toEqual(["remove 2"]);
+});
+
+test("restoring a draft also commits the pending deletes", () => {
+  const { sut, journal } = makeSUT();
+
+  const state = press(sut, "ctrl+x", "enter");
+
+  expect(journal).toEqual(["insert 1", "remove 2"]);
+  expect(state).toBe("closed");
+});
+
+test("ctrl+c closes the picker", () => {
+  const { sut } = makeSUT();
+
+  const state = press(sut, "ctrl+c");
+
+  expect(state).toBe("closed");
+});
+
+test("an ignored key leaves the picker open and unchanged", () => {
+  const { sut, writer } = makeSUT();
+  const before = sut.snapshot();
+
+  const state = press(sut, "f13");
+
+  expect(state).toBe("open");
+  expect(sut.snapshot()).toEqual(before);
+  expect(writer.messages).toEqual([]);
+});
+
+test("deleted drafts that could not be removed when the picker closes are reported", () => {
+  const { sut, notices } = makeSUT({ removed: { failed: "locked" } });
+  press(sut, "ctrl+x");
+
+  press(sut, "escape");
+
+  expect(notices.messages).toEqual(["notDeleted locked"]);
+});
+
+test("the hints are the keys' hints", () => {
+  const { sut } = makeSUT();
+
+  expect(sut.hints()).toEqual(["enter insert", "esc close"]);
+});
+
+function makeSUT({
+  scope = "path" as Scope,
+  byScope = { path: [NEWER, OLDER] } as Partial<Record<Scope, Draft[]>>,
+  removed = { removed: 1 } as RemoveResult,
+} = {}) {
+  const journal: string[] = [];
+  const reader = new DraftReaderSpy((filter) => byScope[filter.kind] ?? []);
+  const ranker = new DraftRankerSpy();
+  const clock = new ClockStub(NOW);
+  const keys = new PickerKeysStub(COMMANDS, ["enter insert", "esc close"]);
+  const drafts = new DraftRestoreSpy("restored", journal);
+  const writer = new DraftWriterSpy({ stashed: 1 }, removed, journal);
+  const notices = new StashNoticesSpy();
+  const sut = new OpenPickerModel(reader, ranker, keys, drafts, writer, notices, clock, HOME, PLACE, scope);
+  trackForMemoryLeaks(sut, "OpenPickerModel");
+  trackForMemoryLeaks(reader, "DraftReaderSpy");
+  trackForMemoryLeaks(ranker, "DraftRankerSpy");
+  trackForMemoryLeaks(clock, "ClockStub");
+  trackForMemoryLeaks(keys, "PickerKeysStub");
+  trackForMemoryLeaks(drafts, "DraftRestoreSpy");
+  trackForMemoryLeaks(writer, "DraftWriterSpy");
+  trackForMemoryLeaks(notices, "StashNoticesSpy");
+  return { sut, journal, reader, ranker, drafts, writer, notices };
+}

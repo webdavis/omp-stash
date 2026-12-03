@@ -1,0 +1,11 @@
+import type { StoreFailure } from "./store-result.ts";
+import type { Refusal } from "./verdict.ts";
+
+export interface StashNotices {
+  nothingStashed(): void;
+  refused(reason: Refusal): void;
+  failed(reason: StoreFailure): void;
+  notRemoved(reason: StoreFailure): void;
+  unreadable(reason: StoreFailure): void;
+  notDeleted(reason: StoreFailure): void;
+}

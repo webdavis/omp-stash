@@ -1,0 +1,41 @@
+import { expect, test } from "bun:test";
+import { DiskStashFile } from "../../../src/database/disk-stash-file.ts";
+import { FileSystemSpy } from "../../helpers/file-system-spy.ts";
+import { trackForMemoryLeaks } from "../../helpers/track-for-memory-leaks.ts";
+
+test("constructing it does not touch the file system", () => {
+  const { fileSystem } = makeSUT();
+
+  expect(fileSystem.messages).toEqual([]);
+});
+
+test("makes the folder with mode 0700", () => {
+  const { sut, fileSystem } = makeSUT();
+
+  sut.prepare("/data/omp-stash/stash.db");
+
+  expect(fileSystem.messages).toContain("makeFolder /data/omp-stash 700");
+});
+
+test("creates a missing database file with mode 0600", () => {
+  const { sut, fileSystem } = makeSUT();
+
+  sut.prepare("/data/omp-stash/stash.db");
+
+  expect(fileSystem.messages).toContain("createFile /data/omp-stash/stash.db 600");
+});
+
+test("does not create the file when the folder fails", () => {
+  const { sut, fileSystem } = makeSUT({ failingFolder: true });
+
+  expect(() => sut.prepare("/data/omp-stash/stash.db")).toThrow("folder failed");
+  expect(fileSystem.messages).toEqual(["makeFolder /data/omp-stash 700"]);
+});
+
+function makeSUT({ failingFolder = false }: { failingFolder?: boolean } = {}) {
+  const fileSystem = new FileSystemSpy(failingFolder);
+  const sut = new DiskStashFile(fileSystem);
+  trackForMemoryLeaks(sut, "DiskStashFile");
+  trackForMemoryLeaks(fileSystem, "FileSystemSpy");
+  return { sut, fileSystem };
+}

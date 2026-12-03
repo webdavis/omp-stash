@@ -1,0 +1,191 @@
+import type { ExtensionAPI, ExtensionContext, ExtensionRender } from "@oh-my-pi/pi-coding-agent";
+import type { AcceptedMessage } from "./restore/accepted-message.ts";
+import { AutoRestoreSwitch } from "./restore/auto-restore-switch.ts";
+import { AutoRestore } from "./restore/auto-restore.ts";
+import { CachedProjectDetector } from "./place/cached-project-detector.ts";
+import type { Clock } from "./stash/clock.ts";
+import { CurrentContext } from "./current-context.ts";
+import type { Database } from "./database/database.ts";
+import { DetectedOrigins } from "./place/detected-origins.ts";
+import { EnglishCommandNotices } from "./notices/english-command-notices.ts";
+import { KeyedOnceGuard } from "./notices/keyed-once-guard.ts";
+import { EnglishSetupNotices } from "./notices/english-setup-notices.ts";
+import { EnglishStashNotices } from "./notices/english-stash-notices.ts";
+import type { Environment } from "./place/environment.ts";
+import { SettingPickerKeys } from "./picker/setting-picker-keys.ts";
+import { GitProjectDetector } from "./place/git-project-detector.ts";
+import { GuardedDraftReader } from "./stash/guarded-draft-reader.ts";
+import { HeldNotifier } from "./notices/held-notifier.ts";
+import { InteractiveMainGate } from "./session/interactive-main-gate.ts";
+import { IndicatorStoreObserver } from "./indicator/indicator-store-observer.ts";
+import { KeyRegistration } from "./keys/key-registration.ts";
+import { LabelChipDetector } from "./stash/label-chip-detector.ts";
+import { LastKnownChangeMarker } from "./database/last-known-change-marker.ts";
+import { NotifyingDraftWriter } from "./stash/notifying-draft-writer.ts";
+import { acceptedMessageOf } from "./restore/omp-accepted-message.ts";
+import { OmpCommandRunner } from "./place/omp-command-runner.ts";
+import { OmpIndicatorSurface } from "./indicator/omp-indicator-surface.ts";
+import { OmpKeyBinder } from "./keys/omp-key-binder.ts";
+import { OmpKeyConflicts } from "./keys/omp-key-conflicts.ts";
+import { OmpNotifier } from "./notices/omp-notifier.ts";
+import { OmpPickerView, type PickerCanvas } from "./picker/omp-picker-view.ts";
+import { OmpPluginSettingsStore } from "./settings/omp-plugin-settings-store.ts";
+import { OmpPromptInsertion } from "./restore/omp-prompt-insertion.ts";
+import { OmpPrompt } from "./restore/omp-prompt.ts";
+import { OmpSessionKind } from "./session/omp-session-kind.ts";
+import { OmpTicker } from "./indicator/omp-ticker.ts";
+import { OmpWorkplace } from "./place/omp-workplace.ts";
+import { OpenPickerModel } from "./picker/open-picker-model.ts";
+import { PickKeyAction } from "./picker/pick-key-action.ts";
+import { ProjectCurrentPlace } from "./place/project-current-place.ts";
+import { PromptDraftRestore } from "./restore/prompt-draft-restore.ts";
+import type { RealPaths } from "./place/real-paths.ts";
+import { SettingCurrentScope } from "./place/setting-current-scope.ts";
+import type { Place } from "./stash/scope.ts";
+import type { SetupNotices } from "./notices/setup-notices.ts";
+import { SqliteChangeMarker } from "./database/sqlite-change-marker.ts";
+import { SqliteDraftReader } from "./database/sqlite-draft-reader.ts";
+import { SqliteDraftWriter } from "./database/sqlite-draft-writer.ts";
+import { StashAdmission } from "./stash/stash-admission.ts";
+import { StashCommand } from "./stash/stash-command.ts";
+import { CHIP_GLYPHS, GIT_TIMEOUT_MS, MAX_DRAFT_CHARACTERS, PROJECT_CACHE_MS } from "./database/stash-constants.ts";
+import { StashKeyAction } from "./stash/stash-key-action.ts";
+import type { StashPath } from "./database/stash-path.ts";
+import { SubsequenceDraftRanker } from "./picker/subsequence-draft-ranker.ts";
+import type { TextCutter } from "./picker/text-cutter.ts";
+import { ValidatedSettings } from "./settings/validated-settings.ts";
+import { ViewIndicatorRows } from "./indicator/view-indicator-rows.ts";
+
+type Omp = Pick<ExtensionAPI, "on" | "exec" | "registerShortcut" | "registerCommand" | "getShortcutConflict">;
+
+export type Outside = {
+  omp: Omp;
+  startupFolder: string;
+  environment: Environment;
+  clock: Clock;
+  realPaths: RealPaths;
+  stashPath: StashPath;
+  pluginSettings: (plugin: string, cwd: string) => Promise<Record<string, unknown>>;
+  database: (notices: SetupNotices) => Database;
+  canvas: (props: PickerCanvas) => ExtensionRender;
+  textCutter: TextCutter;
+};
+
+export async function ompStashWith(outside: Outside): Promise<void> {
+  const { omp } = outside;
+  const current = new CurrentContext<ExtensionContext>();
+  const notifier = new HeldNotifier(new OmpNotifier(current.get));
+  const stashNotices = new EnglishStashNotices(notifier, MAX_DRAFT_CHARACTERS, new KeyedOnceGuard());
+  const setupNotices = new EnglishSetupNotices(notifier, new KeyedOnceGuard());
+  const settings = new ValidatedSettings(new OmpPluginSettingsStore(outside.pluginSettings), setupNotices);
+  const gate = new InteractiveMainGate(new OmpSessionKind(current.get));
+  const prompt = new OmpPrompt(current.get);
+  const workplace = new OmpWorkplace(current.get, outside.environment, outside.realPaths);
+
+  const git = new GitProjectDetector(
+    new OmpCommandRunner((command, args, options) => omp.exec(command, args, options)),
+    GIT_TIMEOUT_MS,
+  );
+  const places = new ProjectCurrentPlace(workplace, new CachedProjectDetector(git, outside.clock, PROJECT_CACHE_MS));
+  const scope = new SettingCurrentScope(settings, places);
+  const origins = new DetectedOrigins(workplace, git);
+
+  const database = outside.database(setupNotices);
+  const reader = new GuardedDraftReader(new SqliteDraftReader(database), stashNotices);
+  const marker = new LastKnownChangeMarker(new SqliteChangeMarker(database));
+
+  const autoRestore = new AutoRestoreSwitch(settings, workplace);
+  const home = outside.environment.get("HOME");
+  const indicator = new IndicatorStoreObserver(
+    reader,
+    scope,
+    settings,
+    autoRestore,
+    new ViewIndicatorRows(),
+    new OmpIndicatorSurface(current.get, outside.textCutter),
+    marker,
+    new OmpTicker(current.get),
+    outside.clock,
+  );
+  const startIndicator = gate.guard(() => indicator.start());
+  const storeObserver = { changed: gate.guard(() => indicator.changed()) };
+  const writer = new NotifyingDraftWriter(new SqliteDraftWriter(database), storeObserver);
+
+  const restore = new PromptDraftRestore(
+    scope,
+    prompt,
+    new OmpPromptInsertion(current.get),
+    reader,
+    writer,
+    stashNotices,
+  );
+  const admission = new StashAdmission(new LabelChipDetector(CHIP_GLYPHS), MAX_DRAFT_CHARACTERS);
+  const stashAction = new StashKeyAction(prompt, origins, admission, writer, restore, stashNotices);
+  const stash = { run: gate.guard(() => stashAction.run()) };
+  const openPicker = (place: Place) =>
+    new OpenPickerModel(
+      reader,
+      new SubsequenceDraftRanker(),
+      new SettingPickerKeys(settings),
+      restore,
+      writer,
+      stashNotices,
+      outside.clock,
+      home,
+      place,
+      settings.current().scope,
+    );
+  const pickAction = new PickKeyAction(
+    places,
+    openPicker,
+    new OmpPickerView(current.get, outside.canvas, outside.textCutter),
+  );
+  const pick = { run: gate.guard(() => pickAction.run()) };
+  const registration = new KeyRegistration(
+    settings,
+    new OmpKeyBinder((key, options) => omp.registerShortcut(key, options), current.remember),
+    new OmpKeyConflicts(omp),
+    stash,
+    pick,
+    setupNotices,
+  );
+  const accepted = new AutoRestore(autoRestore, prompt, restore);
+  const afterMessage = gate.guard((message: AcceptedMessage) => accepted.afterMessage(message));
+  const command = new StashCommand(
+    autoRestore,
+    storeObserver,
+    settings,
+    reader,
+    scope,
+    outside.stashPath,
+    new EnglishCommandNotices(notifier),
+  );
+
+  await settings.load(outside.startupFolder);
+  registration.register();
+
+  omp.on(
+    "session_start",
+    current.tracking(async (_event, ctx) => {
+      notifier.release();
+      await settings.load(ctx.cwd);
+      registration.warnOfConflicts();
+      await startIndicator();
+    }),
+  );
+  const changeSession = current.tracking(async (_event, ctx: ExtensionContext) => {
+    autoRestore.enterSession();
+    await settings.load(ctx.cwd);
+    await startIndicator();
+  });
+  omp.on("session_switch", changeSession);
+  omp.on("session_branch", changeSession);
+  omp.on(
+    "message_start",
+    current.tracking((event) => afterMessage(acceptedMessageOf(event))),
+  );
+  omp.registerCommand("stash", {
+    description: "Show the prompt stash, or toggle auto-restore with /stash auto",
+    handler: current.tracking((args: string) => command.run(args)),
+  });
+}

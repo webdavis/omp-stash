@@ -1,0 +1,162 @@
+import { expect, test } from "bun:test";
+import { SqliteDraftReader } from "../../../src/database/sqlite-draft-reader.ts";
+import { SqliteDraftWriter } from "../../../src/database/sqlite-draft-writer.ts";
+import { UserVersionSchema } from "../../../src/database/user-version-schema.ts";
+import { DatabaseSpy } from "../../helpers/database-spy.ts";
+import { draft, newDraft } from "../../helpers/drafts.ts";
+import { memoryDatabase } from "../../helpers/memory-database.ts";
+import { trackForMemoryLeaks } from "../../helpers/track-for-memory-leaks.ts";
+
+test("constructing it does not message the database", () => {
+  const { database } = makeSpiedSUT();
+
+  expect(database.messages).toEqual([]);
+});
+
+test("add returns the new id", () => {
+  const { sut } = makeSUT();
+
+  const first = sut.add(newDraft("one"));
+  const second = sut.add(newDraft("two"));
+
+  expect(first).toEqual({ stashed: 1 });
+  expect(second).toEqual({ stashed: 2 });
+});
+
+test("remove deletes the rows", () => {
+  const { sut, handle } = makeSUT();
+  sut.add(newDraft("one"));
+  sut.add(newDraft("two"));
+  sut.add(newDraft("three"));
+
+  const result = sut.remove([draft(1, "one"), draft(3, "three")]);
+
+  expect(result).toEqual({ removed: 2 });
+  expect(handle.query("SELECT text FROM drafts").all()).toEqual([{ text: "two" }]);
+});
+
+test("remove leaves a row whose text changed after it was read", () => {
+  const { sut, handle } = makeSUT();
+  sut.add(newDraft("one"));
+  sut.add(newDraft("two"));
+  handle.run("UPDATE drafts SET text = 'two, edited elsewhere' WHERE id = 2");
+
+  const result = sut.remove([draft(1, "one"), draft(2, "two")]);
+
+  expect(result).toEqual({ removed: 1 });
+  expect(handle.query("SELECT id, text FROM drafts").all()).toEqual([{ id: 2, text: "two, edited elsewhere" }]);
+});
+
+test("remove deletes a row whose stored text is not valid UTF-8", () => {
+  const { sut, handle, reader } = makeSUT();
+  handle.run("INSERT INTO drafts (text) VALUES (CAST(X'41FF42' AS TEXT))");
+  const drafts = reader.list({ kind: "all" });
+
+  const result = sut.remove(drafts);
+
+  expect(result).toEqual({ removed: 1 });
+  expect(handle.query("SELECT id FROM drafts").all()).toEqual([]);
+});
+
+test("remove deletes a row whose stored text holds a real replacement character", () => {
+  const { sut, handle, reader } = makeSUT();
+  handle.run("INSERT INTO drafts (text) VALUES (CAST(X'41EFBFBD42' AS TEXT))");
+  const drafts = reader.list({ kind: "all" });
+
+  const result = sut.remove(drafts);
+
+  expect(result).toEqual({ removed: 1 });
+  expect(handle.query("SELECT id FROM drafts").all()).toEqual([]);
+});
+
+test("remove leaves a row whose real replacement character was changed to an invalid byte after it was read", () => {
+  const { sut, handle, reader } = makeSUT();
+  handle.run("INSERT INTO drafts (text) VALUES (CAST(X'41EFBFBD42' AS TEXT))");
+  const drafts = reader.list({ kind: "all" });
+  handle.run("UPDATE drafts SET text = CAST(X'41FF42' AS TEXT)");
+
+  const result = sut.remove(drafts);
+
+  expect(result).toEqual({ removed: 0 });
+  expect(handle.query("SELECT hex(text) AS bytes FROM drafts").all()).toEqual([{ bytes: "41FF42" }]);
+});
+
+test("remove leaves a row whose invalid byte was changed to a real replacement character after it was read", () => {
+  const { sut, handle, reader } = makeSUT();
+  handle.run("INSERT INTO drafts (text) VALUES (CAST(X'41FF42' AS TEXT))");
+  const drafts = reader.list({ kind: "all" });
+  handle.run("UPDATE drafts SET text = CAST(X'41EFBFBD42' AS TEXT)");
+
+  const result = sut.remove(drafts);
+
+  expect(result).toEqual({ removed: 0 });
+  expect(handle.query("SELECT hex(text) AS bytes FROM drafts").all()).toEqual([{ bytes: "41EFBFBD42" }]);
+});
+
+test("add over the cap is reported rejected", () => {
+  const { sut } = makeSUT();
+
+  const result = sut.add(newDraft("x".repeat(1_000_001)));
+
+  expect(result).toEqual({ failed: "rejected" });
+});
+
+test("add of a text with a NUL character is reported rejected and stores nothing", () => {
+  const { sut, handle } = makeSUT();
+
+  const result = sut.add(newDraft("dr\0aft"));
+
+  expect(result).toEqual({ failed: "rejected" });
+  expect(handle.query("SELECT id FROM drafts").all()).toEqual([]);
+});
+
+test("add on a locked database is reported locked", () => {
+  const { sut } = makeSpiedSUT({ code: "SQLITE_BUSY" });
+
+  const result = sut.add(newDraft("waiting"));
+
+  expect(result).toEqual({ failed: "locked" });
+});
+
+test("add on a read-only database is reported read-only", () => {
+  const { sut } = makeSpiedSUT({ code: "SQLITE_READONLY" });
+
+  const result = sut.add(newDraft("waiting"));
+
+  expect(result).toEqual({ failed: "read-only" });
+});
+
+test("any other failure is reported unavailable", () => {
+  const { sut } = makeSpiedSUT({ code: "SQLITE_IOERR_VNODE" });
+
+  const result = sut.add(newDraft("waiting"));
+
+  expect(result).toEqual({ failed: "unavailable" });
+});
+
+test("remove on a locked database is reported locked", () => {
+  const { sut } = makeSpiedSUT({ code: "SQLITE_LOCKED" });
+
+  const result = sut.remove([draft(1, "one")]);
+
+  expect(result).toEqual({ failed: "locked" });
+});
+
+function makeSpiedSUT(failure?: { code: string }) {
+  const database = new DatabaseSpy({ failure });
+  const sut = new SqliteDraftWriter(database);
+  trackForMemoryLeaks(sut, "SqliteDraftWriter");
+  trackForMemoryLeaks(database, "DatabaseSpy");
+  return { sut, database };
+}
+
+function makeSUT() {
+  const schema = new UserVersionSchema();
+  const { handle, database } = memoryDatabase(schema);
+  const sut = new SqliteDraftWriter(database);
+  const reader = new SqliteDraftReader(database);
+  trackForMemoryLeaks(sut, "SqliteDraftWriter");
+  trackForMemoryLeaks(reader, "SqliteDraftReader");
+  trackForMemoryLeaks(schema, "UserVersionSchema");
+  return { sut, handle, reader };
+}

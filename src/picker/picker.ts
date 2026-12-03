@@ -1,0 +1,14 @@
+import type { Scope } from "../stash/scope.ts";
+
+export type PickerKey = { id: string; printable?: string };
+export type PickerCommand =
+  | { do: "move"; by: -1 | 1 }
+  | { do: "cycle-scope" }
+  | { do: "insert" | "prepend" | "append" | "delete" | "undo" | "close" | "backspace" | "ignore" }
+  | { do: "type"; text: string };
+export type PickerSnapshot = {
+  scope: Scope;
+  query: string;
+  rows: { text: string; age: string; context: string; selected: boolean }[];
+  empty?: "nothing stashed" | "no match";
+};

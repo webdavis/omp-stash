@@ -1,7 +1,7 @@
 {
   "name": "@webdavis/omp-stash",
   "version": "0.0.0",
-  "description": "Set a half-written prompt aside in omp, keep the drafts as a stack, and bring one back later.",
+  "description": "Put an incomplete prompt in a stash in omp, and restore the prompt later.",
   "keywords": [
     "omp",
     "oh-my-pi",
@@ -21,5 +21,123 @@
   "type": "module",
   "files": [
     "src"
-  ]
+  ],
+  "omp": {
+    "extensions": [
+      "./src/omp-stash.ts"
+    ],
+    "settings": {
+      "placement": {
+        "type": "enum",
+        "values": [
+          "above",
+          "below"
+        ],
+        "default": "above",
+        "description": "Puts the indicator above or below the prompt. Restart omp to apply the change."
+      },
+      "view": {
+        "type": "enum",
+        "values": [
+          "list",
+          "summary",
+          "preview"
+        ],
+        "default": "list",
+        "description": "Shows a list of drafts, one summary row, or the summary and the first words of the newest draft. Restart omp to apply the change."
+      },
+      "listSize": {
+        "type": "number",
+        "default": 2,
+        "min": 1,
+        "max": 3,
+        "step": 1,
+        "description": "Sets the number of drafts in the list view. Restart omp to apply the change."
+      },
+      "stashKey": {
+        "type": "string",
+        "default": "alt+s",
+        "description": "Sets the key that puts the prompt in the stash. If the prompt is empty, the key restores the newest draft. Restart omp to apply the change."
+      },
+      "pickKey": {
+        "type": "string",
+        "default": "alt+shift+s",
+        "description": "Sets the key that opens the picker. Restart omp to apply the change."
+      },
+      "autoRestore": {
+        "type": "boolean",
+        "default": false,
+        "description": "Restores the newest draft after you send the next prompt. /stash auto sets auto-restore to on or off for the current session. Restart omp to apply the change."
+      },
+      "scope": {
+        "type": "enum",
+        "values": [
+          "path",
+          "project",
+          "all"
+        ],
+        "default": "path",
+        "description": "Sets the drafts that the indicator and the picker show at the start: this folder, this project, or all drafts. Restart omp to apply the change."
+      },
+      "pickerUpKeys": {
+        "type": "string",
+        "default": "up ctrl+p",
+        "description": "Sets the picker keys that move up through the drafts. Put a space between key names. Restart omp to apply the change."
+      },
+      "pickerDownKeys": {
+        "type": "string",
+        "default": "down ctrl+n",
+        "description": "Sets the picker keys that move down through the drafts. Put a space between key names. Restart omp to apply the change."
+      },
+      "pickerInsertKeys": {
+        "type": "string",
+        "default": "enter",
+        "description": "Sets the picker keys that insert the draft at the cursor. Put a space between key names. Restart omp to apply the change."
+      },
+      "pickerStartKeys": {
+        "type": "string",
+        "default": "ctrl+a",
+        "description": "Sets the picker keys that put the draft at the start of the prompt. Put a space between key names. Restart omp to apply the change."
+      },
+      "pickerEndKeys": {
+        "type": "string",
+        "default": "ctrl+e",
+        "description": "Sets the picker keys that put the draft at the end of the prompt. Put a space between key names. Restart omp to apply the change."
+      },
+      "pickerDeleteKeys": {
+        "type": "string",
+        "default": "ctrl+x",
+        "description": "Sets the picker keys that delete the draft. Put a space between key names. Restart omp to apply the change."
+      },
+      "pickerUndoKeys": {
+        "type": "string",
+        "default": "ctrl+- ctrl+_ ctrl+shift+-",
+        "description": "Sets the picker keys that undo the last deletion. Put a space between key names. Restart omp to apply the change."
+      },
+      "pickerScopeKeys": {
+        "type": "string",
+        "default": "ctrl+space",
+        "description": "Sets the picker keys that change the scope. Put a space between key names. Restart omp to apply the change."
+      },
+      "pickerCloseKeys": {
+        "type": "string",
+        "default": "escape ctrl+c",
+        "description": "Sets the picker keys that close the picker. Put a space between key names. Restart omp to apply the change."
+      }
+    }
+  },
+  "scripts": {
+    "typechecker": "tsc --noEmit",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "verify": "bun test test/unit test/integration --timeout=200 && bun run typechecker && bun run format:check",
+    "test:system": "bun test test/system --timeout=60000",
+    "workflows:check": "actionlint && GH_TOKEN=$(gh auth token) zizmor .github/workflows"
+  },
+  "devDependencies": {
+    "@oh-my-pi/pi-coding-agent": "19.3.0",
+    "@types/bun": "^1.4.5",
+    "prettier": "^3.10.1",
+    "typescript": "^7.0.2"
+  }
 }
