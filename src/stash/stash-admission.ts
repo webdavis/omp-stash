@@ -3,6 +3,8 @@ import type { ChipDetector } from "./chip-detector.ts";
 import type { Verdict } from "../draft/verdict.ts";
 import { characterCount } from "../draft/character-count.ts";
 
+export const MAX_DRAFT_CHARACTERS = 1_000_000;
+
 export class StashAdmission implements Admission {
   constructor(
     private readonly chips: ChipDetector,
