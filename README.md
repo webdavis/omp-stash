@@ -34,15 +34,25 @@ If auto-restore is on, the extension restores the newest draft after you send yo
 
 Type text to filter the drafts. The picker shows its keys below the drafts.
 
-| Key                        | What it does                                                     |
-| -------------------------- | ---------------------------------------------------------------- |
-| `↑` `↓`, `Ctrl+P` `Ctrl+N` | Moves through the drafts                                         |
-| `Enter`                    | Inserts the draft at the cursor                                  |
-| `Ctrl+A`, `Ctrl+E`         | Puts the draft at the start or at the end of the prompt          |
-| `Ctrl+X`                   | Deletes the draft                                                |
-| `Ctrl+-`, `Ctrl+_`         | Undoes the last deletion. This key works until the picker closes |
-| `Ctrl+Space`               | Changes the scope: this folder, this project, or all drafts      |
-| `Esc`                      | Closes the picker                                                |
+| Default keys                       | Setting            | What it does                                                     |
+| ---------------------------------- | ------------------ | ---------------------------------------------------------------- |
+| `up`, `ctrl+p`                     | `pickerUpKeys`     | Moves up through the drafts                                      |
+| `down`, `ctrl+n`                   | `pickerDownKeys`   | Moves down through the drafts                                    |
+| `enter`                            | `pickerInsertKeys` | Inserts the draft at the cursor                                  |
+| `ctrl+a`                           | `pickerStartKeys`  | Puts the draft at the start of the prompt                        |
+| `ctrl+e`                           | `pickerEndKeys`    | Puts the draft at the end of the prompt                          |
+| `ctrl+x`                           | `pickerDeleteKeys` | Deletes the draft                                                |
+| `ctrl+-`, `ctrl+_`, `ctrl+shift+-` | `pickerUndoKeys`   | Undoes the last deletion. This key works until the picker closes |
+| `ctrl+space`                       | `pickerScopeKeys`  | Changes the scope: this folder, this project, or all drafts      |
+| `escape`, `ctrl+c`                 | `pickerCloseKeys`  | Closes the picker                                                |
+
+To change the keys of an action, put the key names in its setting with a space between them. Then restart omp:
+
+```sh
+omp plugin config set @webdavis/omp-stash pickerScopeKeys "tab ctrl+space"
+```
+
+Write a key name as omp writes it: the modifiers in the order `ctrl+alt+shift+super`, then the key. Some terminals send `Ctrl+_` as `ctrl+shift+-`. If two settings have the same key, the action lower in the table gets the key.
 
 ## Settings
 
@@ -63,6 +73,8 @@ omp plugin config set @webdavis/omp-stash view summary
 | `scope`       | `path`, `project`, `all`     | `path`        | Sets the scope that the indicator and the picker start with                  |
 
 `path` is the folder where omp runs. `project` is the git repository of that folder. Outside a git repository, `project` is the same as `path`. `all` is all drafts.
+
+The picker keys have their own settings. Refer to [The picker](#the-picker).
 
 ## Limits
 
