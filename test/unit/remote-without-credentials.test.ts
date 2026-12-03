@@ -38,3 +38,9 @@ test("a token in an https remote with an uppercase scheme is removed", () => {
 test("a token in an https remote with a mixed-case scheme is removed", () => {
   expect(remoteWithoutCredentials("HtTpS://TOKEN@example.invalid/repo")).toBe("HtTpS://example.invalid/repo");
 });
+
+test("a token in an https remote with an explicit transport prefix is removed", () => {
+  expect(remoteWithoutCredentials("https::https://TOKEN@example.invalid/repo")).toBe(
+    "https::https://example.invalid/repo",
+  );
+});
