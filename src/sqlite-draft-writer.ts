@@ -38,17 +38,19 @@ export class SqliteDraftWriter implements DraftWriter {
   }
 
   remove(drafts: readonly Draft[]): RemoveResult {
-    const rows = drafts.map(() => "(?, ?)").join(", ");
-    const params = drafts.flatMap((draft) => [draft.id, draft.text]);
     try {
-      const removed = this.database.inTransaction(() => {
-        this.database.run(`DELETE FROM drafts WHERE (id, text) IN (VALUES ${rows})`, params);
-        return this.database.all<{ total: number }>("SELECT changes() AS total")[0].total;
-      });
+      const removed = this.database.inTransaction(() => drafts.filter((draft) => this.removeUnchanged(draft)).length);
       return { removed };
     } catch (error) {
       return { failed: failureOf(error) };
     }
+  }
+
+  private removeUnchanged(draft: Draft): boolean {
+    const [row] = this.database.all<{ text: unknown }>("SELECT text FROM drafts WHERE id = ?", [draft.id]);
+    if (row?.text !== draft.text) return false;
+    this.database.run("DELETE FROM drafts WHERE id = ?", [draft.id]);
+    return true;
   }
 }
 

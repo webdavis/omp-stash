@@ -1,4 +1,5 @@
 import { expect, test } from "bun:test";
+import { SqliteDraftReader } from "../../src/sqlite-draft-reader.ts";
 import { SqliteDraftWriter } from "../../src/sqlite-draft-writer.ts";
 import { UserVersionSchema } from "../../src/user-version-schema.ts";
 import { DatabaseSpy } from "../helpers/database-spy.ts";
@@ -44,6 +45,17 @@ test("remove leaves a row whose text changed after it was read", () => {
 
   expect(result).toEqual({ removed: 1 });
   expect(handle.query("SELECT id, text FROM drafts").all()).toEqual([{ id: 2, text: "two, edited elsewhere" }]);
+});
+
+test("remove deletes a row whose stored text is not valid UTF-8", () => {
+  const { sut, handle, reader } = makeSUT();
+  handle.run("INSERT INTO drafts (text) VALUES (CAST(X'41FF42' AS TEXT))");
+  const drafts = reader.list({ kind: "all" });
+
+  const result = sut.remove(drafts);
+
+  expect(result).toEqual({ removed: 1 });
+  expect(handle.query("SELECT id FROM drafts").all()).toEqual([]);
 });
 
 test("add over the cap is reported rejected", () => {
@@ -107,7 +119,9 @@ function makeSUT() {
   const schema = new UserVersionSchema();
   const { handle, database } = memoryDatabase(schema);
   const sut = new SqliteDraftWriter(database);
+  const reader = new SqliteDraftReader(database);
   trackForMemoryLeaks(sut, "SqliteDraftWriter");
+  trackForMemoryLeaks(reader, "SqliteDraftReader");
   trackForMemoryLeaks(schema, "UserVersionSchema");
-  return { sut, handle };
+  return { sut, handle, reader };
 }
