@@ -4,7 +4,6 @@ import type { DraftReader } from "./draft-reader.ts";
 import type { IndicatorRows } from "./indicator-rows.ts";
 import type { IndicatorSurface } from "./indicator-surface.ts";
 import type { ScopeFilter } from "./scope.ts";
-import type { SessionKind } from "./session-kind.ts";
 import type { Settings } from "./settings.ts";
 import type { StoreObserver } from "./store-observer.ts";
 import type { Switch } from "./switch.ts";
@@ -24,14 +23,12 @@ export class IndicatorStoreObserver implements StoreObserver {
     private readonly autoRestore: Switch,
     private readonly rows: IndicatorRows,
     private readonly surface: IndicatorSurface,
-    private readonly kind: SessionKind,
     private readonly marker: ChangeMarker,
     private readonly ticker: Ticker,
   ) {}
 
   async start(): Promise<void> {
     this.stopTicker?.();
-    if (!this.kind.isInteractiveMain()) return;
     this.seen = await this.scope
       .filter()
       .then((filter) => JSON.stringify([this.marker.changeMarker(), filter]))
@@ -55,7 +52,6 @@ export class IndicatorStoreObserver implements StoreObserver {
   }
 
   private async draw(known?: ScopeFilter): Promise<void> {
-    if (!this.kind.isInteractiveMain()) return;
     const draw = ++this.latestDraw;
     const filter = known ?? (await this.scope.filter());
     if (draw !== this.latestDraw) return;

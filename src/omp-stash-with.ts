@@ -1,4 +1,5 @@
 import type { ExtensionAPI, ExtensionContext, ExtensionRender } from "@oh-my-pi/pi-coding-agent";
+import type { AcceptedMessage } from "./accepted-message.ts";
 import { AutoRestoreSwitch } from "./auto-restore-switch.ts";
 import { AutoRestore } from "./auto-restore.ts";
 import { CachedProjectDetector } from "./cached-project-detector.ts";
@@ -13,7 +14,6 @@ import type { Environment } from "./environment.ts";
 import { SettingPickerKeys } from "./setting-picker-keys.ts";
 import { GitProjectDetector } from "./git-project-detector.ts";
 import { GuardedDraftReader } from "./guarded-draft-reader.ts";
-import { GuardedKeyAction } from "./guarded-key-action.ts";
 import { HeldNotifier } from "./held-notifier.ts";
 import { HomePathLabel } from "./home-path-label.ts";
 import { IndicatorStoreObserver } from "./indicator-store-observer.ts";
@@ -79,6 +79,11 @@ export async function ompStashWith(outside: Outside): Promise<void> {
   const setupNotices = new EnglishSetupNotices(notifier);
   const settings = new ValidatedSettings(new OmpPluginSettingsStore(outside.pluginSettings), setupNotices);
   const session = new OmpSessionKind(current.get);
+  const interactiveMainOnly =
+    <Args extends unknown[]>(run: (...args: Args) => Promise<void>) =>
+    async (...args: Args): Promise<void> => {
+      if (session.isInteractiveMain()) await run(...args);
+    };
   const prompt = new OmpPrompt(current.get);
   const workplace = new OmpWorkplace(current.get, outside.environment, outside.realPaths);
 
@@ -104,11 +109,13 @@ export async function ompStashWith(outside: Outside): Promise<void> {
     autoRestore,
     new ViewIndicatorRows(age),
     new OmpIndicatorSurface(current.get, outside.textCutter),
-    session,
     marker,
     new OmpTicker(current.get),
   );
-  const writer = new NotifyingDraftWriter(new SqliteDraftWriter(database), indicator);
+  const startIndicator = interactiveMainOnly(() => indicator.start());
+  const writer = new NotifyingDraftWriter(new SqliteDraftWriter(database), {
+    changed: interactiveMainOnly(() => indicator.changed()),
+  });
 
   const restore = new PromptDraftRestore(
     scope,
@@ -119,10 +126,8 @@ export async function ompStashWith(outside: Outside): Promise<void> {
     stashNotices,
   );
   const admission = new StashAdmission(new LabelChipDetector(CHIP_GLYPHS), MAX_DRAFT_CHARACTERS);
-  const stash = new GuardedKeyAction(
-    new StashKeyAction(prompt, origins, admission, writer, restore, stashNotices),
-    session,
-  );
+  const stashAction = new StashKeyAction(prompt, origins, admission, writer, restore, stashNotices);
+  const stash = { run: interactiveMainOnly(() => stashAction.run()) };
   const openPicker = (place: Place) =>
     new OpenPickerModel(
       reader,
@@ -136,10 +141,12 @@ export async function ompStashWith(outside: Outside): Promise<void> {
       place,
       settings.current().scope,
     );
-  const pick = new GuardedKeyAction(
-    new PickKeyAction(places, openPicker, new OmpPickerView(current.get, outside.canvas, outside.textCutter)),
-    session,
+  const pickAction = new PickKeyAction(
+    places,
+    openPicker,
+    new OmpPickerView(current.get, outside.canvas, outside.textCutter),
   );
+  const pick = { run: interactiveMainOnly(() => pickAction.run()) };
   const registration = new KeyRegistration(
     settings,
     new OmpKeyBinder((key, options) => omp.registerShortcut(key, options), current.remember),
@@ -148,7 +155,8 @@ export async function ompStashWith(outside: Outside): Promise<void> {
     pick,
     setupNotices,
   );
-  const accepted = new AutoRestore(autoRestore, prompt, restore, session);
+  const accepted = new AutoRestore(autoRestore, prompt, restore);
+  const afterMessage = interactiveMainOnly((message: AcceptedMessage) => accepted.afterMessage(message));
   const command = new StashCommand(
     autoRestore,
     settings,
@@ -167,19 +175,19 @@ export async function ompStashWith(outside: Outside): Promise<void> {
       notifier.release();
       await settings.load(ctx.cwd);
       registration.warnOfConflicts();
-      await indicator.start();
+      await startIndicator();
     }),
   );
   const restartIndicator = current.tracking(async (_event, ctx: ExtensionContext) => {
     await settings.load(ctx.cwd);
-    await indicator.start();
+    await startIndicator();
   });
   omp.on("session_switch", restartIndicator);
   omp.on("session_branch", restartIndicator);
   omp.on(
     "message_start",
     current.tracking((event) =>
-      accepted.afterMessage({
+      afterMessage({
         role: event.message.role,
         fromAgent: "attribution" in event.message && event.message.attribution === "agent",
       }),

@@ -10,7 +10,6 @@ import type { Ticker } from "../../src/ticker.ts";
 import { ChangeMarkerSpy } from "../helpers/change-marker-spy.ts";
 import { CurrentScopeStub } from "../helpers/current-scope-stub.ts";
 import { DraftReaderSpy } from "../helpers/draft-reader-spy.ts";
-import { SessionKindStub } from "../helpers/session-kind-stub.ts";
 import { SettingsStub } from "../helpers/settings-stub.ts";
 import { SwitchStub } from "../helpers/switch-stub.ts";
 import { trackForMemoryLeaks } from "../helpers/track-for-memory-leaks.ts";
@@ -286,7 +285,6 @@ function makeSUT({
   const autoRestoreSwitch = new SwitchStub(autoRestore);
   const indicatorRows = new IndicatorRowsSpy(rows, draftsNeeded);
   const surface = new IndicatorSurfaceSpy();
-  const kind = new SessionKindStub(true);
   const marker = new ChangeMarkerSpy(1);
   const ticker = new TickerSpy();
   const sut = new IndicatorStoreObserver(
@@ -296,7 +294,6 @@ function makeSUT({
     autoRestoreSwitch,
     indicatorRows,
     surface,
-    kind,
     marker,
     ticker,
   );
@@ -309,6 +306,5 @@ function makeSUT({
   trackForMemoryLeaks(autoRestoreSwitch, "SwitchStub");
   trackForMemoryLeaks(indicatorRows, "IndicatorRowsSpy");
   trackForMemoryLeaks(surface, "IndicatorSurfaceSpy");
-  trackForMemoryLeaks(kind, "SessionKindStub");
   return { sut, reader, scope, indicatorRows, surface, marker, ticker };
 }

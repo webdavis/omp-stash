@@ -3,7 +3,6 @@ import type { AcceptedMessage } from "../../src/accepted-message.ts";
 import { AutoRestore } from "../../src/auto-restore.ts";
 import { DraftRestoreSpy } from "../helpers/draft-restore-spy.ts";
 import { PromptSpy } from "../helpers/prompt-spy.ts";
-import { SessionKindStub } from "../helpers/session-kind-stub.ts";
 import { SwitchStub } from "../helpers/switch-stub.ts";
 import { trackForMemoryLeaks } from "../helpers/track-for-memory-leaks.ts";
 
@@ -60,12 +59,10 @@ function makeSUT({ on = true, prompt: current = "" } = {}) {
   const autoRestore = new SwitchStub(on);
   const prompt = new PromptSpy(current);
   const drafts = new DraftRestoreSpy();
-  const kind = new SessionKindStub(true);
-  const sut = new AutoRestore(autoRestore, prompt, drafts, kind);
+  const sut = new AutoRestore(autoRestore, prompt, drafts);
   trackForMemoryLeaks(sut, "AutoRestore");
   trackForMemoryLeaks(autoRestore, "SwitchStub");
   trackForMemoryLeaks(prompt, "PromptSpy");
   trackForMemoryLeaks(drafts, "DraftRestoreSpy");
-  trackForMemoryLeaks(kind, "SessionKindStub");
   return { sut, prompt, drafts };
 }
