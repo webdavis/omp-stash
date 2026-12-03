@@ -116,6 +116,10 @@ test("a key setting that names one key is kept", () => {
   });
 });
 
+test("the default stash and pick keys are accepted as stored values", () => {
+  expect(validateSettings({ stashKey: DEFAULTS.stashKey, pickKey: DEFAULTS.pickKey }).rejected).toEqual([]);
+});
+
 test("settings the extension does not know are ignored", () => {
   expect(validateSettings({ colour: "red" })).toStrictEqual({ settings: DEFAULTS, rejected: [] });
 });
