@@ -2,12 +2,54 @@ name: publish
 
 on:
   push:
-    tags: ["v*"]
+    branches: [main]
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
 
 permissions: {}
 
 jobs:
+  verify:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          no-cache: true
+      - run: bun install --frozen-lockfile
+      - run: bun run verify
+
+  tag:
+    needs: verify
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      tag: ${{ steps.tag.outputs.tag }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Commit the next version to main and tag it
+        id: tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_SIGNING_KEY: ${{ secrets.RELEASE_SIGNING_KEY }}
+          GIT_AUTHOR_NAME: Stephen A. Davis
+          GIT_AUTHOR_EMAIL: 23553256+webdavis@users.noreply.github.com
+          GIT_COMMITTER_NAME: Stephen A. Davis
+          GIT_COMMITTER_EMAIL: 23553256+webdavis@users.noreply.github.com
+        run: scripts/tag-release.sh
+
   publish:
+    needs: tag
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -15,15 +57,8 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 0
+          ref: ${{ needs.tag.outputs.tag }}
           persist-credentials: false
-      - name: Check the tag matches package.json and is on main
-        run: scripts/check-release-tag.sh "$GITHUB_REF_NAME"
-      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
-        with:
-          no-cache: true
-      - run: bun install --frozen-lockfile
-      - run: bun run verify
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: "24"
@@ -32,7 +67,7 @@ jobs:
       - run: npm publish
 
   release:
-    needs: publish
+    needs: [tag, publish]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -40,4 +75,5 @@ jobs:
       - name: Create the GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes --latest
+          TAG: ${{ needs.tag.outputs.tag }}
+        run: gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes --latest
