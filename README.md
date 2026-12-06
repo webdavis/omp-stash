@@ -120,6 +120,7 @@ bun run format             # formats the files with Prettier
 bun run format:check       # checks the format and changes no file
 bun run verify             # runs the unit tests, the integration tests, the type-checker and the format check
 bun run workflows:check    # runs actionlint and zizmor on the GitHub Actions workflows
+bun run scripts:check      # runs shellcheck and shfmt on the shell scripts
 ```
 
 `workflows:check` needs `actionlint` and `zizmor`. They are separate programs, not dependencies. Install them:
@@ -132,6 +133,12 @@ brew install actionlint zizmor
 
 ```sh
 gh auth login
+```
+
+`scripts:check` needs `shellcheck` and `shfmt`. They are separate programs, not dependencies. Install them:
+
+```sh
+brew install shellcheck shfmt
 ```
 
 ## Release

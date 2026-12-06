@@ -132,7 +132,8 @@
     "format:check": "prettier --check .",
     "verify": "bun test test/unit test/integration --timeout=200 && bun run typechecker && bun run format:check",
     "test:system": "bun test test/system --timeout=60000",
-    "workflows:check": "actionlint && GH_TOKEN=$(gh auth token) zizmor .github/workflows"
+    "workflows:check": "actionlint && GH_TOKEN=$(gh auth token) zizmor .github/workflows",
+    "scripts:check": "shellcheck scripts/*.sh && shfmt -d -i 2 scripts/*.sh"
   },
   "devDependencies": {
     "@babel/parser": "8.1.5",
