@@ -1,6 +1,6 @@
 {
   "name": "@webdavis/omp-stash",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Put an incomplete prompt in a stash in omp, and restore the prompt later.",
   "keywords": [
     "omp",
