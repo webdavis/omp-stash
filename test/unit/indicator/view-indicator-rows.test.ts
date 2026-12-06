@@ -80,6 +80,18 @@ test("list shows a draft's first line only", () => {
   expect(rows[1]).toEqual({ kind: "draft", lead: "1 4m", text: "first line" });
 });
 
+test("list pads each lead to the widest so the drafts line up", () => {
+  const { sut } = makeSUT();
+
+  const rows = sut.rowsFor(
+    snapshotOf([draft(2, "second", NOW), draft(1, "first", STASHED_AT)]),
+    { view: "list", placement: "below", listSize: 2 },
+    NOW,
+  );
+
+  expect(rows.slice(1).map(({ lead }) => lead)).toEqual(["1 now", "2 4m "]);
+});
+
 test("above the prompt a blank row follows the last row", () => {
   const { sut } = makeSUT();
 

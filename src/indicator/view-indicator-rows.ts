@@ -1,4 +1,3 @@
-import type { Draft } from "../draft/draft.ts";
 import type { IndicatorOptions, IndicatorRows } from "./indicator-rows.ts";
 import type { IndicatorRow, IndicatorSnapshot } from "./indicator.ts";
 import { relativeAgeOf } from "../picker/relative-age.ts";
@@ -42,7 +41,15 @@ export class ViewIndicatorRows implements IndicatorRows {
 
   private list(snapshot: IndicatorSnapshot, listSize: number, now: Date): IndicatorRow[] {
     const header: IndicatorRow = { kind: "header", text: `stash ${snapshot.count}${SEPARATOR}${keysOf(snapshot)}` };
-    return [header, ...snapshot.drafts.slice(0, listSize).map((draft, index) => this.draftRow(draft, index, now))];
+    const drafts = snapshot.drafts.slice(0, listSize);
+    const leads = drafts.map((draft, index) => `${index + 1} ${relativeAgeOf(draft.stashedAt, now)}`);
+    const width = Math.max(0, ...leads.map((lead) => lead.length));
+    const rows = drafts.map((draft, index): IndicatorRow => ({
+      kind: "draft",
+      lead: leads[index].padEnd(width),
+      text: firstLineOf(draft.text),
+    }));
+    return [header, ...rows];
   }
 
   private summary(snapshot: IndicatorSnapshot, now: Date): IndicatorRow {
@@ -65,14 +72,6 @@ export class ViewIndicatorRows implements IndicatorRows {
         keysOf(snapshot),
         autoOf(snapshot),
       ].join(SEPARATOR),
-    };
-  }
-
-  private draftRow(draft: Draft, index: number, now: Date): IndicatorRow {
-    return {
-      kind: "draft",
-      lead: `${index + 1} ${relativeAgeOf(draft.stashedAt, now)}`,
-      text: firstLineOf(draft.text),
     };
   }
 }
