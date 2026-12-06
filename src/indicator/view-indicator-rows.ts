@@ -69,6 +69,10 @@ export class ViewIndicatorRows implements IndicatorRows {
   }
 
   private draftRow(draft: Draft, index: number, now: Date): IndicatorRow {
-    return { kind: "draft", text: `${index + 1} ${relativeAgeOf(draft.stashedAt, now)} ${firstLineOf(draft.text)}` };
+    return {
+      kind: "draft",
+      lead: `${index + 1} ${relativeAgeOf(draft.stashedAt, now)}`,
+      text: firstLineOf(draft.text),
+    };
   }
 }

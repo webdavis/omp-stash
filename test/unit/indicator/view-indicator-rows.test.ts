@@ -31,8 +31,8 @@ test("list shows a header and the newest drafts", () => {
 
   expect(rows).toEqual([
     { kind: "header", text: "stash 2 · alt+s stash · alt+shift+s pick" },
-    { kind: "draft", text: "1 4m second" },
-    { kind: "draft", text: "2 4m first" },
+    { kind: "draft", lead: "1 4m", text: "second" },
+    { kind: "draft", lead: "2 4m", text: "first" },
   ]);
 });
 
@@ -77,7 +77,7 @@ test("list shows a draft's first line only", () => {
     NOW,
   );
 
-  expect(rows[1]).toEqual({ kind: "draft", text: "1 4m first line" });
+  expect(rows[1]).toEqual({ kind: "draft", lead: "1 4m", text: "first line" });
 });
 
 test("above the prompt a blank row follows the last row", () => {
