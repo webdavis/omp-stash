@@ -146,8 +146,8 @@ brew install shellcheck shfmt
 Each merge to `main` makes a release. No manual step is necessary. The `publish` workflow does these steps:
 
 1. It does the checks.
-2. It calculates the next version from the commits since the last tag. A breaking change increases the first number. A `feat` commit increases the second number. All other commits increase the third number.
-3. It writes the version to `package.json`, commits the change to `main` and tags the commit. The commit and the tag are signed.
+2. It calculates the next version from the commits since the last git tag. A breaking change increases the first number. A `feat` commit increases the second number. All other commits increase the third number.
+3. It writes the version to `package.json`, commits the change to `main` and creates a git tag for the commit. The commit and the git tag are signed.
 4. It publishes the package to npm and creates the GitHub release.
 
 After a merge, pull `main` to get the version commit.
