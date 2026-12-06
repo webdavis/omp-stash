@@ -112,6 +112,20 @@ test("showing after hide sets the widget again", () => {
   ]);
 });
 
+test("a blank row above the editor wears no edge", () => {
+  const { sut, omp } = makeSUT();
+
+  sut.show(
+    [
+      { kind: "draft", text: "one" },
+      { kind: "blank", text: "" },
+    ],
+    "above",
+  );
+
+  expect(omp.drawn(80)).toEqual(["<warning>▌</warning> one", ""]);
+});
+
 function rows(...texts: string[]): IndicatorRow[] {
   return texts.map((text) => ({ kind: "draft", text }));
 }

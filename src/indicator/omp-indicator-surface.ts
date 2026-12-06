@@ -57,6 +57,7 @@ export class OmpIndicatorSurface implements IndicatorSurface {
   }
 
   private draw(row: IndicatorRow, placement: Placement, theme: Pick<ExtensionTheme, "fg">, width: number): string {
+    if (row.kind === "blank") return "";
     if (placement === "below") return this.cutter.cut(row.text, width);
     const edgeWidth = this.cutter.widthOf(`${EDGE_MARK} `);
     return `${theme.fg(EDGE_COLOR, EDGE_MARK)} ${this.cutter.cut(row.text, width - edgeWidth)}`;
