@@ -38,11 +38,21 @@ commit_messages_since() {
   git log --format=%B "${last_tag:+$last_tag..}HEAD"
 }
 
+have_a_breaking_change() {
+  local commits="$1"
+  grep -qE "$breaking_change_pattern" <<<"$commits"
+}
+
+have_a_feature() {
+  local commits="$1"
+  grep -qE "$feature_pattern" <<<"$commits"
+}
+
 version_bump_for() {
   local commits="$1"
-  if grep -qE "$breaking_change_pattern" <<<"$commits"; then
+  if have_a_breaking_change "$commits"; then
     echo major
-  elif grep -qE "$feature_pattern" <<<"$commits"; then
+  elif have_a_feature "$commits"; then
     echo minor
   else
     echo patch

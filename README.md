@@ -120,6 +120,7 @@ bun run format             # formats the files with Prettier
 bun run format:check       # checks the format and changes no file
 bun run verify             # runs the unit tests, the integration tests, the type-checker and the format check
 bun run workflows:check    # runs actionlint and zizmor on the GitHub Actions workflows
+bun run scripts:check      # runs shellcheck and shfmt on the shell scripts
 ```
 
 `workflows:check` needs `actionlint` and `zizmor`. They are separate programs, not dependencies. Install them:
@@ -134,13 +135,19 @@ brew install actionlint zizmor
 gh auth login
 ```
 
+`scripts:check` needs `shellcheck` and `shfmt`. They are separate programs, not dependencies. Install them:
+
+```sh
+brew install shellcheck shfmt
+```
+
 ## Release
 
 Each merge to `main` makes a release. No manual step is necessary. The `publish` workflow does these steps:
 
 1. It does the checks.
-2. It calculates the next version from the commits since the last tag. A breaking change increases the first number. A `feat` commit increases the second number. All other commits increase the third number.
-3. It writes the version to `package.json`, commits the change to `main` and tags the commit. The commit and the tag are signed.
+2. It calculates the next version from the commits since the last git tag. A breaking change increases the first number. A `feat` commit increases the second number. All other commits increase the third number.
+3. It writes the version to `package.json`, commits the change to `main` and creates a git tag for the commit. The commit and the git tag are signed.
 4. It publishes the package to npm and creates the GitHub release.
 
 After a merge, pull `main` to get the version commit.
