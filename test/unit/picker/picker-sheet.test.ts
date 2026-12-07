@@ -9,17 +9,17 @@ test("the title names the stash and the scope", () => {
   expect(sheet.title).toBe("stash · project");
 });
 
-test("each draft is an item named by its first line", () => {
+test("each draft is an item named by its first line, with its age, place and branch as its detail", () => {
   const sheet = sheetOf({
     rows: [
       { text: "one\nmore", age: "1m", place: "a", selected: false },
-      { text: "two", age: "2m", place: "b", selected: true },
+      { text: "two", age: "2m", place: "b", branch: "main", selected: true },
     ],
   });
 
   expect(sheet.items).toEqual([
-    { id: "0", label: "one" },
-    { id: "1", label: "two" },
+    { id: "0", label: "one", detail: "1m · a" },
+    { id: "1", label: "two", detail: "2m · b · main" },
   ]);
 });
 

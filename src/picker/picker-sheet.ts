@@ -10,7 +10,7 @@ import type { TextCutter } from "./text-cutter.ts";
 export type TerminalSize = { columns: number; rows: number };
 export type PickerSheet = {
   title: string;
-  items: { id: string; label: string }[];
+  items: { id: string; label: string; detail: string }[];
   selected: string;
   empty: string | undefined;
   query: string;
@@ -43,7 +43,11 @@ export function pickerSheetOf(
   const drafts = draftRowsOf(snapshot.rows, size.columns - scrollbar, cutter);
   return {
     title: `${HEADING}${SEPARATOR}${snapshot.scope}`,
-    items: snapshot.rows.map((row, index) => ({ id: String(index), label: firstLineOf(row.text) })),
+    items: snapshot.rows.map((row, index) => ({
+      id: String(index),
+      label: firstLineOf(row.text),
+      detail: [row.age, row.place, ...(row.branch ? [row.branch] : [])].join(SEPARATOR),
+    })),
     selected: String(snapshot.rows.findIndex((row) => row.selected)),
     empty: snapshot.empty,
     query: snapshot.query,
