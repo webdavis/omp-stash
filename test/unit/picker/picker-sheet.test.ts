@@ -40,6 +40,12 @@ test("an empty picker says why it is empty", () => {
   expect(sheet.empty).toBe("no match");
 });
 
+test("the search row is the one row above the drafts", () => {
+  const sheet = sheetOf({ query: "todo", cursor: 4 });
+
+  expect(sheet.term.head).toEqual([[{ t: "> ", s: "accent" }, { t: "todo" }, { t: " ", s: "inverse" }]]);
+});
+
 function sheetOf(snapshot: Partial<PickerSnapshot> = {}, hints: PickerHint[] = []) {
   return pickerSheetOf(
     { scope: "path", query: "", cursor: 0, rows: [], ...snapshot },
