@@ -11,6 +11,12 @@ test("a row shows the draft's first line, then its age, place and branch in thei
   ]);
 });
 
+test("a detail that no row has is left out", () => {
+  const rows = rowsOf([{ text: "fix", age: "2h", place: "~/a", selected: false }]);
+
+  expect(rows).toEqual([[{ t: "fix" }, { t: "  2h", s: "warning" }, { t: "  ~/a", s: "accent" }]]);
+});
+
 function rowsOf(rows: PickerSnapshot["rows"], columns = 80) {
   return draftRowsOf(rows, columns, new MeasuredTextCutter(Bun.stringWidth));
 }

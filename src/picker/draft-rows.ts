@@ -14,8 +14,9 @@ const DETAILS: Detail[] = [
 const GAP = "  ";
 
 export function draftRowsOf(rows: Row[], _columns: number, _cutter: TextCutter): Span[][] {
+  const details = DETAILS.filter(({ of }) => rows.some((row) => of(row) !== ""));
   return rows.map((row) => [
     { t: firstLineOf(row.text) },
-    ...DETAILS.map(({ of, style }) => ({ t: GAP + of(row), s: style })),
+    ...details.map(({ of, style }) => ({ t: GAP + of(row), s: style })),
   ]);
 }
