@@ -1,3 +1,4 @@
+import { draftRowsOf } from "./draft-rows.ts";
 import type { PickerHint, PickerSnapshot } from "./picker.ts";
 import { SEPARATOR, firstLineOf } from "../place/row-text.ts";
 import { searchRowOf } from "./search-row.ts";
@@ -9,7 +10,7 @@ export type PickerSheet = {
   items: { id: string; label: string }[];
   selected: string;
   empty: string | undefined;
-  term: { head: Span[][] };
+  term: { head: Span[][]; rows: Record<string, Span[]> };
 };
 
 const HEADING = "stash";
@@ -17,8 +18,8 @@ const HEADING = "stash";
 export function pickerSheetOf(
   snapshot: PickerSnapshot,
   _hints: PickerHint[],
-  _columns: number,
-  _cutter: TextCutter,
+  columns: number,
+  cutter: TextCutter,
 ): PickerSheet {
   return {
     title: `${HEADING}${SEPARATOR}${snapshot.scope}`,
@@ -27,6 +28,7 @@ export function pickerSheetOf(
     empty: snapshot.empty,
     term: {
       head: [searchRowOf(snapshot.query, snapshot.cursor)],
+      rows: Object.fromEntries(draftRowsOf(snapshot.rows, columns, cutter).map((row, index) => [String(index), row])),
     },
   };
 }

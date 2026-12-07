@@ -46,6 +46,14 @@ test("the search row is the one row above the drafts", () => {
   expect(sheet.term.head).toEqual([[{ t: "> ", s: "accent" }, { t: "todo" }, { t: " ", s: "inverse" }]]);
 });
 
+test("each item is drawn as its draft row", () => {
+  const sheet = sheetOf({ rows: [{ text: "fix", age: "2h", place: "proj", selected: false }] });
+
+  expect(sheet.term.rows).toEqual({
+    "0": [{ t: "fix" }, { t: "  2h", s: "warning" }, { t: "  proj", s: "accent" }],
+  });
+});
+
 function sheetOf(snapshot: Partial<PickerSnapshot> = {}, hints: PickerHint[] = []) {
   return pickerSheetOf(
     { scope: "path", query: "", cursor: 0, rows: [], ...snapshot },
