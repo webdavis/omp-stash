@@ -44,6 +44,15 @@ test("the drawn picker sheet follows the terminal's width", () => {
   expect(width).toBe(54);
 });
 
+test("each key read from the terminal's input reaches the model", () => {
+  const { sut, omp, model } = makeSUT();
+  void sut.show(model);
+
+  omp.input("a down");
+
+  expect(model.messages).toEqual(["press a a", "press down undefined"]);
+});
+
 function makeSUT() {
   const omp = new OmpPromptSpy();
   const model = new PickerModelSpy();

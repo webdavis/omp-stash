@@ -10,6 +10,7 @@ type PickerWidget<Render> = (host: Pick<ExtensionUiHost, "size">) => Render;
 type PromptContext<Render> = {
   ui: {
     setWidget(key: string, content: PickerWidget<Render> | undefined, options?: { placement: "belowEditor" }): void;
+    onTerminalInput(handler: (data: string) => undefined): () => void;
   };
 };
 
@@ -26,6 +27,10 @@ export class OmpPromptPicker<Render = ExtensionRender> implements PickerView {
 
   show(model: PickerModel): Promise<void> {
     const { ui } = this.context();
+    ui.onTerminalInput((data) => {
+      for (const key of this.keysIn(data)) model.press(key);
+      return undefined;
+    });
     ui.setWidget(
       WIDGET_KEY,
       (host) => this.sheet(() => pickerSheetOf(model.snapshot(), model.hints(), host.size().columns, this.cutter)),
