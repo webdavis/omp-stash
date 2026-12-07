@@ -24,6 +24,7 @@ export type PickerSheet = {
 
 const HEADING = "stash";
 const BLANK_ROW = "";
+const SCROLLBAR_CELLS = 1;
 
 export function pickerSheetOf(
   snapshot: PickerSnapshot,
@@ -33,7 +34,8 @@ export function pickerSheetOf(
 ): PickerSheet {
   const keys = [BLANK_ROW, ...keyTableOf(hints, cutter)];
   const room = sheetRoomIn(size.rows, keys.length);
-  const drafts = draftRowsOf(snapshot.rows, size.columns, cutter);
+  const scrollbar = snapshot.rows.length > room.drafts ? SCROLLBAR_CELLS : 0;
+  const drafts = draftRowsOf(snapshot.rows, size.columns - scrollbar, cutter);
   return {
     title: `${HEADING}${SEPARATOR}${snapshot.scope}`,
     items: snapshot.rows.map((row, index) => ({ id: String(index), label: firstLineOf(row.text) })),

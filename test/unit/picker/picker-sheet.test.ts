@@ -81,6 +81,14 @@ test("a terminal too short for the keys shows no key table", () => {
   expect(sheet.term.notes).toEqual([]);
 });
 
+test("a list of drafts that scrolls leaves a cell for the scrollbar", () => {
+  const rows = Array.from({ length: 11 }, () => ({ text: "a".repeat(80), age: "2h", place: "p", selected: false }));
+
+  const sheet = sheetOf({ rows });
+
+  expect(sheet.term.rows["0"][0]).toEqual({ t: `${"a".repeat(65)}…` });
+});
+
 function sheetOf(snapshot: Partial<PickerSnapshot> = {}, hints: PickerHint[] = [], rows = 24) {
   return pickerSheetOf(
     { scope: "path", query: "", cursor: 0, rows: [], ...snapshot },
