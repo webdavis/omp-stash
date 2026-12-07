@@ -112,7 +112,7 @@ Do not put the database in iCloud, in Dropbox or in a network folder. SQLite fil
 
 ```sh
 bun install                # installs the dependencies in package.json
-bun test test/unit         # runs the unit tests, which load nothing from omp
+bun test test/unit         # runs the unit tests, which do not start omp
 bun test test/integration  # runs the integration tests, which use a fake omp
 bun run test:system        # runs the tests that use real files, processes and other programs
 bun run typechecker        # runs the TypeScript type-checker on src/ and test/
