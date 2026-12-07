@@ -1,6 +1,6 @@
 export type Line = { readonly text: string; readonly cursor: number };
 export type LineTarget = "left" | "right" | "word-left" | "word-right" | "start" | "end";
-export type LineEdit = { readonly to: LineTarget };
+export type LineEdit = { readonly to: LineTarget; readonly cut?: true };
 
 const GRAPHEMES = new Intl.Segmenter(undefined, { granularity: "grapheme" });
 const WORD_BEFORE = /\S+\s*$/;
@@ -14,7 +14,9 @@ export function lineTyped(line: Line, text: string): Line {
 }
 
 export function lineEdited(line: Line, edit: LineEdit): Line {
-  return { ...line, cursor: offsetOf(line, edit.to) };
+  const target = offsetOf(line, edit.to);
+  if (!edit.cut) return { ...line, cursor: target };
+  return { text: line.text.slice(0, target) + line.text.slice(line.cursor), cursor: target };
 }
 
 function offsetOf({ text, cursor }: Line, to: LineTarget): number {

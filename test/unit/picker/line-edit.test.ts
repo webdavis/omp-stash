@@ -56,3 +56,11 @@ test("word-right moves the cursor to the end of the word after it", () => {
 
   expect(moved.cursor).toBe(6);
 });
+
+test("a cut back removes the text from where the move would go up to the cursor", () => {
+  const line = { text: "ls -la | grep", cursor: 6 };
+
+  const cut = lineEdited(line, { to: "word-left", cut: true });
+
+  expect(cut).toEqual({ text: "ls  | grep", cursor: 3 });
+});
