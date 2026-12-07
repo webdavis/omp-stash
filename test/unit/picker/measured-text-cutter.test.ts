@@ -38,6 +38,30 @@ test("an emoji made of several code points is kept whole", () => {
   expect(sut.cut("ab👨‍👩‍👧cd", 5)).toBe("ab👨‍👩‍👧…");
 });
 
+test("a text narrower than the width is padded with spaces up to it", () => {
+  const { sut } = makeSUT();
+
+  expect(sut.pad("日本", 6)).toBe("日本  ");
+});
+
+test("a text wider than the width is left as it is by padding", () => {
+  const { sut } = makeSUT();
+
+  expect(sut.pad("abcdef", 4)).toBe("abcdef");
+});
+
+test("a text cut at its start keeps the end that fits after an ellipsis", () => {
+  const { sut } = makeSUT();
+
+  expect(sut.cutStart("abcdefgh", 5)).toBe("…efgh");
+});
+
+test("a text that fits is left whole by a cut at its start", () => {
+  const { sut } = makeSUT();
+
+  expect(sut.cutStart("abc", 5)).toBe("abc");
+});
+
 function makeSUT() {
   const sut = new MeasuredTextCutter(Bun.stringWidth);
   trackForMemoryLeaks(sut, "MeasuredTextCutter");

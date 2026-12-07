@@ -31,8 +31,8 @@ test("list shows a header and the newest drafts", () => {
 
   expect(rows).toEqual([
     { kind: "header", text: "stash 2 · alt+s stash · alt+shift+s pick" },
-    { kind: "draft", text: "1 4m second" },
-    { kind: "draft", text: "2 4m first" },
+    { kind: "draft", lead: "1 4m", text: "second" },
+    { kind: "draft", lead: "2 4m", text: "first" },
   ]);
 });
 
@@ -77,7 +77,19 @@ test("list shows a draft's first line only", () => {
     NOW,
   );
 
-  expect(rows[1]).toEqual({ kind: "draft", text: "1 4m first line" });
+  expect(rows[1]).toEqual({ kind: "draft", lead: "1 4m", text: "first line" });
+});
+
+test("list pads each lead to the widest so the drafts line up", () => {
+  const { sut } = makeSUT();
+
+  const rows = sut.rowsFor(
+    snapshotOf([draft(2, "second", NOW), draft(1, "first", STASHED_AT)]),
+    { view: "list", placement: "below", listSize: 2 },
+    NOW,
+  );
+
+  expect(rows.slice(1).map(({ lead }) => lead)).toEqual(["1 now", "2 4m "]);
 });
 
 test("above the prompt a blank row follows the last row", () => {

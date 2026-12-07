@@ -1,14 +1,14 @@
-import type { PickerKey, PickerSnapshot } from "../../src/picker/picker.ts";
+import type { PickerHint, PickerKey, PickerSnapshot } from "../../src/picker/picker.ts";
 import type { PickerModel } from "../../src/picker/picker-model.ts";
 
 export class PickerModelSpy implements PickerModel {
   readonly messages: string[] = [];
   answer: "open" | "closed" = "open";
-  shownHints: string[] = [];
+  shownHints: PickerHint[] = [];
 
-  constructor(public shown: PickerSnapshot = { scope: "path", query: "", rows: [] }) {}
+  constructor(public shown: PickerSnapshot = { scope: "path", query: "", cursor: 0, rows: [] }) {}
 
-  hints(): string[] {
+  hints(): PickerHint[] {
     return this.shownHints;
   }
 

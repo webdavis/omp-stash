@@ -1,7 +1,14 @@
 import type { ExecResult } from "@oh-my-pi/pi-coding-agent";
-import type { Outside } from "../../src/omp-stash-with.ts";
+import type { PickerKey } from "../../src/picker/picker.ts";
+import type { PickerSheet } from "../../src/picker/picker-sheet.ts";
+import type { Span } from "../../src/picker/span.ts";
 
-type PickerProps = Parameters<Outside["canvas"]>[0];
+type PickerWidget = (host: { size(): { columns: number; rows: number } }) => unknown;
+type PickerShown = { scope: string; selected: number; drafts: string[][]; hints: string[] };
+
+const PICKER_WIDGET = "omp-stash-picker";
+
+const SEPARATOR = " · ";
 
 type Kind = "main" | "sub";
 
@@ -10,7 +17,10 @@ export class OmpSpy {
   widget: unknown;
   tickers = 0;
   sessionId = "session-1";
-  picker: PickerProps | undefined;
+  pickerPlacement: string | undefined;
+  private pickerWidget: PickerWidget | undefined;
+  private pickerLook: (() => PickerSheet) | undefined;
+  private pickerInput: ((data: string) => unknown) | undefined;
   readonly notices: string[] = [];
   private readonly handlers = new Map<string, (event: never, ctx: never) => unknown>();
   private readonly shortcuts = new Map<string, (ctx: never) => unknown>();
@@ -23,21 +33,22 @@ export class OmpSpy {
     pasteToEditor: (text: string) => {
       this.promptText += text;
     },
-    setWidget: (_key: string, content: unknown) => {
-      this.widget = content;
+    setWidget: (key: string, content: unknown, options?: { placement?: string }) => {
+      if (key !== PICKER_WIDGET) this.widget = content;
+      else {
+        this.pickerWidget = content as PickerWidget | undefined;
+        this.pickerPlacement = content ? options?.placement : undefined;
+      }
     },
     notify: (message: string, type?: string) => {
       this.notices.push(`${type} ${message}`);
     },
-    custom: (factory: (host: never, theme: never, keybindings: never, done: () => void) => unknown) =>
-      new Promise<void>((done) => {
-        factory(
-          { requestRender: () => {} } as never,
-          { fg: (_color: string, text: string) => text } as never,
-          undefined as never,
-          done,
-        );
-      }),
+    onTerminalInput: (listener: (data: string) => unknown) => {
+      this.pickerInput = listener;
+      return () => {
+        this.pickerInput = undefined;
+      };
+    },
   };
 
   exec = async (): Promise<ExecResult> => ({ stdout: "", stderr: "", code: 1, killed: false });
@@ -56,10 +67,31 @@ export class OmpSpy {
 
   getShortcutConflict = (): undefined => undefined;
 
-  canvas = (props: PickerProps) => {
-    this.picker = props;
-    return { render: () => props.paint(80) };
+  inputKeys = (data: string): PickerKey[] => [{ id: data }];
+
+  sheet = (look: () => PickerSheet) => {
+    this.pickerLook = look;
+    return { render: { render: () => [] }, redraw: () => {} };
   };
+
+  get picker(): { onKey(key: PickerKey): void } | undefined {
+    return this.pickerWidget && { onKey: (key) => void this.pickerInput?.(key.id) };
+  }
+
+  pickerShown(): PickerShown {
+    this.pickerWidget!({ size: () => ({ columns: 80, rows: 24 }) });
+    const sheet = this.pickerLook!();
+    const texts = (spans: Span[]) => spans.map((span) => span.t.trim());
+    const table = sheet.term.notes.flatMap((note) => (typeof note === "string" ? [] : [texts(note)]));
+    const column = (at: number) =>
+      table.flatMap((cells) => (at < cells.length ? [`${cells[at]} ${cells[at + 1]}`] : []));
+    return {
+      scope: sheet.title.split(SEPARATOR)[1],
+      selected: Number(sheet.selected),
+      drafts: sheet.items.map(({ id }) => texts(sheet.term.rows[id])),
+      hints: [...column(0), ...column(2)],
+    };
+  }
 
   indicatorLines(): readonly string[] {
     const draw = this.widget as (host: unknown, theme: unknown) => { render(width: number): readonly string[] };

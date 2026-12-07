@@ -45,9 +45,13 @@ const COMMANDS: Record<string, PickerCommand> = {
   "ctrl+c": { do: "close" },
   down: { do: "move", by: 1 },
   up: { do: "move", by: -1 },
-  backspace: { do: "backspace" },
+  backspace: { do: "edit", edit: { to: "left", cut: true } },
   "ctrl+space": { do: "cycle-scope" },
 };
+const HINTS = [
+  { key: "enter", does: "insert" },
+  { key: "esc", does: "close" },
+];
 
 function press(sut: PickerModel, ...ids: string[]): "open" | "closed" {
   let state: "open" | "closed" = "open";
@@ -88,8 +92,9 @@ test("the snapshot shows the scope, the query, the rows and the selection", () =
   expect(snapshot).toEqual({
     scope: "path",
     query: "",
+    cursor: 0,
     empty: undefined,
-    rows: [{ text: "fix the retry loop", age: "4m", context: "~/a", selected: true }],
+    rows: [{ text: "fix the retry loop", age: "4m", place: "~/a", selected: true }],
   });
 });
 
@@ -375,7 +380,7 @@ test("a restored draft and a pending delete that both changed in the stash are t
 test("the hints are the keys' hints", () => {
   const { sut } = makeSUT();
 
-  expect(sut.hints()).toEqual(["enter insert", "esc close"]);
+  expect(sut.hints()).toEqual(HINTS);
 });
 
 function makeSUT({
@@ -388,7 +393,7 @@ function makeSUT({
   const journal: string[] = [];
   const reader = new DraftReaderSpy((filter) => byScope[filter.kind] ?? []);
   const ranker = new DraftRankerSpy();
-  const keys = new PickerKeysStub(COMMANDS, ["enter insert", "esc close"]);
+  const keys = new PickerKeysStub(COMMANDS, HINTS);
   const drafts = new DraftRestoreSpy("restored", journal, chosen);
   const writer = new DraftWriterSpy({ stashed: 1 }, removed, journal);
   const notices = new StashNoticesSpy();

@@ -22,6 +22,7 @@ type SurfaceContext = {
 const WIDGET_KEY = "omp-stash";
 const EDGE_COLOR = "warning";
 const EDGE_MARK = "▌";
+const LEAD_COLOR = "dim";
 const WIDGET_PLACEMENT = { above: "aboveEditor", below: "belowEditor" } as const;
 
 export class OmpIndicatorSurface implements IndicatorSurface {
@@ -57,8 +58,11 @@ export class OmpIndicatorSurface implements IndicatorSurface {
   }
 
   private draw(row: IndicatorRow, placement: Placement, theme: Pick<ExtensionTheme, "fg">, width: number): string {
-    if (placement === "below") return this.cutter.cut(row.text, width);
-    const edgeWidth = this.cutter.widthOf(`${EDGE_MARK} `);
-    return `${theme.fg(EDGE_COLOR, EDGE_MARK)} ${this.cutter.cut(row.text, width - edgeWidth)}`;
+    if (row.kind === "blank") return "";
+    const marks: [color: string, text: string][] = [];
+    if (placement === "above") marks.push([EDGE_COLOR, EDGE_MARK]);
+    if (row.lead !== undefined) marks.push([LEAD_COLOR, row.lead]);
+    const room = width - this.cutter.widthOf(marks.map(([, text]) => `${text} `).join(""));
+    return [...marks.map(([color, text]) => theme.fg(color, text)), this.cutter.cut(row.text, room)].join(" ");
   }
 }

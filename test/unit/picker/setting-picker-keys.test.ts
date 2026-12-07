@@ -68,22 +68,20 @@ test("enter inserts", () => {
   expect(command).toEqual({ do: "insert" });
 });
 
-test("ctrl+a prepends", () => {
+test("alt+up and alt+k prepend", () => {
   const { sut } = makeSUT();
-  const key: PickerKey = { id: "ctrl+a" };
 
-  const command = sut.commandFor(key);
+  const commands = ["alt+up", "alt+k"].map((id) => sut.commandFor({ id }));
 
-  expect(command).toEqual({ do: "prepend" });
+  expect(commands).toEqual([{ do: "prepend" }, { do: "prepend" }]);
 });
 
-test("ctrl+e appends", () => {
+test("alt+down and alt+j append", () => {
   const { sut } = makeSUT();
-  const key: PickerKey = { id: "ctrl+e" };
 
-  const command = sut.commandFor(key);
+  const commands = ["alt+down", "alt+j"].map((id) => sut.commandFor({ id }));
 
-  expect(command).toEqual({ do: "append" });
+  expect(commands).toEqual([{ do: "append" }, { do: "append" }]);
 });
 
 test("ctrl+x deletes", () => {
@@ -149,13 +147,22 @@ test("ctrl+c closes", () => {
   expect(command).toEqual({ do: "close" });
 });
 
-test("backspace edits the query", () => {
+test("backspace cuts the character before the filter's cursor", () => {
   const { sut } = makeSUT();
   const key: PickerKey = { id: "backspace" };
 
   const command = sut.commandFor(key);
 
-  expect(command).toEqual({ do: "backspace" });
+  expect(command).toEqual({ do: "edit", edit: { to: "left", cut: true } });
+});
+
+test("a readline key edits the filter", () => {
+  const { sut } = makeSUT();
+  const key: PickerKey = { id: "ctrl+a" };
+
+  const command = sut.commandFor(key);
+
+  expect(command).toEqual({ do: "edit", edit: { to: "start" } });
 });
 
 test("a printable character types", () => {
@@ -194,21 +201,20 @@ test("a key that closes and also does another action closes", () => {
   expect(command).toEqual({ do: "close" });
 });
 
-test("the hints name typing and then each action after the first key that does it", () => {
+test("the hints name each action after the first key that does it", () => {
   const { sut } = makeSUT();
 
   const hints = sut.hints();
 
   expect(hints).toEqual([
-    "type to filter",
-    "↑/↓ move",
-    "enter insert",
-    "ctrl+a at start",
-    "ctrl+e at end",
-    "ctrl+x delete",
-    "ctrl+- undo",
-    "ctrl+space scope",
-    "esc close",
+    { key: "↑/↓", does: "move" },
+    { key: "enter", does: "insert" },
+    { key: "alt+up", does: "above" },
+    { key: "alt+down", does: "below" },
+    { key: "ctrl+x", does: "delete" },
+    { key: "ctrl+-", does: "undo" },
+    { key: "ctrl+space", does: "scope" },
+    { key: "esc", does: "close" },
   ]);
 });
 
@@ -223,15 +229,14 @@ test("the hints show the first key of each setting", () => {
   const hints = sut.hints();
 
   expect(hints).toEqual([
-    "type to filter",
-    "k/j move",
-    "ctrl+m insert",
-    "ctrl+a at start",
-    "ctrl+e at end",
-    "ctrl+x delete",
-    "ctrl+- undo",
-    "ctrl+space scope",
-    "q close",
+    { key: "k/j", does: "move" },
+    { key: "ctrl+m", does: "insert" },
+    { key: "alt+up", does: "above" },
+    { key: "alt+down", does: "below" },
+    { key: "ctrl+x", does: "delete" },
+    { key: "ctrl+-", does: "undo" },
+    { key: "ctrl+space", does: "scope" },
+    { key: "q", does: "close" },
   ]);
 });
 

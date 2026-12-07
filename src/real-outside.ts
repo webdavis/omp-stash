@@ -2,9 +2,10 @@ import { realpathSync } from "node:fs";
 import type { ExtensionAPI } from "@oh-my-pi/pi-coding-agent";
 import { MeasuredTextCutter } from "./picker/measured-text-cutter.ts";
 import { NodeRealPaths } from "./place/node-real-paths.ts";
+import { ompInputKeysIn } from "./picker/omp-input-keys.ts";
+import { ompPickerNode } from "./picker/omp-picker-node.ts";
 import type { Outside } from "./omp-stash-with.ts";
 import { ProcessEnvironment } from "./place/process-environment.ts";
-import { reactiveCanvas } from "./picker/reactive-canvas.ts";
 import { realDatabase } from "./database/real-database.ts";
 import { SystemClock } from "./clock/system-clock.ts";
 import { XdgStashPath } from "./stash-file/xdg-stash-path.ts";
@@ -28,7 +29,8 @@ export function realOutside(omp: ExtensionAPI): Outside {
       return getPluginSettings(plugin, cwd);
     },
     database: (notices) => realDatabase(stashPath, notices),
-    canvas: reactiveCanvas,
+    inputKeys: ompInputKeysIn(process.env),
+    sheet: ompPickerNode,
     textCutter: new MeasuredTextCutter(Bun.stringWidth),
   };
 }

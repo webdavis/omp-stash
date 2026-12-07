@@ -32,15 +32,19 @@ If auto-restore is on, the extension restores the newest draft after you send yo
 
 ## The picker
 
-Type text to filter the drafts. The picker shows its keys below the drafts.
+The picker opens below the prompt, and the prompt stays in view. While the picker is open, it gets all the keys.
+
+Type text to filter the drafts. The first row shows the text that you type. The usual line-edit keys work in this text, for example `left`, `ctrl+a`, `ctrl+e`, `ctrl+w` and `ctrl+u`. A key that you give to a picker action stops its work in this text.
+
+The picker shows its keys below the drafts.
 
 | Default keys                       | Setting            | What it does                                                     |
 | ---------------------------------- | ------------------ | ---------------------------------------------------------------- |
 | `up`, `ctrl+p`                     | `pickerUpKeys`     | Moves up through the drafts                                      |
 | `down`, `ctrl+n`                   | `pickerDownKeys`   | Moves down through the drafts                                    |
 | `enter`                            | `pickerInsertKeys` | Inserts the draft at the cursor                                  |
-| `ctrl+a`                           | `pickerStartKeys`  | Puts the draft at the start of the prompt                        |
-| `ctrl+e`                           | `pickerEndKeys`    | Puts the draft at the end of the prompt                          |
+| `alt+up`, `alt+k`                  | `pickerStartKeys`  | Puts the draft on a line above the prompt text                   |
+| `alt+down`, `alt+j`                | `pickerEndKeys`    | Puts the draft on a line below the prompt text                   |
 | `ctrl+x`                           | `pickerDeleteKeys` | Deletes the draft                                                |
 | `ctrl+-`, `ctrl+_`, `ctrl+shift+-` | `pickerUndoKeys`   | Undoes the last deletion. This key works until the picker closes |
 | `ctrl+space`                       | `pickerScopeKeys`  | Changes the scope: this folder, this project, or all drafts      |
@@ -112,7 +116,7 @@ Do not put the database in iCloud, in Dropbox or in a network folder. SQLite fil
 
 ```sh
 bun install                # installs the dependencies in package.json
-bun test test/unit         # runs the unit tests, which load nothing from omp
+bun test test/unit         # runs the unit tests, which do not start omp
 bun test test/integration  # runs the integration tests, which use a fake omp
 bun run test:system        # runs the tests that use real files, processes and other programs
 bun run typechecker        # runs the TypeScript type-checker on src/ and test/
