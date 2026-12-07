@@ -69,6 +69,12 @@ test("the key table shows under the drafts after a blank row, in place of omp's 
   });
 });
 
+test("a shorter terminal shows fewer drafts at a time", () => {
+  const sheet = sheetOf({}, [{ key: "enter", does: "insert" }], 18);
+
+  expect(sheet.term.maxRows).toBe(7);
+});
+
 function sheetOf(snapshot: Partial<PickerSnapshot> = {}, hints: PickerHint[] = [], rows = 24) {
   return pickerSheetOf(
     { scope: "path", query: "", cursor: 0, rows: [], ...snapshot },

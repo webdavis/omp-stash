@@ -3,6 +3,7 @@ import { keyTableOf } from "./key-table.ts";
 import type { PickerHint, PickerSnapshot } from "./picker.ts";
 import { SEPARATOR, firstLineOf } from "../place/row-text.ts";
 import { searchRowOf } from "./search-row.ts";
+import { sheetRoomIn } from "./sheet-room.ts";
 import type { Span } from "./span.ts";
 import type { TextCutter } from "./text-cutter.ts";
 
@@ -12,10 +13,17 @@ export type PickerSheet = {
   items: { id: string; label: string }[];
   selected: string;
   empty: string | undefined;
-  term: { head: Span[][]; rows: Record<string, Span[]>; hint: null; notes: (string | Span[])[] };
+  term: {
+    head: Span[][];
+    rows: Record<string, Span[]>;
+    maxRows: number;
+    hint: null;
+    notes: (string | Span[])[];
+  };
 };
 
 const HEADING = "stash";
+const BLANK_ROW = "";
 
 export function pickerSheetOf(
   snapshot: PickerSnapshot,
@@ -23,6 +31,9 @@ export function pickerSheetOf(
   size: TerminalSize,
   cutter: TextCutter,
 ): PickerSheet {
+  const keys = [BLANK_ROW, ...keyTableOf(hints, cutter)];
+  const room = sheetRoomIn(size.rows, keys.length);
+  const drafts = draftRowsOf(snapshot.rows, size.columns, cutter);
   return {
     title: `${HEADING}${SEPARATOR}${snapshot.scope}`,
     items: snapshot.rows.map((row, index) => ({ id: String(index), label: firstLineOf(row.text) })),
@@ -30,11 +41,10 @@ export function pickerSheetOf(
     empty: snapshot.empty,
     term: {
       head: [searchRowOf(snapshot.query, snapshot.cursor)],
-      rows: Object.fromEntries(
-        draftRowsOf(snapshot.rows, size.columns, cutter).map((row, index) => [String(index), row]),
-      ),
+      rows: Object.fromEntries(drafts.map((row, index) => [String(index), row])),
+      maxRows: room.drafts,
       hint: null,
-      notes: ["", ...keyTableOf(hints, cutter)],
+      notes: keys,
     },
   };
 }
