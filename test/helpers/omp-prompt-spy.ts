@@ -30,7 +30,7 @@ export class OmpPromptSpy {
   });
 
   keysIn = (data: string): PickerKey[] =>
-    data.split(" ").map((id) => ({ id, printable: id.length === 1 ? id : undefined }));
+    data === "" ? [] : data.split(" ").map((id) => ({ id, printable: id.length === 1 ? id : undefined }));
 
   sheet = (look: Look) => ({
     render: look,

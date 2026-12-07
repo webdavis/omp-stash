@@ -42,11 +42,12 @@ export class OmpPromptPicker<Render = ExtensionRender> implements PickerView {
       UNDER_THE_PROMPT,
     );
     const giveInputBack = ui.onTerminalInput((data) => {
-      if (this.keysIn(data).some((key) => model.press(key) === "closed")) {
+      const keys = this.keysIn(data);
+      if (keys.some((key) => model.press(key) === "closed")) {
         giveInputBack();
         ui.setWidget(WIDGET_KEY, undefined);
         resolve();
-      } else redraw();
+      } else if (keys.length > 0) redraw();
       return KEPT_FROM_OMP;
     });
     return promise;

@@ -105,6 +105,16 @@ test("show resolves when the model closes", async () => {
   await expect(shown).resolves.toBeUndefined();
 });
 
+test("input that holds no key leaves the picker as it is drawn", () => {
+  const { sut, omp, model } = makeSUT();
+  void sut.show(model);
+  omp.mount();
+
+  omp.input("");
+
+  expect(omp.messages).not.toContain("redraw");
+});
+
 function makeSUT() {
   const omp = new OmpPromptSpy();
   const model = new PickerModelSpy();
