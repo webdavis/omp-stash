@@ -91,6 +91,18 @@ test("a key after the one that closes the model is not pressed", () => {
   expect(model.messages).toEqual(["press escape undefined"]);
 });
 
+test("show resolves when the model closes", async () => {
+  const { sut, omp, model } = makeSUT();
+  model.answer = "closed";
+  const shown = sut.show(model);
+  const before = await Promise.race([shown.then(() => "resolved"), Promise.resolve("pending")]);
+
+  omp.input("escape");
+
+  expect(before).toBe("pending");
+  await expect(shown).resolves.toBeUndefined();
+});
+
 function makeSUT() {
   const omp = new OmpPromptSpy();
   const model = new PickerModelSpy();

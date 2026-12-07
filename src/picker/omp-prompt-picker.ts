@@ -28,6 +28,7 @@ export class OmpPromptPicker<Render = ExtensionRender> implements PickerView {
 
   show(model: PickerModel): Promise<void> {
     const { ui } = this.context();
+    const { promise, resolve } = Promise.withResolvers<void>();
     const draw = () =>
       ui.setWidget(
         WIDGET_KEY,
@@ -38,10 +39,11 @@ export class OmpPromptPicker<Render = ExtensionRender> implements PickerView {
       if (this.keysIn(data).some((key) => model.press(key) === "closed")) {
         giveInputBack();
         ui.setWidget(WIDGET_KEY, undefined);
+        resolve();
       } else draw();
       return KEPT_FROM_OMP;
     });
     draw();
-    return new Promise(() => {});
+    return promise;
   }
 }
