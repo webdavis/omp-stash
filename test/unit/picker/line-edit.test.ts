@@ -64,3 +64,11 @@ test("a cut back removes the text from where the move would go up to the cursor"
 
   expect(cut).toEqual({ text: "ls  | grep", cursor: 3 });
 });
+
+test("a cut forward removes the text from the cursor up to where the move would go", () => {
+  const line = { text: "ls -la | grep", cursor: 6 };
+
+  const cut = lineEdited(line, { to: "end", cut: true });
+
+  expect(cut).toEqual({ text: "ls -la", cursor: 6 });
+});
