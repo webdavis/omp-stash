@@ -12,6 +12,7 @@ const DETAILS: Detail[] = [
   { of: (row) => row.branch ?? "", style: "success" },
 ];
 const SHEET_CHROME = 6;
+const NARROWEST_DRAFT = 20;
 const GAP = "  ";
 const SELECTED_DRAFT_STYLE = "strong";
 const SELECTED_ROW_BACKGROUND = "statusLineBg";
@@ -23,7 +24,7 @@ export function draftRowsOf(rows: Row[], columns: number, cutter: TextCutter): S
     ({ width }) => width > 0,
   );
   const room = columns - SHEET_CHROME - details.reduce((sum, { width }) => sum + GAP.length + width, 0);
-  const draftWidth = Math.min(widest(drafts), room);
+  const draftWidth = Math.min(widest(drafts), Math.max(NARROWEST_DRAFT, room));
   return rows.map((row, index) => {
     const spans: Span[] = [
       { t: cutter.pad(cutter.cut(drafts[index], draftWidth), draftWidth) },

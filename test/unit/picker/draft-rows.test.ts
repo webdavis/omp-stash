@@ -58,6 +58,12 @@ test("a draft wider than the room beside its details ends with an ellipsis", () 
   expect(rows[0][0]).toEqual({ t: `${"a".repeat(26)}…` });
 });
 
+test("a draft keeps a readable width on a terminal too narrow for its details", () => {
+  const rows = rowsOf([{ text: "a".repeat(40), age: "2h", place: "p", selected: false }], 20);
+
+  expect(rows[0][0]).toEqual({ t: `${"a".repeat(19)}…` });
+});
+
 function rowsOf(rows: PickerSnapshot["rows"], columns = 80) {
   return draftRowsOf(rows, columns, new MeasuredTextCutter(Bun.stringWidth));
 }
