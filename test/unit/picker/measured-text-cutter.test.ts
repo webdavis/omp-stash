@@ -50,6 +50,12 @@ test("a text wider than the width is left as it is by padding", () => {
   expect(sut.pad("abcdef", 4)).toBe("abcdef");
 });
 
+test("a text cut at its start keeps the end that fits after an ellipsis", () => {
+  const { sut } = makeSUT();
+
+  expect(sut.cutStart("abcdefgh", 5)).toBe("…efgh");
+});
+
 function makeSUT() {
   const sut = new MeasuredTextCutter(Bun.stringWidth);
   trackForMemoryLeaks(sut, "MeasuredTextCutter");

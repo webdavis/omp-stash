@@ -20,6 +20,15 @@ export class MeasuredTextCutter implements TextCutter {
     return kept + ELLIPSIS;
   }
 
+  cutStart(text: string, width: number): string {
+    let kept = "";
+    for (const { segment } of [...GRAPHEMES.segment(text)].reverse()) {
+      if (this.measure(ELLIPSIS + segment + kept) > width) break;
+      kept = segment + kept;
+    }
+    return ELLIPSIS + kept;
+  }
+
   pad(text: string, width: number): string {
     return text + " ".repeat(Math.max(0, width - this.measure(text)));
   }
