@@ -71,6 +71,16 @@ test("a key draws the picker again", () => {
   expect(omp.messages.slice(2)).toEqual(["setWidget omp-stash-picker belowEditor"]);
 });
 
+test("the picker leaves and gives the input back when the model closes", () => {
+  const { sut, omp, model } = makeSUT();
+  model.answer = "closed";
+  void sut.show(model);
+
+  omp.input("escape");
+
+  expect(omp.messages.slice(2)).toEqual(["input released", "setWidget omp-stash-picker removed"]);
+});
+
 function makeSUT() {
   const omp = new OmpPromptSpy();
   const model = new PickerModelSpy();
