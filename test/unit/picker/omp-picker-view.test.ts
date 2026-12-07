@@ -40,7 +40,7 @@ test("a key release does not reach the model", () => {
 
 test("a line wider than the width is cut with an ellipsis", () => {
   const { sut, omp, model } = makeSUT();
-  model.shown = { scope: "path", query: "abcdefghijklmnop", rows: [] };
+  model.shown = { scope: "path", query: "abcdefghijklmnop", cursor: 0, rows: [] };
   void sut.show(model);
 
   expect(omp.mount().paint(20)[0]).toBe("omp-stash · path · …");
@@ -88,7 +88,12 @@ test("a key repaints the overlay", () => {
 
 test("the key hints show dimmed under the rows", () => {
   const { sut, omp, model } = makeSUT();
-  model.shown = { scope: "path", query: "", rows: [{ text: "a draft", age: "2h", context: "proj", selected: true }] };
+  model.shown = {
+    scope: "path",
+    query: "",
+    cursor: 0,
+    rows: [{ text: "a draft", age: "2h", context: "proj", selected: true }],
+  };
   model.shownHints = ["enter insert", "esc close"];
   void sut.show(model);
 

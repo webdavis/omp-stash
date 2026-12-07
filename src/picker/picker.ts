@@ -11,6 +11,7 @@ export type PickerCommand =
 export type PickerSnapshot = {
   scope: Scope;
   query: string;
+  cursor: number;
   rows: { text: string; age: string; context: string; selected: boolean }[];
   empty?: "nothing stashed" | "no match";
 };

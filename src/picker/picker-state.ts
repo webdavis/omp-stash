@@ -61,6 +61,7 @@ export function pickerSnapshotOf(
   return {
     scope: state.scope,
     query: state.query,
+    cursor: state.cursor,
     empty: rows.length === 0 ? (visible.length === 0 ? "nothing stashed" : "no match") : undefined,
     rows: rows.map((draft, index) => ({
       text: draft.text,

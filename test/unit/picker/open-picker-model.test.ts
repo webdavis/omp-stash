@@ -88,6 +88,7 @@ test("the snapshot shows the scope, the query, the rows and the selection", () =
   expect(snapshot).toEqual({
     scope: "path",
     query: "",
+    cursor: 0,
     empty: undefined,
     rows: [{ text: "fix the retry loop", age: "4m", context: "~/a", selected: true }],
   });

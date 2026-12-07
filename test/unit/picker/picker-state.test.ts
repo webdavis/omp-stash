@@ -37,6 +37,7 @@ test("the snapshot shows the scope, the query, the rows and the selection", () =
   expect(snapshot).toEqual({
     scope: "path",
     query: "",
+    cursor: 0,
     empty: undefined,
     rows: [{ text: "fix the retry loop", age: "4m", context: "~/a", selected: true }],
   });
@@ -118,6 +119,14 @@ test("the selection returns to the first row when backspace shortens the query",
   const shortened = queryEdited(selectionMoved(queryTyped(START, "e"), 1, ROWS), BACKSPACE);
 
   expect(selection(shortened, ROWS)).toEqual([true, false]);
+});
+
+test("the snapshot shows where the query's cursor is", () => {
+  const moved = queryEdited(queryTyped(START, "ab"), { to: "left" });
+
+  const snapshot = pickerSnapshotOf(moved, ROWS, ROWS, NOW, "/work");
+
+  expect(snapshot.cursor).toBe(1);
 });
 
 test("cycling the scope moves to the next scope", () => {
