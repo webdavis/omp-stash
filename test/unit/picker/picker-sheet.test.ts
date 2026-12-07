@@ -89,6 +89,12 @@ test("a list of drafts that scrolls leaves a cell for the scrollbar", () => {
   expect(sheet.term.rows["0"][0]).toEqual({ t: `${"a".repeat(65)}…` });
 });
 
+test("the sheet carries the filter, its cursor and a placeholder for a host that draws its own search field", () => {
+  const sheet = sheetOf({ query: "todo", cursor: 2 });
+
+  expect(sheet).toMatchObject({ query: "todo", cursor: 2, placeholder: "type to filter", term: { search: false } });
+});
+
 function sheetOf(snapshot: Partial<PickerSnapshot> = {}, hints: PickerHint[] = [], rows = 24) {
   return pickerSheetOf(
     { scope: "path", query: "", cursor: 0, rows: [], ...snapshot },

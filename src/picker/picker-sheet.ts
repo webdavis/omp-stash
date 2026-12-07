@@ -2,7 +2,7 @@ import { draftRowsOf } from "./draft-rows.ts";
 import { keyTableOf } from "./key-table.ts";
 import type { PickerHint, PickerSnapshot } from "./picker.ts";
 import { SEPARATOR, firstLineOf } from "../place/row-text.ts";
-import { searchRowOf } from "./search-row.ts";
+import { FILTER_PLACEHOLDER, searchRowOf } from "./search-row.ts";
 import { sheetRoomIn } from "./sheet-room.ts";
 import type { Span } from "./span.ts";
 import type { TextCutter } from "./text-cutter.ts";
@@ -13,8 +13,12 @@ export type PickerSheet = {
   items: { id: string; label: string }[];
   selected: string;
   empty: string | undefined;
+  query: string;
+  cursor: number;
+  placeholder: string;
   term: {
     head: Span[][];
+    search: false;
     rows: Record<string, Span[]>;
     maxRows: number;
     hint: null;
@@ -42,8 +46,12 @@ export function pickerSheetOf(
     items: snapshot.rows.map((row, index) => ({ id: String(index), label: firstLineOf(row.text) })),
     selected: String(snapshot.rows.findIndex((row) => row.selected)),
     empty: snapshot.empty,
+    query: snapshot.query,
+    cursor: snapshot.cursor,
+    placeholder: FILTER_PLACEHOLDER,
     term: {
       head: [searchRowOf(snapshot.query, snapshot.cursor, size.columns - FRAME_CELLS, cutter)],
+      search: false,
       rows: Object.fromEntries(drafts.map((row, index) => [String(index), row])),
       maxRows: room.drafts,
       hint: null,

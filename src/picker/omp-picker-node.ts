@@ -14,7 +14,12 @@ export function ompPickerNode(look: () => PickerSheet): MountedSheet<ExtensionRe
     render: jsx("picker", {
       layout: "rows",
       preview: "none",
+      modal: false,
+      anchor: "composer",
       title: () => sheet().title,
+      query: () => sheet().query,
+      cursor: () => sheet().cursor,
+      placeholder: () => sheet().placeholder,
       items: () => sheet().items,
       selected: () => sheet().selected,
       empty: () => sheet().empty,
