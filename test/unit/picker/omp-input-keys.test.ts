@@ -12,3 +12,9 @@ test("a key release is no key", () => {
 
   expect(keys).toEqual([]);
 });
+
+test("a paste is one key that prints the pasted text on one line", () => {
+  const keys = ompInputKeys("\x1b[200~retry\n  loop\x1b[201~");
+
+  expect(keys).toEqual([{ id: "paste", printable: "retry loop" }]);
+});
