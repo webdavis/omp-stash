@@ -72,3 +72,9 @@ test("a cut forward removes the text from the cursor up to where the move would 
 
   expect(cut).toEqual({ text: "ls -la", cursor: 6 });
 });
+
+test("typing that joins two characters into one leaves the cursor after the joined character", () => {
+  const line = lineTyped({ text: "🇸", cursor: 0 }, "🇺");
+
+  expect(line).toEqual({ text: "🇺🇸", cursor: 4 });
+});

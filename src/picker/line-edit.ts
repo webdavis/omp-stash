@@ -7,10 +7,8 @@ const WORD_BEFORE = /\S+\s*$/;
 const WORD_AFTER = /^\s*\S+/;
 
 export function lineTyped(line: Line, text: string): Line {
-  return {
-    text: line.text.slice(0, line.cursor) + text + line.text.slice(line.cursor),
-    cursor: line.cursor + text.length,
-  };
+  const typed = line.text.slice(0, line.cursor) + text + line.text.slice(line.cursor);
+  return atCharacterEdge(typed, line.cursor + text.length);
 }
 
 export function lineEdited(line: Line, edit: LineEdit): Line {
@@ -18,6 +16,11 @@ export function lineEdited(line: Line, edit: LineEdit): Line {
   if (!edit.cut) return { ...line, cursor: target };
   const from = Math.min(line.cursor, target);
   return { text: line.text.slice(0, from) + line.text.slice(Math.max(line.cursor, target)), cursor: from };
+}
+
+function atCharacterEdge(text: string, cursor: number): Line {
+  const under = GRAPHEMES.segment(text).containing(cursor);
+  return { text, cursor: !under || under.index === cursor ? cursor : under.index + under.segment.length };
 }
 
 function offsetOf({ text, cursor }: Line, to: LineTarget): number {
