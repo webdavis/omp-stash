@@ -34,7 +34,7 @@ export class OmpPromptPicker<Render = ExtensionRender> implements PickerView {
     ui.setWidget(
       WIDGET_KEY,
       (host) => {
-        const look = () => pickerSheetOf(model.snapshot(), model.hints(), host.size().columns, this.cutter);
+        const look = () => pickerSheetOf(model.snapshot(), model.hints(), host.size(), this.cutter);
         const mounted = this.sheet(look);
         redraw = mounted.redraw;
         return mounted.render;

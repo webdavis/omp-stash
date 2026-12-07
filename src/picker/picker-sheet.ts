@@ -6,6 +6,7 @@ import { searchRowOf } from "./search-row.ts";
 import type { Span } from "./span.ts";
 import type { TextCutter } from "./text-cutter.ts";
 
+export type TerminalSize = { columns: number; rows: number };
 export type PickerSheet = {
   title: string;
   items: { id: string; label: string }[];
@@ -19,7 +20,7 @@ const HEADING = "stash";
 export function pickerSheetOf(
   snapshot: PickerSnapshot,
   hints: PickerHint[],
-  columns: number,
+  size: TerminalSize,
   cutter: TextCutter,
 ): PickerSheet {
   return {
@@ -29,7 +30,9 @@ export function pickerSheetOf(
     empty: snapshot.empty,
     term: {
       head: [searchRowOf(snapshot.query, snapshot.cursor)],
-      rows: Object.fromEntries(draftRowsOf(snapshot.rows, columns, cutter).map((row, index) => [String(index), row])),
+      rows: Object.fromEntries(
+        draftRowsOf(snapshot.rows, size.columns, cutter).map((row, index) => [String(index), row]),
+      ),
       hint: null,
       notes: ["", ...keyTableOf(hints, cutter)],
     },

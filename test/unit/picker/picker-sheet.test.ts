@@ -69,11 +69,11 @@ test("the key table shows under the drafts after a blank row, in place of omp's 
   });
 });
 
-function sheetOf(snapshot: Partial<PickerSnapshot> = {}, hints: PickerHint[] = []) {
+function sheetOf(snapshot: Partial<PickerSnapshot> = {}, hints: PickerHint[] = [], rows = 24) {
   return pickerSheetOf(
     { scope: "path", query: "", cursor: 0, rows: [], ...snapshot },
     hints,
-    80,
+    { columns: 80, rows },
     new MeasuredTextCutter(Bun.stringWidth),
   );
 }

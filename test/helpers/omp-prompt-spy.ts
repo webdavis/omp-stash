@@ -8,6 +8,7 @@ type InputListener = (data: string) => { consume: true } | undefined;
 export class OmpPromptSpy {
   readonly messages: string[] = [];
   columns = 80;
+  rows = 24;
   painted: PickerSheet | undefined;
   private widget: Widget | undefined;
   private listener: InputListener | undefined;
@@ -49,6 +50,6 @@ export class OmpPromptSpy {
   }
 
   drawn(): Look {
-    return this.widget!({ size: () => ({ columns: this.columns, rows: 24 }) });
+    return this.widget!({ size: () => ({ columns: this.columns, rows: this.rows }) });
   }
 }
