@@ -1,5 +1,5 @@
 export type Line = { readonly text: string; readonly cursor: number };
-export type LineTarget = "left" | "right" | "start";
+export type LineTarget = "left" | "right" | "start" | "end";
 export type LineEdit = { readonly to: LineTarget };
 
 const GRAPHEMES = new Intl.Segmenter(undefined, { granularity: "grapheme" });
@@ -21,6 +21,8 @@ function offsetOf({ text, cursor }: Line, to: LineTarget): number {
   switch (to) {
     case "start":
       return 0;
+    case "end":
+      return text.length;
     case "left":
       return characters.containing(cursor - 1)?.index ?? 0;
     case "right":

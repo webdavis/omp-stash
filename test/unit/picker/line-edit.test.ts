@@ -32,3 +32,11 @@ test("start moves the cursor to the start of the line", () => {
 
   expect(moved.cursor).toBe(0);
 });
+
+test("end moves the cursor to the end of the line", () => {
+  const line = { text: "grep", cursor: 2 };
+
+  const moved = lineEdited(line, { to: "end" });
+
+  expect(moved.cursor).toBe(4);
+});
