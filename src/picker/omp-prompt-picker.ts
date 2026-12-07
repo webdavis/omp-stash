@@ -10,12 +10,13 @@ type PickerWidget<Render> = (host: Pick<ExtensionUiHost, "size">) => Render;
 type PromptContext<Render> = {
   ui: {
     setWidget(key: string, content: PickerWidget<Render> | undefined, options?: { placement: "belowEditor" }): void;
-    onTerminalInput(handler: (data: string) => undefined): () => void;
+    onTerminalInput(handler: (data: string) => { consume: true }): () => void;
   };
 };
 
 const WIDGET_KEY = "omp-stash-picker";
 const UNDER_THE_PROMPT = { placement: "belowEditor" } as const;
+const KEPT_FROM_OMP = { consume: true } as const;
 
 export class OmpPromptPicker<Render = ExtensionRender> implements PickerView {
   constructor(
@@ -29,7 +30,7 @@ export class OmpPromptPicker<Render = ExtensionRender> implements PickerView {
     const { ui } = this.context();
     ui.onTerminalInput((data) => {
       for (const key of this.keysIn(data)) model.press(key);
-      return undefined;
+      return KEPT_FROM_OMP;
     });
     ui.setWidget(
       WIDGET_KEY,

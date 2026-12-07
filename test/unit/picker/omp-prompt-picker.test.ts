@@ -53,6 +53,15 @@ test("each key read from the terminal's input reaches the model", () => {
   expect(model.messages).toEqual(["press a a", "press down undefined"]);
 });
 
+test("the input is kept from omp while the picker shows", () => {
+  const { sut, omp, model } = makeSUT();
+  void sut.show(model);
+
+  const answer = omp.input("ctrl+c");
+
+  expect(answer).toEqual({ consume: true });
+});
+
 function makeSUT() {
   const omp = new OmpPromptSpy();
   const model = new PickerModelSpy();
