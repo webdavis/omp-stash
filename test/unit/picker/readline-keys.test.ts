@@ -51,3 +51,13 @@ test("delete and ctrl+d cut the character at the cursor", () => {
     { to: "right", cut: true },
   ]);
 });
+
+test("ctrl+w, alt+backspace and ctrl+backspace cut the word before the cursor", () => {
+  const edits = ["ctrl+w", "alt+backspace", "ctrl+backspace"].map((key) => readlineEditFor(key));
+
+  expect(edits).toEqual([
+    { to: "word-left", cut: true },
+    { to: "word-left", cut: true },
+    { to: "word-left", cut: true },
+  ]);
+});

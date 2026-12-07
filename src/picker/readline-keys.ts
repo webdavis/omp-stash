@@ -9,6 +9,7 @@ const EDITS: [keys: string, edit: LineEdit][] = [
   ["home ctrl+a", { to: "start" }],
   ["end ctrl+e", { to: "end" }],
   ["delete ctrl+d", { to: "right", cut: true }],
+  ["ctrl+w alt+backspace ctrl+backspace", { to: "word-left", cut: true }],
 ];
 const EDIT_OF_KEY = new Map(EDITS.flatMap(([keys, edit]) => keys.split(" ").map((key) => [key, edit] as const)));
 
