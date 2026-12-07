@@ -23,6 +23,17 @@ test("each draft is an item named by its first line", () => {
   ]);
 });
 
+test("the selected draft's item is the selected one", () => {
+  const sheet = sheetOf({
+    rows: [
+      { text: "one\nmore", age: "1m", place: "a", selected: false },
+      { text: "two", age: "2m", place: "b", selected: true },
+    ],
+  });
+
+  expect(sheet.selected).toBe("1");
+});
+
 function sheetOf(snapshot: Partial<PickerSnapshot> = {}, hints: PickerHint[] = []) {
   return pickerSheetOf(
     { scope: "path", query: "", cursor: 0, rows: [], ...snapshot },
