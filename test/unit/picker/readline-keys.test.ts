@@ -77,3 +77,9 @@ test("ctrl+u cuts from the start to the cursor", () => {
 
   expect(edits).toEqual([{ to: "start", cut: true }]);
 });
+
+test("ctrl+k cuts from the cursor to the end", () => {
+  const edits = ["ctrl+k"].map((key) => readlineEditFor(key));
+
+  expect(edits).toEqual([{ to: "end", cut: true }]);
+});
