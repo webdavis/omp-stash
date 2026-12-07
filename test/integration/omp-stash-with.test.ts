@@ -283,6 +283,15 @@ test("the picker opens at the scope setting", async () => {
   expect(omp.pickerShown().scope).toBe("project");
 });
 
+test("the picker opens under the prompt, which stays in view", async () => {
+  const { omp } = await makeSUT();
+  await omp.startSession();
+
+  await omp.press(PICK_KEY);
+
+  expect(omp.pickerPlacement).toBe("belowEditor");
+});
+
 async function makeSUT({ settings = {} }: { settings?: Record<string, unknown> } = {}) {
   const omp = new OmpSpy();
   const { database: memory } = memoryDatabase(new UserVersionSchema());
@@ -295,7 +304,8 @@ async function makeSUT({ settings = {} }: { settings?: Record<string, unknown> }
     stashPath: new StashPathStub("/stash.db"),
     pluginSettings: async () => settings,
     database: () => memory,
-    canvas: omp.canvas,
+    inputKeys: omp.inputKeys,
+    sheet: omp.sheet,
     textCutter: new MeasuredTextCutter(Bun.stringWidth),
   };
   await ompStashWith(outside);

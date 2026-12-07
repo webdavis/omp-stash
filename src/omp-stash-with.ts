@@ -28,14 +28,15 @@ import { OmpIndicatorSurface } from "./indicator/omp-indicator-surface.ts";
 import { OmpKeyBinder } from "./keys/omp-key-binder.ts";
 import { OmpKeyConflicts } from "./keys/omp-key-conflicts.ts";
 import { OmpNotifier } from "./notices/omp-notifier.ts";
-import { OmpPickerView, type PickerCanvas } from "./picker/omp-picker-view.ts";
 import { OmpPluginSettingsStore } from "./settings/omp-plugin-settings-store.ts";
 import { OmpPromptInsertion } from "./restore/omp-prompt-insertion.ts";
+import { OmpPromptPicker, type InputKeys } from "./picker/omp-prompt-picker.ts";
 import { OmpPrompt } from "./restore/omp-prompt.ts";
 import { OmpSessionKind } from "./session/omp-session-kind.ts";
 import { OmpTicker } from "./indicator/omp-ticker.ts";
 import { OmpWorkplace } from "./place/omp-workplace.ts";
 import { OpenPickerModel } from "./picker/open-picker-model.ts";
+import type { PickerSheet } from "./picker/picker-sheet.ts";
 import { PickKeyAction } from "./picker/pick-key-action.ts";
 import { ProjectCurrentPlace } from "./place/project-current-place.ts";
 import { PromptDraftRestore } from "./restore/prompt-draft-restore.ts";
@@ -69,7 +70,8 @@ export type Outside = {
   stashPath: StashPath;
   pluginSettings: (plugin: string, cwd: string) => Promise<Record<string, unknown>>;
   database: (notices: SetupNotices) => Database;
-  canvas: (props: PickerCanvas) => ExtensionRender;
+  inputKeys: InputKeys;
+  sheet: (look: () => PickerSheet) => ExtensionRender;
   textCutter: TextCutter;
 };
 
@@ -140,7 +142,7 @@ export async function ompStashWith(outside: Outside): Promise<void> {
   const pickAction = new PickKeyAction(
     places,
     openPicker,
-    new OmpPickerView(current.get, outside.canvas, outside.textCutter),
+    new OmpPromptPicker(current.get, outside.inputKeys, outside.sheet, outside.textCutter),
   );
   const pick = { run: gate.guard(() => pickAction.run()) };
   const registration = new KeyRegistration(
