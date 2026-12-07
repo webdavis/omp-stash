@@ -71,3 +71,9 @@ test("alt+d, alt+delete and ctrl+delete cut the word after the cursor", () => {
     { to: "word-right", cut: true },
   ]);
 });
+
+test("ctrl+u cuts from the start to the cursor", () => {
+  const edits = ["ctrl+u"].map((key) => readlineEditFor(key));
+
+  expect(edits).toEqual([{ to: "start", cut: true }]);
+});
