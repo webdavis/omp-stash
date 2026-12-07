@@ -34,6 +34,12 @@ test("the selected draft's item is the selected one", () => {
   expect(sheet.selected).toBe("1");
 });
 
+test("an empty picker says why it is empty", () => {
+  const sheet = sheetOf({ empty: "no match" });
+
+  expect(sheet.empty).toBe("no match");
+});
+
 function sheetOf(snapshot: Partial<PickerSnapshot> = {}, hints: PickerHint[] = []) {
   return pickerSheetOf(
     { scope: "path", query: "", cursor: 0, rows: [], ...snapshot },
