@@ -18,3 +18,9 @@ test("a terminal too short for three drafts beside the keys leaves the keys out"
 
   expect(room).toEqual({ drafts: 7, keys: false });
 });
+
+test("the shortest terminal still shows one draft", () => {
+  const room = sheetRoomIn(8, 5);
+
+  expect(room).toEqual({ drafts: 1, keys: false });
+});
