@@ -6,3 +6,9 @@ test("backspace cuts the character before the cursor", () => {
 
   expect(edits).toEqual([{ to: "left", cut: true }]);
 });
+
+test("left and ctrl+b move the cursor left", () => {
+  const edits = ["left", "ctrl+b"].map((key) => readlineEditFor(key));
+
+  expect(edits).toEqual([{ to: "left" }, { to: "left" }]);
+});
