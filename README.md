@@ -32,7 +32,11 @@ If auto-restore is on, the extension restores the newest draft after you send yo
 
 ## The picker
 
-Type text to filter the drafts. The picker shows its keys below the drafts.
+The picker opens below the prompt, and the prompt stays in view. While the picker is open, it gets all the keys.
+
+Type text to filter the drafts. The first row shows the text that you type. The usual line-edit keys work in this text, for example `left`, `ctrl+a`, `ctrl+e`, `ctrl+w` and `ctrl+u`. A key that you give to a picker action stops its work in this text.
+
+The picker shows its keys below the drafts.
 
 | Default keys                       | Setting            | What it does                                                     |
 | ---------------------------------- | ------------------ | ---------------------------------------------------------------- |
