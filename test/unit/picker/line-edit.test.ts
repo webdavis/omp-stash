@@ -16,3 +16,11 @@ test("left moves the cursor before the whole character on its left", () => {
 
   expect(moved.cursor).toBe(1);
 });
+
+test("right moves the cursor past the whole character under it", () => {
+  const line = { text: "a👍🏽b", cursor: 1 };
+
+  const moved = lineEdited(line, { to: "right" });
+
+  expect(moved.cursor).toBe(5);
+});
