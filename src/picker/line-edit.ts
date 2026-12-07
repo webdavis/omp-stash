@@ -1,9 +1,10 @@
 export type Line = { readonly text: string; readonly cursor: number };
-export type LineTarget = "left" | "right" | "word-left" | "start" | "end";
+export type LineTarget = "left" | "right" | "word-left" | "word-right" | "start" | "end";
 export type LineEdit = { readonly to: LineTarget };
 
 const GRAPHEMES = new Intl.Segmenter(undefined, { granularity: "grapheme" });
 const WORD_BEFORE = /\S+\s*$/;
+const WORD_AFTER = /^\s*\S+/;
 
 export function lineTyped(line: Line, text: string): Line {
   return {
@@ -30,5 +31,7 @@ function offsetOf({ text, cursor }: Line, to: LineTarget): number {
       return under ? under.index + under.segment.length : text.length;
     case "word-left":
       return Math.max(0, text.slice(0, cursor).search(WORD_BEFORE));
+    case "word-right":
+      return cursor + (WORD_AFTER.exec(text.slice(cursor))?.[0].length ?? text.length - cursor);
   }
 }

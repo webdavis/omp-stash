@@ -48,3 +48,11 @@ test("word-left moves the cursor to the start of the word before it", () => {
 
   expect(moved.cursor).toBe(7);
 });
+
+test("word-right moves the cursor to the end of the word after it", () => {
+  const line = { text: "ls -la | grep", cursor: 2 };
+
+  const moved = lineEdited(line, { to: "word-right" });
+
+  expect(moved.cursor).toBe(6);
+});
