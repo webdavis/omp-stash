@@ -81,5 +81,5 @@ function lineOf(state: PickerState): Line {
 }
 
 function withLine(state: PickerState, line: Line): PickerState {
-  return { ...state, query: line.text, cursor: line.cursor, index: 0 };
+  return { ...state, query: line.text, cursor: line.cursor, index: line.text === state.query ? state.index : 0 };
 }

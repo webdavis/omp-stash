@@ -129,6 +129,12 @@ test("the snapshot shows where the query's cursor is", () => {
   expect(snapshot.cursor).toBe(1);
 });
 
+test("the selection stays when an edit only moves the query's cursor", () => {
+  const moved = queryEdited(selectionMoved(queryTyped(START, "e"), 1, ROWS), { to: "left" });
+
+  expect(selection(moved, ROWS)).toEqual([false, true]);
+});
+
 test("cycling the scope moves to the next scope", () => {
   expect(scopeCycled(START).scope).toBe("project");
 });
