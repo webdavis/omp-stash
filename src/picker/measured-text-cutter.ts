@@ -19,4 +19,8 @@ export class MeasuredTextCutter implements TextCutter {
     }
     return kept + ELLIPSIS;
   }
+
+  pad(text: string, width: number): string {
+    return text + " ".repeat(width - this.measure(text));
+  }
 }
