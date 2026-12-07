@@ -81,6 +81,16 @@ test("the picker leaves and gives the input back when the model closes", () => {
   expect(omp.messages.slice(2)).toEqual(["input released", "setWidget omp-stash-picker removed"]);
 });
 
+test("a key after the one that closes the model is not pressed", () => {
+  const { sut, omp, model } = makeSUT();
+  model.answer = "closed";
+  void sut.show(model);
+
+  omp.input("escape a");
+
+  expect(model.messages).toEqual(["press escape undefined"]);
+});
+
 function makeSUT() {
   const omp = new OmpPromptSpy();
   const model = new PickerModelSpy();
