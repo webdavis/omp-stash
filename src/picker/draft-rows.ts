@@ -13,10 +13,15 @@ const DETAILS: Detail[] = [
 ];
 const GAP = "  ";
 
-export function draftRowsOf(rows: Row[], _columns: number, _cutter: TextCutter): Span[][] {
-  const details = DETAILS.filter(({ of }) => rows.some((row) => of(row) !== ""));
-  return rows.map((row) => [
-    { t: firstLineOf(row.text) },
-    ...details.map(({ of, style }) => ({ t: GAP + of(row), s: style })),
+export function draftRowsOf(rows: Row[], _columns: number, cutter: TextCutter): Span[][] {
+  const widest = (texts: string[]) => texts.reduce((width, text) => Math.max(width, cutter.widthOf(text)), 0);
+  const drafts = rows.map((row) => firstLineOf(row.text));
+  const details = DETAILS.map((detail) => ({ ...detail, width: widest(rows.map(detail.of)) })).filter(
+    ({ width }) => width > 0,
+  );
+  const draftWidth = widest(drafts);
+  return rows.map((row, index) => [
+    { t: cutter.pad(drafts[index], draftWidth) },
+    ...details.map(({ of, style, width }) => ({ t: GAP + cutter.pad(of(row), width), s: style })),
   ]);
 }

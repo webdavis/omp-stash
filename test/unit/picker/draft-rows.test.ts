@@ -17,6 +17,28 @@ test("a detail that no row has is left out", () => {
   expect(rows).toEqual([[{ t: "fix" }, { t: "  2h", s: "warning" }, { t: "  ~/a", s: "accent" }]]);
 });
 
+test("the details line up under each other, right after the widest draft", () => {
+  const rows = rowsOf([
+    { text: "fix the retry loop in the uploader", age: "2h", place: "proj", branch: "main", selected: false },
+    { text: "write docs", age: "13d", place: "omp-stash", branch: "feat/ui", selected: false },
+  ]);
+
+  expect(rows).toEqual([
+    [
+      { t: "fix the retry loop in the uploader" },
+      { t: "  2h ", s: "warning" },
+      { t: "  proj     ", s: "accent" },
+      { t: "  main   ", s: "success" },
+    ],
+    [
+      { t: "write docs".padEnd(34) },
+      { t: "  13d", s: "warning" },
+      { t: "  omp-stash", s: "accent" },
+      { t: "  feat/ui", s: "success" },
+    ],
+  ]);
+});
+
 function rowsOf(rows: PickerSnapshot["rows"], columns = 80) {
   return draftRowsOf(rows, columns, new MeasuredTextCutter(Bun.stringWidth));
 }
