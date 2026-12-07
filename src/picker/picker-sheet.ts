@@ -25,6 +25,7 @@ export type PickerSheet = {
 const HEADING = "stash";
 const BLANK_ROW = "";
 const SCROLLBAR_CELLS = 1;
+const FRAME_CELLS = 4;
 
 export function pickerSheetOf(
   snapshot: PickerSnapshot,
@@ -42,7 +43,7 @@ export function pickerSheetOf(
     selected: String(snapshot.rows.findIndex((row) => row.selected)),
     empty: snapshot.empty,
     term: {
-      head: [searchRowOf(snapshot.query, snapshot.cursor)],
+      head: [searchRowOf(snapshot.query, snapshot.cursor, size.columns - FRAME_CELLS, cutter)],
       rows: Object.fromEntries(drafts.map((row, index) => [String(index), row])),
       maxRows: room.drafts,
       hint: null,

@@ -1,4 +1,5 @@
 import { expect, test } from "bun:test";
+import { MeasuredTextCutter } from "../../../src/picker/measured-text-cutter.ts";
 import { searchRowOf } from "../../../src/picker/search-row.ts";
 
 test("the search row shows the filter after a prompt mark, with a caret cell after it", () => {
@@ -23,6 +24,12 @@ test("an empty search row says to type after the caret", () => {
   ]);
 });
 
-function rowOf(query: string, cursor: number) {
-  return searchRowOf(query, cursor);
+test("a filter wider than its row shows its end before the caret", () => {
+  const row = rowOf("abcdefghij", 10, 8);
+
+  expect(row).toEqual([{ t: "> ", s: "accent" }, { t: "…ghij" }, { t: " ", s: "inverse" }]);
+});
+
+function rowOf(query: string, cursor: number, width = 40) {
+  return searchRowOf(query, cursor, width, new MeasuredTextCutter(Bun.stringWidth));
 }
