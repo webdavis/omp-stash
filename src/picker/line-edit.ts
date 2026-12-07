@@ -1,8 +1,24 @@
 export type Line = { readonly text: string; readonly cursor: number };
+export type LineTarget = "left";
+export type LineEdit = { readonly to: LineTarget };
+
+const GRAPHEMES = new Intl.Segmenter(undefined, { granularity: "grapheme" });
 
 export function lineTyped(line: Line, text: string): Line {
   return {
     text: line.text.slice(0, line.cursor) + text + line.text.slice(line.cursor),
     cursor: line.cursor + text.length,
   };
+}
+
+export function lineEdited(line: Line, edit: LineEdit): Line {
+  return { ...line, cursor: offsetOf(line, edit.to) };
+}
+
+function offsetOf({ text, cursor }: Line, to: LineTarget): number {
+  const characters = GRAPHEMES.segment(text);
+  switch (to) {
+    case "left":
+      return characters.containing(cursor - 1)?.index ?? 0;
+  }
 }

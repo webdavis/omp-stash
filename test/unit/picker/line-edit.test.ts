@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { lineTyped } from "../../../src/picker/line-edit.ts";
+import { lineEdited, lineTyped } from "../../../src/picker/line-edit.ts";
 
 test("typed text goes in at the cursor, and the cursor moves past it", () => {
   const line = { text: "grep", cursor: 2 };
@@ -7,4 +7,12 @@ test("typed text goes in at the cursor, and the cursor moves past it", () => {
   const typed = lineTyped(line, "ab");
 
   expect(typed).toEqual({ text: "grabep", cursor: 4 });
+});
+
+test("left moves the cursor before the whole character on its left", () => {
+  const line = { text: "a👍🏽b", cursor: 5 };
+
+  const moved = lineEdited(line, { to: "left" });
+
+  expect(moved.cursor).toBe(1);
 });
