@@ -52,6 +52,12 @@ test("the selected row is bold on the status line's dark background", () => {
   ]);
 });
 
+test("a draft wider than the room beside its details ends with an ellipsis", () => {
+  const rows = rowsOf([{ text: "a".repeat(40), age: "2h", place: "p", selected: false }], 40);
+
+  expect(rows[0][0]).toEqual({ t: `${"a".repeat(26)}…` });
+});
+
 function rowsOf(rows: PickerSnapshot["rows"], columns = 80) {
   return draftRowsOf(rows, columns, new MeasuredTextCutter(Bun.stringWidth));
 }
