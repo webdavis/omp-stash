@@ -30,6 +30,12 @@ test("a filter wider than its row shows its end before the caret", () => {
   expect(row).toEqual([{ t: "> ", s: "accent" }, { t: "…ghij" }, { t: " ", s: "inverse" }]);
 });
 
+test("the text after the caret is cut to the room left in the row", () => {
+  const row = rowOf("abcdefghij", 2, 8);
+
+  expect(row).toEqual([{ t: "> ", s: "accent" }, { t: "ab" }, { t: "c", s: "inverse" }, { t: "de…" }]);
+});
+
 function rowOf(query: string, cursor: number, width = 40) {
   return searchRowOf(query, cursor, width, new MeasuredTextCutter(Bun.stringWidth));
 }
