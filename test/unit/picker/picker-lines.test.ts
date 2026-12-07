@@ -12,7 +12,7 @@ test("a selected row is marked and shows its text, age and context", () => {
     scope: "path",
     query: "",
     cursor: 0,
-    rows: [{ text: "first line", age: "2h", context: "proj", selected: true }],
+    rows: [{ text: "first line", age: "2h", place: "proj", selected: true }],
   });
 
   expect(lines[1]).toBe("› first line · 2h · proj");
@@ -23,7 +23,7 @@ test("a row that is not selected has a blank marker", () => {
     scope: "path",
     query: "",
     cursor: 0,
-    rows: [{ text: "other", age: "1d", context: "x", selected: false }],
+    rows: [{ text: "other", age: "1d", place: "x", selected: false }],
   });
 
   expect(lines[1]).toBe("  other · 1d · x");
@@ -34,7 +34,7 @@ test("a row shows only the first line of its text", () => {
     scope: "path",
     query: "",
     cursor: 0,
-    rows: [{ text: "first\nsecond", age: "1d", context: "x", selected: false }],
+    rows: [{ text: "first\nsecond", age: "1d", place: "x", selected: false }],
   });
 
   expect(lines[1]).toBe("  first · 1d · x");

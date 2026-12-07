@@ -1,7 +1,7 @@
 import type { Draft } from "../draft/draft.ts";
 import { lineEdited, lineTyped, type Line, type LineEdit } from "./line-edit.ts";
 import type { PickerSnapshot } from "./picker.ts";
-import { projectContextLabelOf } from "../place/project-context-label.ts";
+import { projectContextOf } from "../place/project-context.ts";
 import { relativeAgeOf } from "./relative-age.ts";
 import { nextScope, type Scope } from "../draft/scope.ts";
 
@@ -66,7 +66,7 @@ export function pickerSnapshotOf(
     rows: rows.map((draft, index) => ({
       text: draft.text,
       age: relativeAgeOf(draft.stashedAt, now),
-      context: projectContextLabelOf(draft.origin, home),
+      ...projectContextOf(draft.origin, home),
       selected: index === position,
     })),
   };

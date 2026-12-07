@@ -39,7 +39,7 @@ test("the snapshot shows the scope, the query, the rows and the selection", () =
     query: "",
     cursor: 0,
     empty: undefined,
-    rows: [{ text: "fix the retry loop", age: "4m", context: "~/a", selected: true }],
+    rows: [{ text: "fix the retry loop", age: "4m", place: "~/a", selected: true }],
   });
 });
 

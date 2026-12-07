@@ -96,7 +96,7 @@ test("the key hints show dimmed under the rows", () => {
     scope: "path",
     query: "",
     cursor: 0,
-    rows: [{ text: "a draft", age: "2h", context: "proj", selected: true }],
+    rows: [{ text: "a draft", age: "2h", place: "proj", selected: true }],
   };
   model.shownHints = [INSERT_HINT, CLOSE_HINT];
   void sut.show(model);

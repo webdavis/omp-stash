@@ -9,7 +9,8 @@ export function pickerLinesOf(snapshot: PickerSnapshot): string[] {
   const filter = [HEADING, snapshot.scope, snapshot.query].join(SEPARATOR);
   const rows = snapshot.rows.map((row) => {
     const marker = row.selected ? SELECTED_MARKER : IDLE_MARKER;
-    return `${marker} ${firstLineOf(row.text)}${SEPARATOR}${row.age}${SEPARATOR}${row.context}`;
+    const context = [row.place, ...(row.branch ? [row.branch] : [])].join(SEPARATOR);
+    return `${marker} ${firstLineOf(row.text)}${SEPARATOR}${row.age}${SEPARATOR}${context}`;
   });
   return [filter, ...(snapshot.empty ? [snapshot.empty] : rows)];
 }

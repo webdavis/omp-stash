@@ -13,6 +13,6 @@ export type PickerSnapshot = {
   scope: Scope;
   query: string;
   cursor: number;
-  rows: { text: string; age: string; context: string; selected: boolean }[];
+  rows: { text: string; age: string; place: string; branch?: string; selected: boolean }[];
   empty?: "nothing stashed" | "no match";
 };
