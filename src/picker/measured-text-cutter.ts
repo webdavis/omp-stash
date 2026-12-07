@@ -21,6 +21,6 @@ export class MeasuredTextCutter implements TextCutter {
   }
 
   pad(text: string, width: number): string {
-    return text + " ".repeat(width - this.measure(text));
+    return text + " ".repeat(Math.max(0, width - this.measure(text)));
   }
 }

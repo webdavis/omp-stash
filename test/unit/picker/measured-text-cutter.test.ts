@@ -44,6 +44,12 @@ test("a text narrower than the width is padded with spaces up to it", () => {
   expect(sut.pad("日本", 6)).toBe("日本  ");
 });
 
+test("a text wider than the width is left as it is by padding", () => {
+  const { sut } = makeSUT();
+
+  expect(sut.pad("abcdef", 4)).toBe("abcdef");
+});
+
 function makeSUT() {
   const sut = new MeasuredTextCutter(Bun.stringWidth);
   trackForMemoryLeaks(sut, "MeasuredTextCutter");
