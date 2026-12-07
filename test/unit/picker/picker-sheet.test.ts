@@ -54,6 +54,21 @@ test("each item is drawn as its draft row", () => {
   });
 });
 
+test("the key table shows under the drafts after a blank row, in place of omp's own hints", () => {
+  const sheet = sheetOf({}, [{ key: "enter", does: "insert" }]);
+
+  expect(sheet.term).toMatchObject({
+    hint: null,
+    notes: [
+      "",
+      [
+        { t: "enter  ", s: "warning" },
+        { t: "insert", s: "muted" },
+      ],
+    ],
+  });
+});
+
 function sheetOf(snapshot: Partial<PickerSnapshot> = {}, hints: PickerHint[] = []) {
   return pickerSheetOf(
     { scope: "path", query: "", cursor: 0, rows: [], ...snapshot },

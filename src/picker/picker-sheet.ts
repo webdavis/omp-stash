@@ -1,4 +1,5 @@
 import { draftRowsOf } from "./draft-rows.ts";
+import { keyTableOf } from "./key-table.ts";
 import type { PickerHint, PickerSnapshot } from "./picker.ts";
 import { SEPARATOR, firstLineOf } from "../place/row-text.ts";
 import { searchRowOf } from "./search-row.ts";
@@ -10,14 +11,14 @@ export type PickerSheet = {
   items: { id: string; label: string }[];
   selected: string;
   empty: string | undefined;
-  term: { head: Span[][]; rows: Record<string, Span[]> };
+  term: { head: Span[][]; rows: Record<string, Span[]>; hint: null; notes: (string | Span[])[] };
 };
 
 const HEADING = "stash";
 
 export function pickerSheetOf(
   snapshot: PickerSnapshot,
-  _hints: PickerHint[],
+  hints: PickerHint[],
   columns: number,
   cutter: TextCutter,
 ): PickerSheet {
@@ -29,6 +30,8 @@ export function pickerSheetOf(
     term: {
       head: [searchRowOf(snapshot.query, snapshot.cursor)],
       rows: Object.fromEntries(draftRowsOf(snapshot.rows, columns, cutter).map((row, index) => [String(index), row])),
+      hint: null,
+      notes: ["", ...keyTableOf(hints, cutter)],
     },
   };
 }
