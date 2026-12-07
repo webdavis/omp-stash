@@ -1,0 +1,38 @@
+import { expect, test } from "bun:test";
+import { MeasuredTextCutter } from "../../../src/picker/measured-text-cutter.ts";
+import { OmpPromptPicker } from "../../../src/picker/omp-prompt-picker.ts";
+import { OmpPromptSpy } from "../../helpers/omp-prompt-spy.ts";
+import { PickerModelSpy } from "../../helpers/picker-model-spy.ts";
+import { trackForMemoryLeaks } from "../../helpers/track-for-memory-leaks.ts";
+
+test("show draws the model's snapshot and key hints as a picker sheet under the prompt", () => {
+  const { sut, omp, model } = makeSUT();
+  model.shown = { scope: "project", query: "", cursor: 0, rows: [] };
+  model.shownHints = [{ key: "enter", does: "insert" }];
+
+  void sut.show(model);
+
+  expect(omp.messages).toContain("setWidget omp-stash-picker belowEditor");
+  expect(omp.drawn()()).toMatchObject({
+    title: "stash · project",
+    term: {
+      notes: [
+        "",
+        [
+          { t: "enter  ", s: "warning" },
+          { t: "insert", s: "muted" },
+        ],
+      ],
+    },
+  });
+});
+
+function makeSUT() {
+  const omp = new OmpPromptSpy();
+  const model = new PickerModelSpy();
+  const sut = new OmpPromptPicker(omp.context, omp.keysIn, omp.sheet, new MeasuredTextCutter(Bun.stringWidth));
+  trackForMemoryLeaks(sut, "OmpPromptPicker");
+  trackForMemoryLeaks(omp, "OmpPromptSpy");
+  trackForMemoryLeaks(model, "PickerModelSpy");
+  return { sut, omp, model };
+}
