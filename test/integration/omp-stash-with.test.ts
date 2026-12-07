@@ -121,10 +121,10 @@ test("the pick key opens the picker on the stashed drafts and enter brings one b
   await omp.press(STASH_KEY);
 
   await omp.press(PICK_KEY);
-  const shown = omp.picker?.paint(80);
+  const shown = omp.pickerShown();
   omp.picker?.onKey({ id: "enter" });
 
-  expect(shown?.slice(0, 2)).toEqual(["omp-stash · path · ", "› half a thought · now · /work"]);
+  expect(shown).toMatchObject({ scope: "path", selected: 0, drafts: [["half a thought", "now", "/work"]] });
   expect(omp.promptText).toBe("half a thought");
 });
 
@@ -249,9 +249,16 @@ test("the picker shows how to use it under the drafts", async () => {
 
   await omp.press(PICK_KEY);
 
-  expect(omp.picker?.paint(80).slice(2)).toEqual([
-    "type to filter · ↑/↓ move · enter insert · alt+up above · alt+down below",
-    "ctrl+x delete · ctrl+- undo · ctrl+space scope · esc close",
+  expect(omp.pickerShown().hints).toEqual([
+    "type to filter",
+    "↑/↓ move",
+    "enter insert",
+    "alt+up above",
+    "alt+down below",
+    "ctrl+x delete",
+    "ctrl+- undo",
+    "ctrl+space scope",
+    "esc close",
   ]);
 });
 
@@ -264,7 +271,7 @@ test("a picker key set in the settings works in the picker", async () => {
 
   omp.picker?.onKey({ id: "tab" });
 
-  expect(omp.picker?.paint(80)[0]).toBe("omp-stash · project · ");
+  expect(omp.pickerShown().scope).toBe("project");
 });
 
 test("the picker opens at the scope setting", async () => {
@@ -273,7 +280,7 @@ test("the picker opens at the scope setting", async () => {
 
   await omp.press(PICK_KEY);
 
-  expect(omp.picker?.paint(80)[0]).toBe("omp-stash · project · ");
+  expect(omp.pickerShown().scope).toBe("project");
 });
 
 async function makeSUT({ settings = {} }: { settings?: Record<string, unknown> } = {}) {

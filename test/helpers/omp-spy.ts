@@ -2,6 +2,9 @@ import type { ExecResult } from "@oh-my-pi/pi-coding-agent";
 import type { Outside } from "../../src/omp-stash-with.ts";
 
 type PickerProps = Parameters<Outside["canvas"]>[0];
+type PickerShown = { scope: string; selected: number; drafts: string[][]; hints: string[] };
+
+const SEPARATOR = " · ";
 
 type Kind = "main" | "sub";
 
@@ -60,6 +63,17 @@ export class OmpSpy {
     this.picker = props;
     return { render: () => props.paint(80) };
   };
+
+  pickerShown(): PickerShown {
+    const [filter, ...lines] = this.picker!.paint(80);
+    const rows = lines.filter((line) => line.startsWith("› ") || line.startsWith("  "));
+    return {
+      scope: filter.split(SEPARATOR)[1],
+      selected: rows.findIndex((line) => line.startsWith("›")),
+      drafts: rows.map((line) => line.slice(2).split(SEPARATOR)),
+      hints: lines.slice(rows.length).join(SEPARATOR).split(SEPARATOR),
+    };
+  }
 
   indicatorLines(): readonly string[] {
     const draw = this.widget as (host: unknown, theme: unknown) => { render(width: number): readonly string[] };
