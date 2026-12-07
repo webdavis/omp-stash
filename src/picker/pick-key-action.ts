@@ -16,6 +16,10 @@ export class PickKeyAction implements KeyAction {
   async run(): Promise<void> {
     if (this.busy) return;
     this.busy = true;
-    await this.view.show(this.open(await this.places.now()));
+    try {
+      await this.view.show(this.open(await this.places.now()));
+    } finally {
+      this.busy = false;
+    }
   }
 }

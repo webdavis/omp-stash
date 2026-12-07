@@ -40,6 +40,15 @@ test("a press while a picker opens opens no other picker", async () => {
   expect(view.shown).toHaveLength(1);
 });
 
+test("a press after the picker closes opens a picker again", async () => {
+  const { sut, view } = makeSUT();
+  await sut.run();
+
+  await sut.run();
+
+  expect(view.shown).toHaveLength(2);
+});
+
 function makeSUT({ asked = true } = {}) {
   const opened: Place[] = [];
   const places = new CurrentPlaceStub(asked ? PLACE : undefined);
