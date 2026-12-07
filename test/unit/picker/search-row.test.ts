@@ -12,3 +12,13 @@ test("a cursor inside the filter puts the caret on the whole character at it", (
 
   expect(row).toEqual([{ t: "> ", s: "accent" }, { t: "a" }, { t: "👍🏽", s: "inverse" }, { t: "b" }]);
 });
+
+test("an empty search row says to type after the caret", () => {
+  const row = searchRowOf("", 0);
+
+  expect(row).toEqual([
+    { t: "> ", s: "accent" },
+    { t: " ", s: "inverse" },
+    { t: " type to filter", s: "muted" },
+  ]);
+});
