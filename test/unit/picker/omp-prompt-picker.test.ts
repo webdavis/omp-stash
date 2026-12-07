@@ -62,6 +62,15 @@ test("the input is kept from omp while the picker shows", () => {
   expect(answer).toEqual({ consume: true });
 });
 
+test("a key draws the picker again", () => {
+  const { sut, omp, model } = makeSUT();
+  void sut.show(model);
+
+  omp.input("down");
+
+  expect(omp.messages.slice(2)).toEqual(["setWidget omp-stash-picker belowEditor"]);
+});
+
 function makeSUT() {
   const omp = new OmpPromptSpy();
   const model = new PickerModelSpy();

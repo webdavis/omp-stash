@@ -28,15 +28,18 @@ export class OmpPromptPicker<Render = ExtensionRender> implements PickerView {
 
   show(model: PickerModel): Promise<void> {
     const { ui } = this.context();
+    const draw = () =>
+      ui.setWidget(
+        WIDGET_KEY,
+        (host) => this.sheet(() => pickerSheetOf(model.snapshot(), model.hints(), host.size().columns, this.cutter)),
+        UNDER_THE_PROMPT,
+      );
     ui.onTerminalInput((data) => {
       for (const key of this.keysIn(data)) model.press(key);
+      draw();
       return KEPT_FROM_OMP;
     });
-    ui.setWidget(
-      WIDGET_KEY,
-      (host) => this.sheet(() => pickerSheetOf(model.snapshot(), model.hints(), host.size().columns, this.cutter)),
-      UNDER_THE_PROMPT,
-    );
+    draw();
     return new Promise(() => {});
   }
 }
