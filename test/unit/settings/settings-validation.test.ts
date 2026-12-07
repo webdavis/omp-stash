@@ -13,7 +13,7 @@ const DEFAULTS: StashSettings = {
   pickerUpKeys: "up ctrl+p",
   pickerDownKeys: "down ctrl+n",
   pickerInsertKeys: "enter",
-  pickerStartKeys: "ctrl+a",
+  pickerStartKeys: "alt+up alt+k",
   pickerEndKeys: "ctrl+e",
   pickerDeleteKeys: "ctrl+x",
   pickerUndoKeys: "ctrl+- ctrl+_ ctrl+shift+-",

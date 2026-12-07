@@ -68,13 +68,12 @@ test("enter inserts", () => {
   expect(command).toEqual({ do: "insert" });
 });
 
-test("ctrl+a prepends", () => {
+test("alt+up and alt+k prepend", () => {
   const { sut } = makeSUT();
-  const key: PickerKey = { id: "ctrl+a" };
 
-  const command = sut.commandFor(key);
+  const commands = ["alt+up", "alt+k"].map((id) => sut.commandFor({ id }));
 
-  expect(command).toEqual({ do: "prepend" });
+  expect(commands).toEqual([{ do: "prepend" }, { do: "prepend" }]);
 });
 
 test("ctrl+e appends", () => {
@@ -203,7 +202,7 @@ test("the hints name typing and then each action after the first key that does i
     "type to filter",
     "↑/↓ move",
     "enter insert",
-    "ctrl+a at start",
+    "alt+up above",
     "ctrl+e at end",
     "ctrl+x delete",
     "ctrl+- undo",
@@ -226,7 +225,7 @@ test("the hints show the first key of each setting", () => {
     "type to filter",
     "k/j move",
     "ctrl+m insert",
-    "ctrl+a at start",
+    "alt+up above",
     "ctrl+e at end",
     "ctrl+x delete",
     "ctrl+- undo",

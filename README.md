@@ -39,7 +39,7 @@ Type text to filter the drafts. The picker shows its keys below the drafts.
 | `up`, `ctrl+p`                     | `pickerUpKeys`     | Moves up through the drafts                                      |
 | `down`, `ctrl+n`                   | `pickerDownKeys`   | Moves down through the drafts                                    |
 | `enter`                            | `pickerInsertKeys` | Inserts the draft at the cursor                                  |
-| `ctrl+a`                           | `pickerStartKeys`  | Puts the draft at the start of the prompt                        |
+| `alt+up`, `alt+k`                  | `pickerStartKeys`  | Puts the draft on a line above the prompt text                   |
 | `ctrl+e`                           | `pickerEndKeys`    | Puts the draft at the end of the prompt                          |
 | `ctrl+x`                           | `pickerDeleteKeys` | Deletes the draft                                                |
 | `ctrl+-`, `ctrl+_`, `ctrl+shift+-` | `pickerUndoKeys`   | Undoes the last deletion. This key works until the picker closes |
