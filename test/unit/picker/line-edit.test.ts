@@ -24,3 +24,11 @@ test("right moves the cursor past the whole character under it", () => {
 
   expect(moved.cursor).toBe(5);
 });
+
+test("start moves the cursor to the start of the line", () => {
+  const line = { text: "grep", cursor: 2 };
+
+  const moved = lineEdited(line, { to: "start" });
+
+  expect(moved.cursor).toBe(0);
+});
