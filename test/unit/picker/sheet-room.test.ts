@@ -6,3 +6,9 @@ test("a tall terminal has room for ten drafts and the keys", () => {
 
   expect(room).toEqual({ drafts: 10, keys: true });
 });
+
+test("a shorter terminal shows fewer drafts at a time, so the prompt stays in view", () => {
+  const room = sheetRoomIn(18, 5);
+
+  expect(room).toEqual({ drafts: 4, keys: true });
+});
