@@ -207,15 +207,15 @@ test("the hints name typing and then each action after the first key that does i
   const hints = sut.hints();
 
   expect(hints).toEqual([
-    "type to filter",
-    "↑/↓ move",
-    "enter insert",
-    "alt+up above",
-    "alt+down below",
-    "ctrl+x delete",
-    "ctrl+- undo",
-    "ctrl+space scope",
-    "esc close",
+    { key: "type", does: "to filter" },
+    { key: "↑/↓", does: "move" },
+    { key: "enter", does: "insert" },
+    { key: "alt+up", does: "above" },
+    { key: "alt+down", does: "below" },
+    { key: "ctrl+x", does: "delete" },
+    { key: "ctrl+-", does: "undo" },
+    { key: "ctrl+space", does: "scope" },
+    { key: "esc", does: "close" },
   ]);
 });
 
@@ -230,15 +230,15 @@ test("the hints show the first key of each setting", () => {
   const hints = sut.hints();
 
   expect(hints).toEqual([
-    "type to filter",
-    "k/j move",
-    "ctrl+m insert",
-    "alt+up above",
-    "alt+down below",
-    "ctrl+x delete",
-    "ctrl+- undo",
-    "ctrl+space scope",
-    "q close",
+    { key: "type", does: "to filter" },
+    { key: "k/j", does: "move" },
+    { key: "ctrl+m", does: "insert" },
+    { key: "alt+up", does: "above" },
+    { key: "alt+down", does: "below" },
+    { key: "ctrl+x", does: "delete" },
+    { key: "ctrl+-", does: "undo" },
+    { key: "ctrl+space", does: "scope" },
+    { key: "q", does: "close" },
   ]);
 });
 

@@ -1,7 +1,7 @@
-import type { PickerKey, PickerSnapshot } from "./picker.ts";
+import type { PickerHint, PickerKey, PickerSnapshot } from "./picker.ts";
 
 export interface PickerModel {
   snapshot(): PickerSnapshot;
-  hints(): string[];
+  hints(): PickerHint[];
   press(key: PickerKey): "open" | "closed";
 }

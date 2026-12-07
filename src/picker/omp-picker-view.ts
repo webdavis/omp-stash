@@ -1,4 +1,5 @@
 import type { ExtensionRender, ExtensionTheme, ExtensionUiHost } from "@oh-my-pi/pi-coding-agent";
+import type { PickerHint } from "./picker.ts";
 import type { PickerModel } from "./picker-model.ts";
 import type { PickerView } from "./picker-view.ts";
 import { pickerLinesOf } from "./picker-lines.ts";
@@ -47,9 +48,9 @@ export class OmpPickerView<Render = ExtensionRender> implements PickerView {
     );
   }
 
-  private hintLines(hints: string[], width: number): string[] {
+  private hintLines(hints: PickerHint[], width: number): string[] {
     const lines: string[] = [];
-    for (const hint of hints) {
+    for (const hint of hints.map(({ key, does }) => `${key} ${does}`)) {
       const joined = [...lines.slice(-1), hint].join(SEPARATOR);
       if (lines.length > 0 && this.cutter.widthOf(joined) <= width) lines[lines.length - 1] = joined;
       else lines.push(this.cutter.cut(hint, width));

@@ -5,6 +5,10 @@ import { OmpOverlaySpy } from "../../helpers/omp-overlay-spy.ts";
 import { PickerModelSpy } from "../../helpers/picker-model-spy.ts";
 import { trackForMemoryLeaks } from "../../helpers/track-for-memory-leaks.ts";
 
+const INSERT_HINT = { key: "enter", does: "insert" };
+const DELETE_HINT = { key: "ctrl+x", does: "delete" };
+const CLOSE_HINT = { key: "esc", does: "close" };
+
 test("constructing it does not message its collaborators", () => {
   const { omp, model } = makeSUT();
 
@@ -94,7 +98,7 @@ test("the key hints show dimmed under the rows", () => {
     cursor: 0,
     rows: [{ text: "a draft", age: "2h", context: "proj", selected: true }],
   };
-  model.shownHints = ["enter insert", "esc close"];
+  model.shownHints = [INSERT_HINT, CLOSE_HINT];
   void sut.show(model);
 
   expect(omp.mount().paint(80)).toEqual([
@@ -106,7 +110,7 @@ test("the key hints show dimmed under the rows", () => {
 
 test("key hints that do not fit on one line carry on to the next", () => {
   const { sut, omp, model } = makeSUT();
-  model.shownHints = ["enter insert", "ctrl+x delete", "esc close"];
+  model.shownHints = [INSERT_HINT, DELETE_HINT, CLOSE_HINT];
   void sut.show(model);
 
   expect(omp.mount().paint(30).slice(1)).toEqual(["[dim]enter insert · ctrl+x delete", "[dim]esc close"]);
@@ -114,7 +118,7 @@ test("key hints that do not fit on one line carry on to the next", () => {
 
 test("a key hint wider than the picker is cut", () => {
   const { sut, omp, model } = makeSUT();
-  model.shownHints = ["ctrl+x delete"];
+  model.shownHints = [DELETE_HINT];
   void sut.show(model);
 
   expect(omp.mount().paint(8).slice(1)).toEqual(["[dim]ctrl+x …"]);

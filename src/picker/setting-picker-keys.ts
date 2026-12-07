@@ -1,5 +1,5 @@
 import { keyNamesIn } from "../settings/key-name.ts";
-import type { PickerCommand, PickerKey } from "./picker.ts";
+import type { PickerCommand, PickerHint, PickerKey } from "./picker.ts";
 import type { PickerKeys } from "./picker-keys.ts";
 import { readlineEditFor } from "./readline-keys.ts";
 import type { Settings } from "../settings/settings.ts";
@@ -7,7 +7,7 @@ import type { PickerKeySetting } from "../settings/stash-settings.ts";
 
 type Action = { setting: PickerKeySetting; command: PickerCommand; hint?: string };
 
-const TYPING_HINT = "type to filter";
+const TYPING_HINT: PickerHint = { key: "type", does: "to filter" };
 const MOVE_HINT = "move";
 const SHOWN: Record<string, string> = { up: "↑", down: "↓", escape: "esc" };
 const ACTIONS: Action[] = [
@@ -35,9 +35,9 @@ export class SettingPickerKeys implements PickerKeys {
     return { do: "ignore" };
   }
 
-  hints(): string[] {
-    const move = `${this.shown("pickerUpKeys")}/${this.shown("pickerDownKeys")} ${MOVE_HINT}`;
-    const actions = ACTIONS.flatMap(({ setting, hint }) => (hint ? [`${this.shown(setting)} ${hint}`] : []));
+  hints(): PickerHint[] {
+    const move = { key: `${this.shown("pickerUpKeys")}/${this.shown("pickerDownKeys")}`, does: MOVE_HINT };
+    const actions = ACTIONS.flatMap(({ setting, hint }) => (hint ? [{ key: this.shown(setting), does: hint }] : []));
     return [TYPING_HINT, move, ...actions];
   }
 

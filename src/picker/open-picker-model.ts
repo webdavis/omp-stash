@@ -4,7 +4,7 @@ import type { DraftRanker } from "./draft-ranker.ts";
 import type { DraftReader } from "../draft/draft-reader.ts";
 import type { DraftRestore, RestoreHow } from "../stash/draft-restore.ts";
 import type { DraftWriter } from "../draft/draft-writer.ts";
-import type { PickerKey, PickerSnapshot } from "./picker.ts";
+import type { PickerHint, PickerKey, PickerSnapshot } from "./picker.ts";
 import type { PickerModel } from "./picker-model.ts";
 import type { PickerKeys } from "./picker-keys.ts";
 import {
@@ -48,7 +48,7 @@ export class OpenPickerModel implements PickerModel {
     return pickerSnapshotOf(this.state, visible, rows, this.clock.now(), this.home);
   }
 
-  hints(): string[] {
+  hints(): PickerHint[] {
     return this.keys.hints();
   }
 
