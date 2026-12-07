@@ -30,6 +30,30 @@ test("the second half of the hints is a column to the right of the first", () =>
   ]);
 });
 
+test("the keys and what they do line up down each column", () => {
+  const table = tableOf([
+    { key: "↑/↓", does: "move" },
+    { key: "enter", does: "insert" },
+    { key: "ctrl+x", does: "delete" },
+    { key: "esc", does: "close" },
+  ]);
+
+  expect(table).toEqual([
+    [
+      { t: "↑/↓    ", s: "warning" },
+      { t: "move      ", s: "muted" },
+      { t: "ctrl+x  ", s: "warning" },
+      { t: "delete", s: "muted" },
+    ],
+    [
+      { t: "enter  ", s: "warning" },
+      { t: "insert    ", s: "muted" },
+      { t: "esc     ", s: "warning" },
+      { t: "close", s: "muted" },
+    ],
+  ]);
+});
+
 function tableOf(hints: PickerHint[]) {
   return keyTableOf(hints, new MeasuredTextCutter(Bun.stringWidth));
 }
