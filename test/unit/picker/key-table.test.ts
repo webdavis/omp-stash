@@ -14,6 +14,22 @@ test("a hint shows its key in color, then what it does", () => {
   ]);
 });
 
+test("the second half of the hints is a column to the right of the first", () => {
+  const table = tableOf([
+    { key: "enter", does: "insert" },
+    { key: "esc", does: "close" },
+  ]);
+
+  expect(table).toEqual([
+    [
+      { t: "enter  ", s: "warning" },
+      { t: "insert    ", s: "muted" },
+      { t: "esc  ", s: "warning" },
+      { t: "close", s: "muted" },
+    ],
+  ]);
+});
+
 function tableOf(hints: PickerHint[]) {
   return keyTableOf(hints, new MeasuredTextCutter(Bun.stringWidth));
 }
