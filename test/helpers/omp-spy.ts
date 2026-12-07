@@ -71,7 +71,7 @@ export class OmpSpy {
 
   sheet = (look: () => PickerSheet) => {
     this.pickerLook = look;
-    return { render: () => [] };
+    return { render: { render: () => [] }, redraw: () => {} };
   };
 
   get picker(): { onKey(key: PickerKey): void } | undefined {

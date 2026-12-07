@@ -31,7 +31,7 @@ export class OmpPromptSpy {
   keysIn = (data: string): PickerKey[] =>
     data.split(" ").map((id) => ({ id, printable: id.length === 1 ? id : undefined }));
 
-  sheet = (look: Look): Look => look;
+  sheet = (look: Look) => ({ render: look, redraw: (): void => {} });
 
   input(data: string): { consume: true } | undefined {
     return this.listener?.(data);

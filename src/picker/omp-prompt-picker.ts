@@ -6,6 +6,7 @@ import type { PickerView } from "./picker-view.ts";
 import type { TextCutter } from "./text-cutter.ts";
 
 export type InputKeys = (data: string) => PickerKey[];
+export type MountedSheet<Render> = { render: Render; redraw(): void };
 type PickerWidget<Render> = (host: Pick<ExtensionUiHost, "size">) => Render;
 type PromptContext<Render> = {
   ui: {
@@ -22,7 +23,7 @@ export class OmpPromptPicker<Render = ExtensionRender> implements PickerView {
   constructor(
     private readonly context: () => PromptContext<Render>,
     private readonly keysIn: InputKeys,
-    private readonly sheet: (look: () => PickerSheet) => Render,
+    private readonly sheet: (look: () => PickerSheet) => MountedSheet<Render>,
     private readonly cutter: TextCutter,
   ) {}
 
@@ -32,7 +33,8 @@ export class OmpPromptPicker<Render = ExtensionRender> implements PickerView {
     const draw = () =>
       ui.setWidget(
         WIDGET_KEY,
-        (host) => this.sheet(() => pickerSheetOf(model.snapshot(), model.hints(), host.size().columns, this.cutter)),
+        (host) =>
+          this.sheet(() => pickerSheetOf(model.snapshot(), model.hints(), host.size().columns, this.cutter)).render,
         UNDER_THE_PROMPT,
       );
     const giveInputBack = ui.onTerminalInput((data) => {
