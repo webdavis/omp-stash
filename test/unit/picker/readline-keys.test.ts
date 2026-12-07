@@ -42,3 +42,12 @@ test("end and ctrl+e move the cursor to the end", () => {
 
   expect(edits).toEqual([{ to: "end" }, { to: "end" }]);
 });
+
+test("delete and ctrl+d cut the character at the cursor", () => {
+  const edits = ["delete", "ctrl+d"].map((key) => readlineEditFor(key));
+
+  expect(edits).toEqual([
+    { to: "right", cut: true },
+    { to: "right", cut: true },
+  ]);
+});
