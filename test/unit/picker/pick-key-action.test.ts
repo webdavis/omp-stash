@@ -32,6 +32,14 @@ test("it shows the view with the new picker", async () => {
   expect(view.shown).toEqual([model]);
 });
 
+test("a press while a picker opens opens no other picker", async () => {
+  const { sut, view } = makeSUT();
+
+  await Promise.all([sut.run(), sut.run()]);
+
+  expect(view.shown).toHaveLength(1);
+});
+
 function makeSUT({ asked = true } = {}) {
   const opened: Place[] = [];
   const places = new CurrentPlaceStub(asked ? PLACE : undefined);

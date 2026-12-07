@@ -5,6 +5,8 @@ import type { PickerView } from "./picker-view.ts";
 import type { Place } from "../draft/scope.ts";
 
 export class PickKeyAction implements KeyAction {
+  private busy = false;
+
   constructor(
     private readonly places: CurrentPlace,
     private readonly open: (place: Place) => PickerModel,
@@ -12,6 +14,8 @@ export class PickKeyAction implements KeyAction {
   ) {}
 
   async run(): Promise<void> {
+    if (this.busy) return;
+    this.busy = true;
     await this.view.show(this.open(await this.places.now()));
   }
 }
