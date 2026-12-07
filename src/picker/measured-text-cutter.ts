@@ -21,6 +21,7 @@ export class MeasuredTextCutter implements TextCutter {
   }
 
   cutStart(text: string, width: number): string {
+    if (this.measure(text) <= width) return text;
     let kept = "";
     for (const { segment } of [...GRAPHEMES.segment(text)].reverse()) {
       if (this.measure(ELLIPSIS + segment + kept) > width) break;

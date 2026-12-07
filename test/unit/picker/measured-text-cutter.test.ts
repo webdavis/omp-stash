@@ -56,6 +56,12 @@ test("a text cut at its start keeps the end that fits after an ellipsis", () => 
   expect(sut.cutStart("abcdefgh", 5)).toBe("…efgh");
 });
 
+test("a text that fits is left whole by a cut at its start", () => {
+  const { sut } = makeSUT();
+
+  expect(sut.cutStart("abc", 5)).toBe("abc");
+});
+
 function makeSUT() {
   const sut = new MeasuredTextCutter(Bun.stringWidth);
   trackForMemoryLeaks(sut, "MeasuredTextCutter");
