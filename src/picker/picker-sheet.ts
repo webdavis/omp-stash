@@ -44,7 +44,7 @@ export function pickerSheetOf(
       rows: Object.fromEntries(drafts.map((row, index) => [String(index), row])),
       maxRows: room.drafts,
       hint: null,
-      notes: keys,
+      notes: room.keys ? keys : [],
     },
   };
 }

@@ -75,6 +75,12 @@ test("a shorter terminal shows fewer drafts at a time", () => {
   expect(sheet.term.maxRows).toBe(7);
 });
 
+test("a terminal too short for the keys shows no key table", () => {
+  const sheet = sheetOf({}, [{ key: "enter", does: "insert" }], 12);
+
+  expect(sheet.term.notes).toEqual([]);
+});
+
 function sheetOf(snapshot: Partial<PickerSnapshot> = {}, hints: PickerHint[] = [], rows = 24) {
   return pickerSheetOf(
     { scope: "path", query: "", cursor: 0, rows: [], ...snapshot },
