@@ -78,3 +78,11 @@ test("typing that joins two characters into one leaves the cursor after the join
 
   expect(line).toEqual({ text: "🇺🇸", cursor: 4 });
 });
+
+test("a cut that joins two characters into one leaves the cursor after the joined character", () => {
+  const line = { text: "🇺x🇸", cursor: 3 };
+
+  const cut = lineEdited(line, { to: "left", cut: true });
+
+  expect(cut).toEqual({ text: "🇺🇸", cursor: 4 });
+});

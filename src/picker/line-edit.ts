@@ -15,7 +15,7 @@ export function lineEdited(line: Line, edit: LineEdit): Line {
   const target = offsetOf(line, edit.to);
   if (!edit.cut) return { ...line, cursor: target };
   const from = Math.min(line.cursor, target);
-  return { text: line.text.slice(0, from) + line.text.slice(Math.max(line.cursor, target)), cursor: from };
+  return atCharacterEdge(line.text.slice(0, from) + line.text.slice(Math.max(line.cursor, target)), from);
 }
 
 function atCharacterEdge(text: string, cursor: number): Line {
