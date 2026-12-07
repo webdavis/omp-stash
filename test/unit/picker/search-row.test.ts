@@ -6,3 +6,9 @@ test("the search row shows the filter after a prompt mark, with a caret cell aft
 
   expect(row).toEqual([{ t: "> ", s: "accent" }, { t: "todo" }, { t: " ", s: "inverse" }]);
 });
+
+test("a cursor inside the filter puts the caret on the whole character at it", () => {
+  const row = searchRowOf("a👍🏽b", 1);
+
+  expect(row).toEqual([{ t: "> ", s: "accent" }, { t: "a" }, { t: "👍🏽", s: "inverse" }, { t: "b" }]);
+});
