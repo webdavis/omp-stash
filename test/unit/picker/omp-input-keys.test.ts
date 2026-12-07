@@ -6,3 +6,9 @@ test("raw terminal input gives each key's id and the text it prints", () => {
 
   expect(keys).toEqual([{ id: "a", printable: "a" }, { id: "ctrl+a" }, { id: "up" }]);
 });
+
+test("a key release is no key", () => {
+  const keys = ompInputKeys("\x1b[97;1:3u");
+
+  expect(keys).toEqual([]);
+});
