@@ -45,7 +45,7 @@ const COMMANDS: Record<string, PickerCommand> = {
   "ctrl+c": { do: "close" },
   down: { do: "move", by: 1 },
   up: { do: "move", by: -1 },
-  backspace: { do: "backspace" },
+  backspace: { do: "edit", edit: { to: "left", cut: true } },
   "ctrl+space": { do: "cycle-scope" },
 };
 

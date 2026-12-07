@@ -4,7 +4,7 @@ import {
   lastDeleteUndone,
   pickerSnapshotOf,
   pickerStateFor,
-  queryShortened,
+  queryEdited,
   queryTyped,
   scopeCycled,
   selectedDeleted,
@@ -25,6 +25,7 @@ const OLDER: Draft = { id: 1, text: "write the readme", origin: { path: "/work/a
 const ELSEWHERE: Draft = { id: 3, text: "plan the release", origin: { path: "/work/b" } };
 const ROWS = [NEWER, OLDER];
 const START = pickerStateFor("path");
+const BACKSPACE = { to: "left", cut: true } as const;
 
 function selection(state: PickerState, rows: Draft[]): boolean[] {
   return pickerSnapshotOf(state, rows, rows, NOW, "/work").rows.map((row) => row.selected);
@@ -86,25 +87,25 @@ test("typing adds to the query", () => {
 });
 
 test("backspace removes the query's last character", () => {
-  const shortened = queryShortened(queryTyped(START, "zz"));
+  const shortened = queryEdited(queryTyped(START, "zz"), BACKSPACE);
 
   expect(shortened.query).toBe("z");
 });
 
 test("backspace removes an emoji outside the basic plane whole", () => {
-  const shortened = queryShortened(queryTyped(START, "fix😀"));
+  const shortened = queryEdited(queryTyped(START, "fix😀"), BACKSPACE);
 
   expect(shortened.query).toBe("fix");
 });
 
 test("backspace removes a joined emoji whole", () => {
-  const shortened = queryShortened(queryTyped(START, "fix👨‍👩‍👧"));
+  const shortened = queryEdited(queryTyped(START, "fix👨‍👩‍👧"), BACKSPACE);
 
   expect(shortened.query).toBe("fix");
 });
 
 test("backspace leaves an empty query empty", () => {
-  expect(queryShortened(START).query).toBe("");
+  expect(queryEdited(START, BACKSPACE).query).toBe("");
 });
 
 test("the selection returns to the first row when the query changes", () => {
@@ -114,7 +115,7 @@ test("the selection returns to the first row when the query changes", () => {
 });
 
 test("the selection returns to the first row when backspace shortens the query", () => {
-  const shortened = queryShortened(selectionMoved(queryTyped(START, "e"), 1, ROWS));
+  const shortened = queryEdited(selectionMoved(queryTyped(START, "e"), 1, ROWS), BACKSPACE);
 
   expect(selection(shortened, ROWS)).toEqual([true, false]);
 });

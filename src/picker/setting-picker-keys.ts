@@ -29,7 +29,7 @@ export class SettingPickerKeys implements PickerKeys {
     const settings = this.settings.current();
     const action = ACTIONS.findLast(({ setting }) => keyNamesIn(settings[setting]).includes(key.id));
     if (action) return action.command;
-    if (key.id === BACKSPACE) return { do: "backspace" };
+    if (key.id === BACKSPACE) return { do: "edit", edit: { to: "left", cut: true } };
     if (key.printable) return { do: "type", text: key.printable };
     return { do: "ignore" };
   }

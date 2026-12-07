@@ -147,13 +147,13 @@ test("ctrl+c closes", () => {
   expect(command).toEqual({ do: "close" });
 });
 
-test("backspace edits the query", () => {
+test("backspace cuts the character before the filter's cursor", () => {
   const { sut } = makeSUT();
   const key: PickerKey = { id: "backspace" };
 
   const command = sut.commandFor(key);
 
-  expect(command).toEqual({ do: "backspace" });
+  expect(command).toEqual({ do: "edit", edit: { to: "left", cut: true } });
 });
 
 test("a printable character types", () => {

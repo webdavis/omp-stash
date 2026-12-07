@@ -11,7 +11,7 @@ import {
   lastDeleteUndone,
   pickerSnapshotOf,
   pickerStateFor,
-  queryShortened,
+  queryEdited,
   queryTyped,
   scopeCycled,
   selectedDeleted,
@@ -74,8 +74,8 @@ export class OpenPickerModel implements PickerModel {
       case "type":
         this.state = queryTyped(this.state, command.text);
         return "open";
-      case "backspace":
-        this.state = queryShortened(this.state);
+      case "edit":
+        this.state = queryEdited(this.state, command.edit);
         return "open";
       case "cycle-scope":
         this.state = scopeCycled(this.state);
