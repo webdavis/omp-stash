@@ -7,7 +7,6 @@ import type { PickerKeySetting } from "../settings/stash-settings.ts";
 
 type Action = { setting: PickerKeySetting; command: PickerCommand; hint?: string };
 
-const TYPING_HINT: PickerHint = { key: "type", does: "to filter" };
 const MOVE_HINT = "move";
 const SHOWN: Record<string, string> = { up: "↑", down: "↓", escape: "esc" };
 const ACTIONS: Action[] = [
@@ -38,7 +37,7 @@ export class SettingPickerKeys implements PickerKeys {
   hints(): PickerHint[] {
     const move = { key: `${this.shown("pickerUpKeys")}/${this.shown("pickerDownKeys")}`, does: MOVE_HINT };
     const actions = ACTIONS.flatMap(({ setting, hint }) => (hint ? [{ key: this.shown(setting), does: hint }] : []));
-    return [TYPING_HINT, move, ...actions];
+    return [move, ...actions];
   }
 
   private shown(setting: PickerKeySetting): string {

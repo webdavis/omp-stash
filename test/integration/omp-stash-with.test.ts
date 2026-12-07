@@ -250,7 +250,6 @@ test("the picker shows how to use it under the drafts", async () => {
   await omp.press(PICK_KEY);
 
   expect(omp.pickerShown().hints).toEqual([
-    "type to filter",
     "↑/↓ move",
     "enter insert",
     "alt+up above",

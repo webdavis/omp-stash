@@ -201,13 +201,12 @@ test("a key that closes and also does another action closes", () => {
   expect(command).toEqual({ do: "close" });
 });
 
-test("the hints name typing and then each action after the first key that does it", () => {
+test("the hints name each action after the first key that does it", () => {
   const { sut } = makeSUT();
 
   const hints = sut.hints();
 
   expect(hints).toEqual([
-    { key: "type", does: "to filter" },
     { key: "↑/↓", does: "move" },
     { key: "enter", does: "insert" },
     { key: "alt+up", does: "above" },
@@ -230,7 +229,6 @@ test("the hints show the first key of each setting", () => {
   const hints = sut.hints();
 
   expect(hints).toEqual([
-    { key: "type", does: "to filter" },
     { key: "k/j", does: "move" },
     { key: "ctrl+m", does: "insert" },
     { key: "alt+up", does: "above" },
