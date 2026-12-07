@@ -62,13 +62,15 @@ test("the input is kept from omp while the picker shows", () => {
   expect(answer).toEqual({ consume: true });
 });
 
-test("a key draws the picker again", () => {
+test("a key shows the model's new state in the mounted picker", () => {
   const { sut, omp, model } = makeSUT();
   void sut.show(model);
+  omp.mount();
+  model.shown = { scope: "all", query: "", cursor: 0, rows: [] };
 
-  omp.input("down");
+  omp.input("ctrl+space");
 
-  expect(omp.messages.slice(2)).toEqual(["setWidget omp-stash-picker belowEditor"]);
+  expect(omp.painted?.title).toBe("stash · all");
 });
 
 test("the picker leaves and gives the input back when the model closes", () => {

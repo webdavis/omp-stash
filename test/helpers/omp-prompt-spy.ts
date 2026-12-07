@@ -8,6 +8,7 @@ type InputListener = (data: string) => { consume: true } | undefined;
 export class OmpPromptSpy {
   readonly messages: string[] = [];
   columns = 80;
+  painted: PickerSheet | undefined;
   private widget: Widget | undefined;
   private listener: InputListener | undefined;
 
@@ -31,7 +32,17 @@ export class OmpPromptSpy {
   keysIn = (data: string): PickerKey[] =>
     data.split(" ").map((id) => ({ id, printable: id.length === 1 ? id : undefined }));
 
-  sheet = (look: Look) => ({ render: look, redraw: (): void => {} });
+  sheet = (look: Look) => ({
+    render: look,
+    redraw: (): void => {
+      this.messages.push("redraw");
+      this.painted = look();
+    },
+  });
+
+  mount(): void {
+    this.painted = this.drawn()();
+  }
 
   input(data: string): { consume: true } | undefined {
     return this.listener?.(data);
