@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { ompInputKeys } from "../../../src/picker/omp-input-keys.ts";
+import { ompInputKeysIn } from "../../../src/picker/omp-input-keys.ts";
 
 test("raw terminal input gives each key's id and the text it prints", () => {
   const keys = keysIn("a\x01\x1b[A");
@@ -25,6 +25,12 @@ test("a paste that breaks its lines with carriage returns is on one line", () =>
   expect(keys).toEqual([{ id: "paste", printable: "one two three" }]);
 });
 
-function keysIn(data: string) {
-  return ompInputKeys(data);
+test("a raw backspace is ctrl+backspace in a terminal that sends it for that", () => {
+  const keys = keysIn("\x08", { PI_TUI_RAW_BACKSPACE_IS_CTRL: "1" });
+
+  expect(keys).toEqual([{ id: "ctrl+backspace" }]);
+});
+
+function keysIn(data: string, variables: Record<string, string | undefined> = {}) {
+  return ompInputKeysIn(variables)(data);
 }
