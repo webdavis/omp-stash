@@ -3,7 +3,7 @@ import type { PickerKey } from "./picker.ts";
 
 const KEY_RELEASE = "release";
 const PASTE = "paste";
-const LINE_BREAK = /\s*\n\s*/g;
+const LINE_BREAK = /\s*[\r\n]+\s*/g;
 
 export function ompInputKeys(data: string): PickerKey[] {
   return decodeInput(data).flatMap((event) => {

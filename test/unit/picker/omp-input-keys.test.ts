@@ -18,3 +18,9 @@ test("a paste is one key that prints the pasted text on one line", () => {
 
   expect(keys).toEqual([{ id: "paste", printable: "retry loop" }]);
 });
+
+test("a paste that breaks its lines with carriage returns is on one line", () => {
+  const keys = ompInputKeys("\x1b[200~one\rtwo\r\nthree\x1b[201~");
+
+  expect(keys).toEqual([{ id: "paste", printable: "one two three" }]);
+});
