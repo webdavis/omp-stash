@@ -101,8 +101,8 @@
       },
       "pickerEndKeys": {
         "type": "string",
-        "default": "ctrl+e",
-        "description": "Sets the picker keys that put the draft at the end of the prompt. Put a space between key names. Restart omp to apply the change."
+        "default": "alt+down alt+j",
+        "description": "Sets the picker keys that put the draft on a line below the prompt text. Put a space between key names. Restart omp to apply the change."
       },
       "pickerDeleteKeys": {
         "type": "string",

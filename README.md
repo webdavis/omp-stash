@@ -40,7 +40,7 @@ Type text to filter the drafts. The picker shows its keys below the drafts.
 | `down`, `ctrl+n`                   | `pickerDownKeys`   | Moves down through the drafts                                    |
 | `enter`                            | `pickerInsertKeys` | Inserts the draft at the cursor                                  |
 | `alt+up`, `alt+k`                  | `pickerStartKeys`  | Puts the draft on a line above the prompt text                   |
-| `ctrl+e`                           | `pickerEndKeys`    | Puts the draft at the end of the prompt                          |
+| `alt+down`, `alt+j`                | `pickerEndKeys`    | Puts the draft on a line below the prompt text                   |
 | `ctrl+x`                           | `pickerDeleteKeys` | Deletes the draft                                                |
 | `ctrl+-`, `ctrl+_`, `ctrl+shift+-` | `pickerUndoKeys`   | Undoes the last deletion. This key works until the picker closes |
 | `ctrl+space`                       | `pickerScopeKeys`  | Changes the scope: this folder, this project, or all drafts      |
