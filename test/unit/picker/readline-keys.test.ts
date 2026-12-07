@@ -36,3 +36,9 @@ test("home and ctrl+a move the cursor to the start", () => {
 
   expect(edits).toEqual([{ to: "start" }, { to: "start" }]);
 });
+
+test("end and ctrl+e move the cursor to the end", () => {
+  const edits = ["end", "ctrl+e"].map((key) => readlineEditFor(key));
+
+  expect(edits).toEqual([{ to: "end" }, { to: "end" }]);
+});
