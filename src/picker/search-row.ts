@@ -11,7 +11,8 @@ export function searchRowOf(query: string, cursor: number, width: number, cutter
   const caret = query.slice(cursor, pastCaret) || " ";
   const room = width - cutter.widthOf(PROMPT.t) - cutter.widthOf(caret);
   const before = cutter.cutStart(query.slice(0, cursor), room);
-  const after = cutter.cut(query.slice(pastCaret), room - cutter.widthOf(before));
+  const roomAfter = room - cutter.widthOf(before);
+  const after = roomAfter > 0 ? cutter.cut(query.slice(pastCaret), roomAfter) : "";
   const filter: Span[] = [{ t: before }, { t: caret, s: CARET_STYLE }, { t: after }];
   return [PROMPT, ...filter.filter((span) => span.t !== ""), ...(query === "" ? [PLACEHOLDER] : [])];
 }

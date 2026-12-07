@@ -36,6 +36,12 @@ test("the text after the caret is cut to the room left in the row", () => {
   expect(row).toEqual([{ t: "> ", s: "accent" }, { t: "ab" }, { t: "c", s: "inverse" }, { t: "de…" }]);
 });
 
+test("a row with no room after the caret shows nothing after it", () => {
+  const row = rowOf("abcdefghij", 5, 8);
+
+  expect(row).toEqual([{ t: "> ", s: "accent" }, { t: "abcde" }, { t: "f", s: "inverse" }]);
+});
+
 function rowOf(query: string, cursor: number, width = 40) {
   return searchRowOf(query, cursor, width, new MeasuredTextCutter(Bun.stringWidth));
 }
