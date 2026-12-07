@@ -1,6 +1,7 @@
 import { keyNamesIn } from "../settings/key-name.ts";
 import type { PickerCommand, PickerKey } from "./picker.ts";
 import type { PickerKeys } from "./picker-keys.ts";
+import { readlineEditFor } from "./readline-keys.ts";
 import type { Settings } from "../settings/settings.ts";
 import type { PickerKeySetting } from "../settings/stash-settings.ts";
 
@@ -8,7 +9,6 @@ type Action = { setting: PickerKeySetting; command: PickerCommand; hint?: string
 
 const TYPING_HINT = "type to filter";
 const MOVE_HINT = "move";
-const BACKSPACE = "backspace";
 const SHOWN: Record<string, string> = { up: "↑", down: "↓", escape: "esc" };
 const ACTIONS: Action[] = [
   { setting: "pickerUpKeys", command: { do: "move", by: -1 } },
@@ -29,7 +29,8 @@ export class SettingPickerKeys implements PickerKeys {
     const settings = this.settings.current();
     const action = ACTIONS.findLast(({ setting }) => keyNamesIn(settings[setting]).includes(key.id));
     if (action) return action.command;
-    if (key.id === BACKSPACE) return { do: "edit", edit: { to: "left", cut: true } };
+    const edit = readlineEditFor(key.id);
+    if (edit) return { do: "edit", edit };
     if (key.printable) return { do: "type", text: key.printable };
     return { do: "ignore" };
   }

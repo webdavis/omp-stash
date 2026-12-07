@@ -156,6 +156,15 @@ test("backspace cuts the character before the filter's cursor", () => {
   expect(command).toEqual({ do: "edit", edit: { to: "left", cut: true } });
 });
 
+test("a readline key edits the filter", () => {
+  const { sut } = makeSUT();
+  const key: PickerKey = { id: "ctrl+a" };
+
+  const command = sut.commandFor(key);
+
+  expect(command).toEqual({ do: "edit", edit: { to: "start" } });
+});
+
 test("a printable character types", () => {
   const { sut } = makeSUT();
   const key: PickerKey = { id: "a", printable: "a" };
