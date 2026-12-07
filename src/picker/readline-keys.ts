@@ -1,0 +1,8 @@
+import type { LineEdit } from "./line-edit.ts";
+
+const EDITS: [keys: string, edit: LineEdit][] = [["backspace", { to: "left", cut: true }]];
+const EDIT_OF_KEY = new Map(EDITS.flatMap(([keys, edit]) => keys.split(" ").map((key) => [key, edit] as const)));
+
+export function readlineEditFor(key: string): LineEdit | undefined {
+  return EDIT_OF_KEY.get(key);
+}
