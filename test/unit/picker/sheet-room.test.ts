@@ -12,3 +12,9 @@ test("a shorter terminal shows fewer drafts at a time, so the prompt stays in vi
 
   expect(room).toEqual({ drafts: 4, keys: true });
 });
+
+test("a terminal too short for three drafts beside the keys leaves the keys out", () => {
+  const room = sheetRoomIn(16, 5);
+
+  expect(room).toEqual({ drafts: 7, keys: false });
+});
