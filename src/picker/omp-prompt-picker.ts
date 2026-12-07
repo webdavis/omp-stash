@@ -28,10 +28,7 @@ export class OmpPromptPicker<Render = ExtensionRender> implements PickerView {
     const { ui } = this.context();
     ui.setWidget(
       WIDGET_KEY,
-      (host) => {
-        const columns = host.size().columns;
-        return this.sheet(() => pickerSheetOf(model.snapshot(), model.hints(), columns, this.cutter));
-      },
+      (host) => this.sheet(() => pickerSheetOf(model.snapshot(), model.hints(), host.size().columns, this.cutter)),
       UNDER_THE_PROMPT,
     );
     return new Promise(() => {});

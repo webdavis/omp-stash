@@ -27,6 +27,23 @@ test("show draws the model's snapshot and key hints as a picker sheet under the 
   });
 });
 
+test("the drawn picker sheet follows the terminal's width", () => {
+  const { sut, omp, model } = makeSUT();
+  model.shown = {
+    scope: "path",
+    query: "",
+    cursor: 0,
+    rows: [{ text: "a draft ".repeat(20), age: "2h", place: "proj", selected: false }],
+  };
+  void sut.show(model);
+  const look = omp.drawn();
+  omp.columns = 60;
+
+  const width = look().term.rows["0"].reduce((sum, span) => sum + span.t.length, 0);
+
+  expect(width).toBe(54);
+});
+
 function makeSUT() {
   const omp = new OmpPromptSpy();
   const model = new PickerModelSpy();
