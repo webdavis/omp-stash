@@ -18,3 +18,9 @@ test("right and ctrl+f move the cursor right", () => {
 
   expect(edits).toEqual([{ to: "right" }, { to: "right" }]);
 });
+
+test("alt+left, ctrl+left and alt+b move the cursor a word left", () => {
+  const edits = ["alt+left", "ctrl+left", "alt+b"].map((key) => readlineEditFor(key));
+
+  expect(edits).toEqual([{ to: "word-left" }, { to: "word-left" }, { to: "word-left" }]);
+});
