@@ -1,9 +1,10 @@
 import type { PickerHint, PickerSnapshot } from "./picker.ts";
-import { SEPARATOR } from "../place/row-text.ts";
+import { SEPARATOR, firstLineOf } from "../place/row-text.ts";
 import type { TextCutter } from "./text-cutter.ts";
 
 export type PickerSheet = {
   title: string;
+  items: { id: string; label: string }[];
 };
 
 const HEADING = "stash";
@@ -16,5 +17,6 @@ export function pickerSheetOf(
 ): PickerSheet {
   return {
     title: `${HEADING}${SEPARATOR}${snapshot.scope}`,
+    items: snapshot.rows.map((row, index) => ({ id: String(index), label: firstLineOf(row.text) })),
   };
 }

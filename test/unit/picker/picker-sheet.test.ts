@@ -9,6 +9,20 @@ test("the title names the stash and the scope", () => {
   expect(sheet.title).toBe("stash · project");
 });
 
+test("each draft is an item named by its first line", () => {
+  const sheet = sheetOf({
+    rows: [
+      { text: "one\nmore", age: "1m", place: "a", selected: false },
+      { text: "two", age: "2m", place: "b", selected: true },
+    ],
+  });
+
+  expect(sheet.items).toEqual([
+    { id: "0", label: "one" },
+    { id: "1", label: "two" },
+  ]);
+});
+
 function sheetOf(snapshot: Partial<PickerSnapshot> = {}, hints: PickerHint[] = []) {
   return pickerSheetOf(
     { scope: "path", query: "", cursor: 0, rows: [], ...snapshot },
