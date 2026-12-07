@@ -12,6 +12,8 @@ const DETAILS: Detail[] = [
   { of: (row) => row.branch ?? "", style: "success" },
 ];
 const GAP = "  ";
+const SELECTED_DRAFT_STYLE = "strong";
+const SELECTED_ROW_BACKGROUND = "statusLineBg";
 
 export function draftRowsOf(rows: Row[], _columns: number, cutter: TextCutter): Span[][] {
   const widest = (texts: string[]) => texts.reduce((width, text) => Math.max(width, cutter.widthOf(text)), 0);
@@ -20,8 +22,15 @@ export function draftRowsOf(rows: Row[], _columns: number, cutter: TextCutter): 
     ({ width }) => width > 0,
   );
   const draftWidth = widest(drafts);
-  return rows.map((row, index) => [
-    { t: cutter.pad(drafts[index], draftWidth) },
-    ...details.map(({ of, style, width }) => ({ t: GAP + cutter.pad(of(row), width), s: style })),
-  ]);
+  return rows.map((row, index) => {
+    const spans: Span[] = [
+      { t: cutter.pad(drafts[index], draftWidth) },
+      ...details.map(({ of, style, width }) => ({ t: GAP + cutter.pad(of(row), width), s: style })),
+    ];
+    return row.selected ? spans.map(onSelection) : spans;
+  });
+}
+
+function onSelection(span: Span): Span {
+  return { t: span.t, s: `${span.s ?? SELECTED_DRAFT_STYLE} ${SELECTED_ROW_BACKGROUND}` };
 }

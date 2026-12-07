@@ -39,6 +39,19 @@ test("the details line up under each other, right after the widest draft", () =>
   ]);
 });
 
+test("the selected row is bold on the status line's dark background", () => {
+  const rows = rowsOf([{ text: "fix", age: "2h", place: "proj", branch: "main", selected: true }]);
+
+  expect(rows).toEqual([
+    [
+      { t: "fix", s: "strong statusLineBg" },
+      { t: "  2h", s: "warning statusLineBg" },
+      { t: "  proj", s: "accent statusLineBg" },
+      { t: "  main", s: "success statusLineBg" },
+    ],
+  ]);
+});
+
 function rowsOf(rows: PickerSnapshot["rows"], columns = 80) {
   return draftRowsOf(rows, columns, new MeasuredTextCutter(Bun.stringWidth));
 }
