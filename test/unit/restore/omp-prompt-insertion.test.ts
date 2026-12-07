@@ -19,6 +19,16 @@ test("insertAtCursor puts a text that omp's paste would attach into the prompt a
   expect(editor.text).toBe("a/tmp/shot.pngb");
 });
 
+test("insertAtCursor puts the text at the end when omp drops the paste", () => {
+  const { sut, editor } = makeSUT();
+  editor.text = "ab";
+  editor.dropsPastes = true;
+
+  sut.insertAtCursor("a draft");
+
+  expect(editor.text).toBe("aba draft");
+});
+
 function makeSUT() {
   const editor = new OmpPasteSpy();
   const sut = new OmpPromptInsertion(editor.context);

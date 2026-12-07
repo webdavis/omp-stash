@@ -13,6 +13,7 @@ export class OmpPromptInsertion implements PromptInsertion {
   insertAtCursor(text: string): void {
     const { ui } = this.context();
     ui.pasteToEditor(CURSOR_MARK);
-    ui.setEditorText(ui.getEditorText().replace(CURSOR_MARK, () => text));
+    const marked = ui.getEditorText();
+    ui.setEditorText(marked.includes(CURSOR_MARK) ? marked.replace(CURSOR_MARK, () => text) : marked + text);
   }
 }
