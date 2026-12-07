@@ -40,3 +40,11 @@ test("end moves the cursor to the end of the line", () => {
 
   expect(moved.cursor).toBe(4);
 });
+
+test("word-left moves the cursor to the start of the word before it", () => {
+  const line = { text: "ls -la | grep", cursor: 9 };
+
+  const moved = lineEdited(line, { to: "word-left" });
+
+  expect(moved.cursor).toBe(7);
+});
