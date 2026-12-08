@@ -219,21 +219,21 @@ test("a key that closes and also shows all keys closes", () => {
   expect(command).toEqual({ do: "close" });
 });
 
-test("the hints name each action after the first key that does it", () => {
+test("the hints name each action after the first key that does it and mark those of the short key row", () => {
   const { sut } = makeSUT();
 
   const hints = sut.hints();
 
   expect(hints).toEqual([
     { key: "↑/↓", does: "move" },
-    { key: "enter", does: "insert" },
+    { key: "enter", does: "insert", compact: true },
     { key: "alt-↑", does: "above" },
     { key: "alt-↓", does: "below" },
     { key: "ctrl-x", does: "delete" },
     { key: "ctrl-minus", does: "undo" },
     { key: "ctrl-space", does: "scope" },
-    { key: "esc", does: "close" },
-    { key: "ctrl-/", does: "all keys" },
+    { key: "esc", does: "close", compact: true },
+    { key: "ctrl-/", does: "all keys", compact: true },
   ]);
 });
 
@@ -249,14 +249,14 @@ test("the hints show the first key of each setting", () => {
 
   expect(hints).toEqual([
     { key: "k/j", does: "move" },
-    { key: "ctrl-m", does: "insert" },
+    { key: "ctrl-m", does: "insert", compact: true },
     { key: "alt-↑", does: "above" },
     { key: "alt-↓", does: "below" },
     { key: "ctrl-x", does: "delete" },
     { key: "ctrl-minus", does: "undo" },
     { key: "ctrl-space", does: "scope" },
-    { key: "q", does: "close" },
-    { key: "ctrl-/", does: "all keys" },
+    { key: "q", does: "close", compact: true },
+    { key: "ctrl-/", does: "all keys", compact: true },
   ]);
 });
 

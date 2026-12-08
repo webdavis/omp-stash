@@ -6,20 +6,20 @@ import { readlineEditFor } from "./readline-keys.ts";
 import type { Settings } from "../settings/settings.ts";
 import type { PickerKeySetting } from "../settings/stash-settings.ts";
 
-type Action = { setting: PickerKeySetting; command: PickerCommand; hint?: string };
+type Action = { setting: PickerKeySetting; command: PickerCommand; hint?: string; compact?: true };
 
 const MOVE_HINT = "move";
 const ACTIONS: Action[] = [
   { setting: "pickerUpKeys", command: { do: "move", by: -1 } },
   { setting: "pickerDownKeys", command: { do: "move", by: 1 } },
-  { setting: "pickerInsertKeys", command: { do: "insert" }, hint: "insert" },
+  { setting: "pickerInsertKeys", command: { do: "insert" }, hint: "insert", compact: true },
   { setting: "pickerStartKeys", command: { do: "prepend" }, hint: "above" },
   { setting: "pickerEndKeys", command: { do: "append" }, hint: "below" },
   { setting: "pickerDeleteKeys", command: { do: "delete" }, hint: "delete" },
   { setting: "pickerUndoKeys", command: { do: "undo" }, hint: "undo" },
   { setting: "pickerScopeKeys", command: { do: "cycle-scope" }, hint: "scope" },
-  { setting: "pickerCloseKeys", command: { do: "close" }, hint: "close" },
-  { setting: "pickerHelpKeys", command: { do: "help" }, hint: "all keys" },
+  { setting: "pickerCloseKeys", command: { do: "close" }, hint: "close", compact: true },
+  { setting: "pickerHelpKeys", command: { do: "help" }, hint: "all keys", compact: true },
 ];
 
 export class SettingPickerKeys implements PickerKeys {
@@ -39,8 +39,8 @@ export class SettingPickerKeys implements PickerKeys {
   hints(): PickerHint[] {
     const settings = this.settings.current();
     const move = { key: keyPairLabelOf(settings.pickerUpKeys, settings.pickerDownKeys), does: MOVE_HINT };
-    const actions = ACTIONS.flatMap(({ setting, hint }) =>
-      hint ? [{ key: keyLabelOf(settings[setting]), does: hint }] : [],
+    const actions = ACTIONS.flatMap(({ setting, hint, compact }) =>
+      hint ? [{ key: keyLabelOf(settings[setting]), does: hint, ...(compact && { compact }) }] : [],
     );
     return [move, ...actions];
   }

@@ -10,7 +10,7 @@ const COLUMN_GAP = 4;
 export function keyTableOf(hints: PickerHint[], cutter: TextCutter): Span[][] {
   const half = Math.ceil(hints.length / 2);
   const columns = [hints.slice(0, half), hints.slice(half)];
-  const widest = (column: PickerHint[], part: keyof PickerHint) =>
+  const widest = (column: PickerHint[], part: "key" | "does") =>
     Math.max(0, ...column.map((hint) => cutter.widthOf(hint[part])));
   return columns[0].map((_, row) =>
     columns.flatMap((column, at) => {
