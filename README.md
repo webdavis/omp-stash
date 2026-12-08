@@ -145,13 +145,23 @@ gh auth login
 brew install shellcheck shfmt
 ```
 
-## Release
+## Versions
 
-Each merge to `main` makes a release. No manual step is necessary. The `publish` workflow does these steps:
+Every merge to `main` publishes a new version to npm. See [Releases](https://github.com/webdavis/omp-stash/releases) for
+what changed in each one.
 
-1. It does the checks.
-2. It calculates the next version from the commits since the last git tag. A breaking change increases the first number. A `feat` commit increases the second number. All other commits increase the third number.
-3. It writes the version to `package.json`, commits the change to `main` and creates a git tag for the commit. The commit and the git tag are signed.
-4. It publishes the package to npm and creates the GitHub release.
+For automatic versioning, `git` commits must follow
+[Conventional Commit](https://www.conventionalcommits.org/en/v1.0.0/) style. This means the `git` commit subject line
+needs to be written in one of the following formats:
 
-After a merge, pull `main` to get the version commit.
+- `type: summary`
+- `type(scope): summary`
+
+The commit type sets the next version number. Here is a breakdown of the different commit types and their corresponding
+version bumps:
+
+| Commit            | Type                                                                                       | Raises           | Example            |
+| ----------------- | ------------------------------------------------------------------------------------------ | ---------------- | ------------------ |
+| A breaking change | Any type followed by `!`, such as `feat!`, or a `BREAKING CHANGE:` line in the commit body | The major number | `1.4.2` to `2.0.0` |
+| A new feature     | `feat`                                                                                     | The minor number | `1.4.2` to `1.5.0` |
+| Anything else     | `fix`, `perf`, `refactor`, `docs`, `style`, `test`, `build`, `ci`, `chore`                 | The patch number | `1.4.2` to `1.4.3` |
