@@ -36,6 +36,17 @@ test("text typed in insert mode is one change that u undoes", () => {
   expect(buffer).toEqual({ text: "retry", cursor: 4 });
 });
 
+test(". types the last insert's text again", () => {
+  const { sut, buffer } = makeSUT("ab", 0);
+
+  keys(sut, "i");
+  typeIn(sut, buffer, "xy");
+  sut.handle({ id: "escape" });
+  keys(sut, ".");
+
+  expect(buffer).toEqual({ text: "xxyyab", cursor: 2 });
+});
+
 function keys(sut: OmpVimEngine, typed: string): void {
   for (const character of typed) sut.handle({ id: character, printable: character });
 }

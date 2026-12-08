@@ -1,7 +1,7 @@
 import type { EditorKey } from "../editor/draft-editor.ts";
 import type { VimBuffer as Draft, VimEngine, VimMode } from "../editor/vim-engine.ts";
 import { flatten, type VimBuffer, VimState, visualRange } from "./omp-vim-state.ts";
-import { sessionStarted, type InsertSession } from "./insert-session.ts";
+import { segmentOf, sessionStarted, sessionTyped, type InsertSession } from "./insert-session.ts";
 import { clamped } from "./moved.ts";
 import { NO_REGISTERS, type Registers } from "./registers.ts";
 import { NO_HISTORY, pushed, type History } from "./undo-history.ts";
@@ -79,11 +79,11 @@ export class OmpVimEngine implements VimEngine {
   }
 
   typed(before: Draft): void {
-    if (this.draft.text === before.text) return;
+    const after = { text: this.draft.text, cursor: this.draft.cursor };
+    if (after.text === before.text) return;
     const session = this.session;
-    if (session?.undoTaken) return;
-    this.history = pushed(this.history, before);
-    if (session) this.session = { ...session, undoTaken: true };
+    if (!session?.undoTaken) this.history = pushed(this.history, before);
+    if (session) this.session = { ...sessionTyped(session, before, after), undoTaken: true };
   }
 
   private run(key: string): boolean {
@@ -92,7 +92,7 @@ export class OmpVimEngine implements VimEngine {
     const commands = this.vim.handleKey(key, buffer);
     if (commands === null) return false;
     const undoTaken = this.session?.undoTaken ?? false;
-    if (typing(before) && !typing(this.vim.mode)) this.session = undefined;
+    if (typing(before) && !typing(this.vim.mode)) this.sessionEnded();
     const edit = applied(
       { buffer, registers: this.registers, history: this.history, undoTaken, revised: false },
       commands,
@@ -107,6 +107,16 @@ export class OmpVimEngine implements VimEngine {
     if (!typing(before) && typing(now)) this.session = sessionStarted(this.draft, now === "replace", edit.undoTaken);
     else if (this.session) this.session = { ...this.session, undoTaken: edit.undoTaken };
     return true;
+  }
+
+  private sessionEnded(): void {
+    if (this.session) this.recorded(this.session);
+    this.session = undefined;
+  }
+
+  private recorded(session: InsertSession): void {
+    const segment = segmentOf(session, this.draft.text);
+    if (segment) this.vim.recordInsert(segment.record, segment.afterArrow);
   }
 
   private lines(): VimBuffer {
