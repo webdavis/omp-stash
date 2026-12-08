@@ -151,6 +151,14 @@ test("J joins the next line with one space and rests on the seam", () => {
   expect(buffer).toEqual({ text: "one two", cursor: 3 });
 });
 
+test(">> shifts the line right and rests on its first non-blank", () => {
+  const { sut, buffer } = makeSUT("one\ntwo", 0);
+
+  keys(sut, ">>");
+
+  expect(buffer).toEqual({ text: "  one\ntwo", cursor: 2 });
+});
+
 function keys(sut: OmpVimEngine, typed: string): void {
   for (const character of typed) sut.handle({ id: character, printable: character });
 }
