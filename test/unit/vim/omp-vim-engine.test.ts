@@ -192,6 +192,14 @@ test("ciw changes the word under the cursor", () => {
   expect(buffer).toEqual({ text: "one loop", cursor: 7 });
 });
 
+test(". repeats the last change made in normal mode", () => {
+  const { sut, buffer } = makeSUT("one two three", 0);
+
+  keys(sut, "dw.");
+
+  expect(buffer).toEqual({ text: "three", cursor: 0 });
+});
+
 function keys(sut: OmpVimEngine, typed: string): void {
   for (const character of typed) sut.handle({ id: character, printable: character });
 }
