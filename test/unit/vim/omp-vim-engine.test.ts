@@ -124,6 +124,17 @@ test("x on a line's last character deletes it and steps the cursor back", () => 
   expect(buffer).toEqual({ text: "ret", cursor: 2 });
 });
 
+test("p puts a yank after the cursor and P before it, resting on its last character", () => {
+  const after = makeSUT("one two", 0);
+  const before = makeSUT("one two", 4);
+
+  keys(after.sut, "yw$p");
+  keys(before.sut, "ywP");
+
+  expect(after.buffer).toEqual({ text: "one twoone ", cursor: 10 });
+  expect(before.buffer).toEqual({ text: "one twotwo", cursor: 6 });
+});
+
 function keys(sut: OmpVimEngine, typed: string): void {
   for (const character of typed) sut.handle({ id: character, printable: character });
 }
