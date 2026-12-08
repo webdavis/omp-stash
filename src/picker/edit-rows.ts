@@ -8,6 +8,8 @@ import { wrapRows } from "./wrap-rows.ts";
 
 const TAG_STYLE = "tabOnText bg:tabOn";
 const TEXT = "text";
+const CARET = "fill bg:caret";
+const GRAPHEMES = new Intl.Segmenter();
 const HEAD_ROWS = 3;
 const MODE_LABELS: Record<PickerEditing["mode"], string> = {
   plain: "EDITING",
@@ -33,8 +35,23 @@ export function editRowsOf(
     previewFolderRowOf(preview, width, glyphs, cutter),
     [],
   ];
-  const body = wrapRows(editing.text, width, cutter).map(({ from, to }): Span[] => [
-    { t: editing.text.slice(from, to), s: TEXT },
-  ]);
+  const wrapped = wrapRows(editing.text, width, cutter);
+  const cursorRow = wrapped.findLastIndex(({ from }) => from <= editing.cursor);
+  const body = wrapped.map(({ from, to }, index) => {
+    const styleAt = (offset: number) => (index === cursorRow && offset === editing.cursor ? CARET : TEXT);
+    const row = styledRowOf(editing.text, from, to, styleAt);
+    return index === cursorRow && editing.cursor >= to ? [...row, { t: " ", s: CARET }] : row;
+  });
   return { rows: [...head, ...body.slice(0, Math.max(0, height - HEAD_ROWS))].slice(0, height), max: 0 };
+}
+
+function styledRowOf(text: string, from: number, to: number, styleAt: (offset: number) => string): Span[] {
+  const spans: Span[] = [];
+  for (const { segment, index } of GRAPHEMES.segment(text.slice(from, to))) {
+    const s = styleAt(from + index);
+    const last = spans.at(-1);
+    if (last?.s === s) last.t += segment;
+    else spans.push({ t: segment, s });
+  }
+  return spans;
 }
