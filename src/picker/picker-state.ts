@@ -100,8 +100,8 @@ export function previewScrolled(state: PickerState, by: number, rows: readonly D
 }
 
 export function selectedDeleted(state: PickerState, rows: readonly Draft[]): PickerState {
-  const draft = selectedDraft(state, rows);
-  return draft === undefined ? state : { ...state, deleted: [...state.deleted, draft] };
+  const drafts = actedOnDrafts(state, rows);
+  return drafts.length === 0 ? state : { ...state, deleted: [...state.deleted, ...drafts], marked: [] };
 }
 
 export function lastDeleteUndone(state: PickerState): PickerState {

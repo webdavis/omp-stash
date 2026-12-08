@@ -385,6 +385,18 @@ test("a pending delete stays marked in each scope the picker changes to", () => 
   expect(writer.messages).toEqual([]);
 });
 
+test("with marked drafts, delete deletes each marked draft and takes the marks away", () => {
+  const { sut, writer } = makeSUT();
+
+  press(sut, "tab", "tab", "ctrl+x");
+  const rows = sut.snapshot().rows;
+  press(sut, "escape");
+
+  expect(rows.map((row) => row.deleted === true)).toEqual([true, true]);
+  expect(rows.map((row) => row.marked === true)).toEqual([false, false]);
+  expect(writer.removals).toEqual([[NEWER, OLDER]]);
+});
+
 test("undo brings the last delete back and leaves the store alone", () => {
   const { sut, writer } = makeSUT();
 
