@@ -2,7 +2,9 @@ import type { PickerKey } from "../../src/picker/picker.ts";
 import type { PickerSheet } from "../../src/picker/picker-sheet.ts";
 
 type Look = () => PickerSheet;
-type Widget = (host: { size(): { columns: number; rows: number } }) => Look;
+type Drawn = Look | "the keyboard view";
+type Widget = (host: { size(): { columns: number; rows: number } }) => Drawn;
+type KeyboardView = (host: unknown, theme: unknown, keybindings: unknown, done: () => void) => Drawn;
 type InputListener = (data: string) => { consume: true } | undefined;
 
 export class OmpPromptSpy {
@@ -27,6 +29,15 @@ export class OmpPromptSpy {
           this.listener = undefined;
         };
       },
+      custom: (view: KeyboardView, options: { overlay: true }): Promise<void> => {
+        this.messages.push(`custom overlay ${options.overlay}`);
+        const { promise, resolve } = Promise.withResolvers<void>();
+        view(undefined, undefined, undefined, () => {
+          this.messages.push("keyboard released");
+          resolve();
+        });
+        return promise;
+      },
     },
   });
 
@@ -41,6 +52,8 @@ export class OmpPromptSpy {
     },
   });
 
+  keyboard = (): Drawn => "the keyboard view";
+
   mount(): void {
     this.painted = this.drawn()();
   }
@@ -50,6 +63,6 @@ export class OmpPromptSpy {
   }
 
   drawn(): Look {
-    return this.widget!({ size: () => ({ columns: this.columns, rows: this.rows }) });
+    return this.widget!({ size: () => ({ columns: this.columns, rows: this.rows }) }) as Look;
   }
 }

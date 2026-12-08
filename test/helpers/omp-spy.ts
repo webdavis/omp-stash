@@ -49,6 +49,11 @@ export class OmpSpy {
         this.pickerInput = undefined;
       };
     },
+    custom: (view: (host: unknown, theme: unknown, keybindings: unknown, done: () => void) => unknown) => {
+      const { promise, resolve } = Promise.withResolvers<void>();
+      view(undefined, undefined, undefined, resolve);
+      return promise;
+    },
   };
 
   exec = async (): Promise<ExecResult> => ({ stdout: "", stderr: "", code: 1, killed: false });
@@ -73,6 +78,8 @@ export class OmpSpy {
     this.pickerLook = look;
     return { render: { render: () => [] }, redraw: () => {} };
   };
+
+  keyboard = () => ({ render: () => [] });
 
   get picker(): { onKey(key: PickerKey): void } | undefined {
     return this.pickerWidget && { onKey: (key) => void this.pickerInput?.(key.id) };

@@ -30,7 +30,7 @@ import { OmpKeyConflicts } from "./keys/omp-key-conflicts.ts";
 import { OmpNotifier } from "./notices/omp-notifier.ts";
 import { OmpPluginSettingsStore } from "./settings/omp-plugin-settings-store.ts";
 import { OmpPromptInsertion } from "./restore/omp-prompt-insertion.ts";
-import { OmpPromptPicker, type InputKeys, type MountedSheet } from "./picker/omp-prompt-picker.ts";
+import { OmpPromptPicker, type InputKeys, type KeyboardView, type MountedSheet } from "./picker/omp-prompt-picker.ts";
 import { OmpPrompt } from "./restore/omp-prompt.ts";
 import { OmpSessionKind } from "./session/omp-session-kind.ts";
 import { OmpTicker } from "./indicator/omp-ticker.ts";
@@ -72,6 +72,7 @@ export type Outside = {
   database: (notices: SetupNotices) => Database;
   inputKeys: InputKeys;
   sheet: (look: () => PickerSheet) => MountedSheet<ExtensionRender>;
+  keyboard: KeyboardView<ExtensionRender>;
   textCutter: TextCutter;
 };
 
@@ -142,7 +143,13 @@ export async function ompStashWith(outside: Outside): Promise<void> {
   const pickAction = new PickKeyAction(
     places,
     openPicker,
-    new OmpPromptPicker(current.get, outside.inputKeys, outside.sheet, outside.textCutter),
+    new OmpPromptPicker<ExtensionRender>(
+      current.get,
+      outside.inputKeys,
+      outside.sheet,
+      outside.keyboard,
+      outside.textCutter,
+    ),
   );
   const pick = { run: gate.guard(() => pickAction.run()) };
   const registration = new KeyRegistration(
