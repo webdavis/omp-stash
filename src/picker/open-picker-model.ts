@@ -13,6 +13,7 @@ import {
   pickerSnapshotOf,
   pickerStateFor,
   previewScrolled,
+  previewOpened,
   previewToggled,
   queryEdited,
   queryTyped,
@@ -25,6 +26,7 @@ import {
   type PickerState,
 } from "./picker-state.ts";
 import { filterFor, SCOPES, type Place, type Scope } from "../draft/scope.ts";
+import type { DraftEditor, DraftEditors } from "../editor/draft-editor.ts";
 import type { PreviewMemory } from "./preview-memory.ts";
 import type { StashNotices } from "../stash/stash-notices.ts";
 
@@ -32,6 +34,7 @@ export class OpenPickerModel implements PickerModel {
   private state: PickerState;
   private loaded: PickerList | undefined;
   private previewMax = 0;
+  private editing: { draft: Draft; editor: DraftEditor } | undefined;
 
   constructor(
     private readonly reader: DraftReader,
@@ -41,6 +44,7 @@ export class OpenPickerModel implements PickerModel {
     private readonly writer: DraftWriter,
     private readonly notices: Pick<StashNotices, "notDeleted" | "draftNotRemovedAsSeen">,
     private readonly memory: PreviewMemory,
+    private readonly editors: DraftEditors,
     private readonly clock: Clock,
     private readonly home: string | undefined,
     private readonly place: Place,
@@ -51,7 +55,8 @@ export class OpenPickerModel implements PickerModel {
 
   snapshot(): PickerSnapshot {
     const list = this.list();
-    return pickerSnapshotOf(this.state, list, this.ranked(list), this.clock.now(), this.home);
+    const snapshot = pickerSnapshotOf(this.state, list, this.ranked(list), this.clock.now(), this.home);
+    return this.editing ? { ...snapshot, editing: { ...this.editing.editor.view(), discard: false } } : snapshot;
   }
 
   hints(): PickerHint[] {
@@ -63,6 +68,10 @@ export class OpenPickerModel implements PickerModel {
   }
 
   press(key: PickerKey): "open" | "closed" {
+    if (this.editing) {
+      this.editing.editor.press(key);
+      return "open";
+    }
     const command = this.keys.commandFor(key);
     switch (command.do) {
       case "insert":
@@ -104,9 +113,19 @@ export class OpenPickerModel implements PickerModel {
       case "raw":
         this.state = rawToggled(this.state);
         return "open";
+      case "edit-draft":
+        this.startEditing();
+        return "open";
       case "ignore":
         return "open";
     }
+  }
+
+  private startEditing(): void {
+    const draft = selectedDraft(this.state, this.rows());
+    if (draft === undefined) return;
+    this.editing = { draft, editor: this.editors.open(draft.text) };
+    this.state = previewOpened(this.state);
   }
 
   private list(): PickerList {

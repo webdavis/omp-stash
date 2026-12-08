@@ -12,6 +12,7 @@ import { ClockStub } from "../../helpers/clock-stub.ts";
 import { DraftRankerSpy } from "../../helpers/draft-ranker-spy.ts";
 import { DraftReaderSpy } from "../../helpers/draft-reader-spy.ts";
 import { DraftRestoreSpy } from "../../helpers/draft-restore-spy.ts";
+import { DraftEditorsSpy } from "../../helpers/draft-editors-spy.ts";
 import { DraftWriterSpy } from "../../helpers/draft-writer-spy.ts";
 import { PreviewMemorySpy } from "../../helpers/preview-memory-spy.ts";
 import { PickerKeysStub } from "../../helpers/picker-keys-stub.ts";
@@ -53,6 +54,7 @@ const COMMANDS: Record<string, PickerCommand> = {
   "ctrl+shift+n": { do: "scroll-preview", by: 1 },
   "ctrl+shift+p": { do: "scroll-preview", by: -1 },
   "alt+r": { do: "raw" },
+  "alt+e": { do: "edit-draft" },
 };
 const HINTS = [
   { key: "enter", does: "insert" },
@@ -484,6 +486,27 @@ test("a picker opened after the preview was hidden starts with it hidden", () =>
   expect(memory.messages).toEqual(["remember true"]);
 });
 
+test("alt+e opens the chosen draft in the editor with the preview shown, and keys then go to the editor", () => {
+  const { sut, editors } = makeSUT({ previewShown: false });
+  press(sut, "down");
+
+  const state = press(sut, "alt+e");
+  sut.press({ id: "x", printable: "!" });
+  const snapshot = sut.snapshot();
+
+  expect(state).toBe("open");
+  expect(editors.messages).toEqual(["open write the readme"]);
+  expect(snapshot.editing).toEqual({
+    text: "write the readme!",
+    cursor: 17,
+    mode: "plain",
+    pending: "",
+    discard: false,
+  });
+  expect(snapshot.preview?.text).toBe("write the readme");
+  expect(texts(sut)).toEqual(["fix the retry loop", "write the readme"]);
+});
+
 test("an ignored key leaves the picker open and unchanged", () => {
   const { sut, writer } = makeSUT();
   const before = sut.snapshot();
@@ -552,7 +575,21 @@ function makeSUT({
   const writer = new DraftWriterSpy({ stashed: 1 }, removed, journal);
   const notices = new StashNoticesSpy();
   const memory = new PreviewMemorySpy(previewShown);
-  const sut = new OpenPickerModel(reader, ranker, keys, drafts, writer, notices, memory, clock, HOME, PLACE, scope);
+  const editors = new DraftEditorsSpy();
+  const sut = new OpenPickerModel(
+    reader,
+    ranker,
+    keys,
+    drafts,
+    writer,
+    notices,
+    memory,
+    editors,
+    clock,
+    HOME,
+    PLACE,
+    scope,
+  );
   trackForMemoryLeaks(sut, "OpenPickerModel");
   trackForMemoryLeaks(reader, "DraftReaderSpy");
   trackForMemoryLeaks(ranker, "DraftRankerSpy");
@@ -562,5 +599,6 @@ function makeSUT({
   trackForMemoryLeaks(writer, "DraftWriterSpy");
   trackForMemoryLeaks(notices, "StashNoticesSpy");
   trackForMemoryLeaks(memory, "PreviewMemorySpy");
-  return { sut, journal, reader, ranker, drafts, writer, notices, memory };
+  trackForMemoryLeaks(editors, "DraftEditorsSpy");
+  return { sut, journal, reader, ranker, drafts, writer, notices, memory, editors };
 }

@@ -20,6 +20,7 @@ const ACTIONS: Action[] = [
   { setting: "pickerInsertKeys", command: { do: "insert" }, hint: "insert", compact: true },
   { setting: "pickerStartKeys", command: { do: "prepend" }, hint: "above" },
   { setting: "pickerEndKeys", command: { do: "append" }, hint: "below" },
+  { setting: "pickerEditKeys", command: { do: "edit-draft" }, hint: "edit" },
   { setting: "pickerDeleteKeys", command: { do: "delete" }, hint: "delete" },
   { setting: "pickerUndoKeys", command: { do: "undo" }, hint: "undo" },
   { setting: "pickerScopeKeys", command: { do: "cycle-scope" }, hint: "scope" },

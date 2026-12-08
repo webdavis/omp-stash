@@ -59,6 +59,10 @@ export function previewToggled(state: PickerState): PickerState {
   return { ...state, preview: !state.preview };
 }
 
+export function previewOpened(state: PickerState): PickerState {
+  return { ...state, preview: true };
+}
+
 export function rawToggled(state: PickerState): PickerState {
   return { ...state, raw: !state.raw };
 }
