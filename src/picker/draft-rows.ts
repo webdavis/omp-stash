@@ -53,27 +53,42 @@ export function draftListWidthOf(rows: PickerRow[], cutter: TextCutter): number 
   return LEAD_CELLS + widest + tailOf(columns);
 }
 
-export function draftListOf(rows: PickerRow[], width: number, cutter: TextCutter): Span[][] {
+export function draftListOf(rows: PickerRow[], width: number, undoKey: string, cutter: TextCutter): Span[][] {
   const { widest, columns } = measuredOf(rows, cutter);
   const roomBeside = (kept: Column[]) => width - LEAD_CELLS - tailOf(kept);
   let kept = columns;
   while (kept.length > 1 && roomBeside(kept) < Math.min(widest, FEWEST_TEXT_CELLS)) kept = kept.slice(0, -1);
   const textWidth = Math.max(0, Math.min(widest, roomBeside(kept)));
   return rows.map((row) => {
-    const first = firstLineOf(row.text);
-    const text = cutter.cut(first, textWidth);
-    const shownHits = row.hits.filter((hit) => hit < (text === first ? text.length : text.length - 1));
-    const spans = [
-      row.selected ? BAR : NO_BAR,
-      ...markedTextOf(text, shownHits, row.selected ? "strong bold" : "text"),
-      ...padding(textWidth - cutter.widthOf(text)),
-      ...(kept.length > 0
-        ? [{ t: kept.map(({ of, width }) => GAP + cutter.pad(of(row), width)).join(""), s: "muted" }]
-        : []),
-      ...padding(width - LEAD_CELLS - textWidth - tailOf(kept)),
-    ];
-    return row.selected ? spans.map(onSelectedRow) : spans;
+    const spans = row.deleted
+      ? deletedRowOf(row, width, undoKey, cutter)
+      : [
+          ...draftTextOf(row, textWidth, cutter),
+          ...(kept.length > 0
+            ? [{ t: kept.map(({ of, width }) => GAP + cutter.pad(of(row), width)).join(""), s: "muted" }]
+            : []),
+          ...padding(width - LEAD_CELLS - textWidth - tailOf(kept)),
+        ];
+    const drawn = [row.selected ? BAR : NO_BAR, ...spans];
+    return row.selected ? drawn.map(onSelectedRow) : drawn;
   });
+}
+
+function draftTextOf(row: PickerRow, width: number, cutter: TextCutter): Span[] {
+  const first = firstLineOf(row.text);
+  const text = cutter.cut(first, width);
+  const shownHits = row.hits.filter((hit) => hit < (text === first ? text.length : text.length - 1));
+  return [
+    ...markedTextOf(text, shownHits, row.selected ? "strong bold" : "text"),
+    ...padding(width - cutter.widthOf(text)),
+  ];
+}
+
+function deletedRowOf(row: PickerRow, width: number, undoKey: string, cutter: TextCutter): Span[] {
+  const undo = [{ t: GAP }, { t: undoKey, s: "undoKey italic" }, { t: " undo", s: "label italic" }];
+  const room = width - LEAD_CELLS - undo.reduce((sum, span) => sum + cutter.widthOf(span.t), 0);
+  const gone = `deleted "${cutter.cut(firstLineOf(row.text), room - cutter.widthOf('deleted ""'))}"`;
+  return [{ t: gone, s: "label italic" }, ...undo, ...padding(room - cutter.widthOf(gone))];
 }
 
 function measuredOf(rows: PickerRow[], cutter: TextCutter): Measured {
