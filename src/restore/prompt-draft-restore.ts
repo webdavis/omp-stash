@@ -35,8 +35,12 @@ export class PromptDraftRestore implements DraftRestore {
   }
 
   chosen(drafts: readonly Draft[], how: RestoreHow): ChosenOutcome {
-    this.place(drafts.map((draft) => draft.text).join(BETWEEN_DRAFTS), how);
+    this.copied(drafts, how);
     return this.remove(drafts);
+  }
+
+  copied(drafts: readonly Draft[], how: RestoreHow): void {
+    this.place(drafts.map((draft) => draft.text).join(BETWEEN_DRAFTS), how);
   }
 
   private place(text: string, how: RestoreHow): void {

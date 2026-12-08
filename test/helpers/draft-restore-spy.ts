@@ -28,6 +28,10 @@ export class DraftRestoreSpy implements DraftRestore {
     return this.chosenOutcome;
   }
 
+  copied(drafts: readonly Draft[], how: RestoreHow): void {
+    this.record(`copied ${how} ${drafts.map((draft) => draft.id).join(" ")}`);
+  }
+
   private record(message: string): void {
     this.messages.push(message);
     this.journal.push(message);
