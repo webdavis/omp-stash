@@ -168,6 +168,7 @@ export async function ompStashWith(outside: Outside): Promise<void> {
       new SettingDraftEditors(outside.vimSetting, outside.vimEngines),
       admission,
       outside.clipboard,
+      marker,
       outside.clock,
       home,
       place,
