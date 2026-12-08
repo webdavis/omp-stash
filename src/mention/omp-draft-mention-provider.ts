@@ -6,6 +6,7 @@ import type { DraftReader } from "../draft/draft-reader.ts";
 import type { DraftWriter } from "../draft/draft-writer.ts";
 import type { DraftRanker } from "../picker/draft-ranker.ts";
 import type { TextCutter } from "../picker/text-cutter.ts";
+import type { StashNotices } from "../stash/stash-notices.ts";
 import {
   MENTION_TOKEN,
   mentionApplied,
@@ -29,6 +30,7 @@ export class OmpDraftMentionProvider {
     private readonly scope: CurrentScope,
     private readonly ranker: DraftRanker,
     private readonly writer: Pick<DraftWriter, "remove">,
+    private readonly notices: Pick<StashNotices, "notRemoved" | "draftNotRemovedAsSeen">,
     private readonly clock: Clock,
     private readonly cutter: Pick<TextCutter, "cut">,
     private readonly home: string | undefined,
@@ -71,7 +73,9 @@ export class OmpDraftMentionProvider {
   private applied(lines: string[], line: number, col: number, id: string, prefix: string): MentionApplied {
     const draft = this.offered.find((offered) => String(offered.id) === id);
     if (draft === undefined) return { lines, cursorLine: line, cursorCol: col };
-    this.writer.remove([draft]);
+    const removal = this.writer.remove([draft]);
+    if ("failed" in removal) this.notices.notRemoved(removal.failed);
+    else if (removal.removed === 0) this.notices.draftNotRemovedAsSeen();
     return mentionApplied(lines, line, col, draft.text, prefix);
   }
 }
