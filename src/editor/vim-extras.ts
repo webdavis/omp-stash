@@ -38,8 +38,9 @@ export class VimExtras {
       this.searching = undefined;
       return;
     }
-    if (key.printable === undefined) return;
-    search.query += key.printable;
+    if (key.id === "backspace") search.query = search.query.slice(0, -1);
+    else if (key.printable !== undefined) search.query += key.printable;
+    else return;
     const at = this.find(search.query, search.forward, search.from);
     search.missed = at < 0;
     this.buffer.cursor = at < 0 ? search.from : at;
