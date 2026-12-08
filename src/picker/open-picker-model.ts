@@ -2,6 +2,7 @@ import type { Clipboard } from "../clipboard/clipboard.ts";
 import type { Clock } from "../clock/clock.ts";
 import { isBlank } from "../draft/blank-text.ts";
 import type { Draft } from "../draft/draft.ts";
+import { joinedTextOf } from "../draft/joined-text.ts";
 import type { DraftRanker, Ranked } from "./draft-ranker.ts";
 import type { DraftReader } from "../draft/draft-reader.ts";
 import type { DraftRestore, RestoreHow } from "../stash/draft-restore.ts";
@@ -41,9 +42,8 @@ import type { PreviewMemory } from "./preview-memory.ts";
 import type { StashNotices } from "../stash/stash-notices.ts";
 
 const CANCEL_HINT = "cancel";
-const BETWEEN_DRAFTS = "\n\n";
-const ROWS_PER_WHEEL_STEP = 3;
 const DISCARD_HINT = "discard changes";
+const ROWS_PER_WHEEL_STEP = 3;
 
 type Editing = { draft: Draft; editor: DraftEditor; discard: boolean };
 
@@ -305,7 +305,7 @@ export class OpenPickerModel implements PickerModel {
   private copy(): void {
     const drafts = actedOnDrafts(this.state, this.rows());
     if (drafts.length === 0) return;
-    this.clipboard.copy(drafts.map((draft) => draft.text).join(BETWEEN_DRAFTS));
+    this.clipboard.copy(joinedTextOf(drafts));
     this.notices.copied(drafts.length);
   }
 
