@@ -31,6 +31,12 @@ export function stored(registers: Registers, { text, linewise, yank, name }: Sto
   return { unnamed: entry, named: { ...registers.named, "-": entry } };
 }
 
+export function clipboardLoaded(registers: Registers, name: string, text: string): Registers {
+  const linewise = text.endsWith("\n");
+  const entry = { text: linewise ? text.slice(0, -1) : text, linewise };
+  return { ...registers, named: { ...registers.named, [name]: entry } };
+}
+
 export function registerNamed(registers: Registers, name: string | undefined): Register | undefined {
   if (name === undefined || name === '"') return registers.unnamed;
   return READABLE.test(name) ? registers.named[name.toLowerCase()] : undefined;
