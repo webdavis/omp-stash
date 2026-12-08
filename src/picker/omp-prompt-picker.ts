@@ -9,6 +9,7 @@ import type { PickerModel } from "./picker-model.ts";
 import { pickerSheetOf, type PickerSheet } from "./picker-sheet.ts";
 import type { PickerView } from "./picker-view.ts";
 import type { TextCutter } from "./text-cutter.ts";
+import type { TextWindow } from "./text-window.ts";
 
 export type MountedSheet<Render> = { render: Render; redraw(): void };
 export type KeyboardView<Render> = (press: (key: PickerKey) => void) => Render;
@@ -38,11 +39,13 @@ export class OmpPromptPicker<Render = ExtensionRender> implements PickerView {
     private readonly windows: () => ListWindow,
     private readonly markdown: Markdown,
     private readonly editor: ExternalEditor,
+    private readonly textWindows: () => TextWindow,
   ) {}
 
   async show(model: PickerModel): Promise<void> {
     const { ui } = this.context();
     const window = this.windows();
+    const textWindow = this.textWindows();
     let redraw = (): void => {};
     ui.setWidget(
       WIDGET_KEY,
@@ -57,6 +60,7 @@ export class OmpPromptPicker<Render = ExtensionRender> implements PickerView {
             this.palette,
             window,
             this.markdown,
+            textWindow,
           );
           model.previewLimit(sheet.term.stash.previewMax);
           return sheet;

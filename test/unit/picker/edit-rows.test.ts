@@ -1,5 +1,6 @@
 import { expect, test } from "bun:test";
 import { editRowsOf } from "../../../src/picker/edit-rows.ts";
+import { FollowingTextWindow } from "../../../src/picker/following-text-window.ts";
 import { MeasuredTextCutter } from "../../../src/picker/measured-text-cutter.ts";
 import type { PickerEditing, PickerPreview } from "../../../src/picker/picker.ts";
 import type { Span } from "../../../src/picker/span.ts";
@@ -113,10 +114,21 @@ test("while vim searches, the last row is the search with a caret, and says when
   ]);
 });
 
+test("a cursor below the rows that fit scrolls the text only as far as its row", () => {
+  const { rowsOf } = makeSUT();
+  const text = "one\ntwo\nthree\nfour";
+
+  const rows = rowsOf({ ...EDITING, text, cursor: 14 }, 40, 5).slice(3);
+
+  expect(texts(rows)).toEqual(["three", "four"]);
+});
+
 function makeSUT() {
   const glyphs = new GlyphsStub();
+  const window = new FollowingTextWindow();
   trackForMemoryLeaks(glyphs, "GlyphsStub");
+  trackForMemoryLeaks(window, "FollowingTextWindow");
   const rowsOf = (editing: PickerEditing, width: number, height: number) =>
-    editRowsOf(PREVIEW, editing, width, height, glyphs, CUTTER).rows;
+    editRowsOf(PREVIEW, editing, width, height, glyphs, CUTTER, window).rows;
   return { rowsOf };
 }

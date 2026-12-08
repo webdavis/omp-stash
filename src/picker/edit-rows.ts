@@ -4,6 +4,7 @@ import { previewFolderRowOf } from "./preview-folder-row.ts";
 import { previewTagsOf } from "./preview-tags.ts";
 import type { Span } from "./span.ts";
 import type { TextCutter } from "./text-cutter.ts";
+import type { TextWindow } from "./text-window.ts";
 import { wrapRows } from "./wrap-rows.ts";
 
 const TAG_STYLE = "tabOnText bg:tabOn";
@@ -27,6 +28,7 @@ export function editRowsOf(
   height: number,
   glyphs: Glyphs,
   cutter: TextCutter,
+  window: TextWindow,
 ): { rows: Span[][]; max: number } {
   const tag = ` ✎ ${MODE_LABELS[editing.mode]}${editing.pending === "" ? "" : ` ${editing.pending}`} `;
   const tagCells = cutter.widthOf(tag) + 1;
@@ -47,7 +49,8 @@ export function editRowsOf(
   });
   const search = editing.search ? [searchRowOf(editing.search)] : [];
   const room = Math.max(0, height - HEAD_ROWS - search.length);
-  const shown = body.slice(0, room);
+  const top = window.topFor(cursorRow, body.length, room);
+  const shown = body.slice(top, top + room);
   const padding = search.length > 0 ? Array.from({ length: room - shown.length }, (): Span[] => []) : [];
   return { rows: [...head, ...shown, ...padding, ...search].slice(0, height), max: 0 };
 }

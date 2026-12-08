@@ -7,6 +7,7 @@ import { pickerFrameOf, type PickerFrame } from "./picker-frame.ts";
 import { SEPARATOR, firstLineOf } from "../place/row-text.ts";
 import { FILTER_PLACEHOLDER } from "./search-row.ts";
 import type { TextCutter } from "./text-cutter.ts";
+import type { TextWindow } from "./text-window.ts";
 
 export type TerminalSize = { columns: number; rows: number };
 export type PickerSheet = {
@@ -32,6 +33,7 @@ export function pickerSheetOf(
   palette: Palette,
   window: ListWindow,
   markdown: Markdown,
+  textWindow: TextWindow,
 ): PickerSheet {
   return {
     title: TITLE,
@@ -45,6 +47,10 @@ export function pickerSheetOf(
     query: snapshot.query,
     cursor: snapshot.cursor,
     placeholder: FILTER_PLACEHOLDER,
-    term: { look: LOOK, stash: pickerFrameOf(snapshot, hints, size, cutter, glyphs, window, markdown), palette },
+    term: {
+      look: LOOK,
+      stash: pickerFrameOf(snapshot, hints, size, cutter, glyphs, window, markdown, textWindow),
+      palette,
+    },
   };
 }
