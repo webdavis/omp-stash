@@ -145,6 +145,17 @@ test.each([
   expect(engine.messages).toEqual(messages);
 });
 
+test("an operator before n runs up to the next match of the last search", () => {
+  const { sut, engine } = makeSUT(TEXT, 0);
+  type(sut, "/retry");
+  sut.press({ id: "enter" });
+  engine.currentPending = "c";
+
+  sut.press(keyOf("n"));
+
+  expect(engine.messages).toEqual(["handle escape at 20", "handle v at 20", "handle c at 37"]);
+});
+
 function type(sut: VimDraftEditor, text: string): void {
   for (const character of text) sut.press(keyOf(character));
 }
