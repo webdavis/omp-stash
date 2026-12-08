@@ -9,6 +9,7 @@ import type { PickerHint, PickerKey, PickerSnapshot } from "./picker.ts";
 import type { PickerAnswer, PickerModel } from "./picker-model.ts";
 import type { PickerKeys } from "./picker-keys.ts";
 import {
+  chosenMarked,
   draftChosen,
   helpToggled,
   lastDeleteUndone,
@@ -108,6 +109,9 @@ export class OpenPickerModel implements PickerModel {
         return this.restore(command.do);
       case "insert-keep":
         return this.keep();
+      case "mark":
+        this.state = chosenMarked(this.state, this.rows());
+        return "open";
       case "delete":
         this.state = selectedDeleted(this.state, this.rows());
         return "open";

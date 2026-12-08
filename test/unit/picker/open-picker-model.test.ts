@@ -43,6 +43,7 @@ const COMMANDS: Record<string, PickerCommand> = {
   ...Object.fromEntries([..."abcdefghijklmnopqrstuvwxyz"].map((letter) => [letter, { do: "type", text: letter }])),
   enter: { do: "insert" },
   "alt+i": { do: "insert-keep" },
+  tab: { do: "mark" },
   "ctrl+a": { do: "prepend" },
   "ctrl+e": { do: "append" },
   "ctrl+x": { do: "delete" },
@@ -295,6 +296,41 @@ test("the snapshot counts the drafts of each scope at the picker's place", () =>
     { scope: "all", count: 3 },
   ]);
   expect(reader.filters.slice(1)).toEqual([UNDER.path, UNDER.project, UNDER.all]);
+});
+
+test("tab marks the chosen draft and moves the choice down one", () => {
+  const { sut } = makeSUT();
+
+  press(sut, "tab");
+
+  const rows = sut.snapshot().rows;
+  expect(rows.map((row) => row.marked === true)).toEqual([true, false]);
+  expect(rows.map((row) => row.selected)).toEqual([false, true]);
+});
+
+test("tab on a marked draft takes its mark away", () => {
+  const { sut } = makeSUT();
+
+  press(sut, "tab", "up", "tab");
+
+  expect(sut.snapshot().rows.map((row) => row.marked === true)).toEqual([false, false]);
+});
+
+test("tab leaves a deleted draft unmarked", () => {
+  const { sut } = makeSUT();
+
+  press(sut, "ctrl+x", "tab");
+
+  expect(sut.snapshot().rows.map((row) => row.marked === true)).toEqual([false, false]);
+});
+
+test("a mark stays on its draft when the filter moves the rows", () => {
+  const { sut } = makeSUT();
+
+  press(sut, "down", "tab");
+  type(sut, "readme");
+
+  expect(sut.snapshot().rows).toMatchObject([{ text: "write the readme", marked: true }]);
 });
 
 test("delete keeps the row, marks it deleted and leaves the store alone", () => {

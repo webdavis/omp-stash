@@ -23,6 +23,7 @@ const DEFAULTS: StashSettings = {
   pickerKeepKeys: "alt+i",
   pickerStartKeys: "alt+up alt+k",
   pickerEndKeys: "alt+down alt+j",
+  pickerMarkKeys: "tab",
   pickerEditKeys: "alt+e",
   pickerSaveKeys: "ctrl+s",
   pickerCancelKeys: "ctrl+c",
