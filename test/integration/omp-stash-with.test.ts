@@ -305,6 +305,7 @@ async function makeSUT({ settings = {} }: { settings?: Record<string, unknown> }
     database: () => memory,
     inputKeys: omp.inputKeys,
     sheet: omp.sheet,
+    keyboard: omp.keyboard,
     textCutter: new MeasuredTextCutter(Bun.stringWidth),
   };
   await ompStashWith(outside);

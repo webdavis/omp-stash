@@ -3,6 +3,7 @@ import type { ExtensionAPI } from "@oh-my-pi/pi-coding-agent";
 import { MeasuredTextCutter } from "./picker/measured-text-cutter.ts";
 import { NodeRealPaths } from "./place/node-real-paths.ts";
 import { ompInputKeysIn } from "./picker/omp-input-keys.ts";
+import { ompKeyboardView } from "./picker/omp-keyboard-view.ts";
 import { ompPickerNode } from "./picker/omp-picker-node.ts";
 import type { Outside } from "./omp-stash-with.ts";
 import { ProcessEnvironment } from "./place/process-environment.ts";
@@ -31,6 +32,7 @@ export function realOutside(omp: ExtensionAPI): Outside {
     database: (notices) => realDatabase(stashPath, notices),
     inputKeys: ompInputKeysIn(process.env),
     sheet: ompPickerNode,
+    keyboard: ompKeyboardView,
     textCutter: new MeasuredTextCutter(Bun.stringWidth),
   };
 }
