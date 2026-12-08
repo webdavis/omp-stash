@@ -44,7 +44,7 @@ export class OpenPickerModel implements PickerModel {
 
   snapshot(): PickerSnapshot {
     const visible = this.visible();
-    const rows = this.ranker.rank(visible, this.state.query);
+    const rows = this.rows(visible);
     return pickerSnapshotOf(this.state, visible, rows, this.clock.now(), this.home);
   }
 
@@ -91,8 +91,8 @@ export class OpenPickerModel implements PickerModel {
     return visibleDrafts(this.state, this.loaded);
   }
 
-  private rows(): Draft[] {
-    return this.ranker.rank(this.visible(), this.state.query);
+  private rows(visible = this.visible()): Draft[] {
+    return this.ranker.rank(visible, this.state.query).map(({ draft }) => draft);
   }
 
   private restore(how: RestoreHow): "open" | "closed" {
