@@ -524,6 +524,17 @@ test("ctrl+s writes the edited text, leaves the editor and reads the drafts agai
   expect(listed(reader)).toEqual([UNDER.path, UNDER.path]);
 });
 
+test("the saved draft stays chosen when the drafts read again come in another order", () => {
+  const stored = { path: [NEWER, OLDER] };
+  const { sut } = makeSUT({ byScope: stored });
+  press(sut, "down", "alt+e");
+  stored.path = [ELSEWHERE, NEWER, OLDER];
+
+  press(sut, "ctrl+s");
+
+  expect(sut.snapshot().rows.find((row) => row.selected)?.text).toBe("write the readme");
+});
+
 test("alt+e leaves a deleted draft alone", () => {
   const { sut, editors } = makeSUT();
 
