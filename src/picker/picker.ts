@@ -23,6 +23,7 @@ export type PickerCommand =
         | "preview"
         | "raw"
         | "edit-draft"
+        | "external"
         | "ignore";
     }
   | { do: "edit"; edit: LineEdit }

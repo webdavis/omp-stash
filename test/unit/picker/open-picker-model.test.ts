@@ -62,6 +62,7 @@ const COMMANDS: Record<string, PickerCommand> = {
   "ctrl+shift+p": { do: "scroll-preview", by: -1 },
   "alt+r": { do: "raw" },
   "alt+e": { do: "edit-draft" },
+  "ctrl+g": { do: "external" },
 };
 const EDIT_COMMANDS: Record<string, PickerEditCommand> = {
   "ctrl+s": "save",
@@ -712,6 +713,41 @@ test("a save that finds the draft changed in the stash leaves the editor and say
 
   expect(notices.messages).toEqual(["draftNotRemovedAsSeen"]);
   expect(sut.snapshot().editing).toBeUndefined();
+});
+
+test("ctrl+g in the list hands the chosen draft's text to the user's editor", () => {
+  const { sut } = makeSUT();
+
+  const state = press(sut, "down", "ctrl+g");
+
+  expect(state).toBe("external");
+  expect(sut.handoff()).toEqual(["write the readme"]);
+});
+
+test("with marked drafts, ctrl+g hands the marked drafts' texts to the user's editor in list order", () => {
+  const { sut } = makeSUT();
+
+  press(sut, "down", "tab", "up", "tab");
+
+  expect(press(sut, "ctrl+g")).toBe("external");
+  expect(sut.handoff()).toEqual(["fix the retry loop", "write the readme"]);
+});
+
+test("ctrl+g on a deleted draft opens no editor", () => {
+  const { sut } = makeSUT();
+
+  const state = press(sut, "ctrl+x", "ctrl+g");
+
+  expect(state).toBe("open");
+});
+
+test("ctrl+g in the list with no editor set says so", () => {
+  const { sut, notices } = makeSUT();
+  press(sut, "ctrl+g");
+
+  sut.returned("no editor");
+
+  expect(notices.messages).toEqual(["noEditor"]);
 });
 
 test("ctrl+c leaves an unchanged edit, writes nothing and keeps the picker open", () => {
