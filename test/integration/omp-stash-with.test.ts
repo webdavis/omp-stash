@@ -12,6 +12,8 @@ import { trackForMemoryLeaks } from "../helpers/track-for-memory-leaks.ts";
 
 const STASH_KEY = "alt+s";
 const PICK_KEY = "alt+shift+s";
+const STASH_COPY_KEY = "ctrl+alt+s";
+const SWAP_KEY = "alt+x";
 
 test("a draft stashed with the stash key comes back with the stash key", async () => {
   const { omp } = await makeSUT();
@@ -22,6 +24,30 @@ test("a draft stashed with the stash key comes back with the stash key", async (
   await omp.press(STASH_KEY);
 
   expect(omp.promptText).toBe("half a thought");
+});
+
+test("the stash-a-copy key stashes the prompt and leaves it in place", async () => {
+  const { omp } = await makeSUT();
+  omp.promptText = "half a thought";
+  await omp.startSession();
+
+  await omp.press(STASH_COPY_KEY);
+
+  expect(omp.promptText).toBe("half a thought");
+  expect(omp.indicatorLines()[1]).toBe("▌ 1 now half a thought");
+});
+
+test("the swap key stashes the prompt and brings back the draft that was newest", async () => {
+  const { omp } = await makeSUT();
+  omp.promptText = "one";
+  await omp.startSession();
+  await omp.press(STASH_KEY);
+  omp.promptText = "two";
+
+  await omp.press(SWAP_KEY);
+
+  expect(omp.promptText).toBe("one");
+  expect(omp.indicatorLines()[1]).toBe("▌ 1 now two");
 });
 
 test("the indicator shows while a draft is stashed", async () => {
