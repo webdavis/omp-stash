@@ -18,6 +18,14 @@ export type PickerRow = {
   deleted?: true;
   hits: number[];
 };
+export type PickerPreview = {
+  text: string;
+  hits: number[];
+  age: string;
+  place: string;
+  branch?: string;
+  path: string;
+};
 export type PickerSnapshot = {
   scope: Scope;
   scopes: { scope: Scope; count: number }[];
@@ -27,4 +35,5 @@ export type PickerSnapshot = {
   total: number;
   help: boolean;
   empty?: "nothing stashed" | "no match";
+  preview?: PickerPreview;
 };

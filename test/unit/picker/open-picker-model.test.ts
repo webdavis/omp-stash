@@ -113,6 +113,7 @@ test("the snapshot shows the scope, the query, the rows and the selection", () =
     total: 1,
     help: false,
     rows: [{ text: "fix the retry loop", age: "4m", place: "~/a", selected: true, hits: [] }],
+    preview: { text: "fix the retry loop", hits: [], age: "4m", place: "~/a", path: "~/a" },
   });
 });
 
@@ -406,6 +407,14 @@ test("alt+p hides the preview and shows it again, and remembers each change", ()
   press(sut, "alt+p", "alt+p");
 
   expect(memory.messages).toEqual(["remember false", "remember true"]);
+});
+
+test("alt+p takes the chosen draft out of the snapshot's preview", () => {
+  const { sut } = makeSUT();
+
+  press(sut, "alt+p");
+
+  expect(sut.snapshot().preview).toBeUndefined();
 });
 
 test("a picker opened after the preview was hidden starts with it hidden", () => {

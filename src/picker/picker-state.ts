@@ -3,6 +3,7 @@ import { lineEdited, lineTyped, type Line, type LineEdit } from "./line-edit.ts"
 import type { PickerSnapshot } from "./picker.ts";
 import type { Ranked } from "./draft-ranker.ts";
 import { projectContextOf } from "../place/project-context.ts";
+import { homePathLabelOf } from "../place/home-path-label.ts";
 import { relativeAgeOf } from "./relative-age.ts";
 import { nextScope, type Scope } from "../draft/scope.ts";
 
@@ -71,6 +72,15 @@ export function pickerSnapshotOf(
   home: string | undefined,
 ): PickerSnapshot {
   const position = positionOf(state, rows);
+  const shown = rows.map(({ draft, hits }, index) => ({
+    text: draft.text,
+    age: relativeAgeOf(draft.stashedAt, now),
+    ...projectContextOf(draft.origin, home),
+    selected: index === position,
+    ...(isDeleted(state, draft) && { deleted: true as const }),
+    hits,
+  }));
+  const chosen = shown[position];
   return {
     scope: state.scope,
     query: state.query,
@@ -79,15 +89,23 @@ export function pickerSnapshotOf(
     scopes: list.scopes,
     total: list.drafts.length,
     help: state.help,
-    rows: rows.map(({ draft, hits }, index) => ({
-      text: draft.text,
-      age: relativeAgeOf(draft.stashedAt, now),
-      ...projectContextOf(draft.origin, home),
-      selected: index === position,
-      ...(isDeleted(state, draft) && { deleted: true as const }),
-      hits,
-    })),
+    rows: shown,
+    ...(state.preview &&
+      chosen && {
+        preview: {
+          text: chosen.text,
+          hits: chosen.hits,
+          age: chosen.age,
+          place: chosen.place,
+          ...(chosen.branch && { branch: chosen.branch }),
+          path: pathOf(rows[position].draft, home),
+        },
+      }),
   };
+}
+
+function pathOf(draft: Draft, home: string | undefined): string {
+  return draft.origin.path === undefined ? "" : homePathLabelOf(draft.origin.path, home);
 }
 
 function positionOf(state: PickerState, rows: readonly unknown[]): number {
