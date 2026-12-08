@@ -7,7 +7,15 @@ import { trackForMemoryLeaks } from "../../helpers/track-for-memory-leaks.ts";
 
 const CUTTER = new MeasuredTextCutter(Bun.stringWidth);
 const LONG = "~/workspaces/.worktrees/omp-stash/feat-focused-picker";
-const PREVIEW: PickerPreview = { text: "x", hits: [], age: "2m", place: "app", path: "~/app", time: "today 14:32" };
+const PREVIEW: PickerPreview = {
+  text: "x",
+  hits: [],
+  age: "2m",
+  place: "app",
+  path: "~/app",
+  time: "today 14:32",
+  scroll: 0,
+};
 
 function text(spans: { t: string }[]): string {
   return spans.map((span) => span.t).join("");

@@ -12,6 +12,7 @@ import {
   lastDeleteUndone,
   pickerSnapshotOf,
   pickerStateFor,
+  previewScrolled,
   previewToggled,
   queryEdited,
   queryTyped,
@@ -29,6 +30,7 @@ import type { StashNotices } from "../stash/stash-notices.ts";
 export class OpenPickerModel implements PickerModel {
   private state: PickerState;
   private loaded: PickerList | undefined;
+  private previewMax = 0;
 
   constructor(
     private readonly reader: DraftReader,
@@ -55,6 +57,10 @@ export class OpenPickerModel implements PickerModel {
     return this.keys.hints();
   }
 
+  previewLimit(max: number): void {
+    this.previewMax = max;
+  }
+
   press(key: PickerKey): "open" | "closed" {
     const command = this.keys.commandFor(key);
     switch (command.do) {
@@ -73,6 +79,9 @@ export class OpenPickerModel implements PickerModel {
         return "closed";
       case "move":
         this.state = selectionMoved(this.state, command.by, this.rows());
+        return "open";
+      case "scroll-preview":
+        this.state = previewScrolled(this.state, command.by, this.rows(), this.previewMax);
         return "open";
       case "type":
         this.state = queryTyped(this.state, command.text);

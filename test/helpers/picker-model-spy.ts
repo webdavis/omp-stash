@@ -18,6 +18,10 @@ export class PickerModelSpy implements PickerModel {
     return this.shown;
   }
 
+  previewLimit(max: number): void {
+    this.messages.push(`previewLimit ${max}`);
+  }
+
   press(key: PickerKey): "open" | "closed" {
     this.messages.push(`press ${key.id} ${key.printable}`);
     return this.answer;

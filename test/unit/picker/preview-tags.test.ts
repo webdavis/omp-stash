@@ -15,6 +15,7 @@ const PREVIEW: PickerPreview = {
   branch: "main",
   path: "~/app",
   time: "today 14:32",
+  scroll: 0,
 };
 
 function text(spans: { t: string }[]): string {

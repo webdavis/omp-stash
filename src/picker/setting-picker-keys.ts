@@ -24,6 +24,13 @@ const ACTIONS: Action[] = [
   { setting: "pickerUndoKeys", command: { do: "undo" }, hint: "undo" },
   { setting: "pickerScopeKeys", command: { do: "cycle-scope" }, hint: "scope" },
   { setting: "pickerPreviewKeys", command: { do: "preview" }, hint: "preview", compact: true },
+  {
+    setting: "pickerPreviewUpKeys",
+    command: { do: "scroll-preview", by: -1 },
+    hint: "scroll",
+    pairedWith: "pickerPreviewDownKeys",
+  },
+  { setting: "pickerPreviewDownKeys", command: { do: "scroll-preview", by: 1 } },
   { setting: "pickerCloseKeys", command: { do: "close" }, hint: "close", compact: true },
   { setting: "pickerHelpKeys", command: { do: "help" }, hint: "all keys", compact: true },
 ];
