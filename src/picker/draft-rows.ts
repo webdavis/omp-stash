@@ -1,5 +1,5 @@
 import { markedTextOf } from "./marked-text.ts";
-import type { PickerRow } from "./picker.ts";
+import type { MatchingLine, PickerRow } from "./picker.ts";
 import { firstLineOf } from "../place/row-text.ts";
 import type { Span } from "./span.ts";
 import type { TextCutter } from "./text-cutter.ts";
@@ -13,6 +13,8 @@ const LEAD_CELLS = 2;
 const FEWEST_TEXT_CELLS = 24;
 const BAR: Span = { t: "▌ ", s: "bar" };
 const NO_BAR: Span = { t: "  " };
+const ELLIPSIS = "…";
+const LINE_LEAD_CELLS = LEAD_CELLS + "  ↳ 00 ".length;
 
 export function draftListWidthOf(rows: PickerRow[], cutter: TextCutter): number {
   const { widest, columns } = measuredOf(rows, cutter);
@@ -25,7 +27,7 @@ export function draftListOf(rows: PickerRow[], width: number, undoKey: string, c
   let kept = columns;
   while (kept.length > 1 && roomBeside(kept) < Math.min(widest, FEWEST_TEXT_CELLS)) kept = kept.slice(0, -1);
   const textWidth = Math.max(0, Math.min(widest, roomBeside(kept)));
-  return rows.map((row) => {
+  return rows.flatMap((row) => {
     const spans = row.deleted
       ? deletedRowOf(row, width, undoKey, cutter)
       : [
@@ -35,9 +37,28 @@ export function draftListOf(rows: PickerRow[], width: number, undoKey: string, c
             : []),
           ...padding(width - LEAD_CELLS - textWidth - tailOf(kept)),
         ];
-    const drawn = [row.selected ? BAR : NO_BAR, ...spans];
-    return row.selected ? drawn.map(onSelectedRow) : drawn;
+    const drawn = [[row.selected ? BAR : NO_BAR, ...spans]];
+    if (row.line && !row.deleted)
+      drawn.push([row.selected ? BAR : NO_BAR, ...matchingLineRowOf(row.line, width, cutter)]);
+    return row.selected ? drawn.map((spans) => spans.map(onSelectedRow)) : drawn;
   });
+}
+
+function matchingLineRowOf(line: MatchingLine, width: number, cutter: TextCutter): Span[] {
+  const room = Math.max(ELLIPSIS.length * 2 + 1, width - LINE_LEAD_CELLS);
+  const first = line.hits[0] ?? 0;
+  const matched = Math.min(room, (line.hits.at(-1) ?? first) - first + 1);
+  const from = Math.max(0, Math.min(first - Math.floor((room - matched) / 2), line.text.length - room));
+  const to = Math.min(line.text.length, from + room);
+  const shownFrom = from > 0 ? from + ELLIPSIS.length : from;
+  const shownTo = to < line.text.length ? to - ELLIPSIS.length : to;
+  const shown = `${from > 0 ? ELLIPSIS : ""}${line.text.slice(shownFrom, shownTo)}${to < line.text.length ? ELLIPSIS : ""}`;
+  const hits = line.hits.filter((hit) => hit >= shownFrom && hit < shownTo).map((hit) => hit - from);
+  return [
+    { t: `  ↳ ${String(line.number).padStart(2)} `, s: "faint" },
+    ...markedTextOf(shown, hits, "label"),
+    ...padding(width - LINE_LEAD_CELLS - cutter.widthOf(shown)),
+  ];
 }
 
 function draftTextOf(row: PickerRow, width: number, cutter: TextCutter): Span[] {
