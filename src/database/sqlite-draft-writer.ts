@@ -47,13 +47,8 @@ export class SqliteDraftWriter implements DraftWriter {
   }
 
   private removeUnchanged(draft: Draft): boolean {
-    const deleted = draft.storedBytes
-      ? this.database.all(
-          "DELETE FROM drafts WHERE id = ? AND typeof(text) = 'text' AND CAST(text AS BLOB) = ? RETURNING id",
-          [draft.id, draft.storedBytes],
-        )
-      : this.database.all("DELETE FROM drafts WHERE id = ? AND text = ? RETURNING id", [draft.id, draft.text]);
-    return deleted.length > 0;
+    const { clause, params } = unchangedRowOf(draft);
+    return this.database.all(`DELETE FROM drafts WHERE ${clause} RETURNING id`, params).length > 0;
   }
 
   update(draft: Draft, text: string): UpdateResult {
