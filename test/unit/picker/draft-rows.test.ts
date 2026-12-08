@@ -28,6 +28,19 @@ test("the chosen draft has the bar, its text bold in the strong colour, and the 
   ]);
 });
 
+test("a marked draft shows a dot in the bar's colour after the bar's cell", () => {
+  const [plain, chosen] = listOf(
+    [
+      { ...ROW, marked: true },
+      { ...ROW, marked: true, selected: true },
+    ],
+    30,
+  );
+
+  expect(plain[0]).toEqual({ t: " •", s: "bar" });
+  expect(chosen[0]).toEqual({ t: "▌•", s: "bar bg:selected" });
+});
+
 test("the filter's matches on the first line are bold in the match colour", () => {
   const [row] = listOf([{ ...ROW, text: "fix the bug", hits: [0, 2, 8] }], 40);
 

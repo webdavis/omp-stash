@@ -109,6 +109,14 @@ test("the box stacks the title, the filter, the count, the drafts, the tabs and 
   ]);
 });
 
+test("the count adds how many listed drafts are marked", () => {
+  const { frameOf } = makeSUT();
+
+  const frame = frameOf(snapshotOf([{ ...row("one", true), marked: true }, row("two")], { total: 3 }), 100, 24);
+
+  expect(texts(frame)[2]).toStartWith("│   2/3 (1) ");
+});
+
 test("the list shows at most ten drafts, leaving six rows for the prompt", () => {
   const { frameOf } = makeSUT();
 
