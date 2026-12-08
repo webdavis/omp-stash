@@ -570,6 +570,16 @@ test("a save the stash fails keeps editing and says why", () => {
   expect(sut.snapshot().editing).toBeDefined();
 });
 
+test("a save that finds the draft changed in the stash leaves the editor and says so", () => {
+  const { sut, notices } = makeSUT({ updated: { updated: 0 } });
+  press(sut, "alt+e");
+
+  press(sut, "ctrl+s");
+
+  expect(notices.messages).toEqual(["draftNotRemovedAsSeen"]);
+  expect(sut.snapshot().editing).toBeUndefined();
+});
+
 test("alt+e leaves a deleted draft alone", () => {
   const { sut, editors } = makeSUT();
 
