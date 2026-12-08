@@ -2,6 +2,7 @@ import type { ExtensionRender } from "@oh-my-pi/pi-coding-agent";
 import { computed, signal } from "@oh-my-pi/pi-tui";
 import { jsx } from "@oh-my-pi/pi-tui/jsx-runtime";
 import type { MountedSheet } from "./omp-prompt-picker.ts";
+import "./omp-stash-look.ts";
 import type { PickerSheet } from "./picker-sheet.ts";
 
 export function ompPickerNode(look: () => PickerSheet): MountedSheet<ExtensionRender> {

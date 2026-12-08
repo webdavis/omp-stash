@@ -1,14 +1,12 @@
 import type { ExecResult } from "@oh-my-pi/pi-coding-agent";
 import type { PickerKey } from "../../src/picker/picker.ts";
 import type { PickerSheet } from "../../src/picker/picker-sheet.ts";
-import type { Span } from "../../src/picker/span.ts";
 
 type PickerWidget = (host: { size(): { columns: number; rows: number } }) => unknown;
-type PickerShown = { scope: string; selected: number; drafts: string[][]; hints: string[] };
+type PickerShown = { scope: string; selected: number; rows: string[] };
 
 const PICKER_WIDGET = "omp-stash-picker";
-
-const SEPARATOR = " · ";
+const SCOPE_OF_TAB: Record<string, string> = { "This folder": "path", "This project": "project", Everywhere: "all" };
 
 type Kind = "main" | "sub";
 
@@ -83,15 +81,18 @@ export class OmpSpy {
   pickerShown(): PickerShown {
     this.pickerWidget!({ size: () => ({ columns: 80, rows: 24 }) });
     const sheet = this.pickerLook!();
-    const texts = (spans: Span[]) => spans.map((span) => span.t.trim());
-    const table = sheet.term.notes.flatMap((note) => (typeof note === "string" ? [] : [texts(note)]));
-    const column = (at: number) =>
-      table.flatMap((cells) => (at < cells.length ? [`${cells[at]} ${cells[at + 1]}`] : []));
+    const rows = sheet.term.stash.rows;
+    const tab = rows.flat().find((span) => span.s?.includes("bg:tabOn"))!;
     return {
-      scope: sheet.title.split(SEPARATOR)[1],
+      scope: SCOPE_OF_TAB[tab.t.trim().replace(/ \d+$/, "")],
       selected: Number(sheet.selected),
-      drafts: sheet.items.map(({ id }) => texts(sheet.term.rows[id])),
-      hints: [...column(0), ...column(2)],
+      rows: rows.slice(1, -1).map((row) =>
+        row
+          .map((span) => span.t)
+          .join("")
+          .slice(2, -2)
+          .trimEnd(),
+      ),
     };
   }
 

@@ -1,5 +1,6 @@
 import { expect, test } from "bun:test";
 import { MeasuredTextCutter } from "../../src/picker/measured-text-cutter.ts";
+import { GlyphsStub } from "../helpers/glyphs-stub.ts";
 import { ompStashWith, type Outside } from "../../src/omp-stash-with.ts";
 import { ProcessEnvironment } from "../../src/place/process-environment.ts";
 import { UserVersionSchema } from "../../src/database/user-version-schema.ts";
@@ -150,7 +151,8 @@ test("the pick key opens the picker on the stashed drafts and enter brings one b
   const shown = omp.pickerShown();
   omp.picker?.onKey({ id: "enter" });
 
-  expect(shown).toMatchObject({ scope: "path", selected: 0, drafts: [["half a thought", "now", "/work"]] });
+  expect(shown).toMatchObject({ scope: "path", selected: 0 });
+  expect(shown.rows).toContain("▌ half a thought  now  /work");
   expect(omp.promptText).toBe("half a thought");
 });
 
@@ -268,25 +270,18 @@ test("the indicator summary shows auto-restore turned on by the stash command at
   expect(omp.indicatorLines()[0]).toEndWith("auto on");
 });
 
-test("the picker shows how to use it under the drafts", async () => {
+test("the picker shows its short key row under the drafts, and all keys after ctrl+/", async () => {
   const { omp } = await makeSUT();
   omp.promptText = "half a thought";
   await omp.startSession();
   await omp.press(STASH_KEY);
-
   await omp.press(PICK_KEY);
+  const short = omp.pickerShown().rows.at(-1);
 
-  expect(omp.pickerShown().hints).toEqual([
-    "↑/↓ move",
-    "enter insert",
-    "alt-↑ above",
-    "alt-↓ below",
-    "ctrl-x delete",
-    "ctrl-minus undo",
-    "ctrl-space scope",
-    "esc close",
-    "ctrl-/ all keys",
-  ]);
+  omp.picker?.onKey({ id: "ctrl+/" });
+
+  expect(short).toBe("enter insert     esc close     ctrl-/ all keys");
+  expect(omp.pickerShown().rows.at(-1)).toBe("ctrl-/ fewer keys");
 });
 
 test("a picker key set in the settings works in the picker", async () => {
@@ -334,6 +329,7 @@ async function makeSUT({ settings = {} }: { settings?: Record<string, unknown> }
     sheet: omp.sheet,
     keyboard: omp.keyboard,
     textCutter: new MeasuredTextCutter(Bun.stringWidth),
+    glyphs: new GlyphsStub(),
   };
   await ompStashWith(outside);
   trackForMemoryLeaks(omp, "OmpSpy");
