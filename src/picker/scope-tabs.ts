@@ -2,6 +2,9 @@ import type { GlyphPreset } from "./glyphs.ts";
 import type { PickerSnapshot } from "./picker.ts";
 import type { Scope } from "../draft/scope.ts";
 import type { Span } from "./span.ts";
+import type { TextCutter } from "./text-cutter.ts";
+
+export type ScopeTabPlace = { scope: Scope; left: number; width: number };
 
 const LABELS: Record<Scope, string> = { path: "This folder", project: "This project", all: "Everywhere" };
 const BETWEEN: Span = { t: " " };
@@ -10,17 +13,33 @@ const RIGHT_CAP = "\ue0b4";
 
 export function scopeTabsOf(scopes: PickerSnapshot["scopes"], current: Scope, preset: GlyphPreset): Span[] {
   return scopes.flatMap(({ scope, count }, index) => {
-    const colour = scope === current ? "tabOn" : "tabOff";
-    const label = `${LABELS[scope]} ${count}`;
-    const text = `${colour}Text bg:${colour}`;
-    const tab =
-      preset === "nerd"
-        ? [
-            { t: LEFT_CAP, s: `${colour} bg:fill` },
-            { t: label, s: text },
-            { t: RIGHT_CAP, s: `${colour} bg:fill` },
-          ]
-        : [{ t: ` ${label} `, s: text }];
+    const tab = tabOf(`${LABELS[scope]} ${count}`, scope === current ? "tabOn" : "tabOff", preset);
     return index > 0 ? [BETWEEN, ...tab] : tab;
   });
+}
+
+export function scopeTabPlacesOf(
+  scopes: PickerSnapshot["scopes"],
+  preset: GlyphPreset,
+  cutter: TextCutter,
+): ScopeTabPlace[] {
+  let left = 0;
+  return scopes.map(({ scope, count }) => {
+    const tab = tabOf(`${LABELS[scope]} ${count}`, "tabOff", preset);
+    const width = tab.reduce((sum, span) => sum + cutter.widthOf(span.t), 0);
+    const place = { scope, left, width };
+    left += width + cutter.widthOf(BETWEEN.t);
+    return place;
+  });
+}
+
+function tabOf(label: string, colour: "tabOn" | "tabOff", preset: GlyphPreset): Span[] {
+  const text = `${colour}Text bg:${colour}`;
+  return preset === "nerd"
+    ? [
+        { t: LEFT_CAP, s: `${colour} bg:fill` },
+        { t: label, s: text },
+        { t: RIGHT_CAP, s: `${colour} bg:fill` },
+      ]
+    : [{ t: ` ${label} `, s: text }];
 }
