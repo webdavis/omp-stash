@@ -21,8 +21,23 @@ test("a copy that omp's clipboard fails is let go", async () => {
   expect(await Bun.sleep(0)).toBeUndefined();
 });
 
-function makeSUT(copyText: (text: string) => Promise<void>) {
-  const sut = new OmpClipboard(copyText);
+test("read gives the text of omp's clipboard", async () => {
+  const { sut } = makeSUT(undefined, async () => "from another app");
+
+  expect(await sut.read()).toBe("from another app");
+});
+
+test("a read that omp's clipboard fails gives no text", async () => {
+  const { sut } = makeSUT(undefined, () => Promise.reject(new Error("no clipboard")));
+
+  expect(await sut.read()).toBe("");
+});
+
+function makeSUT(
+  copyText: (text: string) => Promise<void> = async () => {},
+  readText: () => Promise<string> = async () => "",
+) {
+  const sut = new OmpClipboard(copyText, readText);
   trackForMemoryLeaks(sut, "OmpClipboard");
   return { sut };
 }
