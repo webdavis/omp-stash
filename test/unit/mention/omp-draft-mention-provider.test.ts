@@ -7,7 +7,8 @@ import { ClockStub } from "../../helpers/clock-stub.ts";
 import { CurrentScopeStub } from "../../helpers/current-scope-stub.ts";
 import { DraftRankerSpy } from "../../helpers/draft-ranker-spy.ts";
 import { DraftReaderSpy } from "../../helpers/draft-reader-spy.ts";
-import { OMP_SUGGESTIONS, OmpAutocompleteSpy } from "../../helpers/omp-autocomplete-spy.ts";
+import { DraftWriterSpy } from "../../helpers/draft-writer-spy.ts";
+import { OMP_APPLIED, OMP_SUGGESTIONS, OmpAutocompleteSpy } from "../../helpers/omp-autocomplete-spy.ts";
 import { trackForMemoryLeaks } from "../../helpers/track-for-memory-leaks.ts";
 
 const NOW = new Date(2026, 0, 10, 12, 0);
@@ -52,16 +53,32 @@ test("omp's own mention popup stays away from an @st: token and still serves any
   expect(current.messages).toEqual(["trySyncMentionCompletion say @src 8", "getMentionSuggestions say @src 8"]);
 });
 
+test("accepting an offered draft puts its text in place of the token and removes it, and omp applies its own rows", async () => {
+  const { sut, current, writer } = makeSUT();
+  const provider = sut.factory(current);
+  await provider.getSuggestions(["say @st:fix"], 0, 11);
+
+  const ours = provider.applyCompletion(["say @st:fix"], 0, 11, { value: "2", label: "fix the retry loop" }, "@st:fix");
+  const theirs = provider.applyCompletion(["say @src"], 0, 8, { value: "src/", label: "src/" }, "@src");
+
+  expect(ours).toEqual({ lines: ["say fix the retry loop"], cursorLine: 0, cursorCol: 22 });
+  expect(writer.messages).toEqual(["remove 2"]);
+  expect(theirs).toEqual(OMP_APPLIED);
+  expect(current.messages).toEqual(["applyCompletion src/ @src"]);
+});
+
 function makeSUT({ drafts = [FIX, README] }: { drafts?: Draft[] } = {}) {
   const current = new OmpAutocompleteSpy();
   const reader = new DraftReaderSpy(drafts);
   const scope = new CurrentScopeStub(HERE);
   const ranker = new DraftRankerSpy();
   const clock = new ClockStub(NOW);
+  const writer = new DraftWriterSpy({ stashed: 1 }, { removed: 1 });
   const sut = new OmpDraftMentionProvider(
     reader,
     scope,
     ranker,
+    writer,
     clock,
     new MeasuredTextCutter(Bun.stringWidth),
     "/work",
@@ -72,5 +89,6 @@ function makeSUT({ drafts = [FIX, README] }: { drafts?: Draft[] } = {}) {
   trackForMemoryLeaks(scope, "CurrentScopeStub");
   trackForMemoryLeaks(ranker, "DraftRankerSpy");
   trackForMemoryLeaks(clock, "ClockStub");
-  return { sut, current, reader };
+  trackForMemoryLeaks(writer, "DraftWriterSpy");
+  return { sut, current, reader, writer };
 }

@@ -1,20 +1,34 @@
 import type { ExtensionContext } from "@oh-my-pi/pi-coding-agent";
 import type { Clock } from "../clock/clock.ts";
 import type { CurrentScope } from "../draft/current-scope.ts";
+import type { Draft } from "../draft/draft.ts";
 import type { DraftReader } from "../draft/draft-reader.ts";
+import type { DraftWriter } from "../draft/draft-writer.ts";
 import type { DraftRanker } from "../picker/draft-ranker.ts";
 import type { TextCutter } from "../picker/text-cutter.ts";
-import { mentionAt, mentionRowsOf, type Mention, type MentionRow } from "./draft-mention.ts";
+import {
+  MENTION_TOKEN,
+  mentionApplied,
+  mentionAt,
+  mentionRowsOf,
+  type Mention,
+  type MentionApplied,
+  type MentionRow,
+} from "./draft-mention.ts";
 
 type Factory = Parameters<ExtensionContext["ui"]["addAutocompleteProvider"]>[0];
 type Autocomplete = Parameters<Factory>[0];
+type Item = Parameters<Autocomplete["applyCompletion"]>[3];
 type Overrides = Record<string, (...args: never[]) => unknown>;
 
 export class OmpDraftMentionProvider {
+  private offered: readonly Draft[] = [];
+
   constructor(
     private readonly reader: DraftReader,
     private readonly scope: CurrentScope,
     private readonly ranker: DraftRanker,
+    private readonly writer: Pick<DraftWriter, "remove">,
     private readonly clock: Clock,
     private readonly cutter: Pick<TextCutter, "cut">,
     private readonly home: string | undefined,
@@ -34,6 +48,10 @@ export class OmpDraftMentionProvider {
         mentionOn(lines, line, col)
           ? Promise.resolve(null)
           : inner.getMentionSuggestions?.call(current, lines, line, col, ...rest),
+      applyCompletion: (lines: string[], line: number, col: number, item: Item, prefix: string) =>
+        prefix.startsWith(MENTION_TOKEN)
+          ? this.applied(lines, line, col, item.value, prefix)
+          : current.applyCompletion(lines, line, col, item, prefix),
     };
     return new Proxy(current, {
       get: (target, key) => {
@@ -46,6 +64,14 @@ export class OmpDraftMentionProvider {
 
   private async suggestions({ prefix, query }: Mention): Promise<{ items: MentionRow[]; prefix: string }> {
     const ranked = this.ranker.rank(this.reader.list(await this.scope.filter()), query);
+    this.offered = ranked.map(({ draft }) => draft);
     return { items: mentionRowsOf(ranked, this.clock.now(), this.home, this.cutter), prefix };
+  }
+
+  private applied(lines: string[], line: number, col: number, id: string, prefix: string): MentionApplied {
+    const draft = this.offered.find((offered) => String(offered.id) === id);
+    if (draft === undefined) return { lines, cursorLine: line, cursorCol: col };
+    this.writer.remove([draft]);
+    return mentionApplied(lines, line, col, draft.text, prefix);
   }
 }

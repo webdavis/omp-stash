@@ -3,7 +3,8 @@ import { relativeAgeOf } from "../picker/relative-age.ts";
 import type { TextCutter } from "../picker/text-cutter.ts";
 import { projectContextOf } from "../place/project-context.ts";
 
-const MENTION = /(?:^|\s)(@st:(\S*))$/;
+export const MENTION_TOKEN = "@st:";
+const MENTION = new RegExp(`(?:^|\\s)(${MENTION_TOKEN}(\\S*))$`);
 const LABEL_CELLS = 70;
 
 export type Mention = { prefix: string; query: string };
