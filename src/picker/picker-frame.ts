@@ -72,7 +72,7 @@ export function pickerFrameOf(
   const search = searchRowOf(snapshot.query, snapshot.cursor, inner, cutter);
   const head = [
     snapshot.editing ? [{ t: search.map((span) => span.t).join(""), s: FADED }] : search,
-    countRowOf(snapshot.rows.length, snapshot.total),
+    countRowOf(snapshot.rows.length, snapshot.total, snapshot.rows.filter((row) => row.marked).length),
   ];
   const previewOf = (preview: PickerPreview, width: number, height: number) =>
     snapshot.editing

@@ -13,6 +13,8 @@ const LEAD_CELLS = 2;
 const FEWEST_TEXT_CELLS = 24;
 const BAR: Span = { t: "▌ ", s: "bar" };
 const NO_BAR: Span = { t: "  " };
+const MARKED_BAR: Span = { t: "▌•", s: "bar" };
+const MARKED: Span = { t: " •", s: "bar" };
 const ELLIPSIS = "…";
 const LINE_LEAD_CELLS = LEAD_CELLS + "  ↳ 00 ".length;
 
@@ -41,11 +43,16 @@ export function draftListOf(rows: PickerRow[], width: number, undoKey: string, c
             : []),
           ...padding(width - LEAD_CELLS - textWidth - tailOf(kept)),
         ];
-    const drawn = [[row.selected ? BAR : NO_BAR, ...spans]];
+    const drawn = [[leadOf(row), ...spans]];
     if (row.line && !row.deleted)
       drawn.push([row.selected ? BAR : NO_BAR, ...matchingLineRowOf(row.line, width, cutter)]);
     return row.selected ? drawn.map((spans) => spans.map(onSelectedRow)) : drawn;
   });
+}
+
+function leadOf(row: PickerRow): Span {
+  if (row.marked) return row.selected ? MARKED_BAR : MARKED;
+  return row.selected ? BAR : NO_BAR;
 }
 
 function matchingLineRowOf(line: MatchingLine, width: number, cutter: TextCutter): Span[] {
