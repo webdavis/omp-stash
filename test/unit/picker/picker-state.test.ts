@@ -118,6 +118,14 @@ test("a hidden preview is not in the snapshot", () => {
   expect(snapshot.preview).toBeUndefined();
 });
 
+test("a row whose first match lies below its first line shows that line", () => {
+  const draft: Draft = { ...OLDER, text: "write the readme\nthen fix it" };
+
+  const snapshot = pickerSnapshotOf(START, listOf([draft]), [{ draft, hits: [22, 23, 24] }], NOW, "/work");
+
+  expect(snapshot.rows[0].line).toEqual({ number: 2, text: "then fix it", hits: [5, 6, 7] });
+});
+
 test("the snapshot counts the scope's drafts before the filter", () => {
   const snapshot = pickerSnapshotOf(queryTyped(START, "fix"), listOf(ROWS), rankedOf([NEWER]), NOW, "/work");
 

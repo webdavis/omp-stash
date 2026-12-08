@@ -4,6 +4,7 @@ import type { PickerSnapshot } from "./picker.ts";
 import type { Ranked } from "./draft-ranker.ts";
 import { projectContextOf } from "../place/project-context.ts";
 import { exactTimeOf } from "./exact-time.ts";
+import { matchingLineOf } from "./matching-line.ts";
 import { homePathLabelOf } from "../place/home-path-label.ts";
 import { relativeAgeOf } from "./relative-age.ts";
 import { nextScope, type Scope } from "../draft/scope.ts";
@@ -86,14 +87,18 @@ export function pickerSnapshotOf(
   home: string | undefined,
 ): PickerSnapshot {
   const position = positionOf(state, rows);
-  const shown = rows.map(({ draft, hits }, index) => ({
-    text: draft.text,
-    age: relativeAgeOf(draft.stashedAt, now),
-    ...projectContextOf(draft.origin, home),
-    selected: index === position,
-    ...(isDeleted(state, draft) && { deleted: true as const }),
-    hits,
-  }));
+  const shown = rows.map(({ draft, hits }, index) => {
+    const line = matchingLineOf(draft.text, hits);
+    return {
+      text: draft.text,
+      age: relativeAgeOf(draft.stashedAt, now),
+      ...projectContextOf(draft.origin, home),
+      selected: index === position,
+      ...(isDeleted(state, draft) && { deleted: true as const }),
+      hits,
+      ...(line && { line }),
+    };
+  });
   const chosen = shown[position];
   return {
     scope: state.scope,
