@@ -50,6 +50,15 @@ test("no editor to open is warned with the variables that set one", () => {
   expect(notifier.messages).toEqual([`warning no editor is set. Set $VISUAL or $EDITOR`]);
 });
 
+test("copied drafts are counted", () => {
+  const { sut, notifier } = makeSUT();
+
+  sut.copied(1);
+  sut.copied(2);
+
+  expect(notifier.messages).toEqual(["info copied 1 draft", "info copied 2 drafts"]);
+});
+
 test("a refused chip is warned", () => {
   const { sut, notifier } = makeSUT();
 
