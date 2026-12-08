@@ -4,6 +4,7 @@ import type { VimBuffer, VimEngine, VimMode } from "./vim-engine.ts";
 const MOVING_MODES: VimMode[] = ["normal", "visual", "visual-line"];
 
 const WORD = /\w+/g;
+const MARK_NAME = /^[a-z]$/;
 const LINE_BREAK = /\n/g;
 const LEADING_BLANKS = /^[ \t]*/;
 
@@ -12,6 +13,8 @@ type Search = { forward: boolean; query: string; missed: boolean; from: number }
 export class VimExtras {
   private searching: Search | undefined;
   private last: { query: string; forward: boolean } | undefined;
+  private waiting: "m" | "'" | "`" | undefined;
+  private readonly marks = new Map<string, number>();
 
   constructor(
     private readonly buffer: VimBuffer,
@@ -27,6 +30,10 @@ export class VimExtras {
   press(key: EditorKey): boolean {
     if (this.searching) {
       this.searchKey(this.searching, key);
+      return true;
+    }
+    if (this.waiting) {
+      this.markKey(this.waiting, key);
       return true;
     }
     if (!MOVING_MODES.includes(this.engine.mode()) || this.engine.pending() !== "") return false;
@@ -55,9 +62,28 @@ export class VimExtras {
         this.buffer.cursor = this.firstNonBlank(starts[line]);
         return true;
       }
+      case "m":
+      case "'":
+      case "`":
+        this.waiting = key.printable;
+        return true;
       default:
         return false;
     }
+  }
+
+  private markKey(waiting: "m" | "'" | "`", key: EditorKey): void {
+    this.waiting = undefined;
+    const name = key.printable ?? "";
+    if (!MARK_NAME.test(name)) return;
+    if (waiting === "m") {
+      this.marks.set(name, this.buffer.cursor);
+      return;
+    }
+    const mark = this.marks.get(name);
+    if (mark === undefined) return;
+    const at = Math.min(mark, this.buffer.text.length);
+    this.buffer.cursor = waiting === "`" ? at : this.firstNonBlank(this.buffer.text.slice(0, at).lastIndexOf("\n") + 1);
   }
 
   private searchKey(search: Search, key: EditorKey): void {

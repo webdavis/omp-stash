@@ -117,6 +117,21 @@ test("H, M and L go to the first non-blank of the draft's first, middle and last
   expect(cursors).toEqual([22, 8, 2]);
 });
 
+test("m sets a mark, ' goes to the first non-blank of its line and ` to its exact place", () => {
+  const { sut, engine } = makeSUT("  one\n  two", 9);
+  const cursors: number[] = [];
+
+  type(sut, "ma");
+  for (const keys of ["'a", "`a"]) {
+    engine.buffer.cursor = 0;
+    type(sut, keys);
+    cursors.push(sut.view().cursor);
+  }
+
+  expect(cursors).toEqual([8, 9]);
+  expect(engine.messages).toEqual([]);
+});
+
 function type(sut: VimDraftEditor, text: string): void {
   for (const character of text) sut.press(keyOf(character));
 }
