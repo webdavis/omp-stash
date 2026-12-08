@@ -1,3 +1,4 @@
+import { filterMarksOf } from "./filter-marks.ts";
 import type { Glyphs } from "./glyphs.ts";
 import type { Markdown } from "./markdown.ts";
 import { markedTextOf } from "./marked-text.ts";
@@ -14,6 +15,7 @@ const HEAD_ROWS = 3;
 
 export function previewRowsOf(
   preview: PickerPreview,
+  query: string,
   width: number,
   height: number,
   glyphs: Glyphs,
@@ -22,7 +24,7 @@ export function previewRowsOf(
 ): { rows: Span[][]; max: number } {
   const body = preview.raw
     ? rawRowsOf(preview, width, cutter)
-    : markdown.rows(preview.text, width, []).map((row): Span[] => [{ t: row, s: RAW }]);
+    : markdown.rows(preview.text, width, filterMarksOf(preview.text, query)).map((row): Span[] => [{ t: row, s: RAW }]);
   const room = Math.max(0, height - HEAD_ROWS);
   const max = Math.max(0, body.length - room);
   const top = Math.min(preview.scroll, max);
