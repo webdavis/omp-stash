@@ -7,7 +7,7 @@ import { trackForMemoryLeaks } from "../../helpers/track-for-memory-leaks.ts";
 
 test("show draws the model's snapshot and key hints as a picker sheet under the prompt", () => {
   const { sut, omp, model } = makeSUT();
-  model.shown = { scope: "project", query: "", cursor: 0, rows: [] };
+  model.shown = { scope: "project", scopes: [], query: "", cursor: 0, rows: [] };
   model.shownHints = [{ key: "enter", does: "insert" }];
 
   void sut.show(model);
@@ -31,6 +31,7 @@ test("the drawn picker sheet follows the terminal's width", () => {
   const { sut, omp, model } = makeSUT();
   model.shown = {
     scope: "path",
+    scopes: [],
     query: "",
     cursor: 0,
     rows: [{ text: "a draft ".repeat(20), age: "2h", place: "proj", selected: false }],
@@ -65,7 +66,7 @@ test("a key shows the model's new state in the mounted picker", () => {
   const { sut, omp, model } = makeSUT();
   void sut.show(model);
   omp.mount();
-  model.shown = { scope: "all", query: "", cursor: 0, rows: [] };
+  model.shown = { scope: "all", scopes: [], query: "", cursor: 0, rows: [] };
 
   omp.press("ctrl+space");
 

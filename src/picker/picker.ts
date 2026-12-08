@@ -9,10 +9,19 @@ export type PickerCommand =
   | { do: "insert" | "prepend" | "append" | "delete" | "undo" | "close" | "ignore" }
   | { do: "edit"; edit: LineEdit }
   | { do: "type"; text: string };
+export type PickerRow = {
+  text: string;
+  age: string;
+  place: string;
+  branch?: string;
+  selected: boolean;
+  deleted?: true;
+};
 export type PickerSnapshot = {
   scope: Scope;
+  scopes: { scope: Scope; count: number }[];
   query: string;
   cursor: number;
-  rows: { text: string; age: string; place: string; branch?: string; selected: boolean; deleted?: true }[];
+  rows: PickerRow[];
   empty?: "nothing stashed" | "no match";
 };

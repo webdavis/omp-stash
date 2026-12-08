@@ -67,6 +67,10 @@ function texts(sut: PickerModel): string[] {
   return sut.snapshot().rows.map((row) => row.text);
 }
 
+function listed(reader: DraftReaderSpy): ScopeFilter[] {
+  return reader.filters.filter((_, index) => reader.messages[index].startsWith("list"));
+}
+
 function deleted(sut: PickerModel): boolean[] {
   return sut.snapshot().rows.map((row) => row.deleted === true);
 }
@@ -85,7 +89,7 @@ test("it starts with the scope's drafts, newest first", () => {
   const rows = texts(sut);
 
   expect(rows).toEqual(["fix the retry loop", "write the readme"]);
-  expect(reader.filters).toEqual([UNDER.path]);
+  expect(listed(reader)).toEqual([UNDER.path]);
 });
 
 test("the snapshot shows the scope, the query, the rows and the selection", () => {
@@ -98,6 +102,11 @@ test("the snapshot shows the scope, the query, the rows and the selection", () =
     query: "",
     cursor: 0,
     empty: undefined,
+    scopes: [
+      { scope: "path", count: 1 },
+      { scope: "project", count: 0 },
+      { scope: "all", count: 0 },
+    ],
     rows: [{ text: "fix the retry loop", age: "4m", place: "~/a", selected: true }],
   });
 });
@@ -192,7 +201,7 @@ test("cycling the scope reads the next scope's drafts", () => {
 
   expect(sut.snapshot().scope).toBe("project");
   expect(texts(sut)).toEqual(["fix the retry loop", "write the readme"]);
-  expect(reader.filters).toEqual([UNDER.path, UNDER.project]);
+  expect(listed(reader)).toEqual([UNDER.path, UNDER.project]);
   expect(state).toBe("open");
 });
 
@@ -212,7 +221,20 @@ test("it reads each scope from the store once", () => {
   press(sut, "ctrl+x");
   sut.snapshot();
 
-  expect(reader.messages).toEqual(["list path undefined"]);
+  expect(reader.messages).toEqual(["list path undefined", "count path", "count project", "count all"]);
+});
+
+test("the snapshot counts the drafts of each scope at the picker's place", () => {
+  const { sut, reader } = makeSUT({ byScope: EVERY_SCOPE });
+
+  const { scopes } = sut.snapshot();
+
+  expect(scopes).toEqual([
+    { scope: "path", count: 1 },
+    { scope: "project", count: 2 },
+    { scope: "all", count: 3 },
+  ]);
+  expect(reader.filters.slice(1)).toEqual([UNDER.path, UNDER.project, UNDER.all]);
 });
 
 test("delete keeps the row, marks it deleted and leaves the store alone", () => {

@@ -12,6 +12,7 @@ export type PickerState = {
   readonly index: number;
   readonly deleted: readonly Draft[];
 };
+export type PickerList = { readonly drafts: Draft[]; readonly scopes: PickerSnapshot["scopes"] };
 
 export function pickerStateFor(scope: Scope): PickerState {
   return { scope, query: "", cursor: 0, index: 0, deleted: [] };
@@ -53,7 +54,7 @@ export function lastDeleteUndone(state: PickerState): PickerState {
 
 export function pickerSnapshotOf(
   state: PickerState,
-  loaded: readonly Draft[],
+  list: PickerList,
   rows: readonly Draft[],
   now: Date,
   home: string | undefined,
@@ -63,7 +64,8 @@ export function pickerSnapshotOf(
     scope: state.scope,
     query: state.query,
     cursor: state.cursor,
-    empty: rows.length === 0 ? (loaded.length === 0 ? "nothing stashed" : "no match") : undefined,
+    empty: rows.length === 0 ? (list.drafts.length === 0 ? "nothing stashed" : "no match") : undefined,
+    scopes: list.scopes,
     rows: rows.map((draft, index) => ({
       text: draft.text,
       age: relativeAgeOf(draft.stashedAt, now),
