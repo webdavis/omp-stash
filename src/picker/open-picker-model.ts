@@ -139,6 +139,7 @@ export class OpenPickerModel implements PickerModel {
         else editing.discard = true;
         break;
       case undefined:
+        editing.discard = false;
         editing.editor.press(key);
     }
     return "open";

@@ -606,6 +606,20 @@ test("ctrl+c on changed text first asks, and a second ctrl+c drops the changes",
   expect(writer.messages).toEqual([]);
 });
 
+test("any other key after the question goes on editing, and the next ctrl+c asks again", () => {
+  const { sut } = makeSUT();
+  press(sut, "alt+e");
+  sut.press({ id: "x", printable: "!" });
+
+  press(sut, "ctrl+c");
+  sut.press({ id: "x", printable: "?" });
+  const editing = sut.snapshot().editing;
+  press(sut, "ctrl+c");
+
+  expect(editing).toMatchObject({ text: "fix the retry loop!?", discard: false });
+  expect(sut.snapshot().editing).toMatchObject({ discard: true });
+});
+
 test("alt+e leaves a deleted draft alone", () => {
   const { sut, editors } = makeSUT();
 
