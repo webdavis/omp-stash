@@ -1,4 +1,7 @@
 import type { ExtensionAPI, ExtensionContext, ExtensionRender } from "@oh-my-pi/pi-coding-agent";
+import type { KeyAction } from "./keys/key-action.ts";
+import { StashCopyKeyAction } from "./stash/stash-copy-key-action.ts";
+import { SwapKeyAction } from "./stash/swap-key-action.ts";
 import { AdmittedPromptStash } from "./stash/admitted-prompt-stash.ts";
 import type { AcceptedMessage } from "./restore/accepted-message.ts";
 import { AutoRestoreSwitch } from "./restore/auto-restore-switch.ts";
@@ -126,8 +129,10 @@ export async function ompStashWith(outside: Outside): Promise<void> {
   );
   const admission = new StashAdmission(new LabelChipDetector(CHIP_GLYPHS), MAX_DRAFT_CHARACTERS);
   const promptStash = new AdmittedPromptStash(prompt, origins, admission, writer, stashNotices);
-  const stashAction = new StashKeyAction(prompt, promptStash, restore, stashNotices);
-  const stash = { run: gate.guard(() => stashAction.run()) };
+  const guarded = (action: KeyAction): KeyAction => ({ run: gate.guard(() => action.run()) });
+  const stash = guarded(new StashKeyAction(prompt, promptStash, restore, stashNotices));
+  const stashCopy = guarded(new StashCopyKeyAction(prompt, promptStash, stashNotices));
+  const swap = guarded(new SwapKeyAction(prompt, promptStash, restore, stashNotices));
   const openPicker = (place: Place) =>
     new OpenPickerModel(
       reader,
@@ -141,18 +146,18 @@ export async function ompStashWith(outside: Outside): Promise<void> {
       place,
       settings.current().scope,
     );
-  const pickAction = new PickKeyAction(
-    places,
-    openPicker,
-    new OmpPromptPicker<ExtensionRender>(current.get, outside.sheet, outside.keyboard, outside.textCutter),
+  const pick = guarded(
+    new PickKeyAction(
+      places,
+      openPicker,
+      new OmpPromptPicker<ExtensionRender>(current.get, outside.sheet, outside.keyboard, outside.textCutter),
+    ),
   );
-  const pick = { run: gate.guard(() => pickAction.run()) };
   const registration = new KeyRegistration(
     settings,
     new OmpKeyBinder((key, options) => omp.registerShortcut(key, options), current.remember),
     new OmpKeyConflicts(omp),
-    stash,
-    pick,
+    { stash, pick, stashCopy, swap },
     setupNotices,
   );
   const accepted = new AutoRestore(autoRestore, prompt, restore);

@@ -7,42 +7,45 @@ import { SettingsStub } from "../../helpers/settings-stub.ts";
 import { SetupNoticesSpy } from "../../helpers/setup-notices-spy.ts";
 import { trackForMemoryLeaks } from "../../helpers/track-for-memory-leaks.ts";
 
+const KEYS = { stashKey: "alt+s", pickKey: "alt+shift+s", stashCopyKey: "ctrl+alt+s", swapKey: "alt+x" };
+
 test("constructing it does not message its collaborators", () => {
-  const { binder, stash, pick, notices } = makeSUT("alt+s", "alt+shift+s");
+  const { binder, stash, pick, stashCopy, swap, notices } = makeSUT();
 
   expect(binder.messages).toEqual([]);
   expect(stash.messages).toEqual([]);
   expect(pick.messages).toEqual([]);
+  expect(stashCopy.messages).toEqual([]);
+  expect(swap.messages).toEqual([]);
   expect(notices.messages).toEqual([]);
 });
 
-test("register binds the stash key and the pick key from the settings", () => {
-  const { sut, binder, stash, pick } = makeSUT("ctrl+s", "ctrl+p");
+test("register binds each global key from the settings to its action", () => {
+  const { sut, binder, stash, pick, stashCopy, swap } = makeSUT({
+    keys: { stashKey: "ctrl+s", pickKey: "ctrl+p", stashCopyKey: "ctrl+o", swapKey: "ctrl+t" },
+  });
 
   sut.register();
 
-  expect(binder.messages).toEqual(["bind ctrl+s", "bind ctrl+p"]);
-  expect(binder.actions).toEqual([stash, pick]);
+  expect(binder.messages).toEqual(["bind ctrl+s", "bind ctrl+p", "bind ctrl+o", "bind ctrl+t"]);
+  expect(binder.actions).toEqual([stash, pick, stashCopy, swap]);
 });
 
-test("warnOfConflicts tells the user when omp already uses the stash key", () => {
-  const { sut, notices } = makeSUT("alt+s", "alt+shift+s", { "alt+s": "app.agent.hub" });
+test.each([
+  ["alt+s", "stash"],
+  ["alt+shift+s", "pick"],
+  ["ctrl+alt+s", "stash a copy"],
+  ["alt+x", "swap"],
+])("warnOfConflicts tells the user when omp already uses %s", (key, use) => {
+  const { sut, notices } = makeSUT({ holders: { [key]: "app.agent.hub" } });
 
   sut.warnOfConflicts();
 
-  expect(notices.messages).toEqual(["keyTaken alt+s app.agent.hub stash"]);
+  expect(notices.messages).toEqual([`keyTaken ${key} app.agent.hub ${use}`]);
 });
 
-test("warnOfConflicts tells the user when omp already uses the pick key", () => {
-  const { sut, notices } = makeSUT("alt+s", "alt+shift+s", { "alt+shift+s": "app.model.cycle" });
-
-  sut.warnOfConflicts();
-
-  expect(notices.messages).toEqual(["keyTaken alt+shift+s app.model.cycle pick"]);
-});
-
-test("warnOfConflicts says nothing when omp uses neither key", () => {
-  const { sut, notices } = makeSUT("alt+s", "alt+shift+s", {});
+test("warnOfConflicts says nothing when omp uses none of the keys", () => {
+  const { sut, notices } = makeSUT();
 
   sut.warnOfConflicts();
 
@@ -50,30 +53,31 @@ test("warnOfConflicts says nothing when omp uses neither key", () => {
 });
 
 test("register still binds a key omp already uses", () => {
-  const { sut, binder } = makeSUT("alt+s", "alt+shift+s", {
-    "alt+s": "app.agent.hub",
-    "alt+shift+s": "app.model.cycle",
-  });
+  const { sut, binder } = makeSUT({ holders: { "alt+s": "app.agent.hub", "alt+x": "app.model.cycle" } });
 
   sut.register();
 
-  expect(binder.messages).toEqual(["bind alt+s", "bind alt+shift+s"]);
+  expect(binder.messages).toEqual(["bind alt+s", "bind alt+shift+s", "bind ctrl+alt+s", "bind alt+x"]);
 });
 
-function makeSUT(stashKey: string, pickKey: string, holders: Record<string, string> = {}) {
-  const settings = new SettingsStub({ stashKey, pickKey });
+function makeSUT({ keys = KEYS, holders = {} as Record<string, string> } = {}) {
+  const settings = new SettingsStub(keys);
   const binder = new KeyBinderSpy();
   const conflicts = new KeyConflictsStub(holders);
   const stash = new KeyActionSpy();
   const pick = new KeyActionSpy();
+  const stashCopy = new KeyActionSpy();
+  const swap = new KeyActionSpy();
   const notices = new SetupNoticesSpy();
-  const sut = new KeyRegistration(settings, binder, conflicts, stash, pick, notices);
+  const sut = new KeyRegistration(settings, binder, conflicts, { stash, pick, stashCopy, swap }, notices);
   trackForMemoryLeaks(sut, "KeyRegistration");
   trackForMemoryLeaks(settings, "SettingsStub");
   trackForMemoryLeaks(binder, "KeyBinderSpy");
   trackForMemoryLeaks(conflicts, "KeyConflictsStub");
   trackForMemoryLeaks(stash, "KeyActionSpy");
   trackForMemoryLeaks(pick, "KeyActionSpy");
+  trackForMemoryLeaks(stashCopy, "KeyActionSpy");
+  trackForMemoryLeaks(swap, "KeyActionSpy");
   trackForMemoryLeaks(notices, "SetupNoticesSpy");
-  return { sut, binder, stash, pick, notices };
+  return { sut, binder, stash, pick, stashCopy, swap, notices };
 }
