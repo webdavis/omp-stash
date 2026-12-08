@@ -111,6 +111,18 @@ test("a filter word matches a draft's project, branch or folder", () => {
   ]);
 });
 
+test("drafts that match in their text come before drafts that need a field", () => {
+  const { sut } = makeSUT();
+  const drafts = [
+    placed(1, "try the second fix", { project: { root: "/work/app", name: "app", branch: "login" } }),
+    placed(2, "l o g i n stuff", {}),
+  ];
+
+  const ranked = sut.rank(drafts, "login");
+
+  expect(ranked.map(({ draft }) => draft.id)).toEqual([2, 1]);
+});
+
 function placed(id: number, text: string, origin: Origin): Draft {
   return { id, text, origin };
 }
