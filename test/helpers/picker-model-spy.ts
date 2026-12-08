@@ -6,7 +6,7 @@ export class PickerModelSpy implements PickerModel {
   answer: "open" | "closed" = "open";
   shownHints: PickerHint[] = [];
 
-  constructor(public shown: PickerSnapshot = { scope: "path", scopes: [], query: "", cursor: 0, rows: [] }) {}
+  constructor(public shown: PickerSnapshot = { scope: "path", scopes: [], total: 0, query: "", cursor: 0, rows: [] }) {}
 
   hints(): PickerHint[] {
     return this.shownHints;

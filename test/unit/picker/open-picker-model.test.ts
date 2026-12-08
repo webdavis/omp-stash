@@ -107,7 +107,8 @@ test("the snapshot shows the scope, the query, the rows and the selection", () =
       { scope: "project", count: 0 },
       { scope: "all", count: 0 },
     ],
-    rows: [{ text: "fix the retry loop", age: "4m", place: "~/a", selected: true }],
+    total: 1,
+    rows: [{ text: "fix the retry loop", age: "4m", place: "~/a", selected: true, hits: [] }],
   });
 });
 
@@ -181,6 +182,14 @@ test("typing narrows the rows by rank", () => {
 
   expect(sut.snapshot().query).toBe("retry");
   expect(texts(sut)).toEqual(["fix the retry loop"]);
+});
+
+test("each row carries where the ranker found the filter in its text", () => {
+  const { sut } = makeSUT();
+
+  type(sut, "retry");
+
+  expect(sut.snapshot().rows[0].hits).toEqual([8, 9, 10, 11, 12]);
 });
 
 test("backspace widens the rows again", () => {
