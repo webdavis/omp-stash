@@ -14,6 +14,7 @@ export class OmpPromptSpy {
   painted: PickerSheet | undefined;
   private widget: Widget | undefined;
   private listener: InputListener | undefined;
+  private pressKey: ((key: PickerKey) => void) | undefined;
 
   context = () => ({
     ui: {
@@ -52,7 +53,10 @@ export class OmpPromptSpy {
     },
   });
 
-  keyboard = (): Drawn => "the keyboard view";
+  keyboard = (press: (key: PickerKey) => void): Drawn => {
+    this.pressKey = press;
+    return "the keyboard view";
+  };
 
   mount(): void {
     this.painted = this.drawn()();
@@ -60,6 +64,10 @@ export class OmpPromptSpy {
 
   input(data: string): { consume: true } | undefined {
     return this.listener?.(data);
+  }
+
+  press(keys: string): void {
+    for (const key of this.keysIn(keys)) this.pressKey?.(key);
   }
 
   drawn(): Look {
