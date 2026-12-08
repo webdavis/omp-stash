@@ -86,7 +86,13 @@ export class OmpVimEngine implements VimEngine {
       if (this.vim.pending) this.run("escape");
       return false;
     }
-    for (const grapheme of graphemesOf(text)) this.run(grapheme);
+    let offset = 0;
+    for (const grapheme of graphemesOf(text)) {
+      if (this.vim.mode === "replace") this.overwrite(grapheme);
+      // A command entered insert mode part-way through a run of keys: the rest is typed.
+      else if (!this.run(grapheme)) return this.typedRun(text.slice(offset));
+      offset += grapheme.length;
+    }
     return true;
   }
 
@@ -124,6 +130,14 @@ export class OmpVimEngine implements VimEngine {
     if (!typing(before) && typing(now)) this.session = sessionStarted(this.draft, now === "replace", edit.undoTaken);
     else if (this.session) this.session = { ...this.session, undoTaken: edit.undoTaken };
     if (this.session && (before === "replace" || now === "replace")) this.session = { ...this.session, overwrites: [] };
+    return true;
+  }
+
+  private typedRun(text: string): true {
+    const before = { text: this.draft.text, cursor: this.draft.cursor };
+    this.draft.text = before.text.slice(0, before.cursor) + text + before.text.slice(before.cursor);
+    this.draft.cursor = before.cursor + text.length;
+    this.typed(before);
     return true;
   }
 
