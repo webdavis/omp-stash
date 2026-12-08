@@ -14,6 +14,18 @@ test("dw deletes the word under the cursor and u brings it back", () => {
   expect(buffer).toEqual({ text: "retry the loop", cursor: 0 });
 });
 
+test("v selects from where it starts to the cursor, and d deletes the selection", () => {
+  const { sut, buffer } = makeSUT("retry the loop", 0);
+
+  keys(sut, "vll");
+  const selected = { mode: sut.mode(), selection: sut.selection() };
+  keys(sut, "d");
+
+  expect(selected).toEqual({ mode: "visual", selection: { from: 0, to: 3 } });
+  expect(sut.selection()).toBeUndefined();
+  expect(buffer.text).toBe("ry the loop");
+});
+
 function keys(sut: OmpVimEngine, typed: string): void {
   for (const character of typed) sut.handle({ id: character, printable: character });
 }
