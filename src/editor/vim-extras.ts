@@ -8,16 +8,22 @@ const OPERATOR = /^\d*([dcy])$/;
 const ESCAPE: EditorKey = { id: "escape" };
 const PAGE_DOWN = ["1", "0", "j"];
 const PAGE_UP = ["1", "0", "k"];
+const SCROLL_TARGETS = new Map<string, "center" | "top" | "bottom">([
+  ["z", "center"],
+  ["t", "top"],
+  ["b", "bottom"],
+]);
 const MARK_NAME = /^[a-z]$/;
 const LINE_BREAK = /\n/g;
 const LEADING_BLANKS = /^[ \t]*/;
 
+type Waiting = "m" | "'" | "`" | "z";
 type Search = { forward: boolean; query: string; missed: boolean; from: number; operator?: string };
 
 export class VimExtras {
   private searching: Search | undefined;
   private last: { query: string; forward: boolean } | undefined;
-  private waiting: "m" | "'" | "`" | undefined;
+  private waiting: Waiting | undefined;
   private readonly marks = new Map<string, number>();
   private scrolled: EditorScroll | undefined;
 
@@ -39,6 +45,12 @@ export class VimExtras {
   press(key: EditorKey): boolean {
     if (this.searching) {
       this.searchKey(this.searching, key);
+      return true;
+    }
+    if (this.waiting === "z") {
+      this.waiting = undefined;
+      const to = SCROLL_TARGETS.get(key.printable ?? "");
+      if (to) this.scrolled = { seq: this.nextSeq(), to };
       return true;
     }
     if (this.waiting) {
@@ -98,6 +110,7 @@ export class VimExtras {
       case "m":
       case "'":
       case "`":
+      case "z":
         this.waiting = key.printable;
         return true;
       default:

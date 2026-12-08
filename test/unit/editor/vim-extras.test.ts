@@ -200,6 +200,21 @@ test("ctrl+f and ctrl+b move ten lines down and up through vim and ask to put th
   ]);
 });
 
+test("zz, zt and zb ask to put the cursor's row at the centre, top and bottom", () => {
+  const { sut, engine } = makeSUT(TEXT, 0);
+  const scrolls = ["zz", "zt", "zb"].map((keys) => {
+    type(sut, keys);
+    return sut.view().scroll;
+  });
+
+  expect(scrolls).toEqual([
+    { seq: 1, to: "center" },
+    { seq: 2, to: "top" },
+    { seq: 3, to: "bottom" },
+  ]);
+  expect(engine.messages).toEqual([]);
+});
+
 function type(sut: VimDraftEditor, text: string): void {
   for (const character of text) sut.press(keyOf(character));
 }
