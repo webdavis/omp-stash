@@ -15,6 +15,13 @@ test("omp's vim mode and start mode settings are read", () => {
   expect([sut.on(), sut.startMode()]).toEqual([true, "normal"]);
 });
 
+test("vim's yanks copy to the clipboard only when omp's setting says so", () => {
+  const off = makeSUT({}).sut;
+  const on = makeSUT({ "tui.vimYankToClipboard": true }).sut;
+
+  expect([off.yanksToClipboard(), on.yanksToClipboard()]).toEqual([false, true]);
+});
+
 function makeSUT(overrides: Record<string, unknown>) {
   const sut = new OmpVimSetting(Settings.isolated(overrides));
   trackForMemoryLeaks(sut, "OmpVimSetting");
