@@ -107,6 +107,21 @@ test("list under project matches the path when there is no project root", () => 
   expect(texts).toEqual(["no project"]);
 });
 
+test("list under project with a repository returns the drafts of all its worktrees", () => {
+  const { sut, writer } = makeSUT();
+  writer.add(newDraft("in main", { path: "/work/app", project: { root: "/work/app", name: "app", repo: REPO } }));
+  writer.add(
+    newDraft("in tree", { path: "/work/app-wt", project: { root: "/work/app-wt", name: "app-wt", repo: REPO } }),
+  );
+  writer.add(
+    newDraft("in lib", { path: "/work/lib", project: { root: "/work/lib", name: "lib", repo: "/work/lib/.git" } }),
+  );
+
+  const texts = sut.list({ kind: "project", key: "/work/app-wt", repo: REPO }).map((draft) => draft.text);
+
+  expect(texts).toEqual(["in tree", "in main"]);
+});
+
 test("list stops at the limit", () => {
   const { sut, writer } = makeSUT();
   writer.add(newDraft("first"));
@@ -202,6 +217,7 @@ test.each(["UTF-16le", "UTF-16be"])("a draft in a %s database reads back exactly
 const UNCHECKED_TABLE =
   "CREATE TABLE drafts (id INTEGER PRIMARY KEY AUTOINCREMENT, text, stashed_at, path, project_root, project_name, branch, repo, remote, session, profile)";
 const EVERYTHING = { kind: "all" } as const;
+const REPO = "/work/app/.git";
 
 function makeSpiedSUT(failure?: { code: string }) {
   const database = new DatabaseSpy({ failure });
