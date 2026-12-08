@@ -46,7 +46,7 @@ const VALID: Record<keyof StashSettings, (value: unknown) => boolean> = {
   >),
 };
 
-const GLOBAL_KEYS = ["stashKey", "pickKey"] as const;
+const GLOBAL_KEYS = ["stashKey", "pickKey", "stashCopyKey", "swapKey"] as const;
 
 export function validateSettings(values: Record<string, unknown>): {
   settings: StashSettings;
@@ -64,8 +64,10 @@ export function validateSettings(values: Record<string, unknown>): {
     else if (VALID[name](value)) settings[name] = value;
     else reject(name);
   }
-  if (shortcutChord(settings.stashKey as string) === shortcutChord(settings.pickKey as string)) {
-    for (const name of GLOBAL_KEYS) if (settings[name] === values[name]) reject(name);
-  }
+  const chords = GLOBAL_KEYS.map((name) => shortcutChord(settings[name] as string));
+  const clashing = GLOBAL_KEYS.filter(
+    (_, index) => chords.indexOf(chords[index]) !== chords.lastIndexOf(chords[index]),
+  );
+  for (const name of clashing) if (settings[name] === values[name]) reject(name);
   return { settings: settings as StashSettings, rejected };
 }
