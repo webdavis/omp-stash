@@ -12,20 +12,24 @@ export class OmpExternalEditor implements ExternalEditor {
     const command = this.command();
     if (!command) return "no editor";
     const folder = mkdtempSync(join(tmpdir(), "omp-stash-"));
-    const files = texts.map((text, index) => {
-      const file = join(folder, `draft-${index + 1}.md`);
-      writeFileSync(file, text);
-      return file;
-    });
-    const exit = await suspend(
-      () =>
-        Bun.spawn(["sh", "-c", `${command} "$@"`, "sh", ...files], {
-          stdin: "inherit",
-          stdout: "inherit",
-          stderr: "inherit",
-        }).exited,
-    );
-    if (exit !== 0) return texts.map(() => undefined);
-    return files.map((file) => readFileSync(file, "utf8").replace(LAST_LINE_BREAK, ""));
+    try {
+      const files = texts.map((text, index) => {
+        const file = join(folder, `draft-${index + 1}.md`);
+        writeFileSync(file, text);
+        return file;
+      });
+      const exit = await suspend(
+        () =>
+          Bun.spawn(["sh", "-c", `${command} "$@"`, "sh", ...files], {
+            stdin: "inherit",
+            stdout: "inherit",
+            stderr: "inherit",
+          }).exited,
+      );
+      if (exit !== 0) return texts.map(() => undefined);
+      return files.map((file) => readFileSync(file, "utf8").replace(LAST_LINE_BREAK, ""));
+    } finally {
+      rmSync(folder, { recursive: true });
+    }
   }
 }
