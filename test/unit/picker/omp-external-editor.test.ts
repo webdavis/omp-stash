@@ -1,7 +1,7 @@
 import { afterAll, expect, setDefaultTimeout, test } from "bun:test";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import type { Suspend } from "../../../src/picker/external-editor.ts";
 import { OmpExternalEditor } from "../../../src/picker/omp-external-editor.ts";
 import { trackForMemoryLeaks } from "../../helpers/track-for-memory-leaks.ts";
@@ -29,6 +29,15 @@ test("an editor that exits with a failure gives back no text", async () => {
   const texts = await sut.edit(["one", "two"], suspended.suspend);
 
   expect(texts).toEqual([undefined, undefined]);
+});
+
+test("the files are gone once the editor is done, even when it fails", async () => {
+  const log = join(scratch, "opened.txt");
+  const { sut, suspended } = makeSUT(script(`printf '%s' "$1" > "${log}"; exit 1`));
+
+  await sut.edit(["one"], suspended.suspend);
+
+  expect(existsSync(dirname(readFileSync(log, "utf8")))).toBe(false);
 });
 
 function script(body: string): string {
