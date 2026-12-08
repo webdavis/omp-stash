@@ -32,6 +32,14 @@ export function selectedDraft(state: PickerState, rows: readonly Draft[]): Draft
   return draft === undefined || isDeleted(state, draft) ? undefined : draft;
 }
 
+export function actedOnDrafts(state: PickerState, rows: readonly Draft[]): Draft[] {
+  if (state.marked.length === 0) {
+    const draft = selectedDraft(state, rows);
+    return draft ? [draft] : [];
+  }
+  return rows.filter((draft) => state.marked.includes(draft.id) && !isDeleted(state, draft));
+}
+
 function isDeleted(state: PickerState, draft: Draft): boolean {
   return state.deleted.some((gone) => gone.id === draft.id);
 }
