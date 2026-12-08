@@ -31,6 +31,15 @@ test("in replace mode a line break that vim leaves is typed and reported to it",
   expect(sut.view()).toMatchObject({ text: "retry\n", cursor: 6 });
 });
 
+test("a paste is typed in any mode without going through vim", () => {
+  const { sut, engine } = makeSUT("retry");
+
+  press(sut, { id: "paste", printable: "dw", pasted: "dw" });
+
+  expect(engine.messages).toEqual(['typed after "retry" at 5']);
+  expect(sut.view()).toMatchObject({ text: "retrydw", cursor: 7 });
+});
+
 function press(sut: VimDraftEditor, ...keys: EditorKey[]): void {
   for (const key of keys) sut.press(key);
 }
