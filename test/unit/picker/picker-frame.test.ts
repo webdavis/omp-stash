@@ -283,6 +283,15 @@ test("the filter fades while a draft is edited", () => {
   ]);
 });
 
+test("an edit shows the short key row even while all keys show", () => {
+  const { frameOf } = makeSUT();
+  const editing = { text: "the chosen draft", cursor: 0, mode: "plain", pending: "", discard: false } as const;
+
+  const rows = texts(frameOf(snapshotOf(drafts(2), { preview: PREVIEW, editing, help: true }), 80, 30));
+
+  expect(rows.at(-2)).toContain("enter insert     esc close     ctrl-/ all keys");
+});
+
 function makeSUT() {
   const window = new FollowingListWindow();
   const textWindow = new FollowingTextWindow();
