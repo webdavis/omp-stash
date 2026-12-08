@@ -1,7 +1,8 @@
 import { expect, test } from "bun:test";
-import { draftRowsOf } from "../../../src/picker/draft-rows.ts";
+import { draftListOf, draftListWidthOf, draftRowsOf } from "../../../src/picker/draft-rows.ts";
 import { MeasuredTextCutter } from "../../../src/picker/measured-text-cutter.ts";
-import type { PickerSnapshot } from "../../../src/picker/picker.ts";
+import type { PickerRow, PickerSnapshot } from "../../../src/picker/picker.ts";
+import type { Span } from "../../../src/picker/span.ts";
 
 test("a row shows the draft's first line, then its age, place and branch in their own colors", () => {
   const rows = rowsOf([
@@ -68,4 +69,90 @@ test("a draft keeps a readable width on a terminal too narrow for its details", 
 
 function rowsOf(rows: PickerSnapshot["rows"], columns = 80) {
   return draftRowsOf(rows, columns, new MeasuredTextCutter(Bun.stringWidth));
+}
+
+const ROW = { text: "fix\nmore", age: "2m", place: "proj", branch: "main", selected: false, hits: [] };
+
+test("a listed draft shows its first line, then its age, place and branch in muted columns", () => {
+  const [row] = listOf([ROW], 30);
+
+  expect(row).toEqual([
+    { t: "  " },
+    { t: "fix", s: "text" },
+    { t: "  2m  proj  main", s: "muted" },
+    { t: " ".repeat(9) },
+  ]);
+});
+
+test("the chosen draft has the bar, its text bold in the strong colour, and the selected background", () => {
+  const [row] = listOf([{ ...ROW, selected: true }], 30);
+
+  expect(row).toEqual([
+    { t: "▌ ", s: "bar bg:selected" },
+    { t: "fix", s: "strong bold bg:selected" },
+    { t: "  2m  proj  main", s: "muted bg:selected" },
+    { t: " ".repeat(9), s: "bg:selected" },
+  ]);
+});
+
+test("the filter's matches on the first line are bold in the match colour", () => {
+  const [row] = listOf([{ ...ROW, text: "fix the bug", hits: [0, 2, 8] }], 40);
+
+  expect(row.slice(1, 7)).toEqual([
+    { t: "f", s: "match bold" },
+    { t: "i", s: "text" },
+    { t: "x", s: "match bold" },
+    { t: " the ", s: "text" },
+    { t: "b", s: "match bold" },
+    { t: "ug", s: "text" },
+  ]);
+});
+
+test("the first lines line up, and so do the columns after them", () => {
+  const rows = listOf(
+    [
+      { ...ROW, text: "fix the loop", age: "2m", place: "proj" },
+      { ...ROW, text: "docs", age: "13d", place: "omp-stash" },
+    ],
+    60,
+  );
+
+  expect(texts(rows)).toEqual([
+    "  fix the loop  2m   proj       main".padEnd(60),
+    "  docs          13d  omp-stash  main".padEnd(60),
+  ]);
+});
+
+test("a first line wider than the room ends with an ellipsis", () => {
+  const [row] = listOf([{ ...ROW, text: "a".repeat(40), place: "p", branch: undefined }], 20);
+
+  expect(texts([row])).toEqual([`  ${"a".repeat(13)}…  2m`]);
+});
+
+test("the branch drops out first and then the place, when the first line would get fewer than 24 cells", () => {
+  const draft = { ...ROW, text: "a".repeat(30) };
+
+  const shown = [42, 41, 35].map((width) => texts(listOf([draft], width))[0].trim());
+
+  expect(shown).toEqual([
+    `${"a".repeat(23)}…  2m  proj  main`,
+    `${"a".repeat(28)}…  2m  proj`,
+    `${"a".repeat(28)}…  2m`,
+  ]);
+});
+
+test("the list needs room for the bar, the widest first line and every column", () => {
+  const width = draftListWidthOf([ROW, { ...ROW, text: "longer", place: "p" }], CUTTER);
+
+  expect(width).toBe(2 + 6 + 4 + 6 + 6);
+});
+
+const CUTTER = new MeasuredTextCutter(Bun.stringWidth);
+
+function listOf(rows: PickerRow[], width: number) {
+  return draftListOf(rows, width, CUTTER);
+}
+
+function texts(rows: Span[][]): string[] {
+  return rows.map((row) => row.map((span) => span.t).join(""));
 }
