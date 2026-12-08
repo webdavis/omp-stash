@@ -82,6 +82,15 @@ test("a draft that @st: inserted but the stash could not remove, or had changed,
   expect(await accepted({ removed: 0 })).toEqual(["draftNotRemovedAsSeen"]);
 });
 
+test("the drafts join omp's popup once, however often they are added", () => {
+  const { sut, popup } = makeSUT();
+
+  sut.add();
+  sut.add();
+
+  expect(popup.factories).toEqual([sut.factory]);
+});
+
 function makeSUT({ removed = { removed: 1 } as RemoveResult } = {}) {
   const current = new OmpAutocompleteSpy();
   const reader = new DraftReaderSpy([FIX, README]);
@@ -90,7 +99,9 @@ function makeSUT({ removed = { removed: 1 } as RemoveResult } = {}) {
   const clock = new ClockStub(NOW);
   const writer = new DraftWriterSpy({ stashed: 1 }, removed);
   const notices = new StashNoticesSpy();
+  const popup = { factories: [] as unknown[] };
   const sut = new OmpDraftMentionProvider(
+    () => ({ ui: { addAutocompleteProvider: (factory) => popup.factories.push(factory) } }),
     reader,
     scope,
     ranker,
@@ -108,5 +119,5 @@ function makeSUT({ removed = { removed: 1 } as RemoveResult } = {}) {
   trackForMemoryLeaks(clock, "ClockStub");
   trackForMemoryLeaks(writer, "DraftWriterSpy");
   trackForMemoryLeaks(notices, "StashNoticesSpy");
-  return { sut, current, reader, writer, notices };
+  return { sut, current, reader, writer, notices, popup };
 }
