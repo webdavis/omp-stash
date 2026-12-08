@@ -49,7 +49,7 @@ export class OpenPickerModel implements PickerModel {
     private readonly writer: DraftWriter,
     private readonly notices: Pick<
       StashNotices,
-      "notDeleted" | "draftNotRemovedAsSeen" | "emptyDraft" | "refused" | "failed"
+      "notDeleted" | "draftNotRemovedAsSeen" | "emptyDraft" | "refused" | "failed" | "noEditor"
     >,
     private readonly memory: PreviewMemory,
     private readonly editors: DraftEditors,
@@ -83,7 +83,10 @@ export class OpenPickerModel implements PickerModel {
   }
 
   returned(texts: (string | undefined)[] | "no editor"): void {
-    if (texts === "no editor") return;
+    if (texts === "no editor") {
+      this.notices.noEditor();
+      return;
+    }
     const [text] = texts;
     if (this.editing && text !== undefined) this.editing.editor.replace(text);
   }
