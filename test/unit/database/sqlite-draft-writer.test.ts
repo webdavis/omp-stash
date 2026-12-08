@@ -236,6 +236,14 @@ test("remove on a locked database is reported locked", () => {
   expect(result).toEqual({ failed: "locked" });
 });
 
+test("update on a locked database is reported locked", () => {
+  const { sut } = makeSpiedSUT({ code: "SQLITE_BUSY" });
+
+  const result = sut.update(draft(1, "one"), "two");
+
+  expect(result).toEqual({ failed: "locked" });
+});
+
 function makeSpiedSUT(failure?: { code: string }) {
   const database = new DatabaseSpy({ failure });
   const sut = new SqliteDraftWriter(database);
