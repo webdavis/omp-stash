@@ -22,6 +22,8 @@ export class NotifyingDraftWriter implements DraftWriter {
   }
 
   update(draft: Draft, text: string): UpdateResult {
-    return this.writer.update(draft, text);
+    const result = this.writer.update(draft, text);
+    if ("updated" in result) void this.observer.changed();
+    return result;
   }
 }

@@ -51,10 +51,21 @@ test("a failed remove does not tell the observer", () => {
   expect(observer.messages).toEqual([]);
 });
 
+test("a successful update tells the observer", () => {
+  const { sut, observer } = makeSUT();
+
+  const result = sut.update(draft(3, "a thought"), "a better thought");
+
+  expect(result).toEqual({ updated: 1 });
+  expect(observer.messages).toEqual(["changed"]);
+});
+
 function makeSUT({ failing = false }: { failing?: boolean } = {}) {
   const writer = new DraftWriterSpy(
     failing ? { failed: "locked" } : { stashed: 7 },
     failing ? { failed: "locked" } : { removed: 1 },
+    [],
+    failing ? { failed: "locked" } : { updated: 1 },
   );
   const observer = new StoreObserverSpy();
   const sut = new NotifyingDraftWriter(writer, observer);
