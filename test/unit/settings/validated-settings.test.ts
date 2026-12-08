@@ -13,6 +13,8 @@ const DEFAULTS: StashSettings = {
   listSize: 2,
   stashKey: "alt+s",
   pickKey: "alt+shift+s",
+  stashCopyKey: "ctrl+alt+s",
+  swapKey: "alt+x",
   autoRestore: false,
   scope: "path",
   pickerUpKeys: "up ctrl+p",
