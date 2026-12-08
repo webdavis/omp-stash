@@ -1,9 +1,9 @@
 import type { EditorKey, EditorScroll, EditorView } from "./draft-editor.ts";
+import { firstNonBlankOf, lineStartsOf, matchOf, wordAt } from "./vim-text.ts";
 import type { VimBuffer, VimEngine, VimMode } from "./vim-engine.ts";
 
 const MOVING_MODES: VimMode[] = ["normal", "visual", "visual-line"];
 
-const WORD = /\w+/g;
 const OPERATOR = /^\d*([dcy])$/;
 const ESCAPE: EditorKey = { id: "escape" };
 const PAGE_DOWN = ["1", "0", "j"];
@@ -14,8 +14,6 @@ const SCROLL_TARGETS = new Map<string, "center" | "top" | "bottom">([
   ["b", "bottom"],
 ]);
 const MARK_NAME = /^[a-z]$/;
-const LINE_BREAK = /\n/g;
-const LEADING_BLANKS = /^[ \t]*/;
 
 type Waiting = "m" | "'" | "`" | "z";
 type Search = { forward: boolean; query: string; missed: boolean; from: number; operator?: string };
@@ -66,7 +64,11 @@ export class VimExtras {
     if (operator && (key.printable === "n" || key.printable === "N")) {
       if (this.last) {
         const forward = key.printable === "n" ? this.last.forward : !this.last.forward;
-        this.operatorRun(operator, this.buffer.cursor, this.find(this.last.query, forward, this.buffer.cursor));
+        this.operatorRun(
+          operator,
+          this.buffer.cursor,
+          matchOf(this.buffer.text, this.last.query, forward, this.buffer.cursor),
+        );
       }
       return true;
     }
@@ -93,7 +95,7 @@ export class VimExtras {
         return true;
       case "*":
       case "#": {
-        const word = this.wordAtCursor();
+        const word = wordAt(this.buffer.text, this.buffer.cursor);
         if (word === undefined) return true;
         this.last = { query: word, forward: key.printable === "*" };
         this.jump(word, this.last.forward);
@@ -102,9 +104,9 @@ export class VimExtras {
       case "H":
       case "M":
       case "L": {
-        const starts = this.lineStarts();
+        const starts = lineStartsOf(this.buffer.text);
         const line = { H: 0, M: Math.floor((starts.length - 1) / 2), L: starts.length - 1 }[key.printable];
-        this.buffer.cursor = this.firstNonBlank(starts[line]);
+        this.buffer.cursor = firstNonBlankOf(this.buffer.text, starts[line]);
         return true;
       }
       case "m":
@@ -143,7 +145,8 @@ export class VimExtras {
     const mark = this.marks.get(name);
     if (mark === undefined) return;
     const at = Math.min(mark, this.buffer.text.length);
-    this.buffer.cursor = waiting === "`" ? at : this.firstNonBlank(this.buffer.text.slice(0, at).lastIndexOf("\n") + 1);
+    const { text } = this.buffer;
+    this.buffer.cursor = waiting === "`" ? at : firstNonBlankOf(text, text.slice(0, at).lastIndexOf("\n") + 1);
   }
 
   private searchKey(search: Search, key: EditorKey): void {
@@ -162,42 +165,13 @@ export class VimExtras {
     if (key.id === "backspace") search.query = search.query.slice(0, -1);
     else if (key.printable !== undefined) search.query += key.printable;
     else return;
-    const at = this.find(search.query, search.forward, search.from);
+    const at = matchOf(this.buffer.text, search.query, search.forward, search.from);
     search.missed = search.query !== "" && at < 0;
     this.buffer.cursor = at < 0 ? search.from : at;
   }
 
-  private lineStarts(): number[] {
-    return [0, ...[...this.buffer.text.matchAll(LINE_BREAK)].map((match) => match.index + 1)];
-  }
-
-  private firstNonBlank(start: number): number {
-    return start + (LEADING_BLANKS.exec(this.buffer.text.slice(start))?.[0].length ?? 0);
-  }
-
-  private wordAtCursor(): string | undefined {
-    const { text, cursor } = this.buffer;
-    const words = [...text.matchAll(WORD)];
-    const word =
-      words.find((match) => match.index <= cursor && cursor < match.index + match[0].length) ??
-      words.find((match) => match.index > cursor);
-    return word?.[0];
-  }
-
   private jump(query: string, forward: boolean): void {
-    const at = this.find(query, forward, this.buffer.cursor);
+    const at = matchOf(this.buffer.text, query, forward, this.buffer.cursor);
     if (at >= 0) this.buffer.cursor = at;
-  }
-
-  private find(query: string, forward: boolean, from: number): number {
-    if (query === "") return -1;
-    const text = this.buffer.text.toLowerCase();
-    const wanted = query.toLowerCase();
-    if (forward) {
-      const after = text.indexOf(wanted, from + 1);
-      return after >= 0 ? after : text.indexOf(wanted);
-    }
-    const before = from > 0 ? text.lastIndexOf(wanted, from - 1) : -1;
-    return before >= 0 ? before : text.lastIndexOf(wanted);
   }
 }
