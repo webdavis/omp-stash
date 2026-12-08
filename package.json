@@ -124,6 +124,11 @@
         "default": "tab",
         "description": "Sets the picker keys that select the chosen draft, or take its selection away, so that the next action acts on every selected draft. Put a space between key names. Restart omp to apply the change."
       },
+      "pickerCopyKeys": {
+        "type": "string",
+        "default": "ctrl+y",
+        "description": "Sets the picker keys that copy the draft to the clipboard. Put a space between key names. Restart omp to apply the change."
+      },
       "pickerEditKeys": {
         "type": "string",
         "default": "alt+e",

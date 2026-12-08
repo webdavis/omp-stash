@@ -1,3 +1,4 @@
+import type { Clipboard } from "../clipboard/clipboard.ts";
 import type { Clock } from "../clock/clock.ts";
 import { isBlank } from "../draft/blank-text.ts";
 import type { Draft } from "../draft/draft.ts";
@@ -36,6 +37,7 @@ import type { PreviewMemory } from "./preview-memory.ts";
 import type { StashNotices } from "../stash/stash-notices.ts";
 
 const CANCEL_HINT = "cancel";
+const BETWEEN_DRAFTS = "\n\n";
 const DISCARD_HINT = "discard changes";
 
 type Editing = { draft: Draft; editor: DraftEditor; discard: boolean };
@@ -54,11 +56,12 @@ export class OpenPickerModel implements PickerModel {
     private readonly writer: DraftWriter,
     private readonly notices: Pick<
       StashNotices,
-      "notDeleted" | "draftNotRemovedAsSeen" | "emptyDraft" | "refused" | "failed" | "noEditor"
+      "notDeleted" | "draftNotRemovedAsSeen" | "emptyDraft" | "refused" | "failed" | "noEditor" | "copied"
     >,
     private readonly memory: PreviewMemory,
     private readonly editors: DraftEditors,
     private readonly admission: Admission,
+    private readonly clipboard: Clipboard,
     private readonly clock: Clock,
     private readonly home: string | undefined,
     private readonly place: Place,
@@ -110,6 +113,9 @@ export class OpenPickerModel implements PickerModel {
         return this.restore(command.do);
       case "insert-keep":
         return this.keep();
+      case "copy":
+        this.copy();
+        return "open";
       case "mark":
         this.state = chosenMarked(this.state, this.rows());
         return "open";
@@ -238,6 +244,13 @@ export class OpenPickerModel implements PickerModel {
     this.drafts.copied(drafts, "insert");
     this.commitDeletes();
     return "closed";
+  }
+
+  private copy(): void {
+    const drafts = actedOnDrafts(this.state, this.rows());
+    if (drafts.length === 0) return;
+    this.clipboard.copy(drafts.map((draft) => draft.text).join(BETWEEN_DRAFTS));
+    this.notices.copied(drafts.length);
   }
 
   private commitDeletes(changed = false): void {

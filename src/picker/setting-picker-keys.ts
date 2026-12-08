@@ -22,6 +22,7 @@ const ACTIONS: Action[] = [
   { setting: "pickerStartKeys", command: { do: "prepend" }, hint: "above" },
   { setting: "pickerEndKeys", command: { do: "append" }, hint: "below" },
   { setting: "pickerMarkKeys", command: { do: "mark" }, hint: "select" },
+  { setting: "pickerCopyKeys", command: { do: "copy" }, hint: "copy" },
   { setting: "pickerEditKeys", command: { do: "edit-draft" }, hint: "edit" },
   { setting: "pickerDeleteKeys", command: { do: "delete" }, hint: "delete" },
   { setting: "pickerUndoKeys", command: { do: "undo" }, hint: "undo" },
