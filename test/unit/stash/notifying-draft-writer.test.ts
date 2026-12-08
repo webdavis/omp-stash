@@ -60,6 +60,15 @@ test("a successful update tells the observer", () => {
   expect(observer.messages).toEqual(["changed"]);
 });
 
+test("a failed update does not tell the observer", () => {
+  const { sut, observer } = makeSUT({ failing: true });
+
+  const result = sut.update(draft(3, "a thought"), "a better thought");
+
+  expect(result).toEqual({ failed: "locked" });
+  expect(observer.messages).toEqual([]);
+});
+
 function makeSUT({ failing = false }: { failing?: boolean } = {}) {
   const writer = new DraftWriterSpy(
     failing ? { failed: "locked" } : { stashed: 7 },
