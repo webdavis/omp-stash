@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import type { Draft } from "../../../src/draft/draft.ts";
-import type { ChosenOutcome } from "../../../src/stash/draft-restore.ts";
+import type { ChosenOutcome, NewestOutcome } from "../../../src/stash/draft-restore.ts";
 import type { PutOutcome } from "../../../src/stash/prompt-stash.ts";
 import { SwapKeyAction } from "../../../src/stash/swap-key-action.ts";
 import { draft } from "../../helpers/drafts.ts";
@@ -54,16 +54,34 @@ test("a swap that finds no draft still stashes and empties the prompt", async ()
   expect(journal).toEqual(["newest", "put", 'replace ""']);
 });
 
+test("a swap from a blank prompt restores the newest draft and stashes nothing", async () => {
+  const { sut, journal, notices } = makeSUT({ prompt: " \n" });
+
+  await sut.run();
+
+  expect(journal).toEqual(["newestIntoBlankPrompt"]);
+  expect(notices.messages).toEqual([]);
+});
+
+test("a swap from a blank prompt with nothing stashed says so", async () => {
+  const { sut, notices } = makeSUT({ prompt: "", restored: "nothing stashed" });
+
+  await sut.run();
+
+  expect(notices.messages).toEqual(["nothingStashed"]);
+});
+
 function makeSUT({
   prompt: current = "two",
   put = "stashed" as PutOutcome,
   stashed = [PREVIOUS] as Draft[],
   chosen = "removed" as ChosenOutcome,
+  restored = "restored" as NewestOutcome,
 } = {}) {
   const journal: string[] = [];
   const prompt = new PromptSpy(current, journal);
   const stash = new PromptStashSpy(put, journal);
-  const drafts = new DraftRestoreSpy("restored", journal, chosen, stashed[0]);
+  const drafts = new DraftRestoreSpy(restored, journal, chosen, stashed[0]);
   const notices = new StashNoticesSpy();
   const sut = new SwapKeyAction(prompt, stash, drafts, notices);
   trackForMemoryLeaks(sut, "SwapKeyAction");
