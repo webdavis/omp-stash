@@ -108,6 +108,27 @@ test("a theme file is read again only after it changed", () => {
   expect(themeFiles.reads).toEqual([MINE, MINE]);
 });
 
+test("the theme tells once that its file changed after its colours were read", () => {
+  const { sut, themeFiles } = makeSUT("mine", { [MINE]: { text: `{"colors":{}}`, modified: 1 } });
+  sut.palette();
+  const before = sut.changed();
+  themeFiles.files[MINE] = { text: `{"colors":{}}`, modified: 2 };
+
+  const changes = [sut.changed(), sut.changed()];
+
+  expect([before, ...changes]).toEqual([false, true, false]);
+});
+
+test("the theme tells once that the theme setting names another theme", () => {
+  const { sut, settings } = makeSUT("plum");
+  sut.palette();
+  settings.values = { theme: "omp" };
+
+  const changes = [sut.changed(), sut.changed()];
+
+  expect(changes).toEqual([true, false]);
+});
+
 function makeSUT(theme: string | undefined, files: Record<string, ThemeFile> = {}) {
   const settings = new SettingsStub(theme === undefined ? undefined : { theme });
   const themeFiles = new ThemeFilesSpy(files);
@@ -117,5 +138,5 @@ function makeSUT(theme: string | undefined, files: Record<string, ThemeFile> = {
   trackForMemoryLeaks(settings, "SettingsStub");
   trackForMemoryLeaks(themeFiles, "ThemeFilesSpy");
   trackForMemoryLeaks(notices, "ThemeNoticesSpy");
-  return { sut, themeFiles, notices };
+  return { sut, themeFiles, notices, settings };
 }
