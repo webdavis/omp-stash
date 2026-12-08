@@ -60,6 +60,7 @@ const COMMANDS: Record<string, PickerCommand> = {
 };
 const EDIT_COMMANDS: Record<string, PickerEditCommand> = {
   "ctrl+s": "save",
+  "ctrl+c": "cancel",
 };
 const HINTS = [
   { key: "enter", does: "insert" },
@@ -577,6 +578,17 @@ test("a save that finds the draft changed in the stash leaves the editor and say
   press(sut, "ctrl+s");
 
   expect(notices.messages).toEqual(["draftNotRemovedAsSeen"]);
+  expect(sut.snapshot().editing).toBeUndefined();
+});
+
+test("ctrl+c leaves an unchanged edit, writes nothing and keeps the picker open", () => {
+  const { sut, writer } = makeSUT();
+  press(sut, "alt+e");
+
+  const state = press(sut, "ctrl+c");
+
+  expect(state).toBe("open");
+  expect(writer.messages).toEqual([]);
   expect(sut.snapshot().editing).toBeUndefined();
 });
 

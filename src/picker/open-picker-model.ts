@@ -128,8 +128,16 @@ export class OpenPickerModel implements PickerModel {
   }
 
   private pressEditing(editing: Editing, key: PickerKey): "open" {
-    if (this.keys.editCommandFor(key) === "save") this.save(editing);
-    else editing.editor.press(key);
+    switch (this.keys.editCommandFor(key)) {
+      case "save":
+        this.save(editing);
+        break;
+      case "cancel":
+        this.editing = undefined;
+        break;
+      case undefined:
+        editing.editor.press(key);
+    }
     return "open";
   }
 

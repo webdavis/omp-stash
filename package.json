@@ -124,6 +124,11 @@
         "default": "ctrl+s",
         "description": "Sets the picker keys that save the draft being edited. Put a space between key names. Restart omp to apply the change."
       },
+      "pickerCancelKeys": {
+        "type": "string",
+        "default": "ctrl+c",
+        "description": "Sets the picker keys that stop editing a draft without saving it. Put a space between key names. Restart omp to apply the change."
+      },
       "pickerDeleteKeys": {
         "type": "string",
         "default": "ctrl+x",
