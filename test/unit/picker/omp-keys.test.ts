@@ -30,3 +30,9 @@ test("a paste keeps its line breaks for the editor", () => {
 
   expect(key.pasted).toBe("retry\n  loop");
 });
+
+test("a paste gives the editor carriage returns as line breaks", () => {
+  const key = pickerKeyOfPaste("one\rtwo\r\nthree");
+
+  expect(key.pasted).toBe("one\ntwo\nthree");
+});
