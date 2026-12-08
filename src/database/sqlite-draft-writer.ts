@@ -59,7 +59,11 @@ export class SqliteDraftWriter implements DraftWriter {
   update(draft: Draft, text: string): UpdateResult {
     try {
       return {
-        updated: this.database.all("UPDATE drafts SET text = ? WHERE id = ? RETURNING id", [text, draft.id]).length,
+        updated: this.database.all("UPDATE drafts SET text = ? WHERE id = ? AND text = ? RETURNING id", [
+          text,
+          draft.id,
+          draft.text,
+        ]).length,
       };
     } catch (error) {
       return { failed: failureOf(error) };
