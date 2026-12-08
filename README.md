@@ -107,12 +107,31 @@ omp plugin config set @webdavis/omp-stash view summary
 | `swapKey`      | a key name                   | `alt+x`       | Sets the key that swaps the prompt with the newest draft                     |
 | `autoRestore`  | `true`, `false`              | `false`       | Sets auto-restore to on at the start of each session                         |
 | `scope`        | `path`, `project`, `all`     | `path`        | Sets the scope that the indicator and the picker start with                  |
+| `theme`        | `plum`, `omp`, a theme name  | `plum`        | Sets the picker's colours                                                    |
 
 `path` is the folder where omp runs. `project` is the git repository of that folder, with all of its worktrees. Outside a git repository, `project` is the same as `path`. `all` is all drafts.
 
 If two of `stashKey`, `pickKey`, `stashCopyKey` and `swapKey` name the same key, each one you set uses its default and the extension shows a warning.
 
 The picker keys have their own settings. Refer to [The picker](#the-picker).
+
+### Themes
+
+The `theme` setting applies the next time the picker opens, without a restart. `plum` is the picker's own colours. `omp` uses the colours of omp's current theme. Any other name is a theme file:
+
+```
+~/.omp/agent/omp-stash/themes/<name>.json
+```
+
+If you set `PI_CODING_AGENT_DIR`, the folder is `$PI_CODING_AGENT_DIR/omp-stash/themes`. If you set `PI_CONFIG_DIR`, the folder is `~/$PI_CONFIG_DIR/agent/omp-stash/themes`.
+
+A theme file holds the colours it changes, as `#rrggbb`. The other colours come from plum:
+
+```json
+{ "colors": { "tabOn": "#aa3355" } }
+```
+
+To start from every colour, copy `themes/plum.json` from this package. When you save the file, the open picker changes its colours within a second. If the file is missing or a colour is not valid, the picker uses plum for it and shows a warning. Themes colour only the picker; the indicator uses omp's colours.
 
 ## Limits
 
