@@ -1,4 +1,3 @@
-import type { Draft } from "../draft/draft.ts";
 import type { DraftRestore } from "./draft-restore.ts";
 import type { KeyAction } from "../keys/key-action.ts";
 import type { Prompt } from "./prompt.ts";
@@ -14,9 +13,10 @@ export class SwapKeyAction implements KeyAction {
   ) {}
 
   async run(): Promise<void> {
-    const previous = (await this.drafts.newest()) as Draft;
+    const previous = await this.drafts.newest();
     if ((await this.stash.put()) !== "stashed") return;
     this.prompt.replace("");
+    if (previous === undefined) return;
     if (this.drafts.chosen(previous, "append") === "changed in stash") this.notices.draftNotRemovedAsSeen();
   }
 }
