@@ -507,6 +507,15 @@ test("alt+e opens the chosen draft in the editor with the preview shown, and key
   expect(texts(sut)).toEqual(["fix the retry loop", "write the readme"]);
 });
 
+test("alt+e leaves a deleted draft alone", () => {
+  const { sut, editors } = makeSUT();
+
+  press(sut, "ctrl+x", "alt+e");
+
+  expect(editors.messages).toEqual([]);
+  expect(sut.snapshot().editing).toBeUndefined();
+});
+
 test("an ignored key leaves the picker open and unchanged", () => {
   const { sut, writer } = makeSUT();
   const before = sut.snapshot();
