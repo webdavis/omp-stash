@@ -8,6 +8,7 @@ import { keyRowOf } from "./key-row.ts";
 import type { ListWindow } from "./list-window.ts";
 import type { PickerHint, PickerSnapshot } from "./picker.ts";
 import type { TerminalSize } from "./picker-sheet.ts";
+import { previewBelowHeightOf } from "./preview-below.ts";
 import { previewRowsOf } from "./preview-rows.ts";
 import { scopeTabsOf } from "./scope-tabs.ts";
 import { searchRowOf } from "./search-row.ts";
@@ -62,8 +63,8 @@ export function pickerFrameOf(
     searchRowOf(snapshot.query, snapshot.cursor, inner, cutter),
     countRowOf(snapshot.rows.length, snapshot.total),
   ];
-  const frameOf = (body: Span[][], previewMax = 0, split?: { section: number; column: number }) => ({
-    rows: boxOf(TITLE, [head, body, keys], inner, glyphs.preset(), cutter, split),
+  const frameOf = (body: Span[][][], previewMax = 0, split?: { section: number; column: number }) => ({
+    rows: boxOf(TITLE, [head, ...body, keys], inner, glyphs.preset(), cutter, split),
     width: inner + FRAME_CELLS,
     previewMax,
   });
@@ -74,7 +75,20 @@ export function pickerFrameOf(
     const list = listOf(listWidth, Math.min(height - 1, MOST_LISTED));
     const preview = previewRowsOf(snapshot.preview, previewWidth, height, glyphs, cutter);
     const body = sideBySideOf(list, tabs, preview.rows, listWidth, previewWidth, height, glyphs.preset(), cutter);
-    return frameOf(body, preview.max, { section: 1, column: listWidth + 1 });
+    return frameOf([body], preview.max, { section: 1, column: listWidth + 1 });
   }
-  return frameOf([...listOf(inner, Math.max(1, Math.min(bodyMax - 1, MOST_LISTED))), tabs]);
+  const list = listOf(inner, Math.max(1, Math.min(bodyMax - 1, MOST_LISTED)));
+  const belowHeight = snapshot.preview ? previewBelowHeightOf(bodyMax, list.length) : 0;
+  if (snapshot.preview && belowHeight > 0) {
+    const preview = previewRowsOf(snapshot.preview, inner, belowHeight, glyphs, cutter);
+    const padding = Array.from({ length: belowHeight - preview.rows.length }, (): Span[] => []);
+    return frameOf(
+      [
+        [...list, tabs],
+        [...preview.rows, ...padding],
+      ],
+      preview.max,
+    );
+  }
+  return frameOf([[...list, tabs]]);
 }
