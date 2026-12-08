@@ -17,8 +17,8 @@ export type PickerState = {
 };
 export type PickerList = { readonly drafts: Draft[]; readonly scopes: PickerSnapshot["scopes"] };
 
-export function pickerStateFor(scope: Scope): PickerState {
-  return { scope, query: "", cursor: 0, index: 0, deleted: [], help: false, preview: true };
+export function pickerStateFor(scope: Scope, preview = true): PickerState {
+  return { scope, query: "", cursor: 0, index: 0, deleted: [], help: false, preview };
 }
 
 export function selectedDraft(state: PickerState, rows: readonly Draft[]): Draft | undefined {
