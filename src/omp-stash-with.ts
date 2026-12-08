@@ -56,6 +56,9 @@ import { StashCommand } from "./command/stash-command.ts";
 import { StashKeyAction } from "./stash/stash-key-action.ts";
 import type { StashPath } from "./stash-file/stash-path.ts";
 import { SubsequenceDraftRanker } from "./picker/subsequence-draft-ranker.ts";
+import { FollowingListWindow } from "./picker/following-list-window.ts";
+import type { Glyphs } from "./picker/glyphs.ts";
+import { PLUM } from "./theme/palette.ts";
 import type { TextCutter } from "./picker/text-cutter.ts";
 import { ValidatedSettings } from "./settings/validated-settings.ts";
 import { ViewIndicatorRows } from "./indicator/view-indicator-rows.ts";
@@ -77,6 +80,7 @@ export type Outside = {
   sheet: (look: () => PickerSheet) => MountedSheet<ExtensionRender>;
   keyboard: KeyboardView<ExtensionRender>;
   textCutter: TextCutter;
+  glyphs: Glyphs;
 };
 
 export async function ompStashWith(outside: Outside): Promise<void> {
@@ -150,7 +154,15 @@ export async function ompStashWith(outside: Outside): Promise<void> {
     new PickKeyAction(
       places,
       openPicker,
-      new OmpPromptPicker<ExtensionRender>(current.get, outside.sheet, outside.keyboard, outside.textCutter),
+      new OmpPromptPicker<ExtensionRender>(
+        current.get,
+        outside.sheet,
+        outside.keyboard,
+        outside.textCutter,
+        outside.glyphs,
+        PLUM,
+        () => new FollowingListWindow(),
+      ),
     ),
   );
   const registration = new KeyRegistration(
