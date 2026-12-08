@@ -592,6 +592,20 @@ test("ctrl+c leaves an unchanged edit, writes nothing and keeps the picker open"
   expect(sut.snapshot().editing).toBeUndefined();
 });
 
+test("ctrl+c on changed text first asks, and a second ctrl+c drops the changes", () => {
+  const { sut, writer } = makeSUT();
+  press(sut, "alt+e");
+  sut.press({ id: "x", printable: "!" });
+
+  press(sut, "ctrl+c");
+  const asking = sut.snapshot().editing;
+  press(sut, "ctrl+c");
+
+  expect(asking).toMatchObject({ text: "fix the retry loop!", discard: true });
+  expect(sut.snapshot().editing).toBeUndefined();
+  expect(writer.messages).toEqual([]);
+});
+
 test("alt+e leaves a deleted draft alone", () => {
   const { sut, editors } = makeSUT();
 

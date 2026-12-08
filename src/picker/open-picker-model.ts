@@ -33,7 +33,7 @@ import type { Admission } from "../stash/admission.ts";
 import type { PreviewMemory } from "./preview-memory.ts";
 import type { StashNotices } from "../stash/stash-notices.ts";
 
-type Editing = { draft: Draft; editor: DraftEditor };
+type Editing = { draft: Draft; editor: DraftEditor; discard: boolean };
 
 export class OpenPickerModel implements PickerModel {
   private state: PickerState;
@@ -65,7 +65,9 @@ export class OpenPickerModel implements PickerModel {
   snapshot(): PickerSnapshot {
     const list = this.list();
     const snapshot = pickerSnapshotOf(this.state, list, this.ranked(list), this.clock.now(), this.home);
-    return this.editing ? { ...snapshot, editing: { ...this.editing.editor.view(), discard: false } } : snapshot;
+    return this.editing
+      ? { ...snapshot, editing: { ...this.editing.editor.view(), discard: this.editing.discard } }
+      : snapshot;
   }
 
   hints(): PickerHint[] {
@@ -133,7 +135,8 @@ export class OpenPickerModel implements PickerModel {
         this.save(editing);
         break;
       case "cancel":
-        this.editing = undefined;
+        if (editing.discard || editing.editor.view().text === editing.draft.text) this.editing = undefined;
+        else editing.discard = true;
         break;
       case undefined:
         editing.editor.press(key);
@@ -166,7 +169,7 @@ export class OpenPickerModel implements PickerModel {
   private startEditing(): void {
     const draft = selectedDraft(this.state, this.rows());
     if (draft === undefined) return;
-    this.editing = { draft, editor: this.editors.open(draft.text) };
+    this.editing = { draft, editor: this.editors.open(draft.text), discard: false };
     this.state = previewOpened(this.state);
   }
 
