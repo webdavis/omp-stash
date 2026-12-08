@@ -279,13 +279,13 @@ test("the picker shows how to use it under the drafts", async () => {
   expect(omp.pickerShown().hints).toEqual([
     "↑/↓ move",
     "enter insert",
-    "alt+up above",
-    "alt+down below",
-    "ctrl+x delete",
-    "ctrl+- undo",
-    "ctrl+space scope",
+    "alt-↑ above",
+    "alt-↓ below",
+    "ctrl-x delete",
+    "ctrl-minus undo",
+    "ctrl-space scope",
     "esc close",
-    "ctrl+/ all keys",
+    "ctrl-/ all keys",
   ]);
 });
 
