@@ -39,6 +39,7 @@ const ACTIONS: Action[] = [
 
 const EDIT_ACTIONS: { setting: PickerKeySetting; command: PickerEditCommand }[] = [
   { setting: "pickerSaveKeys", command: "save" },
+  { setting: "pickerCancelKeys", command: "cancel" },
 ];
 
 export class SettingPickerKeys implements PickerKeys {

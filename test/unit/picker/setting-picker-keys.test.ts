@@ -191,6 +191,14 @@ test("ctrl+s saves an edited draft", () => {
   expect(command).toBe("save");
 });
 
+test("ctrl+c cancels an edit", () => {
+  const { sut } = makeSUT();
+
+  const command = sut.editCommandFor({ id: "ctrl+c" });
+
+  expect(command).toBe("cancel");
+});
+
 test("a key that is no edit key gives no edit command", () => {
   const { sut } = makeSUT();
 
