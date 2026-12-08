@@ -14,6 +14,14 @@ test("in insert mode vim gets each key first, and a key it leaves is typed and r
   expect(sut.view()).toEqual({ text: "retrys", cursor: 6, mode: "insert", pending: "" });
 });
 
+test("in normal mode a key vim leaves is not typed", () => {
+  const { sut } = makeSUT("retry");
+
+  press(sut, { id: "ctrl+o" }, { id: "s", printable: "s" });
+
+  expect(sut.view()).toMatchObject({ text: "retry", cursor: 5, mode: "normal" });
+});
+
 function press(sut: VimDraftEditor, ...keys: EditorKey[]): void {
   for (const key of keys) sut.press(key);
 }
