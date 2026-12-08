@@ -1,6 +1,6 @@
 import { keyNamesIn } from "../settings/key-name.ts";
 import { keyLabelOf, keyPairLabelOf } from "./key-label.ts";
-import type { PickerCommand, PickerHint, PickerKey } from "./picker.ts";
+import type { PickerCommand, PickerEditCommand, PickerHint, PickerKey } from "./picker.ts";
 import type { PickerKeys } from "./picker-keys.ts";
 import { readlineEditFor } from "../editor/readline-keys.ts";
 import type { Settings } from "../settings/settings.ts";
@@ -37,6 +37,10 @@ const ACTIONS: Action[] = [
   { setting: "pickerHelpKeys", command: { do: "help" }, hint: "all keys", compact: true },
 ];
 
+const EDIT_ACTIONS: { setting: PickerKeySetting; command: PickerEditCommand }[] = [
+  { setting: "pickerSaveKeys", command: "save" },
+];
+
 export class SettingPickerKeys implements PickerKeys {
   constructor(private readonly settings: Settings) {}
 
@@ -49,6 +53,11 @@ export class SettingPickerKeys implements PickerKeys {
     if (edit) return { do: "edit", edit };
     if (key.printable) return { do: "type", text: key.printable };
     return { do: "ignore" };
+  }
+
+  editCommandFor(key: PickerKey): PickerEditCommand | undefined {
+    const settings = this.settings.current();
+    return EDIT_ACTIONS.find(({ setting }) => keyNamesIn(settings[setting]).includes(key.id))?.command;
   }
 
   hints(): PickerHint[] {

@@ -30,11 +30,13 @@ import type { DraftEditor, DraftEditors } from "../editor/draft-editor.ts";
 import type { PreviewMemory } from "./preview-memory.ts";
 import type { StashNotices } from "../stash/stash-notices.ts";
 
+type Editing = { draft: Draft; editor: DraftEditor };
+
 export class OpenPickerModel implements PickerModel {
   private state: PickerState;
   private loaded: PickerList | undefined;
   private previewMax = 0;
-  private editing: { draft: Draft; editor: DraftEditor } | undefined;
+  private editing: Editing | undefined;
 
   constructor(
     private readonly reader: DraftReader,
@@ -68,10 +70,7 @@ export class OpenPickerModel implements PickerModel {
   }
 
   press(key: PickerKey): "open" | "closed" {
-    if (this.editing) {
-      this.editing.editor.press(key);
-      return "open";
-    }
+    if (this.editing) return this.pressEditing(this.editing, key);
     const command = this.keys.commandFor(key);
     switch (command.do) {
       case "insert":
@@ -119,6 +118,18 @@ export class OpenPickerModel implements PickerModel {
       case "ignore":
         return "open";
     }
+  }
+
+  private pressEditing(editing: Editing, key: PickerKey): "open" {
+    if (this.keys.editCommandFor(key) === "save") this.save(editing);
+    else editing.editor.press(key);
+    return "open";
+  }
+
+  private save({ draft, editor }: Editing): void {
+    this.writer.update(draft, editor.view().text);
+    this.editing = undefined;
+    this.loaded = undefined;
   }
 
   private startEditing(): void {
