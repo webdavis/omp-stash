@@ -43,6 +43,7 @@ import {
 import { OmpPrompt } from "./restore/omp-prompt.ts";
 import { OmpSessionKind } from "./session/omp-session-kind.ts";
 import { OmpTicker } from "./indicator/omp-ticker.ts";
+import { OmpDraftMentionProvider } from "./mention/omp-draft-mention-provider.ts";
 import { OmpWorkplace } from "./place/omp-workplace.ts";
 import { OpenPickerModel } from "./picker/open-picker-model.ts";
 import type { PickerSheet } from "./picker/picker-sheet.ts";
@@ -155,6 +156,18 @@ export async function ompStashWith(outside: Outside): Promise<void> {
   const stash = guarded(new StashKeyAction(prompt, promptStash, restore, stashNotices));
   const stashCopy = guarded(new StashCopyKeyAction(prompt, promptStash, stashNotices));
   const swap = guarded(new SwapKeyAction(prompt, promptStash, restore, stashNotices));
+  const mentions = new OmpDraftMentionProvider(
+    current.get,
+    reader,
+    scope,
+    new SubsequenceDraftRanker(),
+    writer,
+    stashNotices,
+    outside.clock,
+    outside.textCutter,
+    home,
+  );
+  const addMentions = gate.guard(async () => mentions.add());
   const previewMemory = new RunPreviewMemory();
   const openPicker = (place: Place) =>
     new OpenPickerModel(
@@ -222,6 +235,7 @@ export async function ompStashWith(outside: Outside): Promise<void> {
       await settings.load(ctx.cwd);
       registration.warnOfConflicts();
       await startIndicator();
+      await addMentions();
     }),
   );
   const changeSession = current.tracking(async (_event, ctx: ExtensionContext) => {

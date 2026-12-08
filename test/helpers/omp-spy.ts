@@ -1,6 +1,7 @@
 import type { ExecResult } from "@oh-my-pi/pi-coding-agent";
 import type { PickerKey } from "../../src/picker/picker.ts";
 import type { PickerSheet } from "../../src/picker/picker-sheet.ts";
+import type { OmpAutocomplete } from "./omp-autocomplete-spy.ts";
 
 type PickerWidget = (host: { size(): { columns: number; rows: number } }) => unknown;
 type PickerShown = { scope: string; selected: number; rows: string[] };
@@ -22,6 +23,7 @@ export class OmpSpy {
   private pickerLook: (() => PickerSheet) | undefined;
   private pickerPress: ((key: PickerKey) => void) | undefined;
   readonly notices: string[] = [];
+  readonly autocompleteFactories: ((current: OmpAutocomplete) => OmpAutocomplete)[] = [];
   private readonly handlers = new Map<string, (event: never, ctx: never) => unknown>();
   private readonly shortcuts = new Map<string, (ctx: never) => unknown>();
   private readonly commands = new Map<string, (args: string, ctx: never) => unknown>();
@@ -47,6 +49,9 @@ export class OmpSpy {
       const { promise, resolve } = Promise.withResolvers<void>();
       view(undefined, undefined, undefined, resolve);
       return promise;
+    },
+    addAutocompleteProvider: (factory: (current: OmpAutocomplete) => OmpAutocomplete) => {
+      this.autocompleteFactories.push(factory);
     },
   };
 
