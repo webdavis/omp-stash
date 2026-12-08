@@ -40,4 +40,10 @@ export class VimDraftEditor implements DraftEditor {
     Object.assign(this.buffer, typed);
     this.engine.typed(before);
   }
+
+  replace(text: string): void {
+    const before = { ...this.buffer };
+    Object.assign(this.buffer, { text, cursor: Math.min(before.cursor, text.length) });
+    this.engine.typed(before);
+  }
 }

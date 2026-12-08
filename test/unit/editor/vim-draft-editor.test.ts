@@ -47,6 +47,16 @@ test("the view holds vim's visual selection", () => {
   expect(sut.view()).toMatchObject({ mode: "visual", selection: { from: 1, to: 3 } });
 });
 
+test("replace puts a text in place of the buffer at the cursor's offset and reports the change to vim", () => {
+  const { sut, engine } = makeSUT("retry the loop");
+  engine.buffer.cursor = 6;
+
+  sut.replace("retry");
+
+  expect(sut.view()).toMatchObject({ text: "retry", cursor: 5 });
+  expect(engine.messages).toEqual(['typed after "retry the loop" at 6']);
+});
+
 function press(sut: VimDraftEditor, ...keys: EditorKey[]): void {
   for (const key of keys) sut.press(key);
 }

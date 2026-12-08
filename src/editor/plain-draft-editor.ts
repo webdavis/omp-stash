@@ -16,4 +16,8 @@ export class PlainDraftEditor implements DraftEditor {
   press(key: EditorKey): void {
     this.line = plainTyped(this.line, key) ?? this.line;
   }
+
+  replace(text: string): void {
+    this.line = { text, cursor: text.length };
+  }
 }
