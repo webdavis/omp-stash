@@ -42,6 +42,7 @@ import type { StashNotices } from "../stash/stash-notices.ts";
 
 const CANCEL_HINT = "cancel";
 const BETWEEN_DRAFTS = "\n\n";
+const ROWS_PER_WHEEL_STEP = 3;
 const DISCARD_HINT = "discard changes";
 
 type Editing = { draft: Draft; editor: DraftEditor; discard: boolean };
@@ -181,13 +182,25 @@ export class OpenPickerModel implements PickerModel {
   }
 
   point(target: PointerTarget, button: PointerButton): PickerAnswer {
-    if (this.editing || button !== "left") return "open";
+    if (this.editing) return "open";
+    if (button === "wheel-up" || button === "wheel-down") {
+      this.wheeled(target, button === "wheel-up" ? -1 : 1);
+      return "open";
+    }
+    if (button !== "left") return "open";
     if (target.on === "row") return this.clicked(target.index);
     if (target.on === "tab" && target.scope !== this.state.scope) {
       this.state = scopeChosen(this.state, target.scope);
       this.loaded = undefined;
     }
     return "open";
+  }
+
+  private wheeled(target: PointerTarget, by: -1 | 1): void {
+    const rows = this.rows();
+    if (target.on === "preview")
+      this.state = previewScrolled(this.state, by * ROWS_PER_WHEEL_STEP, rows, this.previewMax);
+    else if (target.on !== "tab") this.state = selectionMoved(this.state, by, rows);
   }
 
   private clicked(index: number): PickerAnswer {
