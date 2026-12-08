@@ -94,7 +94,8 @@ export class OmpPromptPicker<Render = ExtensionRender> implements PickerView {
       UNDER_THE_PROMPT,
     );
     const stopLooking = this.ticker.every(LOOK_FOR_CHANGES_MS, () => {
-      if (model.refresh()) redraw();
+      const stashChanged = model.refresh();
+      if (this.themes.changed() || stashChanged) redraw();
     });
     try {
       await ui.custom((host, _theme, _keybindings, done) => {
