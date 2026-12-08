@@ -13,16 +13,6 @@ test("a theme without a file is warned once, with where its file should be", () 
   expect(notifier.messages).toEqual(["warning theme mine has no file /themes/mine.json, using plum"]);
 });
 
-function makeSUT() {
-  const notifier = new NotifierSpy();
-  const guard = new KeyedOnceGuard();
-  const sut = new EnglishThemeNotices(notifier, guard);
-  trackForMemoryLeaks(sut, "EnglishThemeNotices");
-  trackForMemoryLeaks(notifier, "NotifierSpy");
-  trackForMemoryLeaks(guard, "KeyedOnceGuard");
-  return { sut, notifier };
-}
-
 test("a theme file's bad colour is warned once per slot, with its value", () => {
   const { sut, notifier } = makeSUT();
 
@@ -35,3 +25,22 @@ test("a theme file's bad colour is warned once per slot, with its value", () => 
     "warning theme mine: count 5 is not a colour",
   ]);
 });
+
+test("a theme file that holds no colours is warned once", () => {
+  const { sut, notifier } = makeSUT();
+
+  sut.notTheme("mine", "/themes/mine.json");
+  sut.notTheme("mine", "/themes/mine.json");
+
+  expect(notifier.messages).toEqual([`warning theme mine: /themes/mine.json holds no "colors" object, using plum`]);
+});
+
+function makeSUT() {
+  const notifier = new NotifierSpy();
+  const guard = new KeyedOnceGuard();
+  const sut = new EnglishThemeNotices(notifier, guard);
+  trackForMemoryLeaks(sut, "EnglishThemeNotices");
+  trackForMemoryLeaks(notifier, "NotifierSpy");
+  trackForMemoryLeaks(guard, "KeyedOnceGuard");
+  return { sut, notifier };
+}
