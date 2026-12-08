@@ -14,11 +14,13 @@ export class VimDraftEditor implements DraftEditor {
   }
 
   view(): EditorView {
+    const selection = this.engine.selection();
     return {
       text: this.buffer.text,
       cursor: this.buffer.cursor,
       mode: this.engine.mode(),
       pending: this.engine.pending(),
+      ...(selection && { selection }),
     };
   }
 

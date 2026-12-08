@@ -40,6 +40,13 @@ test("a paste is typed in any mode without going through vim", () => {
   expect(sut.view()).toMatchObject({ text: "retrydw", cursor: 7 });
 });
 
+test("the view holds vim's visual selection", () => {
+  const { sut, engine } = makeSUT("retry", { mode: "visual" });
+  engine.selected = { from: 1, to: 3 };
+
+  expect(sut.view()).toMatchObject({ mode: "visual", selection: { from: 1, to: 3 } });
+});
+
 function press(sut: VimDraftEditor, ...keys: EditorKey[]): void {
   for (const key of keys) sut.press(key);
 }
