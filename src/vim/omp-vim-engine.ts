@@ -1,6 +1,7 @@
+import type { Clipboard } from "../clipboard/clipboard.ts";
 import type { EditorKey } from "../editor/draft-editor.ts";
 import type { VimBuffer as Draft, VimEngine, VimMode } from "../editor/vim-engine.ts";
-import { flatten, type VimBuffer, VimState, visualRange } from "./omp-vim-state.ts";
+import { flatten, type VimBuffer, type VimCommand, VimState, visualRange } from "./omp-vim-state.ts";
 import { segmentOf, sessionMoved, sessionStarted, sessionTyped, type InsertSession } from "./insert-session.ts";
 import { clamped } from "./moved.ts";
 import { overwriteTakenBack, overwritten } from "./overwrite.ts";
@@ -23,6 +24,7 @@ const NAV_KEYS: Record<string, string | undefined> = {
 };
 const CHORD = /^(?:ctrl|alt|super)\+/;
 const AWAITING_A_CHARACTER = /[fFtTr]$/;
+const CLIPBOARD_REGISTER = /^[+*]$/;
 
 const typing = (mode: VimMode): boolean => mode === "insert" || mode === "replace";
 
@@ -36,6 +38,8 @@ export class OmpVimEngine implements VimEngine {
   constructor(
     private readonly draft: Draft,
     startMode: () => "insert" | "normal",
+    private readonly clipboard: Clipboard,
+    private readonly everyYank: () => boolean,
   ) {
     this.vim.begin(startMode());
     if (this.vim.mode === "insert") this.session = sessionStarted(draft, false, false);
@@ -120,6 +124,7 @@ export class OmpVimEngine implements VimEngine {
       commands,
       { mode: this.vim.mode, lastInsert: this.vim.lastInsert },
     );
+    this.copied(commands, edit.registers);
     this.registers = edit.registers;
     this.history = edit.history;
     this.commit(edit.buffer);
@@ -131,6 +136,15 @@ export class OmpVimEngine implements VimEngine {
     else if (this.session) this.session = { ...this.session, undoTaken: edit.undoTaken };
     if (this.session && (before === "replace" || now === "replace")) this.session = { ...this.session, overwrites: [] };
     return true;
+  }
+
+  private copied(commands: readonly VimCommand[], registers: Registers): void {
+    const store = commands.find((command) => command.kind === "yank" || command.kind === "delete");
+    const entry = registers.unnamed;
+    if (!store || !entry || entry === this.registers.unnamed) return;
+    const named = store.register !== undefined && CLIPBOARD_REGISTER.test(store.register);
+    if (named || (store.kind === "yank" && this.everyYank()))
+      this.clipboard.copy(entry.linewise ? `${entry.text}\n` : entry.text);
   }
 
   private typedRun(text: string): true {

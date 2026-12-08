@@ -27,6 +27,7 @@ export function realOutside(omp: ExtensionAPI): Outside {
   const environment = new ProcessEnvironment(process.env);
   const stashPath = new XdgStashPath(environment);
   const vimSetting = new OmpVimSetting(ompSettings);
+  const clipboard = new OmpClipboard(copyToClipboard, readTextFromClipboard);
   return {
     omp,
     startupFolder: process.cwd(),
@@ -45,8 +46,14 @@ export function realOutside(omp: ExtensionAPI): Outside {
     glyphs: new OmpGlyphs(),
     markdown: new OmpMarkdown(),
     vimSetting,
-    vimEngines: (buffer) => new OmpVimEngine(buffer, () => vimSetting.startMode()),
+    vimEngines: (buffer) =>
+      new OmpVimEngine(
+        buffer,
+        () => vimSetting.startMode(),
+        clipboard,
+        () => vimSetting.yanksToClipboard(),
+      ),
     externalEditor: new OmpExternalEditor(getEditorCommand),
-    clipboard: new OmpClipboard(copyToClipboard, readTextFromClipboard),
+    clipboard,
   };
 }
