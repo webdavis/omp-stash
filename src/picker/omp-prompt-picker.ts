@@ -1,6 +1,7 @@
 import type { ExtensionRender, ExtensionUiHost } from "@oh-my-pi/pi-coding-agent";
 import type { Glyphs } from "./glyphs.ts";
 import type { ListWindow } from "./list-window.ts";
+import type { Markdown } from "./markdown.ts";
 import type { Palette } from "../theme/palette.ts";
 import type { PickerKey } from "./picker.ts";
 import type { PickerModel } from "./picker-model.ts";
@@ -34,6 +35,7 @@ export class OmpPromptPicker<Render = ExtensionRender> implements PickerView {
     private readonly glyphs: Glyphs,
     private readonly palette: Palette,
     private readonly windows: () => ListWindow,
+    private readonly markdown: Markdown,
   ) {}
 
   async show(model: PickerModel): Promise<void> {
@@ -52,6 +54,7 @@ export class OmpPromptPicker<Render = ExtensionRender> implements PickerView {
             this.glyphs,
             this.palette,
             window,
+            this.markdown,
           );
           model.previewLimit(sheet.term.stash.previewMax);
           return sheet;

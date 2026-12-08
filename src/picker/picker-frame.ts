@@ -6,6 +6,7 @@ import type { Glyphs } from "./glyphs.ts";
 import { fullKeyTableOf } from "./key-table.ts";
 import { keyRowOf } from "./key-row.ts";
 import type { ListWindow } from "./list-window.ts";
+import type { Markdown } from "./markdown.ts";
 import type { PickerHint, PickerSnapshot } from "./picker.ts";
 import type { TerminalSize } from "./picker-sheet.ts";
 import { previewBelowHeightOf } from "./preview-below.ts";
@@ -38,6 +39,7 @@ export function pickerFrameOf(
   cutter: TextCutter,
   glyphs: Glyphs,
   window: ListWindow,
+  markdown: Markdown,
 ): PickerFrame {
   const room = size.columns - FRAME_CELLS;
   const bodyMaxBeside = (keys: Span[][]) => size.rows - ROWS_KEPT_FOR_THE_PROMPT - CHROME_ROWS - keys.length;
@@ -73,14 +75,14 @@ export function pickerFrameOf(
     const listWidth = Math.floor(inner * LIST_SHARE_BESIDE_PREVIEW);
     const previewWidth = inner - listWidth - COLUMN_LINE_CELLS;
     const list = listOf(listWidth, Math.min(height - 1, MOST_LISTED));
-    const preview = previewRowsOf(snapshot.preview, previewWidth, height, glyphs, cutter);
+    const preview = previewRowsOf(snapshot.preview, previewWidth, height, glyphs, cutter, markdown);
     const body = sideBySideOf(list, tabs, preview.rows, listWidth, previewWidth, height, glyphs.preset(), cutter);
     return frameOf([body], preview.max, { section: 1, column: listWidth + 1 });
   }
   const list = listOf(inner, Math.max(1, Math.min(bodyMax - 1, MOST_LISTED)));
   const belowHeight = snapshot.preview ? previewBelowHeightOf(bodyMax, list.length) : 0;
   if (snapshot.preview && belowHeight > 0) {
-    const preview = previewRowsOf(snapshot.preview, inner, belowHeight, glyphs, cutter);
+    const preview = previewRowsOf(snapshot.preview, inner, belowHeight, glyphs, cutter, markdown);
     const padding = Array.from({ length: belowHeight - preview.rows.length }, (): Span[] => []);
     return frameOf(
       [
