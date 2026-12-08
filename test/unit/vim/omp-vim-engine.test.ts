@@ -1,0 +1,35 @@
+import { expect, test } from "bun:test";
+import type { VimBuffer } from "../../../src/editor/vim-engine.ts";
+import { OmpVimEngine } from "../../../src/vim/omp-vim-engine.ts";
+import { trackForMemoryLeaks } from "../../helpers/track-for-memory-leaks.ts";
+
+test("dw deletes the word under the cursor and u brings it back", () => {
+  const { sut, buffer } = makeSUT("retry the loop", 0);
+
+  keys(sut, "dw");
+  const deleted = { ...buffer };
+  keys(sut, "u");
+
+  expect(deleted).toEqual({ text: "the loop", cursor: 0 });
+  expect(buffer).toEqual({ text: "retry the loop", cursor: 0 });
+});
+
+function keys(sut: OmpVimEngine, typed: string): void {
+  for (const character of typed) sut.handle({ id: character, printable: character });
+}
+
+function typeIn(sut: OmpVimEngine, buffer: VimBuffer, typed: string): void {
+  for (const character of typed) {
+    const before = { ...buffer };
+    buffer.text = buffer.text.slice(0, buffer.cursor) + character + buffer.text.slice(buffer.cursor);
+    buffer.cursor += character.length;
+    sut.typed(before);
+  }
+}
+
+function makeSUT(text: string, cursor: number, startMode: "insert" | "normal" = "normal") {
+  const buffer: VimBuffer = { text, cursor };
+  const sut = new OmpVimEngine(buffer, () => startMode);
+  trackForMemoryLeaks(sut, "OmpVimEngine");
+  return { sut, buffer };
+}
