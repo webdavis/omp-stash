@@ -21,11 +21,19 @@ export class OmpDraftMentionProvider {
   ) {}
 
   readonly factory = (current: Autocomplete): Autocomplete => {
+    const inner = current as unknown as Partial<Record<string, (...args: unknown[]) => unknown>>;
+    const mentionOn = (lines: string[], line: number, col: number) => mentionAt(lines[line] ?? "", col);
     const overrides: Overrides = {
       getSuggestions: (lines: string[], line: number, col: number, ...rest: []) => {
-        const mention = mentionAt(lines[line] ?? "", col);
+        const mention = mentionOn(lines, line, col);
         return mention ? this.suggestions(mention) : current.getSuggestions(lines, line, col, ...rest);
       },
+      trySyncMentionCompletion: (lines: string[], line: number, col: number, ...rest: unknown[]) =>
+        mentionOn(lines, line, col) ? null : inner.trySyncMentionCompletion?.call(current, lines, line, col, ...rest),
+      getMentionSuggestions: (lines: string[], line: number, col: number, ...rest: unknown[]) =>
+        mentionOn(lines, line, col)
+          ? Promise.resolve(null)
+          : inner.getMentionSuggestions?.call(current, lines, line, col, ...rest),
     };
     return new Proxy(current, {
       get: (target, key) => {

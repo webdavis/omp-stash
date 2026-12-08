@@ -19,6 +19,7 @@ const FIX: Draft = {
   origin: { path: "/work/a" },
 };
 const README: Draft = { id: 1, text: "write the readme", origin: { path: "/work/a" } };
+type OmpMentions = Pick<OmpAutocompleteSpy, "trySyncMentionCompletion" | "getMentionSuggestions">;
 
 test("an @st: token gets the scope's drafts that match it, and any other text gets omp's own suggestions", async () => {
   const { sut, current, reader } = makeSUT();
@@ -35,6 +36,20 @@ test("an @st: token gets the scope's drafts that match it, and any other text ge
   expect(reader.filters).toEqual([HERE]);
   expect([theirs, hint]).toEqual([OMP_SUGGESTIONS, "hint"]);
   expect(current.messages).toEqual(["getSuggestions say @src 8", "getInlineHint say"]);
+});
+
+test("omp's own mention popup stays away from an @st: token and still serves any other text", async () => {
+  const { sut, current } = makeSUT();
+  const provider = sut.factory(current) as unknown as OmpMentions;
+
+  const ours: unknown[] = [provider.trySyncMentionCompletion(["say @st:fix"], 0, 11)];
+  ours.push(await provider.getMentionSuggestions(["say @st:fix"], 0, 11));
+  const theirs = [provider.trySyncMentionCompletion(["say @src"], 0, 8)];
+  theirs.push(await provider.getMentionSuggestions(["say @src"], 0, 8));
+
+  expect(ours).toEqual([null, null]);
+  expect(theirs).toEqual([OMP_SUGGESTIONS, OMP_SUGGESTIONS]);
+  expect(current.messages).toEqual(["trySyncMentionCompletion say @src 8", "getMentionSuggestions say @src 8"]);
 });
 
 function makeSUT({ drafts = [FIX, README] }: { drafts?: Draft[] } = {}) {
