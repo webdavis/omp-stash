@@ -408,6 +408,14 @@ test("alt+p hides the preview and shows it again, and remembers each change", ()
   expect(memory.messages).toEqual(["remember false", "remember true"]);
 });
 
+test("a picker opened after the preview was hidden starts with it hidden", () => {
+  const { sut, memory } = makeSUT({ previewShown: false });
+
+  press(sut, "alt+p");
+
+  expect(memory.messages).toEqual(["remember true"]);
+});
+
 test("an ignored key leaves the picker open and unchanged", () => {
   const { sut, writer } = makeSUT();
   const before = sut.snapshot();
@@ -466,6 +474,7 @@ function makeSUT({
   removed = { removed: 1 } as RemoveResult,
   chosen = "removed" as ChosenOutcome,
   clock = new ClockStub(NOW) as Clock,
+  previewShown = true,
 } = {}) {
   const journal: string[] = [];
   const reader = new DraftReaderSpy((filter) => byScope[filter.kind] ?? []);
@@ -474,7 +483,7 @@ function makeSUT({
   const drafts = new DraftRestoreSpy("restored", journal, chosen);
   const writer = new DraftWriterSpy({ stashed: 1 }, removed, journal);
   const notices = new StashNoticesSpy();
-  const memory = new PreviewMemorySpy();
+  const memory = new PreviewMemorySpy(previewShown);
   const sut = new OpenPickerModel(reader, ranker, keys, drafts, writer, notices, memory, clock, HOME, PLACE, scope);
   trackForMemoryLeaks(sut, "OpenPickerModel");
   trackForMemoryLeaks(reader, "DraftReaderSpy");

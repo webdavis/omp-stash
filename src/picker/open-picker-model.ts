@@ -43,7 +43,7 @@ export class OpenPickerModel implements PickerModel {
     private readonly place: Place,
     scope: Scope,
   ) {
-    this.state = pickerStateFor(scope);
+    this.state = pickerStateFor(scope, memory.shown());
   }
 
   snapshot(): PickerSnapshot {
