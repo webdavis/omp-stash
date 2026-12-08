@@ -22,9 +22,9 @@ export class DraftRestoreSpy implements DraftRestore {
     return this.newestOutcome;
   }
 
-  chosen(draft: Draft, how: RestoreHow): ChosenOutcome {
-    this.chosenDrafts.push(draft);
-    this.record(`${how} ${draft.id}`);
+  chosen(drafts: readonly Draft[], how: RestoreHow): ChosenOutcome {
+    this.chosenDrafts.push(...drafts);
+    this.record(`${how} ${drafts.map((draft) => draft.id).join(" ")}`);
     return this.chosenOutcome;
   }
 

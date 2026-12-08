@@ -114,7 +114,7 @@ test("a restored newest draft that changed or was removed in the stash is told",
 test("a chosen draft inserted goes in at the cursor and its row is removed at once", () => {
   const { sut, insertion, writer, notices } = makeSUT({ prompt: "typed" });
 
-  sut.chosen(SELECTED, "insert");
+  sut.chosen([SELECTED], "insert");
 
   expect(insertion.messages).toEqual([{ insertAtCursor: "fix the retry loop" }]);
   expect(writer.messages).toEqual(["remove 9"]);
@@ -124,7 +124,7 @@ test("a chosen draft inserted goes in at the cursor and its row is removed at on
 test("a chosen draft is removed only as the text that was chosen", () => {
   const { sut, writer } = makeSUT();
 
-  sut.chosen(SELECTED, "insert");
+  sut.chosen([SELECTED], "insert");
 
   expect(writer.removals).toEqual([[SELECTED]]);
 });
@@ -132,7 +132,7 @@ test("a chosen draft is removed only as the text that was chosen", () => {
 test("a chosen draft prepended goes before the text with one newline and its row is removed", () => {
   const { sut, prompt, writer } = makeSUT({ prompt: "typed" });
 
-  sut.chosen(SELECTED, "prepend");
+  sut.chosen([SELECTED], "prepend");
 
   expect(prompt.messages).toEqual([{ replace: "fix the retry loop\ntyped" }]);
   expect(writer.messages).toEqual(["remove 9"]);
@@ -141,7 +141,7 @@ test("a chosen draft prepended goes before the text with one newline and its row
 test("a chosen draft appended goes after the text with one newline and its row is removed", () => {
   const { sut, prompt, writer } = makeSUT({ prompt: "typed" });
 
-  sut.chosen(SELECTED, "append");
+  sut.chosen([SELECTED], "append");
 
   expect(prompt.messages).toEqual([{ replace: "typed\nfix the retry loop" }]);
   expect(writer.messages).toEqual(["remove 9"]);
@@ -150,7 +150,7 @@ test("a chosen draft appended goes after the text with one newline and its row i
 test("a chosen draft prepended onto a blank prompt adds no newline", () => {
   const { sut, prompt } = makeSUT({ prompt: " \n" });
 
-  sut.chosen(SELECTED, "prepend");
+  sut.chosen([SELECTED], "prepend");
 
   expect(prompt.messages).toEqual([{ replace: "fix the retry loop" }]);
 });
@@ -158,7 +158,7 @@ test("a chosen draft prepended onto a blank prompt adds no newline", () => {
 test("a chosen draft appended onto a blank prompt adds no newline", () => {
   const { sut, prompt } = makeSUT({ prompt: " \n" });
 
-  sut.chosen(SELECTED, "append");
+  sut.chosen([SELECTED], "append");
 
   expect(prompt.messages).toEqual([{ replace: "fix the retry loop" }]);
 });
@@ -166,7 +166,7 @@ test("a chosen draft appended onto a blank prompt adds no newline", () => {
 test("a chosen draft that could not be removed is reported", () => {
   const { sut, notices } = makeSUT({ removed: { failed: "locked" } });
 
-  const outcome = sut.chosen(SELECTED, "insert");
+  const outcome = sut.chosen([SELECTED], "insert");
 
   expect(outcome).toBe("failed");
   expect(notices.messages).toEqual(["notRemoved locked"]);
@@ -175,7 +175,7 @@ test("a chosen draft that could not be removed is reported", () => {
 test("a chosen draft that changed or was removed in the stash is answered, not told", () => {
   const { sut, notices } = makeSUT({ removed: { removed: 0 } });
 
-  const outcome = sut.chosen(SELECTED, "insert");
+  const outcome = sut.chosen([SELECTED], "insert");
 
   expect(outcome).toBe("changed in stash");
   expect(notices.messages).toEqual([]);

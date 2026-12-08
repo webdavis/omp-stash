@@ -7,5 +7,5 @@ export type ChosenOutcome = "removed" | "changed in stash" | "failed";
 export interface DraftRestore {
   newest(): Promise<Draft | undefined>;
   newestIntoBlankPrompt(): Promise<NewestOutcome>;
-  chosen(draft: Draft, how: RestoreHow): ChosenOutcome;
+  chosen(drafts: readonly Draft[], how: RestoreHow): ChosenOutcome;
 }
