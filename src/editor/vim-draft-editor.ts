@@ -23,7 +23,7 @@ export class VimDraftEditor implements DraftEditor {
   }
 
   press(key: EditorKey): void {
-    if (this.engine.handle(key) || !TYPING_MODES.includes(this.engine.mode())) return;
+    if (key.pasted === undefined && (this.engine.handle(key) || !TYPING_MODES.includes(this.engine.mode()))) return;
     const before = { ...this.buffer };
     const typed = plainTyped(before, key);
     if (!typed) return;
