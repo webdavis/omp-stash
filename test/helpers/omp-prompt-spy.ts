@@ -11,6 +11,7 @@ export class OmpPromptSpy {
   columns = 80;
   rows = 24;
   painted: PickerSheet | undefined;
+  keyboardRefusal: Error | undefined;
   private widget: Widget | undefined;
   private pressKey: ((key: PickerKey) => void) | undefined;
 
@@ -22,6 +23,7 @@ export class OmpPromptSpy {
       },
       custom: (view: KeyboardView, options: { overlay: true }): Promise<void> => {
         this.messages.push(`custom overlay ${options.overlay}`);
+        if (this.keyboardRefusal) return Promise.reject(this.keyboardRefusal);
         const { promise, resolve } = Promise.withResolvers<void>();
         view(undefined, undefined, undefined, () => {
           this.messages.push("keyboard released");

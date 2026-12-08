@@ -72,14 +72,25 @@ test("a key shows the model's new state in the mounted picker", () => {
   expect(omp.painted?.title).toBe("stash · all");
 });
 
-test("the picker leaves and gives the keyboard back when the model closes", () => {
+test("the picker leaves and gives the keyboard back when the model closes", async () => {
   const { sut, omp, model } = makeSUT();
   model.answer = "closed";
-  void sut.show(model);
+  const shown = sut.show(model);
 
   omp.press("escape");
+  await shown;
 
   expect(omp.messages.slice(2)).toEqual(["keyboard released", "setWidget omp-stash-picker removed"]);
+});
+
+test("the picker leaves when omp cannot give it the keyboard", async () => {
+  const { sut, omp, model } = makeSUT();
+  omp.keyboardRefusal = new Error("no overlay");
+
+  const shown = sut.show(model);
+
+  await expect(shown).rejects.toThrow("no overlay");
+  expect(omp.messages.at(-1)).toBe("setWidget omp-stash-picker removed");
 });
 
 test("show resolves when the model closes", async () => {

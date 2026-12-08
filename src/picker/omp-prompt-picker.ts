@@ -30,7 +30,7 @@ export class OmpPromptPicker<Render = ExtensionRender> implements PickerView {
     private readonly cutter: TextCutter,
   ) {}
 
-  show(model: PickerModel): Promise<void> {
+  async show(model: PickerModel): Promise<void> {
     const { ui } = this.context();
     let redraw = (): void => {};
     ui.setWidget(
@@ -43,14 +43,14 @@ export class OmpPromptPicker<Render = ExtensionRender> implements PickerView {
       },
       UNDER_THE_PROMPT,
     );
-    return ui.custom(
-      (_host, _theme, _keybindings, done) =>
-        this.keyboard((key) => {
-          if (model.press(key) === "open") return redraw();
-          done();
-          ui.setWidget(WIDGET_KEY, undefined);
-        }),
-      KEEPING_THE_PROMPT_IN_VIEW,
-    );
+    try {
+      await ui.custom(
+        (_host, _theme, _keybindings, done) =>
+          this.keyboard((key) => (model.press(key) === "open" ? redraw() : done())),
+        KEEPING_THE_PROMPT_IN_VIEW,
+      );
+    } finally {
+      ui.setWidget(WIDGET_KEY, undefined);
+    }
   }
 }
