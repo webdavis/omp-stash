@@ -151,6 +151,20 @@ test.each([
   expect(handle.query("SELECT id FROM drafts").all()).toEqual([]);
 });
 
+test("update changes a draft's text", () => {
+  const { sut, handle } = makeSUT();
+  sut.add(newDraft("one"));
+  sut.add(newDraft("two"));
+
+  const result = sut.update(draft(2, "two"), "two, edited");
+
+  expect(result).toEqual({ updated: 1 });
+  expect(handle.query("SELECT id, text FROM drafts").all()).toEqual([
+    { id: 1, text: "one" },
+    { id: 2, text: "two, edited" },
+  ]);
+});
+
 test("add over the cap is reported rejected", () => {
   const { sut } = makeSUT();
 
