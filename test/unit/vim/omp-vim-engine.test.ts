@@ -26,6 +26,16 @@ test("v selects from where it starts to the cursor, and d deletes the selection"
   expect(buffer.text).toBe("ry the loop");
 });
 
+test("text typed in insert mode is one change that u undoes", () => {
+  const { sut, buffer } = makeSUT("retry", 5, "insert");
+
+  typeIn(sut, buffer, "!?");
+  sut.handle({ id: "escape" });
+  keys(sut, "u");
+
+  expect(buffer).toEqual({ text: "retry", cursor: 4 });
+});
+
 function keys(sut: OmpVimEngine, typed: string): void {
   for (const character of typed) sut.handle({ id: character, printable: character });
 }

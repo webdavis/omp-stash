@@ -1,6 +1,7 @@
 import type { EditorKey } from "../editor/draft-editor.ts";
 import type { VimBuffer as Draft, VimEngine, VimMode } from "../editor/vim-engine.ts";
 import { flatten, type VimBuffer, VimState, visualRange } from "./omp-vim-state.ts";
+import { sessionStarted, type InsertSession } from "./insert-session.ts";
 import { clamped } from "./moved.ts";
 import { NO_REGISTERS, type Registers } from "./registers.ts";
 import { NO_HISTORY, pushed, type History } from "./undo-history.ts";
@@ -22,17 +23,21 @@ const NAV_KEYS: Record<string, string | undefined> = {
 const CHORD = /^(?:ctrl|alt|super)\+/;
 const AWAITING_A_CHARACTER = /[fFtTr]$/;
 
+const typing = (mode: VimMode): boolean => mode === "insert" || mode === "replace";
+
 export class OmpVimEngine implements VimEngine {
   private readonly vim = new VimState();
   private registers: Registers = NO_REGISTERS;
   private history: History = NO_HISTORY;
+  private session: InsertSession | undefined;
 
   constructor(
     private readonly draft: Draft,
     startMode: () => "insert" | "normal",
   ) {
     this.vim.begin(startMode());
-    if (this.vim.mode !== "insert") this.commit(clamped(this.lines(), "normal"));
+    if (this.vim.mode === "insert") this.session = sessionStarted(draft, false, false);
+    else this.commit(clamped(this.lines(), "normal"));
   }
 
   mode(): VimMode {
@@ -74,15 +79,22 @@ export class OmpVimEngine implements VimEngine {
   }
 
   typed(before: Draft): void {
-    if (this.draft.text !== before.text) this.history = pushed(this.history, before);
+    if (this.draft.text === before.text) return;
+    const session = this.session;
+    if (session?.undoTaken) return;
+    this.history = pushed(this.history, before);
+    if (session) this.session = { ...session, undoTaken: true };
   }
 
   private run(key: string): boolean {
+    const before = this.vim.mode;
     const buffer = this.lines();
     const commands = this.vim.handleKey(key, buffer);
     if (commands === null) return false;
+    const undoTaken = this.session?.undoTaken ?? false;
+    if (typing(before) && !typing(this.vim.mode)) this.session = undefined;
     const edit = applied(
-      { buffer, registers: this.registers, history: this.history, undoTaken: false, revised: false },
+      { buffer, registers: this.registers, history: this.history, undoTaken, revised: false },
       commands,
       { mode: this.vim.mode, lastInsert: this.vim.lastInsert },
     );
@@ -91,6 +103,9 @@ export class OmpVimEngine implements VimEngine {
     this.commit(edit.buffer);
     if (edit.revised) this.vim.commitChange();
     else this.vim.discardChange();
+    const now = this.vim.mode;
+    if (!typing(before) && typing(now)) this.session = sessionStarted(this.draft, now === "replace", edit.undoTaken);
+    else if (this.session) this.session = { ...this.session, undoTaken: edit.undoTaken };
     return true;
   }
 
