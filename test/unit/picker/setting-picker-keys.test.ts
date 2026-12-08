@@ -156,6 +156,15 @@ test("ctrl+/ shows or hides all keys", () => {
   expect(command).toEqual({ do: "help" });
 });
 
+test("alt+p shows or hides the preview", () => {
+  const { sut } = makeSUT();
+  const key: PickerKey = { id: "alt+p" };
+
+  const command = sut.commandFor(key);
+
+  expect(command).toEqual({ do: "preview" });
+});
+
 test("backspace cuts the character before the filter's cursor", () => {
   const { sut } = makeSUT();
   const key: PickerKey = { id: "backspace" };
@@ -232,6 +241,7 @@ test("the hints name each action after the first key that does it and mark those
     { key: "ctrl-x", does: "delete" },
     { key: "ctrl-minus", does: "undo" },
     { key: "ctrl-space", does: "scope" },
+    { key: "alt-p", does: "preview", compact: true },
     { key: "esc", does: "close", compact: true },
     { key: "ctrl-/", does: "all keys", compact: true },
   ]);
@@ -255,6 +265,7 @@ test("the hints show the first key of each setting", () => {
     { key: "ctrl-x", does: "delete" },
     { key: "ctrl-minus", does: "undo" },
     { key: "ctrl-space", does: "scope" },
+    { key: "alt-p", does: "preview", compact: true },
     { key: "q", does: "close", compact: true },
     { key: "ctrl-/", does: "all keys", compact: true },
   ]);

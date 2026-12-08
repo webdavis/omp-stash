@@ -13,11 +13,12 @@ export type PickerState = {
   readonly index: number;
   readonly deleted: readonly Draft[];
   readonly help: boolean;
+  readonly preview: boolean;
 };
 export type PickerList = { readonly drafts: Draft[]; readonly scopes: PickerSnapshot["scopes"] };
 
 export function pickerStateFor(scope: Scope): PickerState {
-  return { scope, query: "", cursor: 0, index: 0, deleted: [], help: false };
+  return { scope, query: "", cursor: 0, index: 0, deleted: [], help: false, preview: true };
 }
 
 export function selectedDraft(state: PickerState, rows: readonly Draft[]): Draft | undefined {
@@ -47,6 +48,10 @@ export function scopeCycled(state: PickerState): PickerState {
 
 export function helpToggled(state: PickerState): PickerState {
   return { ...state, help: !state.help };
+}
+
+export function previewToggled(state: PickerState): PickerState {
+  return { ...state, preview: !state.preview };
 }
 
 export function selectedDeleted(state: PickerState, rows: readonly Draft[]): PickerState {

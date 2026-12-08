@@ -18,6 +18,7 @@ const ACTIONS: Action[] = [
   { setting: "pickerDeleteKeys", command: { do: "delete" }, hint: "delete" },
   { setting: "pickerUndoKeys", command: { do: "undo" }, hint: "undo" },
   { setting: "pickerScopeKeys", command: { do: "cycle-scope" }, hint: "scope" },
+  { setting: "pickerPreviewKeys", command: { do: "preview" }, hint: "preview", compact: true },
   { setting: "pickerCloseKeys", command: { do: "close" }, hint: "close", compact: true },
   { setting: "pickerHelpKeys", command: { do: "help" }, hint: "all keys", compact: true },
 ];

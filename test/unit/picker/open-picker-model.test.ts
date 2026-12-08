@@ -13,6 +13,7 @@ import { DraftRankerSpy } from "../../helpers/draft-ranker-spy.ts";
 import { DraftReaderSpy } from "../../helpers/draft-reader-spy.ts";
 import { DraftRestoreSpy } from "../../helpers/draft-restore-spy.ts";
 import { DraftWriterSpy } from "../../helpers/draft-writer-spy.ts";
+import { PreviewMemorySpy } from "../../helpers/preview-memory-spy.ts";
 import { PickerKeysStub } from "../../helpers/picker-keys-stub.ts";
 import { StashNoticesSpy } from "../../helpers/stash-notices-spy.ts";
 import { trackForMemoryLeaks } from "../../helpers/track-for-memory-leaks.ts";
@@ -48,6 +49,7 @@ const COMMANDS: Record<string, PickerCommand> = {
   backspace: { do: "edit", edit: { to: "left", cut: true } },
   "ctrl+space": { do: "cycle-scope" },
   "ctrl+/": { do: "help" },
+  "alt+p": { do: "preview" },
 };
 const HINTS = [
   { key: "enter", does: "insert" },
@@ -398,6 +400,14 @@ test("ctrl+/ shows the full key table and hides it again", () => {
   expect(state).toBe("open");
 });
 
+test("alt+p hides the preview and shows it again, and remembers each change", () => {
+  const { sut, memory } = makeSUT();
+
+  press(sut, "alt+p", "alt+p");
+
+  expect(memory.messages).toEqual(["remember false", "remember true"]);
+});
+
 test("an ignored key leaves the picker open and unchanged", () => {
   const { sut, writer } = makeSUT();
   const before = sut.snapshot();
@@ -464,7 +474,8 @@ function makeSUT({
   const drafts = new DraftRestoreSpy("restored", journal, chosen);
   const writer = new DraftWriterSpy({ stashed: 1 }, removed, journal);
   const notices = new StashNoticesSpy();
-  const sut = new OpenPickerModel(reader, ranker, keys, drafts, writer, notices, clock, HOME, PLACE, scope);
+  const memory = new PreviewMemorySpy();
+  const sut = new OpenPickerModel(reader, ranker, keys, drafts, writer, notices, memory, clock, HOME, PLACE, scope);
   trackForMemoryLeaks(sut, "OpenPickerModel");
   trackForMemoryLeaks(reader, "DraftReaderSpy");
   trackForMemoryLeaks(ranker, "DraftRankerSpy");
@@ -473,5 +484,6 @@ function makeSUT({
   trackForMemoryLeaks(drafts, "DraftRestoreSpy");
   trackForMemoryLeaks(writer, "DraftWriterSpy");
   trackForMemoryLeaks(notices, "StashNoticesSpy");
-  return { sut, journal, reader, ranker, drafts, writer, notices };
+  trackForMemoryLeaks(memory, "PreviewMemorySpy");
+  return { sut, journal, reader, ranker, drafts, writer, notices, memory };
 }
