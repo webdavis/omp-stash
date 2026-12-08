@@ -97,6 +97,14 @@ test("the pick key does nothing in a subagent session", async () => {
   expect(omp.picker).toBeUndefined();
 });
 
+test("a subagent session adds no drafts to omp's popup", async () => {
+  const { omp } = await makeSUT();
+
+  await omp.startSession("sub");
+
+  expect(omp.autocompleteFactories).toEqual([]);
+});
+
 test("an accepted prompt in a subagent session brings no draft back", async () => {
   const { omp } = await makeSUT({ settings: { autoRestore: true } });
   omp.promptText = "half a thought";
