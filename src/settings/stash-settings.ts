@@ -8,6 +8,7 @@ export const DEFAULT_PICKER_KEYS = {
   pickerUpKeys: "up ctrl+p",
   pickerDownKeys: "down ctrl+n",
   pickerInsertKeys: "enter",
+  pickerKeepKeys: "alt+i",
   pickerStartKeys: "alt+up alt+k",
   pickerEndKeys: "alt+down alt+j",
   pickerEditKeys: "alt+e",

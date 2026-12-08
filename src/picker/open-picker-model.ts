@@ -106,6 +106,8 @@ export class OpenPickerModel implements PickerModel {
       case "prepend":
       case "append":
         return this.restore(command.do);
+      case "insert-keep":
+        return this.keep();
       case "delete":
         this.state = selectedDeleted(this.state, this.rows());
         return "open";
@@ -222,6 +224,14 @@ export class OpenPickerModel implements PickerModel {
     if (draft === undefined) return "open";
     const outcome = this.drafts.chosen([draft], how);
     this.commitDeletes(outcome === "changed in stash");
+    return "closed";
+  }
+
+  private keep(): "open" | "closed" {
+    const draft = selectedDraft(this.state, this.rows());
+    if (draft === undefined) return "open";
+    this.drafts.copied([draft], "insert");
+    this.commitDeletes();
     return "closed";
   }
 

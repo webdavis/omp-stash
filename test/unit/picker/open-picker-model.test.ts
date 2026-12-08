@@ -42,6 +42,7 @@ const EVERY_SCOPE = { path: [NEWER], project: [NEWER, OLDER], all: [NEWER, OLDER
 const COMMANDS: Record<string, PickerCommand> = {
   ...Object.fromEntries([..."abcdefghijklmnopqrstuvwxyz"].map((letter) => [letter, { do: "type", text: letter }])),
   enter: { do: "insert" },
+  "alt+i": { do: "insert-keep" },
   "ctrl+a": { do: "prepend" },
   "ctrl+e": { do: "append" },
   "ctrl+x": { do: "delete" },
@@ -171,6 +172,24 @@ test("ctrl+a restores the selected draft by prepending it", () => {
   press(sut, "ctrl+a");
 
   expect(drafts.messages).toEqual(["prepend 2"]);
+});
+
+test("alt+i inserts the selected draft, keeps it in the stash and closes the picker", () => {
+  const { sut, drafts, writer } = makeSUT();
+
+  const state = press(sut, "alt+i");
+
+  expect(drafts.messages).toEqual(["copied insert 2"]);
+  expect(writer.messages).toEqual([]);
+  expect(state).toBe("closed");
+});
+
+test("alt+i also commits the pending deletes", () => {
+  const { sut, journal } = makeSUT();
+
+  press(sut, "ctrl+x", "down", "alt+i");
+
+  expect(journal).toEqual(["copied insert 1", "remove 2"]);
 });
 
 test("a restore hands over the draft with the text the picker showed", () => {
@@ -390,13 +409,13 @@ test("restoring a draft also commits the pending deletes", () => {
   expect(state).toBe("closed");
 });
 
-test("insert, above and below leave a deleted draft alone", () => {
+test("insert, keep, above and below leave a deleted draft alone", () => {
   const { sut, drafts } = makeSUT();
   press(sut, "ctrl+x");
 
-  const states = ["enter", "ctrl+a", "ctrl+e"].map((key) => press(sut, key));
+  const states = ["enter", "alt+i", "ctrl+a", "ctrl+e"].map((key) => press(sut, key));
 
-  expect(states).toEqual(["open", "open", "open"]);
+  expect(states).toEqual(["open", "open", "open", "open"]);
   expect(drafts.messages).toEqual([]);
 });
 

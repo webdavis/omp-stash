@@ -11,6 +11,7 @@ export type PickerCommand =
   | {
       do:
         | "insert"
+        | "insert-keep"
         | "prepend"
         | "append"
         | "delete"

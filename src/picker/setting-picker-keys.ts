@@ -18,6 +18,7 @@ const ACTIONS: Action[] = [
   { setting: "pickerUpKeys", command: { do: "move", by: -1 }, hint: "move", pairedWith: "pickerDownKeys" },
   { setting: "pickerDownKeys", command: { do: "move", by: 1 } },
   { setting: "pickerInsertKeys", command: { do: "insert" }, hint: "insert", compact: true },
+  { setting: "pickerKeepKeys", command: { do: "insert-keep" }, hint: "keep" },
   { setting: "pickerStartKeys", command: { do: "prepend" }, hint: "above" },
   { setting: "pickerEndKeys", command: { do: "append" }, hint: "below" },
   { setting: "pickerEditKeys", command: { do: "edit-draft" }, hint: "edit" },

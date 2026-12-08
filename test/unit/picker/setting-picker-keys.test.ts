@@ -68,6 +68,15 @@ test("enter inserts", () => {
   expect(command).toEqual({ do: "insert" });
 });
 
+test("alt+i inserts and keeps the draft", () => {
+  const { sut } = makeSUT();
+  const key: PickerKey = { id: "alt+i" };
+
+  const command = sut.commandFor(key);
+
+  expect(command).toEqual({ do: "insert-keep" });
+});
+
 test("alt+up and alt+k prepend", () => {
   const { sut } = makeSUT();
 
@@ -308,6 +317,7 @@ test("the hints name each action after the first key that does it and mark those
   expect(hints).toEqual([
     { key: "↑/↓", does: "move" },
     { key: "enter", does: "insert", compact: true },
+    { key: "alt-i", does: "keep" },
     { key: "alt-↑", does: "above" },
     { key: "alt-↓", does: "below" },
     { key: "alt-e", does: "edit" },
@@ -335,6 +345,7 @@ test("the hints show the first key of each setting", () => {
   expect(hints).toEqual([
     { key: "k/j", does: "move" },
     { key: "ctrl-m", does: "insert", compact: true },
+    { key: "alt-i", does: "keep" },
     { key: "alt-↑", does: "above" },
     { key: "alt-↓", does: "below" },
     { key: "alt-e", does: "edit" },
