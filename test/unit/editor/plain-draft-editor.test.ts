@@ -50,6 +50,19 @@ test("alt+b and alt+f move by word across lines, and ctrl+w cuts the word before
   expect(sut.view()).toMatchObject({ text: "retry the\n now", cursor: 10 });
 });
 
+test("home, end, ctrl+u and ctrl+k act on the cursor's line only", () => {
+  const { sut } = makeSUT("one\ntwo three\nfour");
+  press(sut, { id: "up" }, { id: "home" });
+  const start = sut.view().cursor;
+  press(sut, { id: "end" });
+  const end = sut.view().cursor;
+
+  press(sut, { id: "left" }, { id: "left" }, { id: "ctrl+k" }, { id: "left" }, { id: "ctrl+u" });
+
+  expect([start, end]).toEqual([4, 13]);
+  expect(sut.view()).toMatchObject({ text: "one\nr\nfour", cursor: 4 });
+});
+
 function press(sut: PlainDraftEditor, ...keys: EditorKey[]): void {
   for (const key of keys) sut.press(key);
 }
