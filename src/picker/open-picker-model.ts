@@ -17,7 +17,6 @@ import {
   selectedDeleted,
   selectedDraft,
   selectionMoved,
-  visibleDrafts,
   type PickerState,
 } from "./picker-state.ts";
 import { filterFor, type Place, type Scope } from "../draft/scope.ts";
@@ -43,9 +42,9 @@ export class OpenPickerModel implements PickerModel {
   }
 
   snapshot(): PickerSnapshot {
-    const visible = this.visible();
-    const rows = this.rows(visible);
-    return pickerSnapshotOf(this.state, visible, rows, this.clock.now(), this.home);
+    const loaded = this.loadedDrafts();
+    const rows = this.rows(loaded);
+    return pickerSnapshotOf(this.state, loaded, rows, this.clock.now(), this.home);
   }
 
   hints(): PickerHint[] {
@@ -86,13 +85,13 @@ export class OpenPickerModel implements PickerModel {
     }
   }
 
-  private visible(): Draft[] {
+  private loadedDrafts(): Draft[] {
     this.loaded ??= this.reader.list(filterFor(this.state.scope, this.place));
-    return visibleDrafts(this.state, this.loaded);
+    return this.loaded;
   }
 
-  private rows(visible = this.visible()): Draft[] {
-    return this.ranker.rank(visible, this.state.query).map(({ draft }) => draft);
+  private rows(loaded = this.loadedDrafts()): Draft[] {
+    return this.ranker.rank(loaded, this.state.query).map(({ draft }) => draft);
   }
 
   private restore(how: RestoreHow): "open" | "closed" {
