@@ -1,4 +1,5 @@
 import type { ExtensionAPI, ExtensionContext, ExtensionRender } from "@oh-my-pi/pi-coding-agent";
+import { AdmittedPromptStash } from "./stash/admitted-prompt-stash.ts";
 import type { AcceptedMessage } from "./restore/accepted-message.ts";
 import { AutoRestoreSwitch } from "./restore/auto-restore-switch.ts";
 import { AutoRestore } from "./restore/auto-restore.ts";
@@ -124,7 +125,8 @@ export async function ompStashWith(outside: Outside): Promise<void> {
     stashNotices,
   );
   const admission = new StashAdmission(new LabelChipDetector(CHIP_GLYPHS), MAX_DRAFT_CHARACTERS);
-  const stashAction = new StashKeyAction(prompt, origins, admission, writer, restore, stashNotices);
+  const promptStash = new AdmittedPromptStash(prompt, origins, admission, writer, stashNotices);
+  const stashAction = new StashKeyAction(prompt, promptStash, restore, stashNotices);
   const stash = { run: gate.guard(() => stashAction.run()) };
   const openPicker = (place: Place) =>
     new OpenPickerModel(
