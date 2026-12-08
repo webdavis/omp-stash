@@ -3,7 +3,7 @@ import type { Clock } from "../../../src/clock/clock.ts";
 import type { ChosenOutcome } from "../../../src/stash/draft-restore.ts";
 import type { Draft } from "../../../src/draft/draft.ts";
 import type { PickerCommand, PickerEditCommand } from "../../../src/picker/picker.ts";
-import type { PickerModel } from "../../../src/picker/picker-model.ts";
+import type { PickerAnswer, PickerModel } from "../../../src/picker/picker-model.ts";
 import { OpenPickerModel } from "../../../src/picker/open-picker-model.ts";
 import type { Place, Scope, ScopeFilter } from "../../../src/draft/scope.ts";
 import type { RemoveResult, UpdateResult } from "../../../src/draft/store-result.ts";
@@ -62,14 +62,15 @@ const COMMANDS: Record<string, PickerCommand> = {
 const EDIT_COMMANDS: Record<string, PickerEditCommand> = {
   "ctrl+s": "save",
   "ctrl+c": "cancel",
+  "ctrl+g": "external",
 };
 const HINTS = [
   { key: "enter", does: "insert" },
   { key: "esc", does: "close" },
 ];
 
-function press(sut: PickerModel, ...ids: string[]): "open" | "closed" {
-  let state: "open" | "closed" = "open";
+function press(sut: PickerModel, ...ids: string[]): PickerAnswer {
+  let state: PickerAnswer = "open";
   for (const id of ids) state = sut.press({ id });
   return state;
 }
@@ -632,6 +633,21 @@ test("a key that closes the picker cancels an edit in the plain editor and goes 
 
   expect(plain.sut.snapshot().editing).toBeUndefined();
   expect(vim.editors.opened[0].messages).toEqual(["press escape"]);
+});
+
+test("ctrl+g hands the edit buffer to the user's editor and puts back what it returns, still unsaved", () => {
+  const { sut, writer } = makeSUT();
+  press(sut, "alt+e");
+  sut.press({ id: "x", printable: "!" });
+
+  const state = press(sut, "ctrl+g");
+  const handed = sut.handoff();
+  sut.returned(["fix the retry loop, from the editor"]);
+
+  expect(state).toBe("external");
+  expect(handed).toEqual(["fix the retry loop!"]);
+  expect(sut.snapshot().editing?.text).toBe("fix the retry loop, from the editor");
+  expect(writer.messages).toEqual([]);
 });
 
 test("alt+e leaves a deleted draft alone", () => {

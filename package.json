@@ -129,6 +129,11 @@
         "default": "ctrl+c",
         "description": "Sets the picker keys that stop editing a draft without saving it. Put a space between key names. Restart omp to apply the change."
       },
+      "pickerEditorKeys": {
+        "type": "string",
+        "default": "ctrl+g",
+        "description": "Sets the picker keys that open the draft being edited in your $VISUAL or $EDITOR. Put a space between key names. Restart omp to apply the change."
+      },
       "pickerDeleteKeys": {
         "type": "string",
         "default": "ctrl+x",

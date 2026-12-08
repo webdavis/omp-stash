@@ -199,6 +199,14 @@ test("ctrl+c cancels an edit", () => {
   expect(command).toBe("cancel");
 });
 
+test("ctrl+g opens an edit in the user's editor", () => {
+  const { sut } = makeSUT();
+
+  const command = sut.editCommandFor({ id: "ctrl+g" });
+
+  expect(command).toBe("external");
+});
+
 test("a key that is no edit key gives no edit command", () => {
   const { sut } = makeSUT();
 

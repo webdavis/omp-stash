@@ -24,7 +24,7 @@ export type PickerCommand =
     }
   | { do: "edit"; edit: LineEdit }
   | { do: "type"; text: string };
-export type PickerEditCommand = "save" | "cancel";
+export type PickerEditCommand = "save" | "cancel" | "external";
 export type MatchingLine = { number: number; text: string; hits: number[] };
 export type PickerRow = {
   text: string;
