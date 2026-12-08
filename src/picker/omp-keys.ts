@@ -10,5 +10,5 @@ export function pickerKeyOf(key: Pick<KeyEvent, "id" | "text" | "kind">): Picker
 }
 
 export function pickerKeyOfPaste(text: string): PickerKey {
-  return { id: PASTE, printable: text.replace(LINE_BREAK, " ") };
+  return { id: PASTE, printable: text.replace(LINE_BREAK, " "), pasted: text };
 }

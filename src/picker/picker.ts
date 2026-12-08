@@ -1,7 +1,7 @@
 import type { LineEdit } from "./line-edit.ts";
 import type { Scope } from "../draft/scope.ts";
 
-export type PickerKey = { id: string; printable?: string };
+export type PickerKey = { id: string; printable?: string; pasted?: string };
 export type PickerHint = { key: string; does: string; compact?: true };
 export type PickerCommand =
   | { do: "move"; by: -1 | 1 }
