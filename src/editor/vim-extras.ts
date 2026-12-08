@@ -33,6 +33,11 @@ export class VimExtras {
       this.searching = undefined;
       return;
     }
+    if (key.id === "escape") {
+      this.buffer.cursor = search.from;
+      this.searching = undefined;
+      return;
+    }
     if (key.printable === undefined) return;
     search.query += key.printable;
     const at = this.find(search.query, search.forward, search.from);
