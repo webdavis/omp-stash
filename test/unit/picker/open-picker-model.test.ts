@@ -7,6 +7,7 @@ import type { PickerModel } from "../../../src/picker/picker-model.ts";
 import { OpenPickerModel } from "../../../src/picker/open-picker-model.ts";
 import type { Place, Scope, ScopeFilter } from "../../../src/draft/scope.ts";
 import type { RemoveResult, UpdateResult } from "../../../src/draft/store-result.ts";
+import type { EditorMode } from "../../../src/editor/draft-editor.ts";
 import type { Verdict } from "../../../src/draft/verdict.ts";
 import { AdmissionStub } from "../../helpers/admission-stub.ts";
 import { AdvancingClockStub } from "../../helpers/advancing-clock-stub.ts";
@@ -620,6 +621,19 @@ test("any other key after the question goes on editing, and the next ctrl+c asks
   expect(sut.snapshot().editing).toMatchObject({ discard: true });
 });
 
+test("a key that closes the picker cancels an edit in the plain editor and goes to the vim editor", () => {
+  const plain = makeSUT();
+  const vim = makeSUT({ editorMode: "insert" });
+  press(plain.sut, "alt+e");
+  press(vim.sut, "alt+e");
+
+  press(plain.sut, "escape");
+  press(vim.sut, "escape");
+
+  expect(plain.sut.snapshot().editing).toBeUndefined();
+  expect(vim.editors.opened[0].messages).toEqual(["press escape"]);
+});
+
 test("alt+e leaves a deleted draft alone", () => {
   const { sut, editors } = makeSUT();
 
@@ -690,6 +704,7 @@ function makeSUT({
   previewShown = true,
   verdict = { admitted: true } as Verdict,
   updated = { updated: 1 } as UpdateResult,
+  editorMode = "plain" as EditorMode,
 } = {}) {
   const journal: string[] = [];
   const reader = new DraftReaderSpy((filter) => byScope[filter.kind] ?? []);
@@ -699,7 +714,7 @@ function makeSUT({
   const writer = new DraftWriterSpy({ stashed: 1 }, removed, journal, updated);
   const notices = new StashNoticesSpy();
   const memory = new PreviewMemorySpy(previewShown);
-  const editors = new DraftEditorsSpy();
+  const editors = new DraftEditorsSpy(editorMode);
   const admission = new AdmissionStub(verdict);
   const sut = new OpenPickerModel(
     reader,
