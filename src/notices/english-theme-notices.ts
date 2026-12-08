@@ -11,4 +11,10 @@ export class EnglishThemeNotices implements ThemeNotices {
   noFile(name: string, path: string): void {
     this.guard.once(`noFile ${name}`, () => this.notifier.warning(`theme ${name} has no file ${path}, using plum`));
   }
+
+  notColour(name: string, slot: string, value: unknown): void {
+    this.guard.once(`notColour ${name} ${slot}`, () =>
+      this.notifier.warning(`theme ${name}: ${slot} ${JSON.stringify(value)} is not a colour`),
+    );
+  }
 }

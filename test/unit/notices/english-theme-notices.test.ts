@@ -22,3 +22,16 @@ function makeSUT() {
   trackForMemoryLeaks(guard, "KeyedOnceGuard");
   return { sut, notifier };
 }
+
+test("a theme file's bad colour is warned once per slot, with its value", () => {
+  const { sut, notifier } = makeSUT();
+
+  sut.notColour("mine", "bar", "purple");
+  sut.notColour("mine", "bar", "pink");
+  sut.notColour("mine", "count", 5);
+
+  expect(notifier.messages).toEqual([
+    `warning theme mine: bar "purple" is not a colour`,
+    "warning theme mine: count 5 is not a colour",
+  ]);
+});

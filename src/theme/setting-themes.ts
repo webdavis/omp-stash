@@ -1,10 +1,11 @@
 import type { Settings } from "../settings/settings.ts";
-import { OMP, PLUM, type Palette } from "./palette.ts";
+import { OMP, PLUM, type Palette, type Slot } from "./palette.ts";
 import type { ThemeFiles } from "./theme-files.ts";
 import type { ThemeNotices } from "./theme-notices.ts";
 import type { Themes } from "./themes.ts";
 
 const BUILT_IN: Record<string, Palette> = { plum: PLUM, omp: OMP };
+const HEX = /^#[0-9a-fA-F]{6}$/;
 
 export class SettingThemes implements Themes {
   constructor(
@@ -23,6 +24,15 @@ export class SettingThemes implements Themes {
       this.notices.noFile(name, path);
       return PLUM;
     }
-    return { ...PLUM, ...JSON.parse(text).colors };
+    return this.fileOver(name, JSON.parse(text).colors);
+  }
+
+  private fileOver(name: string, colors: object): Palette {
+    const palette = { ...PLUM };
+    for (const [slot, value] of Object.entries(colors)) {
+      if (Object.hasOwn(PLUM, slot) && typeof value === "string" && HEX.test(value)) palette[slot as Slot] = value;
+      else this.notices.notColour(name, slot, value);
+    }
+    return palette;
   }
 }

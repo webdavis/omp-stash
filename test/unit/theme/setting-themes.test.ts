@@ -69,6 +69,20 @@ test("the plum theme is built in and needs no file", () => {
   expect([...themeFiles.reads, ...notices.messages]).toEqual([]);
 });
 
+test("a theme file's colour that is not #rrggbb, or that names no slot, is ignored and named", () => {
+  const colors = { tabOn: "#aa3355", bar: "purple", count: 5, tabon: "#000000" };
+  const { sut, notices } = makeSUT("mine", { [MINE]: { text: JSON.stringify({ colors }), modified: 1 } });
+
+  const palette = sut.palette();
+
+  expect(palette).toEqual({ ...PLUM, tabOn: "#aa3355" });
+  expect(notices.messages).toEqual([
+    `notColour mine bar "purple"`,
+    `notColour mine count 5`,
+    `notColour mine tabon "#000000"`,
+  ]);
+});
+
 function makeSUT(theme: string | undefined, files: Record<string, ThemeFile> = {}) {
   const settings = new SettingsStub(theme === undefined ? undefined : { theme });
   const themeFiles = new ThemeFilesSpy(files);
