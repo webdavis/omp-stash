@@ -201,6 +201,15 @@ test("alt+e edits the chosen draft", () => {
   expect(command).toEqual({ do: "edit-draft" });
 });
 
+test("ctrl+g opens the chosen draft in the user's editor", () => {
+  const { sut } = makeSUT();
+  const key: PickerKey = { id: "ctrl+g" };
+
+  const command = sut.commandFor(key);
+
+  expect(command).toEqual({ do: "external" });
+});
+
 test("ctrl+s saves an edited draft", () => {
   const { sut } = makeSUT();
 
@@ -332,6 +341,7 @@ test("the hints name each action after the first key that does it and mark those
     { key: "tab", does: "select" },
     { key: "ctrl-y", does: "copy" },
     { key: "alt-e", does: "edit" },
+    { key: "ctrl-g", does: "editor" },
     { key: "ctrl-x", does: "delete" },
     { key: "ctrl-minus", does: "undo" },
     { key: "ctrl-space", does: "scope" },
@@ -362,6 +372,7 @@ test("the hints show the first key of each setting", () => {
     { key: "tab", does: "select" },
     { key: "ctrl-y", does: "copy" },
     { key: "alt-e", does: "edit" },
+    { key: "ctrl-g", does: "editor" },
     { key: "ctrl-x", does: "delete" },
     { key: "ctrl-minus", does: "undo" },
     { key: "ctrl-space", does: "scope" },

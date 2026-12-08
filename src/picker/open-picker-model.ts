@@ -47,6 +47,7 @@ export class OpenPickerModel implements PickerModel {
   private loaded: PickerList | undefined;
   private previewMax = 0;
   private editing: Editing | undefined;
+  private handedOff: readonly Draft[] = [];
 
   constructor(
     private readonly reader: DraftReader,
@@ -91,7 +92,7 @@ export class OpenPickerModel implements PickerModel {
   }
 
   handoff(): string[] {
-    return this.editing ? [this.editing.editor.view().text] : [];
+    return this.editing ? [this.editing.editor.view().text] : this.handedOff.map((draft) => draft.text);
   }
 
   returned(texts: (string | undefined)[] | "no editor"): void {
@@ -157,6 +158,9 @@ export class OpenPickerModel implements PickerModel {
       case "edit-draft":
         this.startEditing();
         return "open";
+      case "external":
+        this.handedOff = actedOnDrafts(this.state, this.rows());
+        return this.handedOff.length > 0 ? "external" : "open";
       case "ignore":
         return "open";
     }
