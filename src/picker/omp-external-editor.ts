@@ -17,7 +17,7 @@ export class OmpExternalEditor implements ExternalEditor {
       writeFileSync(file, text);
       return file;
     });
-    await suspend(
+    const exit = await suspend(
       () =>
         Bun.spawn(["sh", "-c", `${command} "$@"`, "sh", ...files], {
           stdin: "inherit",
@@ -25,6 +25,7 @@ export class OmpExternalEditor implements ExternalEditor {
           stderr: "inherit",
         }).exited,
     );
+    if (exit !== 0) return texts.map(() => undefined);
     return files.map((file) => readFileSync(file, "utf8").replace(LAST_LINE_BREAK, ""));
   }
 }

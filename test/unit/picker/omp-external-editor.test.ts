@@ -23,6 +23,14 @@ test("each text opens as a file in the editor, while omp is suspended, and comes
   expect(suspended.runs).toBe(1);
 });
 
+test("an editor that exits with a failure gives back no text", async () => {
+  const { sut, suspended } = makeSUT(script('for file; do echo changed > "$file"; done; exit 1'));
+
+  const texts = await sut.edit(["one", "two"], suspended.suspend);
+
+  expect(texts).toEqual([undefined, undefined]);
+});
+
 function script(body: string): string {
   const path = join(scratch, `editor-${crypto.randomUUID()}.sh`);
   writeFileSync(path, `#!/bin/sh\n${body}\n`, { mode: 0o755 });
