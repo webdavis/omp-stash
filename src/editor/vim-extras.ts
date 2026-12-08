@@ -23,8 +23,8 @@ export class VimExtras {
       return true;
     }
     if (this.engine.mode() !== "normal" || this.engine.pending() !== "") return false;
-    if (key.printable !== "/") return false;
-    this.searching = { forward: true, query: "", missed: false, from: this.buffer.cursor };
+    if (key.printable !== "/" && key.printable !== "?") return false;
+    this.searching = { forward: key.printable === "/", query: "", missed: false, from: this.buffer.cursor };
     return true;
   }
 
@@ -35,15 +35,19 @@ export class VimExtras {
     }
     if (key.printable === undefined) return;
     search.query += key.printable;
-    const at = this.find(search.query, search.from);
+    const at = this.find(search.query, search.forward, search.from);
     search.missed = at < 0;
     this.buffer.cursor = at < 0 ? search.from : at;
   }
 
-  private find(query: string, from: number): number {
+  private find(query: string, forward: boolean, from: number): number {
     const text = this.buffer.text.toLowerCase();
     const wanted = query.toLowerCase();
-    const after = text.indexOf(wanted, from + 1);
-    return after >= 0 ? after : text.indexOf(wanted);
+    if (forward) {
+      const after = text.indexOf(wanted, from + 1);
+      return after >= 0 ? after : text.indexOf(wanted);
+    }
+    const before = from > 0 ? text.lastIndexOf(wanted, from - 1) : -1;
+    return before >= 0 ? before : text.lastIndexOf(wanted);
   }
 }
