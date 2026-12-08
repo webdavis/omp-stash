@@ -26,6 +26,10 @@ export class EnglishStashNotices implements StashNotices {
     this.notifier.info("nothing to stash");
   }
 
+  emptyDraft(): void {
+    this.notifier.info("an empty draft is not saved");
+  }
+
   draftNotRemovedAsSeen(): void {
     this.notifier.info("the draft changed or was removed in the stash since you saw it");
   }

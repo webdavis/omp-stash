@@ -34,6 +34,14 @@ test("a draft that changed or was removed in the stash is told as info", () => {
   expect(notifier.messages).toEqual([`info the draft changed or was removed in the stash since you saw it`]);
 });
 
+test("an empty draft that is not saved is told as info", () => {
+  const { sut, notifier } = makeSUT();
+
+  sut.emptyDraft();
+
+  expect(notifier.messages).toEqual([`info an empty draft is not saved`]);
+});
+
 test("a refused chip is warned", () => {
   const { sut, notifier } = makeSUT();
 
