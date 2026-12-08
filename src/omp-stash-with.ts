@@ -34,7 +34,12 @@ import { OmpKeyConflicts } from "./keys/omp-key-conflicts.ts";
 import { OmpNotifier } from "./notices/omp-notifier.ts";
 import { OmpPluginSettingsStore } from "./settings/omp-plugin-settings-store.ts";
 import { OmpPromptInsertion } from "./restore/omp-prompt-insertion.ts";
-import { OmpPromptPicker, type KeyboardView, type MountedSheet } from "./picker/omp-prompt-picker.ts";
+import {
+  OmpPromptPicker,
+  type KeyboardView,
+  type MountedSheet,
+  type SheetPointer,
+} from "./picker/omp-prompt-picker.ts";
 import { OmpPrompt } from "./restore/omp-prompt.ts";
 import { OmpSessionKind } from "./session/omp-session-kind.ts";
 import { OmpTicker } from "./indicator/omp-ticker.ts";
@@ -85,7 +90,7 @@ export type Outside = {
   stashPath: StashPath;
   pluginSettings: (plugin: string, cwd: string) => Promise<Record<string, unknown>>;
   database: (notices: SetupNotices) => Database;
-  sheet: (look: () => PickerSheet) => MountedSheet<ExtensionRender>;
+  sheet: (look: () => PickerSheet, pointed: (pointer: SheetPointer) => boolean) => MountedSheet<ExtensionRender>;
   keyboard: KeyboardView<ExtensionRender>;
   textCutter: TextCutter;
   glyphs: Glyphs;
