@@ -3,7 +3,7 @@ import type { PickerKey } from "./picker.ts";
 
 const KEY_RELEASE = "release";
 const PASTE = "paste";
-const LINE_BREAK = /\s*\n\s*/g;
+const LINE_BREAK = /\s*[\r\n]+\s*/g;
 
 export function pickerKeyOf(key: Pick<KeyEvent, "id" | "text" | "kind">): PickerKey | undefined {
   return key.kind === KEY_RELEASE ? undefined : { id: key.id, printable: key.text };

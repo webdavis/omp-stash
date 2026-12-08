@@ -18,3 +18,9 @@ test("a paste is one key that prints the pasted text on one line", () => {
 
   expect(key).toEqual({ id: "paste", printable: "retry loop" });
 });
+
+test("a paste that breaks its lines with carriage returns is on one line", () => {
+  const key = pickerKeyOfPaste("one\rtwo\r\nthree");
+
+  expect(key).toEqual({ id: "paste", printable: "one two three" });
+});
