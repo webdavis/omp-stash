@@ -71,6 +71,20 @@ test("backspace in replace mode puts back what the last overwrite replaced", () 
   expect(buffer).toEqual({ text: "aetry", cursor: 1 });
 });
 
+test("a cursor move while typing starts a fresh insert, and . repeats only that one", () => {
+  const { sut, buffer } = makeSUT("abc", 3, "insert");
+
+  typeIn(sut, buffer, "xy");
+  const before = { ...buffer };
+  buffer.cursor -= 1;
+  sut.typed(before);
+  typeIn(sut, buffer, "z");
+  sut.handle({ id: "escape" });
+  keys(sut, ".");
+
+  expect(buffer).toEqual({ text: "abcxzzy", cursor: 4 });
+});
+
 function keys(sut: OmpVimEngine, typed: string): void {
   for (const character of typed) sut.handle({ id: character, printable: character });
 }

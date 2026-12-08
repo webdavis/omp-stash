@@ -1,7 +1,7 @@
 import type { EditorKey } from "../editor/draft-editor.ts";
 import type { VimBuffer as Draft, VimEngine, VimMode } from "../editor/vim-engine.ts";
 import { flatten, type VimBuffer, VimState, visualRange } from "./omp-vim-state.ts";
-import { segmentOf, sessionStarted, sessionTyped, type InsertSession } from "./insert-session.ts";
+import { segmentOf, sessionMoved, sessionStarted, sessionTyped, type InsertSession } from "./insert-session.ts";
 import { clamped } from "./moved.ts";
 import { overwriteTakenBack, overwritten } from "./overwrite.ts";
 import { NO_REGISTERS, type Registers } from "./registers.ts";
@@ -92,9 +92,12 @@ export class OmpVimEngine implements VimEngine {
 
   typed(before: Draft): void {
     const after = { text: this.draft.text, cursor: this.draft.cursor };
-    if (after.text === before.text) return;
-    this.overwriting = false;
     const session = this.session;
+    if (after.text === before.text) {
+      if (session && after.cursor !== before.cursor) this.segmentEnded(session);
+      return;
+    }
+    this.overwriting = false;
     if (!session?.undoTaken) this.history = pushed(this.history, before);
     if (session) this.session = { ...sessionTyped(session, before, after), undoTaken: true };
   }
@@ -147,6 +150,14 @@ export class OmpVimEngine implements VimEngine {
     if (restored === "elsewhere") return;
     this.session = { ...session, overwrites: session.overwrites.slice(0, -1) };
     if (restored !== "gone") this.commit(restored);
+  }
+
+  // A cursor move while typing closes the segment . repeats and starts a fresh one where the cursor went.
+  private segmentEnded(session: InsertSession): void {
+    this.recorded(session);
+    this.vim.cancelInsertRepeat();
+    this.overwriting = false;
+    this.session = sessionMoved(session, { text: this.draft.text, cursor: this.draft.cursor });
   }
 
   private sessionEnded(): void {
