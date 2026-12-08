@@ -2,7 +2,7 @@ import type { Draft, NewDraft } from "../draft/draft.ts";
 import type { DraftWriter } from "../draft/draft-writer.ts";
 import type { SqlRunner } from "./sql-runner.ts";
 import { SQLITE_BUSY, SQLITE_CONSTRAINT, SQLITE_LOCKED, SQLITE_READONLY, hasSqliteCode } from "./sqlite-error.ts";
-import type { AddResult, RemoveResult, StoreFailure } from "../draft/store-result.ts";
+import type { AddResult, RemoveResult, StoreFailure, UpdateResult } from "../draft/store-result.ts";
 
 const INSERT_DRAFT =
   "INSERT INTO drafts (text, path, project_root, project_name, branch, repo, remote, session, profile) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
@@ -54,6 +54,16 @@ export class SqliteDraftWriter implements DraftWriter {
         )
       : this.database.all("DELETE FROM drafts WHERE id = ? AND text = ? RETURNING id", [draft.id, draft.text]);
     return deleted.length > 0;
+  }
+
+  update(draft: Draft, text: string): UpdateResult {
+    try {
+      return {
+        updated: this.database.all("UPDATE drafts SET text = ? WHERE id = ? RETURNING id", [text, draft.id]).length,
+      };
+    } catch (error) {
+      return { failed: failureOf(error) };
+    }
   }
 }
 
