@@ -21,6 +21,10 @@ export function draftListWidthOf(rows: PickerRow[], cutter: TextCutter): number 
   return LEAD_CELLS + widest + tailOf(columns);
 }
 
+export function draftRowCountOf(row: PickerRow): number {
+  return row.line && !row.deleted ? 2 : 1;
+}
+
 export function draftListOf(rows: PickerRow[], width: number, undoKey: string, cutter: TextCutter): Span[][] {
   const { widest, columns } = measuredOf(rows, cutter);
   const roomBeside = (kept: Column[]) => width - LEAD_CELLS - tailOf(kept);
