@@ -24,7 +24,12 @@ export class SettingThemes implements Themes {
       this.notices.noFile(name, path);
       return PLUM;
     }
-    return this.fileOver(name, JSON.parse(text).colors);
+    const colors = colorsIn(text);
+    if (colors === undefined) {
+      this.notices.notTheme(name, path);
+      return PLUM;
+    }
+    return this.fileOver(name, colors);
   }
 
   private fileOver(name: string, colors: object): Palette {
@@ -34,5 +39,14 @@ export class SettingThemes implements Themes {
       else this.notices.notColour(name, slot, value);
     }
     return palette;
+  }
+}
+
+function colorsIn(text: string): object | undefined {
+  try {
+    const colors = JSON.parse(text)?.colors;
+    return typeof colors === "object" && colors !== null && !Array.isArray(colors) ? colors : undefined;
+  } catch {
+    return undefined;
   }
 }

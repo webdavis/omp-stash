@@ -83,6 +83,18 @@ test("a theme file's colour that is not #rrggbb, or that names no slot, is ignor
   ]);
 });
 
+test.each(["{not json", "null", `{"colours":{}}`, `{"colors":["#aa3355"]}`])(
+  "a theme file that holds no colours object uses plum and says so: %s",
+  (text) => {
+    const { sut, notices } = makeSUT("mine", { [MINE]: { text, modified: 1 } });
+
+    const palette = sut.palette();
+
+    expect(palette).toEqual(PLUM);
+    expect(notices.messages).toEqual([`notTheme mine ${MINE}`]);
+  },
+);
+
 function makeSUT(theme: string | undefined, files: Record<string, ThemeFile> = {}) {
   const settings = new SettingsStub(theme === undefined ? undefined : { theme });
   const themeFiles = new ThemeFilesSpy(files);
