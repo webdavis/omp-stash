@@ -95,6 +95,19 @@ test.each(["{not json", "null", `{"colours":{}}`, `{"colors":["#aa3355"]}`])(
   },
 );
 
+test("a theme file is read again only after it changed", () => {
+  const file = { text: `{"colors":{"tabOn":"#aa3355"}}`, modified: 1 };
+  const { sut, themeFiles } = makeSUT("mine", { [MINE]: file });
+  sut.palette();
+  sut.palette();
+  themeFiles.files[MINE] = { text: `{"colors":{"tabOn":"#113355"}}`, modified: 2 };
+
+  const palette = sut.palette();
+
+  expect(palette.tabOn).toBe("#113355");
+  expect(themeFiles.reads).toEqual([MINE, MINE]);
+});
+
 function makeSUT(theme: string | undefined, files: Record<string, ThemeFile> = {}) {
   const settings = new SettingsStub(theme === undefined ? undefined : { theme });
   const themeFiles = new ThemeFilesSpy(files);

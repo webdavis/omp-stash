@@ -7,7 +7,11 @@ import type { Themes } from "./themes.ts";
 const BUILT_IN: Record<string, Palette> = { plum: PLUM, omp: OMP };
 const HEX = /^#[0-9a-fA-F]{6}$/;
 
+type ReadFile = { path: string; modified: number; palette: Palette };
+
 export class SettingThemes implements Themes {
+  private read: ReadFile | undefined;
+
   constructor(
     private readonly settings: Settings,
     private readonly folder: string,
@@ -19,20 +23,23 @@ export class SettingThemes implements Themes {
     const name = this.settings.current().theme;
     if (Object.hasOwn(BUILT_IN, name)) return BUILT_IN[name]!;
     const path = `${this.folder}/${name}.json`;
-    const text = this.files.text(path);
-    if (text === undefined) {
+    const modified = this.files.modified(path);
+    if (modified === undefined) {
       this.notices.noFile(name, path);
       return PLUM;
     }
-    const colors = colorsIn(text);
+    if (this.read?.path !== path || this.read.modified !== modified) {
+      this.read = { path, modified, palette: this.fileAt(name, path) };
+    }
+    return this.read.palette;
+  }
+
+  private fileAt(name: string, path: string): Palette {
+    const colors = colorsIn(this.files.text(path) ?? "");
     if (colors === undefined) {
       this.notices.notTheme(name, path);
       return PLUM;
     }
-    return this.fileOver(name, colors);
-  }
-
-  private fileOver(name: string, colors: object): Palette {
     const palette = { ...PLUM };
     for (const [slot, value] of Object.entries(colors)) {
       if (Object.hasOwn(PLUM, slot) && typeof value === "string" && HEX.test(value)) palette[slot as Slot] = value;
