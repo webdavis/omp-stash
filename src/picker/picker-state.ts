@@ -1,6 +1,7 @@
 import type { Draft } from "../draft/draft.ts";
 import { lineEdited, lineTyped, type Line, type LineEdit } from "./line-edit.ts";
 import type { PickerSnapshot } from "./picker.ts";
+import type { Ranked } from "./draft-ranker.ts";
 import { projectContextOf } from "../place/project-context.ts";
 import { relativeAgeOf } from "./relative-age.ts";
 import { nextScope, type Scope } from "../draft/scope.ts";
@@ -55,7 +56,7 @@ export function lastDeleteUndone(state: PickerState): PickerState {
 export function pickerSnapshotOf(
   state: PickerState,
   list: PickerList,
-  rows: readonly Draft[],
+  rows: readonly Ranked[],
   now: Date,
   home: string | undefined,
 ): PickerSnapshot {
@@ -66,17 +67,19 @@ export function pickerSnapshotOf(
     cursor: state.cursor,
     empty: rows.length === 0 ? (list.drafts.length === 0 ? "nothing stashed" : "no match") : undefined,
     scopes: list.scopes,
-    rows: rows.map((draft, index) => ({
+    total: list.drafts.length,
+    rows: rows.map(({ draft, hits }, index) => ({
       text: draft.text,
       age: relativeAgeOf(draft.stashedAt, now),
       ...projectContextOf(draft.origin, home),
       selected: index === position,
       ...(isDeleted(state, draft) && { deleted: true as const }),
+      hits,
     })),
   };
 }
 
-function positionOf(state: PickerState, rows: readonly Draft[]): number {
+function positionOf(state: PickerState, rows: readonly unknown[]): number {
   return Math.min(state.index, rows.length - 1);
 }
 

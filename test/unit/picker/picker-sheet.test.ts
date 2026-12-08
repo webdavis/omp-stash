@@ -12,8 +12,8 @@ test("the title names the stash and the scope", () => {
 test("each draft is an item named by its first line, with its age, place and branch as its detail", () => {
   const sheet = sheetOf({
     rows: [
-      { text: "one\nmore", age: "1m", place: "a", selected: false },
-      { text: "two", age: "2m", place: "b", branch: "main", selected: true },
+      { text: "one\nmore", age: "1m", place: "a", selected: false, hits: [] },
+      { text: "two", age: "2m", place: "b", branch: "main", selected: true, hits: [] },
     ],
   });
 
@@ -26,8 +26,8 @@ test("each draft is an item named by its first line, with its age, place and bra
 test("the selected draft's item is the selected one", () => {
   const sheet = sheetOf({
     rows: [
-      { text: "one\nmore", age: "1m", place: "a", selected: false },
-      { text: "two", age: "2m", place: "b", selected: true },
+      { text: "one\nmore", age: "1m", place: "a", selected: false, hits: [] },
+      { text: "two", age: "2m", place: "b", selected: true, hits: [] },
     ],
   });
 
@@ -47,7 +47,7 @@ test("the search row is the one row above the drafts", () => {
 });
 
 test("each item is drawn as its draft row", () => {
-  const sheet = sheetOf({ rows: [{ text: "fix", age: "2h", place: "proj", selected: false }] });
+  const sheet = sheetOf({ rows: [{ text: "fix", age: "2h", place: "proj", selected: false, hits: [] }] });
 
   expect(sheet.term.rows).toEqual({
     "0": [{ t: "fix" }, { t: "  2h", s: "warning" }, { t: "  proj", s: "accent" }],
@@ -82,7 +82,13 @@ test("a terminal too short for the keys shows no key table", () => {
 });
 
 test("a list of drafts that scrolls leaves a cell for the scrollbar", () => {
-  const rows = Array.from({ length: 11 }, () => ({ text: "a".repeat(80), age: "2h", place: "p", selected: false }));
+  const rows = Array.from({ length: 11 }, () => ({
+    text: "a".repeat(80),
+    age: "2h",
+    place: "p",
+    selected: false,
+    hits: [],
+  }));
 
   const sheet = sheetOf({ rows });
 
@@ -97,7 +103,7 @@ test("the sheet carries the filter, its cursor and a placeholder for a host that
 
 function sheetOf(snapshot: Partial<PickerSnapshot> = {}, hints: PickerHint[] = [], rows = 24) {
   return pickerSheetOf(
-    { scope: "path", scopes: [], query: "", cursor: 0, rows: [], ...snapshot },
+    { scope: "path", scopes: [], total: 0, query: "", cursor: 0, rows: [], ...snapshot },
     hints,
     { columns: 80, rows },
     new MeasuredTextCutter(Bun.stringWidth),

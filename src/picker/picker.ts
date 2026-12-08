@@ -16,6 +16,7 @@ export type PickerRow = {
   branch?: string;
   selected: boolean;
   deleted?: true;
+  hits: number[];
 };
 export type PickerSnapshot = {
   scope: Scope;
@@ -23,5 +24,6 @@ export type PickerSnapshot = {
   query: string;
   cursor: number;
   rows: PickerRow[];
+  total: number;
   empty?: "nothing stashed" | "no match";
 };

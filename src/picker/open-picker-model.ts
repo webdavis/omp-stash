@@ -1,6 +1,6 @@
 import type { Clock } from "../clock/clock.ts";
 import type { Draft } from "../draft/draft.ts";
-import type { DraftRanker } from "./draft-ranker.ts";
+import type { DraftRanker, Ranked } from "./draft-ranker.ts";
 import type { DraftReader } from "../draft/draft-reader.ts";
 import type { DraftRestore, RestoreHow } from "../stash/draft-restore.ts";
 import type { DraftWriter } from "../draft/draft-writer.ts";
@@ -44,7 +44,7 @@ export class OpenPickerModel implements PickerModel {
 
   snapshot(): PickerSnapshot {
     const list = this.list();
-    return pickerSnapshotOf(this.state, list, this.rows(list), this.clock.now(), this.home);
+    return pickerSnapshotOf(this.state, list, this.ranked(list), this.clock.now(), this.home);
   }
 
   hints(): PickerHint[] {
@@ -93,8 +93,12 @@ export class OpenPickerModel implements PickerModel {
     return this.loaded;
   }
 
-  private rows(list = this.list()): Draft[] {
-    return this.ranker.rank(list.drafts, this.state.query).map(({ draft }) => draft);
+  private rows(): Draft[] {
+    return this.ranked(this.list()).map(({ draft }) => draft);
+  }
+
+  private ranked(list: PickerList): Ranked[] {
+    return this.ranker.rank(list.drafts, this.state.query);
   }
 
   private restore(how: RestoreHow): "open" | "closed" {
