@@ -46,16 +46,24 @@ test("a restored draft that changed in the stash since it was read is reported",
   expect(notices.messages).toEqual(["draftNotRemovedAsSeen"]);
 });
 
+test("a swap that finds no draft still stashes and empties the prompt", async () => {
+  const { sut, journal } = makeSUT({ stashed: [] });
+
+  await sut.run();
+
+  expect(journal).toEqual(["newest", "put", 'replace ""']);
+});
+
 function makeSUT({
   prompt: current = "two",
   put = "stashed" as PutOutcome,
-  newest = PREVIOUS as Draft | undefined,
+  stashed = [PREVIOUS] as Draft[],
   chosen = "removed" as ChosenOutcome,
 } = {}) {
   const journal: string[] = [];
   const prompt = new PromptSpy(current, journal);
   const stash = new PromptStashSpy(put, journal);
-  const drafts = new DraftRestoreSpy("restored", journal, chosen, newest);
+  const drafts = new DraftRestoreSpy("restored", journal, chosen, stashed[0]);
   const notices = new StashNoticesSpy();
   const sut = new SwapKeyAction(prompt, stash, drafts, notices);
   trackForMemoryLeaks(sut, "SwapKeyAction");
