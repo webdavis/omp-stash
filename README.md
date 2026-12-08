@@ -42,6 +42,10 @@ The picker draws one box, as wide as its drafts need, or as wide as the terminal
 
 The preview shows the chosen draft in full: its age, project, branch and number of lines, its folder and the exact time it was stashed, then its text, drawn as omp draws a reply: headings, lists, bold and code show as formatting, not as `#` and `**`, and each word of the filter is marked where the text holds it. `alt+r` shows the raw text instead, wrapped, with the letters that match the filter in pink, and shows the drawn text again; each opening of the picker starts with the drawn text. Inserting a draft always puts its raw text in the prompt. In a terminal of 80 columns or more the preview stands beside the list; in a narrower one it goes below the list, and a terminal too short for it leaves it out. When the text is longer than the preview, a count such as `9/12` says which row shows last, and `ctrl+shift+n` and `ctrl+shift+p` scroll it. `alt+p` hides the preview and shows it again; the picker remembers that choice until omp quits.
 
+`alt+e` edits the chosen draft in place. The preview opens if it is hidden and shows the draft's raw text with a cursor, while the list and the prompt stay in view. A tag before the preview's tags shows the editor's mode. `ctrl+s` saves the text and goes back to the list. An empty draft is not saved. `ctrl+c` stops editing without saving. If you changed the text, the key row first shows `ctrl-c discard changes`: a second `ctrl+c` drops the changes, and any other key goes on editing. `ctrl+g` opens the text in the program that `$VISUAL` or `$EDITOR` names. When that program closes, its text is in the editor, not saved yet.
+
+If omp's Vim mode is on, the draft editor works as omp's prompt does in Vim mode, and starts in the mode that omp's `tui.vimStartMode` setting names. It adds `/` and `?` to search the draft, `n`, `N`, `*` and `#` to search again, `H`, `M` and `L`, marks with `m`, `'` and `` ` ``, `ctrl+f`, `ctrl+b`, `ctrl+e` and `ctrl+y` to scroll, and `zz`, `zt` and `zb`. If Vim mode is off, the line-edit keys of the filter work, `enter` starts a new line, and `escape` also stops editing.
+
 The row at the bottom shows the most used keys. `ctrl+/` shows all the keys, and shows fewer again.
 
 | Default keys                       | Setting                 | What it does                                                     |
@@ -51,6 +55,10 @@ The row at the bottom shows the most used keys. `ctrl+/` shows all the keys, and
 | `enter`                            | `pickerInsertKeys`      | Inserts the draft at the cursor                                  |
 | `alt+up`, `alt+k`                  | `pickerStartKeys`       | Puts the draft on a line above the prompt text                   |
 | `alt+down`, `alt+j`                | `pickerEndKeys`         | Puts the draft on a line below the prompt text                   |
+| `alt+e`                            | `pickerEditKeys`        | Edits the draft in place                                         |
+| `ctrl+s`                           | `pickerSaveKeys`        | Saves the draft that you edit                                    |
+| `ctrl+c`                           | `pickerCancelKeys`      | Stops editing the draft without saving it                        |
+| `ctrl+g`                           | `pickerEditorKeys`      | Opens the draft that you edit in `$VISUAL` or `$EDITOR`          |
 | `ctrl+x`                           | `pickerDeleteKeys`      | Deletes the draft                                                |
 | `ctrl+-`, `ctrl+_`, `ctrl+shift+-` | `pickerUndoKeys`        | Undoes the last deletion. This key works until the picker closes |
 | `ctrl+space`                       | `pickerScopeKeys`       | Changes the scope: this folder, this project, or all drafts      |
@@ -101,6 +109,7 @@ The picker keys have their own settings. Refer to [The picker](#the-picker).
 - In Vim Visual mode, the picker inserts the draft at the cursor and does not change the selection.
 - A prompt with a pasted chip or an attached image, such as `📄 #1` or `📷 #1`, does not go in the stash. omp does not let an extension read the content behind the label. The extension shows a warning. To paste plain text, press `Ctrl+Shift+V`.
 - A draft can contain a maximum of 1,000,000 characters. A draft cannot contain a NUL character.
+- In Vim mode, the draft editor has no block Visual mode, macros, `:` commands, `ctrl+d` or `ctrl+u`.
 - The picker and the indicator show only in an interactive session. Subagents do not use the stash.
 
 ## Storage
