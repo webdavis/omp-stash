@@ -135,6 +135,16 @@ test("count under project with a repository counts the drafts of all its worktre
   expect(sut.count({ kind: "project", key: "/work/app-wt", repo: REPO })).toBe(2);
 });
 
+test("a draft with no recorded repository shows only in its own worktree", () => {
+  const { sut, writer } = makeSUT();
+  writer.add(newDraft("in main", { path: "/work/app", project: { root: "/work/app", name: "app" } }));
+  writer.add(newDraft("in tree", { path: "/work/app-wt", project: { root: "/work/app-wt", name: "app-wt" } }));
+
+  const texts = sut.list({ kind: "project", key: "/work/app-wt", repo: REPO }).map((draft) => draft.text);
+
+  expect(texts).toEqual(["in tree"]);
+});
+
 test("list stops at the limit", () => {
   const { sut, writer } = makeSUT();
   writer.add(newDraft("first"));
