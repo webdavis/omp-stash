@@ -201,6 +201,43 @@ test("a frame without a preview cannot scroll one", () => {
   expect(frame.previewMax).toBe(0);
 });
 
+test("a terminal under 80 columns puts the preview below the list and its tabs", () => {
+  const { frameOf } = makeSUT();
+
+  const rows = texts(frameOf(snapshotOf(drafts(2), { preview: PREVIEW }), 79, 24));
+
+  expect(rows.slice(4, 15).map((row) => row.replace(/ +│$/, "").replace(/─+/g, "─"))).toEqual([
+    "│ ▌ draft 0  2m  p",
+    "│   draft 1  2m  p",
+    "│  This folder 3   This project 3   Everywhere 3",
+    "├─┤",
+    "│  <time> 2m ago   ▣ p   ≡ 1 line",
+    expect.stringMatching(/^│ <folder> {2}~\/p +today 14:32$/),
+    "│",
+    "│ the chosen draft",
+    "│",
+    "│",
+    "├─┤",
+  ]);
+});
+
+test("the frame says how far the preview below the list can scroll", () => {
+  const { frameOf } = makeSUT();
+  const text = Array.from({ length: 30 }, (_, index) => `line ${index + 1}`).join("\n");
+
+  const frame = frameOf(snapshotOf(drafts(2), { preview: { ...PREVIEW, text } }), 79, 24);
+
+  expect(frame.previewMax).toBe(30 - 3);
+});
+
+test("a terminal too short for the preview below the list leaves it out", () => {
+  const { frameOf } = makeSUT();
+
+  const frame = frameOf(snapshotOf(drafts(2), { preview: PREVIEW }), 79, 18);
+
+  expect(texts(frame).some((row) => row.includes("<time>"))).toBe(false);
+});
+
 function makeSUT() {
   const window = new FollowingListWindow();
   const glyphs = new GlyphsStub();
