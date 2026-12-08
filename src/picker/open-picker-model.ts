@@ -6,7 +6,7 @@ import type { DraftReader } from "../draft/draft-reader.ts";
 import type { DraftRestore, RestoreHow } from "../stash/draft-restore.ts";
 import type { DraftWriter } from "../draft/draft-writer.ts";
 import type { PickerHint, PickerKey, PickerSnapshot } from "./picker.ts";
-import type { PickerModel } from "./picker-model.ts";
+import type { PickerAnswer, PickerModel } from "./picker-model.ts";
 import type { PickerKeys } from "./picker-keys.ts";
 import {
   draftChosen,
@@ -78,7 +78,17 @@ export class OpenPickerModel implements PickerModel {
     this.previewMax = max;
   }
 
-  press(key: PickerKey): "open" | "closed" {
+  handoff(): string[] {
+    return this.editing ? [this.editing.editor.view().text] : [];
+  }
+
+  returned(texts: (string | undefined)[] | "no editor"): void {
+    if (texts === "no editor") return;
+    const [text] = texts;
+    if (this.editing && text !== undefined) this.editing.editor.replace(text);
+  }
+
+  press(key: PickerKey): PickerAnswer {
     if (this.editing) return this.pressEditing(this.editing, key);
     const command = this.keys.commandFor(key);
     switch (command.do) {
@@ -129,11 +139,13 @@ export class OpenPickerModel implements PickerModel {
     }
   }
 
-  private pressEditing(editing: Editing, key: PickerKey): "open" {
+  private pressEditing(editing: Editing, key: PickerKey): PickerAnswer {
     switch (this.keys.editCommandFor(key) ?? this.plainCancel(editing, key)) {
       case "save":
         this.save(editing);
         break;
+      case "external":
+        return "external";
       case "cancel":
         if (editing.discard || editing.editor.view().text === editing.draft.text) this.editing = undefined;
         else editing.discard = true;
