@@ -15,6 +15,7 @@ import { ClipboardSpy } from "../helpers/clipboard-spy.ts";
 import { ExternalEditorSpy } from "../helpers/external-editor-spy.ts";
 import { VimEngineSpy } from "../helpers/vim-engine-spy.ts";
 import { VimSettingStub } from "../helpers/vim-setting-stub.ts";
+import { OmpAutocompleteSpy } from "../helpers/omp-autocomplete-spy.ts";
 
 const STASH_KEY = "alt+s";
 const PICK_KEY = "alt+shift+s";
@@ -144,6 +145,24 @@ test("a rejected setting found at startup is warned once the session starts", as
   await omp.startSession();
 
   expect(omp.notices).toEqual(['warning omp-stash: view "grid" is not allowed, using list']);
+});
+
+test("@st: in omp's popup offers a stashed draft, puts it in the prompt and takes it out of the stash", async () => {
+  const { omp } = await makeSUT();
+  omp.promptText = "half a thought";
+  await omp.startSession();
+  await omp.press(STASH_KEY);
+  await omp.startSession();
+
+  const popup = omp.autocompleteFactories.map((factory) => factory(new OmpAutocompleteSpy()));
+  const offered = (await popup[0]!.getSuggestions(["say @st:half"], 0, 12))!;
+  const applied = popup[0]!.applyCompletion(["say @st:half"], 0, 12, offered.items[0]!, offered.prefix);
+  const after = await popup[0]!.getSuggestions(["say @st:"], 0, 8);
+
+  expect(popup).toHaveLength(1);
+  expect(offered.items.map((item) => item.label)).toEqual(["half a thought"]);
+  expect(applied.lines).toEqual(["say half a thought"]);
+  expect(after?.items).toEqual([]);
 });
 
 test("the pick key opens the picker on the stashed drafts and enter brings one back", async () => {
