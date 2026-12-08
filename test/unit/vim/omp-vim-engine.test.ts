@@ -113,6 +113,17 @@ test("a count repeats a command", () => {
   expect(dw.buffer).toEqual({ text: "three four", cursor: 0 });
 });
 
+test("x on a line's last character deletes it and steps the cursor back", () => {
+  const { sut, buffer } = makeSUT("retry", 4);
+
+  keys(sut, "x");
+  const once = { ...buffer };
+  keys(sut, "x");
+
+  expect(once).toEqual({ text: "retr", cursor: 3 });
+  expect(buffer).toEqual({ text: "ret", cursor: 2 });
+});
+
 function keys(sut: OmpVimEngine, typed: string): void {
   for (const character of typed) sut.handle({ id: character, printable: character });
 }
