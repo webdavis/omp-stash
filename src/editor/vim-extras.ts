@@ -3,6 +3,8 @@ import type { VimBuffer, VimEngine, VimMode } from "./vim-engine.ts";
 
 const MOVING_MODES: VimMode[] = ["normal", "visual", "visual-line"];
 
+const WORD = /\w+/g;
+
 type Search = { forward: boolean; query: string; missed: boolean; from: number };
 
 export class VimExtras {
@@ -35,6 +37,14 @@ export class VimExtras {
       case "N":
         if (this.last) this.jump(this.last.query, key.printable === "n" ? this.last.forward : !this.last.forward);
         return true;
+      case "*":
+      case "#": {
+        const word = this.wordAtCursor();
+        if (word === undefined) return true;
+        this.last = { query: word, forward: key.printable === "*" };
+        this.jump(word, this.last.forward);
+        return true;
+      }
       default:
         return false;
     }
@@ -57,6 +67,15 @@ export class VimExtras {
     const at = this.find(search.query, search.forward, search.from);
     search.missed = search.query !== "" && at < 0;
     this.buffer.cursor = at < 0 ? search.from : at;
+  }
+
+  private wordAtCursor(): string | undefined {
+    const { text, cursor } = this.buffer;
+    const words = [...text.matchAll(WORD)];
+    const word =
+      words.find((match) => match.index <= cursor && cursor < match.index + match[0].length) ??
+      words.find((match) => match.index > cursor);
+    return word?.[0];
   }
 
   private jump(query: string, forward: boolean): void {

@@ -93,6 +93,18 @@ test("n repeats the last search its way and N the other way", () => {
   expect(cursors).toEqual([38, 0, 38]);
 });
 
+test("* searches forward for the word under the cursor and # backward, and n repeats it", () => {
+  const { sut } = makeSUT(TEXT, 2);
+  const cursors: number[] = [];
+
+  for (const character of "*n#") {
+    sut.press(keyOf(character));
+    cursors.push(sut.view().cursor);
+  }
+
+  expect(cursors).toEqual([20, 38, 20]);
+});
+
 function type(sut: VimDraftEditor, text: string): void {
   for (const character of text) sut.press(keyOf(character));
 }
