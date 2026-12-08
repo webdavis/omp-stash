@@ -14,6 +14,7 @@ export type EditorView = {
 export interface DraftEditor {
   view(): EditorView;
   press(key: EditorKey): void;
+  replace(text: string): void;
 }
 
 export interface DraftEditors {

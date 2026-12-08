@@ -63,6 +63,14 @@ test("home, end, ctrl+u and ctrl+k act on the cursor's line only", () => {
   expect(sut.view()).toMatchObject({ text: "one\nr\nfour", cursor: 4 });
 });
 
+test("replace puts a text in place of the buffer, with the cursor at its end", () => {
+  const { sut } = makeSUT("retry");
+
+  sut.replace("retry\nthe loop");
+
+  expect(sut.view()).toMatchObject({ text: "retry\nthe loop", cursor: 14 });
+});
+
 function press(sut: PlainDraftEditor, ...keys: EditorKey[]): void {
   for (const key of keys) sut.press(key);
 }
