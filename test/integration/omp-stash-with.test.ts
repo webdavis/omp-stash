@@ -11,6 +11,7 @@ import { OmpSpy } from "../helpers/omp-spy.ts";
 import { RealPathsSpy } from "../helpers/real-paths-spy.ts";
 import { StashPathStub } from "../helpers/stash-path-stub.ts";
 import { trackForMemoryLeaks } from "../helpers/track-for-memory-leaks.ts";
+import { ClipboardSpy } from "../helpers/clipboard-spy.ts";
 import { ExternalEditorSpy } from "../helpers/external-editor-spy.ts";
 import { VimEngineSpy } from "../helpers/vim-engine-spy.ts";
 import { VimSettingStub } from "../helpers/vim-setting-stub.ts";
@@ -314,6 +315,18 @@ test("a picker key set in the settings works in the picker", async () => {
   expect(omp.pickerShown().scope).toBe("project");
 });
 
+test("ctrl+y in the picker copies the chosen draft to the clipboard", async () => {
+  const { omp, clipboard } = await makeSUT();
+  omp.promptText = "half a thought";
+  await omp.startSession();
+  await omp.press(STASH_KEY);
+  await omp.press(PICK_KEY);
+
+  omp.picker?.onKey({ id: "ctrl+y" });
+
+  expect(clipboard.copies).toEqual(["half a thought"]);
+});
+
 test("the picker opens at the scope setting", async () => {
   const { omp } = await makeSUT({ settings: { scope: "project" } });
   await omp.startSession();
@@ -352,8 +365,9 @@ async function makeSUT({ settings = {} }: { settings?: Record<string, unknown> }
     vimSetting: new VimSettingStub(false),
     vimEngines: new VimEngineSpy().engines,
     externalEditor: new ExternalEditorSpy(),
+    clipboard: new ClipboardSpy(),
   };
   await ompStashWith(outside);
   trackForMemoryLeaks(omp, "OmpSpy");
-  return { omp, memory };
+  return { omp, memory, clipboard: outside.clipboard as ClipboardSpy };
 }

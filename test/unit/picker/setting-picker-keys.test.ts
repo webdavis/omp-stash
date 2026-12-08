@@ -77,6 +77,15 @@ test("alt+i inserts and keeps the draft", () => {
   expect(command).toEqual({ do: "insert-keep" });
 });
 
+test("ctrl+y copies", () => {
+  const { sut } = makeSUT();
+  const key: PickerKey = { id: "ctrl+y" };
+
+  const command = sut.commandFor(key);
+
+  expect(command).toEqual({ do: "copy" });
+});
+
 test("alt+up and alt+k prepend", () => {
   const { sut } = makeSUT();
 
@@ -321,6 +330,7 @@ test("the hints name each action after the first key that does it and mark those
     { key: "alt-↑", does: "above" },
     { key: "alt-↓", does: "below" },
     { key: "tab", does: "select" },
+    { key: "ctrl-y", does: "copy" },
     { key: "alt-e", does: "edit" },
     { key: "ctrl-x", does: "delete" },
     { key: "ctrl-minus", does: "undo" },
@@ -350,6 +360,7 @@ test("the hints show the first key of each setting", () => {
     { key: "alt-↑", does: "above" },
     { key: "alt-↓", does: "below" },
     { key: "tab", does: "select" },
+    { key: "ctrl-y", does: "copy" },
     { key: "alt-e", does: "edit" },
     { key: "ctrl-x", does: "delete" },
     { key: "ctrl-minus", does: "undo" },

@@ -62,6 +62,7 @@ import { FollowingTextWindow } from "./picker/following-text-window.ts";
 import type { Glyphs } from "./picker/glyphs.ts";
 import type { Markdown } from "./picker/markdown.ts";
 import type { ExternalEditor } from "./picker/external-editor.ts";
+import type { Clipboard } from "./clipboard/clipboard.ts";
 import { SettingDraftEditors } from "./editor/setting-draft-editors.ts";
 import type { VimEngines } from "./editor/vim-engine.ts";
 import type { VimSetting } from "./editor/vim-setting.ts";
@@ -92,6 +93,7 @@ export type Outside = {
   vimSetting: VimSetting;
   vimEngines: VimEngines;
   externalEditor: ExternalEditor;
+  clipboard: Clipboard;
 };
 
 export async function ompStashWith(outside: Outside): Promise<void> {
@@ -160,6 +162,7 @@ export async function ompStashWith(outside: Outside): Promise<void> {
       previewMemory,
       new SettingDraftEditors(outside.vimSetting, outside.vimEngines),
       admission,
+      outside.clipboard,
       outside.clock,
       home,
       place,

@@ -1,7 +1,9 @@
 import { realpathSync } from "node:fs";
 import type { ExtensionAPI } from "@oh-my-pi/pi-coding-agent";
 import { settings as ompSettings } from "@oh-my-pi/pi-coding-agent/config/settings";
+import { copyToClipboard } from "@oh-my-pi/pi-coding-agent/utils/clipboard";
 import { getEditorCommand } from "@oh-my-pi/pi-coding-agent/utils/external-editor";
+import { OmpClipboard } from "./clipboard/omp-clipboard.ts";
 import { MeasuredTextCutter } from "./picker/measured-text-cutter.ts";
 import { NodeRealPaths } from "./place/node-real-paths.ts";
 import { OmpGlyphs } from "./picker/omp-glyphs.ts";
@@ -45,5 +47,6 @@ export function realOutside(omp: ExtensionAPI): Outside {
     vimSetting,
     vimEngines: (buffer) => new OmpVimEngine(buffer, () => vimSetting.startMode()),
     externalEditor: new OmpExternalEditor(getEditorCommand),
+    clipboard: new OmpClipboard(copyToClipboard),
   };
 }

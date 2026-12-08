@@ -11,6 +11,7 @@ import type { EditorMode } from "../../../src/editor/draft-editor.ts";
 import type { Verdict } from "../../../src/draft/verdict.ts";
 import { AdmissionStub } from "../../helpers/admission-stub.ts";
 import { AdvancingClockStub } from "../../helpers/advancing-clock-stub.ts";
+import { ClipboardSpy } from "../../helpers/clipboard-spy.ts";
 import { ClockStub } from "../../helpers/clock-stub.ts";
 import { DraftRankerSpy } from "../../helpers/draft-ranker-spy.ts";
 import { DraftReaderSpy } from "../../helpers/draft-reader-spy.ts";
@@ -44,6 +45,7 @@ const COMMANDS: Record<string, PickerCommand> = {
   enter: { do: "insert" },
   "alt+i": { do: "insert-keep" },
   tab: { do: "mark" },
+  "ctrl+y": { do: "copy" },
   "ctrl+a": { do: "prepend" },
   "ctrl+e": { do: "append" },
   "ctrl+x": { do: "delete" },
@@ -218,6 +220,36 @@ test("enter does nothing while the filter hides every marked draft", () => {
 
   expect(drafts.messages).toEqual([]);
   expect(state).toBe("open");
+});
+
+test("ctrl+y copies the chosen draft, says so and keeps the picker open", () => {
+  const { sut, clipboard, notices, drafts, writer } = makeSUT();
+
+  const state = press(sut, "down", "ctrl+y");
+
+  expect(clipboard.copies).toEqual(["write the readme"]);
+  expect(notices.messages).toEqual(["copied 1"]);
+  expect(drafts.messages).toEqual([]);
+  expect(writer.messages).toEqual([]);
+  expect(state).toBe("open");
+});
+
+test("with marked drafts, ctrl+y copies them in list order with a blank line between", () => {
+  const { sut, clipboard, notices } = makeSUT();
+
+  press(sut, "tab", "tab", "ctrl+y");
+
+  expect(clipboard.copies).toEqual(["fix the retry loop\n\nwrite the readme"]);
+  expect(notices.messages).toEqual(["copied 2"]);
+});
+
+test("ctrl+y on a deleted draft copies nothing", () => {
+  const { sut, clipboard, notices } = makeSUT();
+
+  press(sut, "ctrl+x", "ctrl+y");
+
+  expect(clipboard.copies).toEqual([]);
+  expect(notices.messages).toEqual([]);
 });
 
 test("a restore hands over the draft with the text the picker showed", () => {
@@ -854,6 +886,7 @@ function makeSUT({
   const memory = new PreviewMemorySpy(previewShown);
   const editors = new DraftEditorsSpy(editorMode);
   const admission = new AdmissionStub(verdict);
+  const clipboard = new ClipboardSpy();
   const sut = new OpenPickerModel(
     reader,
     ranker,
@@ -864,6 +897,7 @@ function makeSUT({
     memory,
     editors,
     admission,
+    clipboard,
     clock,
     HOME,
     PLACE,
@@ -880,5 +914,6 @@ function makeSUT({
   trackForMemoryLeaks(memory, "PreviewMemorySpy");
   trackForMemoryLeaks(editors, "DraftEditorsSpy");
   trackForMemoryLeaks(admission, "AdmissionStub");
-  return { sut, journal, reader, ranker, drafts, writer, notices, memory, editors };
+  trackForMemoryLeaks(clipboard, "ClipboardSpy");
+  return { sut, journal, reader, ranker, drafts, writer, notices, memory, editors, clipboard };
 }

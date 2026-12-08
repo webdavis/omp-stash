@@ -13,6 +13,7 @@ export type PickerCommand =
         | "insert"
         | "insert-keep"
         | "mark"
+        | "copy"
         | "prepend"
         | "append"
         | "delete"
