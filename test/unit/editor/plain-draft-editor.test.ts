@@ -16,6 +16,14 @@ test("typed text, a paste and enter go in at the cursor, which starts at the end
   expect(sut.view()).toEqual({ text: "retry the\nloop\n", cursor: 15, mode: "plain", pending: "" });
 });
 
+test("backspace removes the character before the cursor, a line break included", () => {
+  const { sut } = makeSUT("one\n");
+
+  press(sut, { id: "backspace" }, { id: "backspace" });
+
+  expect(sut.view()).toMatchObject({ text: "on", cursor: 2 });
+});
+
 function press(sut: PlainDraftEditor, ...keys: EditorKey[]): void {
   for (const key of keys) sut.press(key);
 }
