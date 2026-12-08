@@ -47,7 +47,10 @@ export class OpenPickerModel implements PickerModel {
     private readonly keys: PickerKeys,
     private readonly drafts: DraftRestore,
     private readonly writer: DraftWriter,
-    private readonly notices: Pick<StashNotices, "notDeleted" | "draftNotRemovedAsSeen" | "emptyDraft" | "refused">,
+    private readonly notices: Pick<
+      StashNotices,
+      "notDeleted" | "draftNotRemovedAsSeen" | "emptyDraft" | "refused" | "failed"
+    >,
     private readonly memory: PreviewMemory,
     private readonly editors: DraftEditors,
     private readonly admission: Admission,
@@ -141,7 +144,11 @@ export class OpenPickerModel implements PickerModel {
       this.notices.refused(verdict.reason);
       return;
     }
-    this.writer.update(draft, text);
+    const result = this.writer.update(draft, text);
+    if ("failed" in result) {
+      this.notices.failed(result.failed);
+      return;
+    }
     this.editing = undefined;
     this.loaded = undefined;
     this.state = draftChosen(this.state, draft.id, this.rows());
