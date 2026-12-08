@@ -7,6 +7,7 @@ type Search = { forward: boolean; query: string; missed: boolean; from: number }
 
 export class VimExtras {
   private searching: Search | undefined;
+  private last: { query: string; forward: boolean } | undefined;
 
   constructor(
     private readonly buffer: VimBuffer,
@@ -25,14 +26,24 @@ export class VimExtras {
       return true;
     }
     if (!MOVING_MODES.includes(this.engine.mode()) || this.engine.pending() !== "") return false;
-    if (key.printable !== "/" && key.printable !== "?") return false;
-    this.searching = { forward: key.printable === "/", query: "", missed: false, from: this.buffer.cursor };
-    return true;
+    switch (key.printable) {
+      case "/":
+      case "?":
+        this.searching = { forward: key.printable === "/", query: "", missed: false, from: this.buffer.cursor };
+        return true;
+      case "n":
+      case "N":
+        if (this.last) this.jump(this.last.query, key.printable === "n" ? this.last.forward : !this.last.forward);
+        return true;
+      default:
+        return false;
+    }
   }
 
   private searchKey(search: Search, key: EditorKey): void {
     if (key.id === "enter") {
       this.searching = undefined;
+      if (search.query !== "") this.last = { query: search.query, forward: search.forward };
       return;
     }
     if (key.id === "escape") {
@@ -46,6 +57,11 @@ export class VimExtras {
     const at = this.find(search.query, search.forward, search.from);
     search.missed = search.query !== "" && at < 0;
     this.buffer.cursor = at < 0 ? search.from : at;
+  }
+
+  private jump(query: string, forward: boolean): void {
+    const at = this.find(query, forward, this.buffer.cursor);
+    if (at >= 0) this.buffer.cursor = at;
   }
 
   private find(query: string, forward: boolean, from: number): number {

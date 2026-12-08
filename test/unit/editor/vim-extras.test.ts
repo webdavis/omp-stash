@@ -79,6 +79,20 @@ test("a search does not start in insert mode", () => {
   expect(sut.view().search).toBeUndefined();
 });
 
+test("n repeats the last search its way and N the other way", () => {
+  const { sut } = makeSUT(TEXT, 0);
+  const cursors: number[] = [];
+
+  type(sut, "/retry");
+  sut.press({ id: "enter" });
+  for (const character of "nnN") {
+    sut.press(keyOf(character));
+    cursors.push(sut.view().cursor);
+  }
+
+  expect(cursors).toEqual([38, 0, 38]);
+});
+
 function type(sut: VimDraftEditor, text: string): void {
   for (const character of text) sut.press(keyOf(character));
 }
