@@ -17,7 +17,7 @@ omp plugin install npm:@webdavis/omp-stash
 
 Restart omp after the install.
 
-## Use
+## Usage
 
 | Key           | What it does                                                                                                                        |
 | ------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
