@@ -44,6 +44,13 @@ export class VimExtras {
       this.searching = { forward: key.printable === "/", query: "", missed: false, from: this.buffer.cursor, operator };
       return true;
     }
+    if (operator && (key.printable === "n" || key.printable === "N")) {
+      if (this.last) {
+        const forward = key.printable === "n" ? this.last.forward : !this.last.forward;
+        this.operatorRun(operator, this.buffer.cursor, this.find(this.last.query, forward, this.buffer.cursor));
+      }
+      return true;
+    }
     if (this.engine.pending() !== "") return false;
     switch (key.printable) {
       case "/":
