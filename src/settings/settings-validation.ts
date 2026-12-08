@@ -38,6 +38,8 @@ const VALID: Record<keyof StashSettings, (value: unknown) => boolean> = {
   autoRestore: (value) => typeof value === "boolean",
   stashKey: oneShortcutName,
   pickKey: oneShortcutName,
+  stashCopyKey: oneShortcutName,
+  swapKey: oneShortcutName,
   ...(Object.fromEntries(PICKER_KEY_NAMES.map((name) => [name, keyNames])) as Record<
     PickerKeySetting,
     typeof keyNames

@@ -64,6 +64,16 @@
         "default": "alt+shift+s",
         "description": "Sets the key that opens the picker. Restart omp to apply the change."
       },
+      "stashCopyKey": {
+        "type": "string",
+        "default": "ctrl+alt+s",
+        "description": "Sets the key that puts the prompt in the stash and leaves the prompt as it is. Restart omp to apply the change."
+      },
+      "swapKey": {
+        "type": "string",
+        "default": "alt+x",
+        "description": "Sets the key that puts the prompt in the stash and restores the newest draft of the current scope. Restart omp to apply the change."
+      },
       "autoRestore": {
         "type": "boolean",
         "default": false,
