@@ -182,6 +182,16 @@ test("o and O open a line below and above to type into", () => {
   expect(above.buffer).toEqual({ text: "one\nfoo\ntwo", cursor: 6 });
 });
 
+test("ciw changes the word under the cursor", () => {
+  const { sut, buffer } = makeSUT("one two", 5);
+
+  keys(sut, "ciw");
+  typeIn(sut, buffer, "loop");
+  sut.handle({ id: "escape" });
+
+  expect(buffer).toEqual({ text: "one loop", cursor: 7 });
+});
+
 function keys(sut: OmpVimEngine, typed: string): void {
   for (const character of typed) sut.handle({ id: character, printable: character });
 }
