@@ -1048,6 +1048,18 @@ test("the picker reads the stash again only after the stash changed", () => {
   expect([changed, texts(sut)]).toEqual([true, ["plan the release", "fix the retry loop"]]);
 });
 
+test("the chosen draft stays chosen when a new draft arrives above it", () => {
+  const byScope = { path: [NEWER, OLDER] };
+  const { sut, marker } = makeSUT({ byScope });
+  press(sut, "down");
+  byScope.path = [ELSEWHERE, NEWER, OLDER];
+  marker.value = 2;
+
+  sut.refresh();
+
+  expect(sut.snapshot().rows.find((row) => row.selected)?.text).toBe("write the readme");
+});
+
 test("the hints are the keys' hints", () => {
   const { sut } = makeSUT();
 
