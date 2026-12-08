@@ -149,6 +149,7 @@ export class OpenPickerModel implements PickerModel {
       this.notices.failed(result.failed);
       return;
     }
+    if (result.updated === 0) this.notices.draftNotRemovedAsSeen();
     this.editing = undefined;
     this.loaded = undefined;
     this.state = draftChosen(this.state, draft.id, this.rows());
