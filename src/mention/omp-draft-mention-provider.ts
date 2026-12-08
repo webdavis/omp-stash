@@ -24,8 +24,10 @@ type Overrides = Record<string, (...args: never[]) => unknown>;
 
 export class OmpDraftMentionProvider {
   private offered: readonly Draft[] = [];
+  private added = false;
 
   constructor(
+    private readonly context: () => { ui: Pick<ExtensionContext["ui"], "addAutocompleteProvider"> },
     private readonly reader: DraftReader,
     private readonly scope: CurrentScope,
     private readonly ranker: DraftRanker,
@@ -35,6 +37,12 @@ export class OmpDraftMentionProvider {
     private readonly cutter: Pick<TextCutter, "cut">,
     private readonly home: string | undefined,
   ) {}
+
+  add(): void {
+    if (this.added) return;
+    this.added = true;
+    this.context().ui.addAutocompleteProvider(this.factory);
+  }
 
   readonly factory = (current: Autocomplete): Autocomplete => {
     const inner = current as unknown as Partial<Record<string, (...args: unknown[]) => unknown>>;
