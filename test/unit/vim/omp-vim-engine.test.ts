@@ -135,6 +135,14 @@ test("p puts a yank after the cursor and P before it, resting on its last charac
   expect(before.buffer).toEqual({ text: "one twotwo", cursor: 6 });
 });
 
+test('"a yanks into register a and "ap puts it back after other yanks', () => {
+  const { sut, buffer } = makeSUT("one\ntwo", 0);
+
+  keys(sut, '"ayyjyy"ap');
+
+  expect(buffer).toEqual({ text: "one\ntwo\none", cursor: 8 });
+});
+
 function keys(sut: OmpVimEngine, typed: string): void {
   for (const character of typed) sut.handle({ id: character, printable: character });
 }
