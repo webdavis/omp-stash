@@ -4,11 +4,13 @@ import type { VimBuffer, VimEngine, VimMode } from "./vim-engine.ts";
 const MOVING_MODES: VimMode[] = ["normal", "visual", "visual-line"];
 
 const WORD = /\w+/g;
+const OPERATOR = /^\d*([dcy])$/;
+const ESCAPE: EditorKey = { id: "escape" };
 const MARK_NAME = /^[a-z]$/;
 const LINE_BREAK = /\n/g;
 const LEADING_BLANKS = /^[ \t]*/;
 
-type Search = { forward: boolean; query: string; missed: boolean; from: number };
+type Search = { forward: boolean; query: string; missed: boolean; from: number; operator?: string };
 
 export class VimExtras {
   private searching: Search | undefined;
@@ -36,7 +38,13 @@ export class VimExtras {
       this.markKey(this.waiting, key);
       return true;
     }
-    if (!MOVING_MODES.includes(this.engine.mode()) || this.engine.pending() !== "") return false;
+    if (!MOVING_MODES.includes(this.engine.mode())) return false;
+    const operator = OPERATOR.exec(this.engine.pending())?.[1];
+    if (operator && (key.printable === "/" || key.printable === "?")) {
+      this.searching = { forward: key.printable === "/", query: "", missed: false, from: this.buffer.cursor, operator };
+      return true;
+    }
+    if (this.engine.pending() !== "") return false;
     switch (key.printable) {
       case "/":
       case "?":
@@ -72,6 +80,16 @@ export class VimExtras {
     }
   }
 
+  private operatorRun(operator: string, from: number, to: number): void {
+    this.buffer.cursor = from;
+    this.engine.handle(ESCAPE);
+    if (to < 0 || to === from) return;
+    this.buffer.cursor = to > from ? from : from - 1;
+    this.engine.handle({ id: "v", printable: "v" });
+    this.buffer.cursor = to > from ? to - 1 : to;
+    this.engine.handle({ id: operator, printable: operator });
+  }
+
   private markKey(waiting: "m" | "'" | "`", key: EditorKey): void {
     this.waiting = undefined;
     const name = key.printable ?? "";
@@ -90,6 +108,7 @@ export class VimExtras {
     if (key.id === "enter") {
       this.searching = undefined;
       if (search.query !== "") this.last = { query: search.query, forward: search.forward };
+      if (search.operator) this.operatorRun(search.operator, search.from, search.missed ? -1 : this.buffer.cursor);
       return;
     }
     if (key.id === "escape") {

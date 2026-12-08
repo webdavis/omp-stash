@@ -132,6 +132,19 @@ test("m sets a mark, ' goes to the first non-blank of its line and ` to its exac
   expect(engine.messages).toEqual([]);
 });
 
+test.each([
+  ["/loop", 4, ["handle escape at 4", "handle v at 4", "handle d at 9"]],
+  ["?retry", 22, ["handle escape at 22", "handle v at 21", "handle d at 20"]],
+])("an operator before %s selects from the cursor to the match and runs on it", (search, cursor, messages) => {
+  const { sut, engine } = makeSUT(TEXT, cursor);
+  engine.currentPending = "2d";
+
+  type(sut, search);
+  sut.press({ id: "enter" });
+
+  expect(engine.messages).toEqual(messages);
+});
+
 function type(sut: VimDraftEditor, text: string): void {
   for (const character of text) sut.press(keyOf(character));
 }
