@@ -26,6 +26,7 @@ const DEFAULTS: StashSettings = {
   pickerUndoKeys: "ctrl+- ctrl+_ ctrl+shift+-",
   pickerScopeKeys: "ctrl+space",
   pickerCloseKeys: "escape ctrl+c",
+  pickerHelpKeys: "ctrl+/",
 };
 
 test("constructing it does not message its collaborators", () => {

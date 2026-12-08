@@ -8,6 +8,7 @@ import type { PickerHint, PickerKey, PickerSnapshot } from "./picker.ts";
 import type { PickerModel } from "./picker-model.ts";
 import type { PickerKeys } from "./picker-keys.ts";
 import {
+  helpToggled,
   lastDeleteUndone,
   pickerSnapshotOf,
   pickerStateFor,
@@ -79,6 +80,9 @@ export class OpenPickerModel implements PickerModel {
       case "cycle-scope":
         this.state = scopeCycled(this.state);
         this.loaded = undefined;
+        return "open";
+      case "help":
+        this.state = helpToggled(this.state);
         return "open";
       case "ignore":
         return "open";

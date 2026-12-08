@@ -147,6 +147,15 @@ test("ctrl+c closes", () => {
   expect(command).toEqual({ do: "close" });
 });
 
+test("ctrl+/ shows or hides all keys", () => {
+  const { sut } = makeSUT();
+  const key: PickerKey = { id: "ctrl+/" };
+
+  const command = sut.commandFor(key);
+
+  expect(command).toEqual({ do: "help" });
+});
+
 test("backspace cuts the character before the filter's cursor", () => {
   const { sut } = makeSUT();
   const key: PickerKey = { id: "backspace" };
@@ -201,6 +210,15 @@ test("a key that closes and also does another action closes", () => {
   expect(command).toEqual({ do: "close" });
 });
 
+test("a key that closes and also shows all keys closes", () => {
+  const { sut } = makeSUT({ pickerHelpKeys: "escape" });
+  const key: PickerKey = { id: "escape" };
+
+  const command = sut.commandFor(key);
+
+  expect(command).toEqual({ do: "close" });
+});
+
 test("the hints name each action after the first key that does it", () => {
   const { sut } = makeSUT();
 
@@ -215,6 +233,7 @@ test("the hints name each action after the first key that does it", () => {
     { key: "ctrl+-", does: "undo" },
     { key: "ctrl+space", does: "scope" },
     { key: "esc", does: "close" },
+    { key: "ctrl+/", does: "all keys" },
   ]);
 });
 
@@ -237,6 +256,7 @@ test("the hints show the first key of each setting", () => {
     { key: "ctrl+-", does: "undo" },
     { key: "ctrl+space", does: "scope" },
     { key: "q", does: "close" },
+    { key: "ctrl+/", does: "all keys" },
   ]);
 });
 

@@ -21,6 +21,7 @@ const DEFAULTS: StashSettings = {
   pickerUndoKeys: "ctrl+- ctrl+_ ctrl+shift+-",
   pickerScopeKeys: "ctrl+space",
   pickerCloseKeys: "escape ctrl+c",
+  pickerHelpKeys: "ctrl+/",
 };
 
 test("no stored values give every default", () => {

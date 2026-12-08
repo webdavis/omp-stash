@@ -133,6 +133,11 @@
         "type": "string",
         "default": "escape ctrl+c",
         "description": "Sets the picker keys that close the picker. Put a space between key names. Restart omp to apply the change."
+      },
+      "pickerHelpKeys": {
+        "type": "string",
+        "default": "ctrl+/",
+        "description": "Sets the picker keys that show or hide all picker keys. Put a space between key names. Restart omp to apply the change."
       }
     }
   },
