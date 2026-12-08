@@ -1,5 +1,6 @@
 import { expect, test } from "bun:test";
 import { SubsequenceDraftRanker } from "../../../src/picker/subsequence-draft-ranker.ts";
+import type { Draft, Origin } from "../../../src/draft/draft.ts";
 import { draft } from "../../helpers/drafts.ts";
 import { trackForMemoryLeaks } from "../../helpers/track-for-memory-leaks.ts";
 
@@ -91,6 +92,28 @@ test("an empty query marks no hits", () => {
 
   expect(ranked[0].hits).toEqual([]);
 });
+
+test("a filter word matches a draft's project, branch or folder", () => {
+  const { sut } = makeSUT();
+  const drafts = [
+    placed(1, "try the second fix", { project: { root: "/work/app", name: "app", branch: "login-loop" } }),
+    placed(2, "try the second fix", { project: { root: "/work/auth", name: "auth" } }),
+    placed(3, "try the second fix", { path: "/work/billing" }),
+    placed(4, "try the second fix", { path: "/work/other" }),
+  ];
+
+  const ranked = [sut.rank(drafts, "login"), sut.rank(drafts, "auth"), sut.rank(drafts, "bill")];
+
+  expect(ranked.map((list) => list.map(({ draft, hits }) => [draft.id, hits]))).toEqual([
+    [[1, []]],
+    [[2, []]],
+    [[3, []]],
+  ]);
+});
+
+function placed(id: number, text: string, origin: Origin): Draft {
+  return { id, text, origin };
+}
 
 function makeSUT() {
   const sut = new SubsequenceDraftRanker();
