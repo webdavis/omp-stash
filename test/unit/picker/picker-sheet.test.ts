@@ -103,7 +103,7 @@ test("the sheet carries the filter, its cursor and a placeholder for a host that
 
 function sheetOf(snapshot: Partial<PickerSnapshot> = {}, hints: PickerHint[] = [], rows = 24) {
   return pickerSheetOf(
-    { scope: "path", scopes: [], total: 0, query: "", cursor: 0, rows: [], ...snapshot },
+    { scope: "path", scopes: [], total: 0, help: false, query: "", cursor: 0, rows: [], ...snapshot },
     hints,
     { columns: 80, rows },
     new MeasuredTextCutter(Bun.stringWidth),

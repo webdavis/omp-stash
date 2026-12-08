@@ -19,6 +19,7 @@ const ACTIONS: Action[] = [
   { setting: "pickerUndoKeys", command: { do: "undo" }, hint: "undo" },
   { setting: "pickerScopeKeys", command: { do: "cycle-scope" }, hint: "scope" },
   { setting: "pickerCloseKeys", command: { do: "close" }, hint: "close" },
+  { setting: "pickerHelpKeys", command: { do: "help" }, hint: "all keys" },
 ];
 
 export class SettingPickerKeys implements PickerKeys {
@@ -26,7 +27,8 @@ export class SettingPickerKeys implements PickerKeys {
 
   commandFor(key: PickerKey): PickerCommand {
     const settings = this.settings.current();
-    const action = ACTIONS.findLast(({ setting }) => keyNamesIn(settings[setting]).includes(key.id));
+    const actions = ACTIONS.filter(({ setting }) => keyNamesIn(settings[setting]).includes(key.id));
+    const action = actions.find(({ command }) => command.do === "close") ?? actions.at(-1);
     if (action) return action.command;
     const edit = readlineEditFor(key.id);
     if (edit) return { do: "edit", edit };

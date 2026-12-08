@@ -47,6 +47,7 @@ const COMMANDS: Record<string, PickerCommand> = {
   up: { do: "move", by: -1 },
   backspace: { do: "edit", edit: { to: "left", cut: true } },
   "ctrl+space": { do: "cycle-scope" },
+  "ctrl+/": { do: "help" },
 };
 const HINTS = [
   { key: "enter", does: "insert" },
@@ -108,6 +109,7 @@ test("the snapshot shows the scope, the query, the rows and the selection", () =
       { scope: "all", count: 0 },
     ],
     total: 1,
+    help: false,
     rows: [{ text: "fix the retry loop", age: "4m", place: "~/a", selected: true, hits: [] }],
   });
 });
@@ -382,6 +384,18 @@ test("ctrl+c closes the picker", () => {
   const state = press(sut, "ctrl+c");
 
   expect(state).toBe("closed");
+});
+
+test("ctrl+/ shows the full key table and hides it again", () => {
+  const { sut } = makeSUT();
+  const before = sut.snapshot().help;
+
+  const state = press(sut, "ctrl+/");
+  const shown = sut.snapshot().help;
+  press(sut, "ctrl+/");
+
+  expect([before, shown, sut.snapshot().help]).toEqual([false, true, false]);
+  expect(state).toBe("open");
 });
 
 test("an ignored key leaves the picker open and unchanged", () => {

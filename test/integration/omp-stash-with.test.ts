@@ -285,6 +285,7 @@ test("the picker shows how to use it under the drafts", async () => {
     "ctrl+- undo",
     "ctrl+space scope",
     "esc close",
+    "ctrl+/ all keys",
   ]);
 });
 

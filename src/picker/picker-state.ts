@@ -12,11 +12,12 @@ export type PickerState = {
   readonly cursor: number;
   readonly index: number;
   readonly deleted: readonly Draft[];
+  readonly help: boolean;
 };
 export type PickerList = { readonly drafts: Draft[]; readonly scopes: PickerSnapshot["scopes"] };
 
 export function pickerStateFor(scope: Scope): PickerState {
-  return { scope, query: "", cursor: 0, index: 0, deleted: [] };
+  return { scope, query: "", cursor: 0, index: 0, deleted: [], help: false };
 }
 
 export function selectedDraft(state: PickerState, rows: readonly Draft[]): Draft | undefined {
@@ -44,6 +45,10 @@ export function scopeCycled(state: PickerState): PickerState {
   return { ...state, scope: nextScope(state.scope), index: 0 };
 }
 
+export function helpToggled(state: PickerState): PickerState {
+  return { ...state, help: !state.help };
+}
+
 export function selectedDeleted(state: PickerState, rows: readonly Draft[]): PickerState {
   const draft = selectedDraft(state, rows);
   return draft === undefined ? state : { ...state, deleted: [...state.deleted, draft] };
@@ -68,6 +73,7 @@ export function pickerSnapshotOf(
     empty: rows.length === 0 ? (list.drafts.length === 0 ? "nothing stashed" : "no match") : undefined,
     scopes: list.scopes,
     total: list.drafts.length,
+    help: state.help,
     rows: rows.map(({ draft, hits }, index) => ({
       text: draft.text,
       age: relativeAgeOf(draft.stashedAt, now),
