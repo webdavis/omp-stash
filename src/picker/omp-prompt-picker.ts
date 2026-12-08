@@ -49,19 +49,21 @@ export class OmpPromptPicker<Render = ExtensionRender> implements PickerView {
       },
       UNDER_THE_PROMPT,
     );
-    const giveInputBack = ui.onTerminalInput((data) => {
-      const keys = this.keysIn(data);
+    const press = (keys: PickerKey[]): void => {
       if (keys.some((key) => model.press(key) === "closed")) {
         giveInputBack();
         giveKeyboardBack();
         ui.setWidget(WIDGET_KEY, undefined);
         resolve();
       } else if (keys.length > 0) redraw();
+    };
+    const giveInputBack = ui.onTerminalInput((data) => {
+      press(this.keysIn(data));
       return KEPT_FROM_OMP;
     });
     void ui.custom((_host, _theme, _keybindings, done) => {
       giveKeyboardBack = done;
-      return this.keyboard(() => {});
+      return this.keyboard((key) => press([key]));
     }, KEEPING_THE_PROMPT_IN_VIEW);
     return promise;
   }

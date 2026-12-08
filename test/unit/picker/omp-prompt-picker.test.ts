@@ -53,6 +53,15 @@ test("each key read from the terminal's input reaches the model", () => {
   expect(model.messages).toEqual(["press a a", "press down undefined"]);
 });
 
+test("each key omp hands the picker reaches the model", () => {
+  const { sut, omp, model } = makeSUT();
+  void sut.show(model);
+
+  omp.press("a down");
+
+  expect(model.messages).toEqual(["press a a", "press down undefined"]);
+});
+
 test("the input is kept from omp while the picker shows", () => {
   const { sut, omp, model } = makeSUT();
   void sut.show(model);
