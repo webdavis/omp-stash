@@ -3,6 +3,7 @@ import { SettingThemes } from "../../../src/theme/setting-themes.ts";
 import { PLUM } from "../../../src/theme/palette.ts";
 import { SettingsStub } from "../../helpers/settings-stub.ts";
 import { ThemeFilesSpy, type ThemeFile } from "../../helpers/theme-files-spy.ts";
+import { ThemeNoticesSpy } from "../../helpers/theme-notices-spy.ts";
 import { trackForMemoryLeaks } from "../../helpers/track-for-memory-leaks.ts";
 
 const FOLDER = "/agent/omp-stash/themes";
@@ -50,12 +51,23 @@ test("a theme file's colours replace plum's, and plum gives the rest", () => {
   expect(palette).toEqual({ ...PLUM, tabOn: "#aa3355" });
 });
 
+test("a theme without a file uses plum and says where its file should be", () => {
+  const { sut, notices } = makeSUT("mine");
+
+  const palette = sut.palette();
+
+  expect(palette).toEqual(PLUM);
+  expect(notices.messages).toEqual([`noFile mine ${MINE}`]);
+});
+
 function makeSUT(theme: string | undefined, files: Record<string, ThemeFile> = {}) {
   const settings = new SettingsStub(theme === undefined ? undefined : { theme });
   const themeFiles = new ThemeFilesSpy(files);
-  const sut = new SettingThemes(settings, FOLDER, themeFiles);
+  const notices = new ThemeNoticesSpy();
+  const sut = new SettingThemes(settings, FOLDER, themeFiles, notices);
   trackForMemoryLeaks(sut, "SettingThemes");
   trackForMemoryLeaks(settings, "SettingsStub");
   trackForMemoryLeaks(themeFiles, "ThemeFilesSpy");
-  return { sut, themeFiles };
+  trackForMemoryLeaks(notices, "ThemeNoticesSpy");
+  return { sut, themeFiles, notices };
 }
