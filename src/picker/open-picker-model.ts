@@ -12,6 +12,7 @@ import {
   lastDeleteUndone,
   pickerSnapshotOf,
   pickerStateFor,
+  previewToggled,
   queryEdited,
   queryTyped,
   scopeCycled,
@@ -22,6 +23,7 @@ import {
   type PickerState,
 } from "./picker-state.ts";
 import { filterFor, SCOPES, type Place, type Scope } from "../draft/scope.ts";
+import type { PreviewMemory } from "./preview-memory.ts";
 import type { StashNotices } from "../stash/stash-notices.ts";
 
 export class OpenPickerModel implements PickerModel {
@@ -35,6 +37,7 @@ export class OpenPickerModel implements PickerModel {
     private readonly drafts: DraftRestore,
     private readonly writer: DraftWriter,
     private readonly notices: Pick<StashNotices, "notDeleted" | "draftNotRemovedAsSeen">,
+    private readonly memory: PreviewMemory,
     private readonly clock: Clock,
     private readonly home: string | undefined,
     private readonly place: Place,
@@ -83,6 +86,10 @@ export class OpenPickerModel implements PickerModel {
         return "open";
       case "help":
         this.state = helpToggled(this.state);
+        return "open";
+      case "preview":
+        this.state = previewToggled(this.state);
+        this.memory.remember(this.state.preview);
         return "open";
       case "ignore":
         return "open";

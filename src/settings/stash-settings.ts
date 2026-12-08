@@ -15,6 +15,7 @@ export const DEFAULT_PICKER_KEYS = {
   pickerScopeKeys: "ctrl+space",
   pickerCloseKeys: "escape ctrl+c",
   pickerHelpKeys: "ctrl+/",
+  pickerPreviewKeys: "alt+p",
 };
 
 export type PickerKeySetting = keyof typeof DEFAULT_PICKER_KEYS;

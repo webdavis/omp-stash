@@ -6,7 +6,7 @@ export type PickerHint = { key: string; does: string; compact?: true };
 export type PickerCommand =
   | { do: "move"; by: -1 | 1 }
   | { do: "cycle-scope" }
-  | { do: "insert" | "prepend" | "append" | "delete" | "undo" | "close" | "help" | "ignore" }
+  | { do: "insert" | "prepend" | "append" | "delete" | "undo" | "close" | "help" | "preview" | "ignore" }
   | { do: "edit"; edit: LineEdit }
   | { do: "type"; text: string };
 export type PickerRow = {
