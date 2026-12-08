@@ -2,7 +2,7 @@ import { keyNamesIn } from "../settings/key-name.ts";
 import { keyLabelOf, keyPairLabelOf } from "./key-label.ts";
 import type { PickerCommand, PickerHint, PickerKey } from "./picker.ts";
 import type { PickerKeys } from "./picker-keys.ts";
-import { readlineEditFor } from "./readline-keys.ts";
+import { readlineEditFor } from "../editor/readline-keys.ts";
 import type { Settings } from "../settings/settings.ts";
 import type { PickerKeySetting } from "../settings/stash-settings.ts";
 
