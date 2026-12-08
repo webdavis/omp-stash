@@ -193,6 +193,33 @@ test("alt+i also commits the pending deletes", () => {
   expect(journal).toEqual(["copied insert 1", "remove 2"]);
 });
 
+test("with marked drafts, enter inserts the marked drafts in list order instead of the chosen one", () => {
+  const { sut, drafts } = makeSUT({ byScope: EVERY_SCOPE, scope: "all" });
+
+  press(sut, "down", "down", "tab", "up", "up", "tab", "enter");
+
+  expect(drafts.messages).toEqual(["insert 2 3"]);
+});
+
+test("with marked drafts, alt+i inserts and keeps the marked drafts", () => {
+  const { sut, drafts } = makeSUT();
+
+  press(sut, "tab", "tab", "alt+i");
+
+  expect(drafts.messages).toEqual(["copied insert 2 1"]);
+});
+
+test("enter does nothing while the filter hides every marked draft", () => {
+  const { sut, drafts } = makeSUT();
+
+  press(sut, "tab");
+  type(sut, "readme");
+  const state = press(sut, "enter");
+
+  expect(drafts.messages).toEqual([]);
+  expect(state).toBe("open");
+});
+
 test("a restore hands over the draft with the text the picker showed", () => {
   const { sut, drafts } = makeSUT();
 

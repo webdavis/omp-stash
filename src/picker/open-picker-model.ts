@@ -9,6 +9,7 @@ import type { PickerHint, PickerKey, PickerSnapshot } from "./picker.ts";
 import type { PickerAnswer, PickerModel } from "./picker-model.ts";
 import type { PickerKeys } from "./picker-keys.ts";
 import {
+  actedOnDrafts,
   chosenMarked,
   draftChosen,
   helpToggled,
@@ -224,17 +225,17 @@ export class OpenPickerModel implements PickerModel {
   }
 
   private restore(how: RestoreHow): "open" | "closed" {
-    const draft = selectedDraft(this.state, this.rows());
-    if (draft === undefined) return "open";
-    const outcome = this.drafts.chosen([draft], how);
+    const drafts = actedOnDrafts(this.state, this.rows());
+    if (drafts.length === 0) return "open";
+    const outcome = this.drafts.chosen(drafts, how);
     this.commitDeletes(outcome === "changed in stash");
     return "closed";
   }
 
   private keep(): "open" | "closed" {
-    const draft = selectedDraft(this.state, this.rows());
-    if (draft === undefined) return "open";
-    this.drafts.copied([draft], "insert");
+    const drafts = actedOnDrafts(this.state, this.rows());
+    if (drafts.length === 0) return "open";
+    this.drafts.copied(drafts, "insert");
     this.commitDeletes();
     return "closed";
   }
