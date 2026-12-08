@@ -59,6 +59,7 @@ import { SubsequenceDraftRanker } from "./picker/subsequence-draft-ranker.ts";
 import { RunPreviewMemory } from "./picker/run-preview-memory.ts";
 import { FollowingListWindow } from "./picker/following-list-window.ts";
 import type { Glyphs } from "./picker/glyphs.ts";
+import type { Markdown } from "./picker/markdown.ts";
 import { PLUM } from "./theme/palette.ts";
 import type { TextCutter } from "./picker/text-cutter.ts";
 import { ValidatedSettings } from "./settings/validated-settings.ts";
@@ -82,6 +83,7 @@ export type Outside = {
   keyboard: KeyboardView<ExtensionRender>;
   textCutter: TextCutter;
   glyphs: Glyphs;
+  markdown: Markdown;
 };
 
 export async function ompStashWith(outside: Outside): Promise<void> {
@@ -165,6 +167,7 @@ export async function ompStashWith(outside: Outside): Promise<void> {
         outside.glyphs,
         PLUM,
         () => new FollowingListWindow(),
+        outside.markdown,
       ),
     ),
   );

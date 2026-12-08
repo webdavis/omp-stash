@@ -1,5 +1,6 @@
 import type { Glyphs } from "./glyphs.ts";
 import type { ListWindow } from "./list-window.ts";
+import type { Markdown } from "./markdown.ts";
 import type { Palette } from "../theme/palette.ts";
 import type { PickerHint, PickerSnapshot } from "./picker.ts";
 import { pickerFrameOf, type PickerFrame } from "./picker-frame.ts";
@@ -30,6 +31,7 @@ export function pickerSheetOf(
   glyphs: Glyphs,
   palette: Palette,
   window: ListWindow,
+  markdown: Markdown,
 ): PickerSheet {
   return {
     title: TITLE,
@@ -43,6 +45,6 @@ export function pickerSheetOf(
     query: snapshot.query,
     cursor: snapshot.cursor,
     placeholder: FILTER_PLACEHOLDER,
-    term: { look: LOOK, stash: pickerFrameOf(snapshot, hints, size, cutter, glyphs, window), palette },
+    term: { look: LOOK, stash: pickerFrameOf(snapshot, hints, size, cutter, glyphs, window, markdown), palette },
   };
 }

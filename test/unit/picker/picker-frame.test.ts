@@ -4,6 +4,7 @@ import { MeasuredTextCutter } from "../../../src/picker/measured-text-cutter.ts"
 import type { PickerHint, PickerPreview, PickerRow, PickerSnapshot } from "../../../src/picker/picker.ts";
 import { pickerFrameOf, type PickerFrame } from "../../../src/picker/picker-frame.ts";
 import { GlyphsStub } from "../../helpers/glyphs-stub.ts";
+import { MarkdownSpy } from "../../helpers/markdown-spy.ts";
 import { trackForMemoryLeaks } from "../../helpers/track-for-memory-leaks.ts";
 
 const CUTTER = new MeasuredTextCutter(Bun.stringWidth);
@@ -23,7 +24,7 @@ const PREVIEW: PickerPreview = {
   path: "~/p",
   time: "today 14:32",
   scroll: 0,
-  raw: false,
+  raw: true,
 };
 const TABS_WIDTH = " This folder 3 ".length + " This project 3 ".length + " Everywhere 3 ".length + 2;
 
@@ -250,9 +251,11 @@ test("the box fills the terminal's width while the preview shows", () => {
 function makeSUT() {
   const window = new FollowingListWindow();
   const glyphs = new GlyphsStub();
+  const markdown = new MarkdownSpy();
   trackForMemoryLeaks(window, "FollowingListWindow");
   trackForMemoryLeaks(glyphs, "GlyphsStub");
+  trackForMemoryLeaks(markdown, "MarkdownSpy");
   const frameOf = (snapshot: PickerSnapshot, columns: number, rows: number) =>
-    pickerFrameOf(snapshot, HINTS, { columns, rows }, CUTTER, glyphs, window);
+    pickerFrameOf(snapshot, HINTS, { columns, rows }, CUTTER, glyphs, window, markdown);
   return { frameOf };
 }

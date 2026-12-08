@@ -4,6 +4,7 @@ import type { PickerPreview } from "../../../src/picker/picker.ts";
 import { previewRowsOf } from "../../../src/picker/preview-rows.ts";
 import type { Span } from "../../../src/picker/span.ts";
 import { GlyphsStub } from "../../helpers/glyphs-stub.ts";
+import { MarkdownSpy } from "../../helpers/markdown-spy.ts";
 import { trackForMemoryLeaks } from "../../helpers/track-for-memory-leaks.ts";
 
 const CUTTER = new MeasuredTextCutter(Bun.stringWidth);
@@ -15,7 +16,7 @@ const PREVIEW: PickerPreview = {
   path: "~/app",
   time: "today 14:32",
   scroll: 0,
-  raw: false,
+  raw: true,
 };
 
 function texts(rows: Span[][]): string[] {
@@ -111,10 +112,20 @@ test("a preview scrolled past what its text needs shows the last rows", () => {
   expect(rows.slice(2)).toEqual(["       3/3", "retry loop", "back off"]);
 });
 
+test("a drawn preview shows the draft's text as omp draws a reply, at the preview's width", () => {
+  const { rowsOf } = makeSUT();
+
+  const rows = rowsOf({ ...PREVIEW, raw: false }, 40, 6).rows.slice(3);
+
+  expect(rows).toEqual([[{ t: 'markdown "fix the retry loop\\nback off" 40 []', s: "raw" }]]);
+});
+
 function makeSUT() {
   const glyphs = new GlyphsStub();
+  const markdown = new MarkdownSpy();
   trackForMemoryLeaks(glyphs, "GlyphsStub");
+  trackForMemoryLeaks(markdown, "MarkdownSpy");
   const rowsOf = (preview: PickerPreview, width: number, height: number) =>
-    previewRowsOf(preview, width, height, glyphs, CUTTER);
+    previewRowsOf(preview, width, height, glyphs, CUTTER, markdown);
   return { rowsOf };
 }

@@ -6,6 +6,7 @@ import type { PickerSnapshot } from "../../../src/picker/picker.ts";
 import type { Span } from "../../../src/picker/span.ts";
 import { PLUM } from "../../../src/theme/palette.ts";
 import { GlyphsStub } from "../../helpers/glyphs-stub.ts";
+import { MarkdownSpy } from "../../helpers/markdown-spy.ts";
 import { OmpPromptSpy } from "../../helpers/omp-prompt-spy.ts";
 import { PickerModelSpy } from "../../helpers/picker-model-spy.ts";
 import { trackForMemoryLeaks } from "../../helpers/track-for-memory-leaks.ts";
@@ -68,7 +69,7 @@ test("each drawing tells the model how far the preview can scroll", () => {
   model.shown = {
     ...EMPTY,
     rows: [{ text, age: "2h", place: "proj", selected: true, hits: [] }],
-    preview: { text, hits: [], age: "2h", place: "proj", path: "~/proj", time: "today 09:00", scroll: 0, raw: false },
+    preview: { text, hits: [], age: "2h", place: "proj", path: "~/proj", time: "today 09:00", scroll: 0, raw: true },
   };
   void sut.show(model);
 
@@ -157,6 +158,7 @@ function makeSUT() {
       windows.made++;
       return new FollowingListWindow();
     },
+    new MarkdownSpy(),
   );
   trackForMemoryLeaks(sut, "OmpPromptPicker");
   trackForMemoryLeaks(omp, "OmpPromptSpy");

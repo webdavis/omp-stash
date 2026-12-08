@@ -1,6 +1,7 @@
 import { expect, test } from "bun:test";
 import { MeasuredTextCutter } from "../../src/picker/measured-text-cutter.ts";
 import { GlyphsStub } from "../helpers/glyphs-stub.ts";
+import { MarkdownSpy } from "../helpers/markdown-spy.ts";
 import { ompStashWith, type Outside } from "../../src/omp-stash-with.ts";
 import { ProcessEnvironment } from "../../src/place/process-environment.ts";
 import { UserVersionSchema } from "../../src/database/user-version-schema.ts";
@@ -330,6 +331,7 @@ async function makeSUT({ settings = {} }: { settings?: Record<string, unknown> }
     keyboard: omp.keyboard,
     textCutter: new MeasuredTextCutter(Bun.stringWidth),
     glyphs: new GlyphsStub(),
+    markdown: new MarkdownSpy(),
   };
   await ompStashWith(outside);
   trackForMemoryLeaks(omp, "OmpSpy");

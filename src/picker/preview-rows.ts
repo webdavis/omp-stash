@@ -1,4 +1,5 @@
 import type { Glyphs } from "./glyphs.ts";
+import type { Markdown } from "./markdown.ts";
 import { markedTextOf } from "./marked-text.ts";
 import type { PickerPreview } from "./picker.ts";
 import { previewFolderRowOf } from "./preview-folder-row.ts";
@@ -8,6 +9,7 @@ import type { TextCutter } from "./text-cutter.ts";
 import { wrapRows } from "./wrap-rows.ts";
 
 const TEXT = "text";
+const RAW = "raw";
 const HEAD_ROWS = 3;
 
 export function previewRowsOf(
@@ -16,14 +18,11 @@ export function previewRowsOf(
   height: number,
   glyphs: Glyphs,
   cutter: TextCutter,
+  markdown: Markdown,
 ): { rows: Span[][]; max: number } {
-  const body = wrapRows(preview.text, width, cutter).map(({ from, to }) =>
-    markedTextOf(
-      preview.text.slice(from, to),
-      preview.hits.filter((hit) => hit >= from && hit < to).map((hit) => hit - from),
-      TEXT,
-    ),
-  );
+  const body = preview.raw
+    ? rawRowsOf(preview, width, cutter)
+    : markdown.rows(preview.text, width, []).map((row): Span[] => [{ t: row, s: RAW }]);
   const room = Math.max(0, height - HEAD_ROWS);
   const max = Math.max(0, body.length - room);
   const top = Math.min(preview.scroll, max);
@@ -36,6 +35,16 @@ export function previewRowsOf(
     rows: [...head, ...body.slice(top, top + room)].slice(0, height),
     max,
   };
+}
+
+function rawRowsOf(preview: PickerPreview, width: number, cutter: TextCutter): Span[][] {
+  return wrapRows(preview.text, width, cutter).map(({ from, to }) =>
+    markedTextOf(
+      preview.text.slice(from, to),
+      preview.hits.filter((hit) => hit >= from && hit < to).map((hit) => hit - from),
+      TEXT,
+    ),
+  );
 }
 
 function scrollCountOf(last: number, all: number, width: number, cutter: TextCutter): Span[] {
