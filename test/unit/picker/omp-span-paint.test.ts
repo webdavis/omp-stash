@@ -63,3 +63,18 @@ test("a caret whose colour is inverse is painted in the text's colours swapped",
 
   expect(row).toBe(`\x1b[7mx${RESET}`);
 });
+
+test("the terminal's own colour, and a colour omp's theme does not paint, are left to the terminal", () => {
+  const palette = { ...PLUM, text: "", line: "nosuch" };
+
+  const row = paintedRow(
+    [
+      { t: "a", s: "text" },
+      { t: "b", s: "line" },
+    ],
+    palette,
+    TRUECOLOR,
+  );
+
+  expect(row).toBe("ab");
+});
