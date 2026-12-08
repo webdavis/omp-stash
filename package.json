@@ -20,7 +20,8 @@
   },
   "type": "module",
   "files": [
-    "src"
+    "src",
+    "themes"
   ],
   "omp": {
     "extensions": [
