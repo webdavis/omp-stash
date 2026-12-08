@@ -36,3 +36,9 @@ test("a 256-colour terminal gets the nearest palette colour", () => {
 
   expect(row).toMatch(/^\x1b\[38;5;\d+ma\x1b\[0m$/);
 });
+
+test("text that omp has styled keeps the box's background after each of its resets", () => {
+  const row = paintedRow([{ t: "\x1b[1ma\x1b[0mb\x1b[49mc", s: "raw" }], PLUM, TRUECOLOR);
+
+  expect(row).toBe(`${FILL_BG}\x1b[1ma${RESET}${FILL_BG}b\x1b[49m${FILL_BG}c${RESET}`);
+});
