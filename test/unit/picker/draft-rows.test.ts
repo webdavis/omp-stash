@@ -147,10 +147,38 @@ test("the list needs room for the bar, the widest first line and every column", 
   expect(width).toBe(2 + 6 + 4 + 6 + 6);
 });
 
+test("a deleted draft shows as a faded row that names the key to bring it back", () => {
+  const [row] = listOf([{ ...ROW, deleted: true }], 40);
+
+  expect(row).toEqual([
+    { t: "  " },
+    { t: 'deleted "fix"', s: "label italic" },
+    { t: "  " },
+    { t: "ctrl-minus", s: "undoKey italic" },
+    { t: " undo", s: "label italic" },
+    { t: " ".repeat(8) },
+  ]);
+});
+
+test("a chosen deleted draft keeps the bar and the selected background", () => {
+  const [row] = listOf([{ ...ROW, deleted: true, selected: true }], 32);
+
+  expect(row.slice(0, 2)).toEqual([
+    { t: "▌ ", s: "bar bg:selected" },
+    { t: 'deleted "fix"', s: "label italic bg:selected" },
+  ]);
+});
+
+test("a deleted draft's first line is cut inside its quotes to leave room for the undo key", () => {
+  const [row] = listOf([{ ...ROW, text: "a".repeat(40), deleted: true }], 32);
+
+  expect(texts([row])).toEqual([`  deleted "${"a".repeat(2)}…"  ctrl-minus undo`]);
+});
+
 const CUTTER = new MeasuredTextCutter(Bun.stringWidth);
 
 function listOf(rows: PickerRow[], width: number) {
-  return draftListOf(rows, width, CUTTER);
+  return draftListOf(rows, width, "ctrl-minus", CUTTER);
 }
 
 function texts(rows: Span[][]): string[] {
