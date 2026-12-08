@@ -122,6 +122,19 @@ test("list under project with a repository returns the drafts of all its worktre
   expect(texts).toEqual(["in tree", "in main"]);
 });
 
+test("count under project with a repository counts the drafts of all its worktrees", () => {
+  const { sut, writer } = makeSUT();
+  writer.add(newDraft("in main", { path: "/work/app", project: { root: "/work/app", name: "app", repo: REPO } }));
+  writer.add(
+    newDraft("in tree", { path: "/work/app-wt", project: { root: "/work/app-wt", name: "app-wt", repo: REPO } }),
+  );
+  writer.add(
+    newDraft("in lib", { path: "/work/lib", project: { root: "/work/lib", name: "lib", repo: "/work/lib/.git" } }),
+  );
+
+  expect(sut.count({ kind: "project", key: "/work/app-wt", repo: REPO })).toBe(2);
+});
+
 test("list stops at the limit", () => {
   const { sut, writer } = makeSUT();
   writer.add(newDraft("first"));
