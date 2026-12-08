@@ -1,11 +1,11 @@
 import type { EditorKey } from "../editor/draft-editor.ts";
 import type { VimBuffer as Draft, VimEngine, VimMode } from "../editor/vim-engine.ts";
-import { flatten, type VimBuffer, VimState } from "./omp-vim-state.ts";
+import { flatten, type VimBuffer, VimState, visualRange } from "./omp-vim-state.ts";
 import { clamped } from "./moved.ts";
 import { NO_REGISTERS, type Registers } from "./registers.ts";
 import { NO_HISTORY, pushed, type History } from "./undo-history.ts";
 import { applied } from "./vim-applied.ts";
-import { graphemesOf, linesOf } from "./vim-lines.ts";
+import { graphemesOf, linesOf, offsetOf } from "./vim-lines.ts";
 
 // Named keys normal and visual modes read as motions instead of edits.
 const NAV_KEYS: Record<string, string | undefined> = {
@@ -44,7 +44,11 @@ export class OmpVimEngine implements VimEngine {
   }
 
   selection(): { from: number; to: number } | undefined {
-    return undefined;
+    const anchor = this.vim.anchor;
+    if (!this.vim.visual || anchor === null) return undefined;
+    const buffer = this.lines();
+    const { from, to } = visualRange(buffer, anchor, this.vim.mode === "visual-line");
+    return { from: offsetOf(buffer.lines, from), to: offsetOf(buffer.lines, to) };
   }
 
   handle(key: EditorKey): boolean {
