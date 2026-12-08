@@ -5,7 +5,7 @@ import { flatten, type VimBuffer, type VimCommand, VimState, visualRange } from 
 import { segmentOf, sessionMoved, sessionStarted, sessionTyped, type InsertSession } from "./insert-session.ts";
 import { clamped } from "./moved.ts";
 import { overwriteTakenBack, overwritten } from "./overwrite.ts";
-import { NO_REGISTERS, type Registers } from "./registers.ts";
+import { clipboardLoaded, NO_REGISTERS, type Registers } from "./registers.ts";
 import { NO_HISTORY, pushed, type History } from "./undo-history.ts";
 import { applied } from "./vim-applied.ts";
 import { graphemesOf, linesOf, offsetOf } from "./vim-lines.ts";
@@ -34,6 +34,7 @@ export class OmpVimEngine implements VimEngine {
   private history: History = NO_HISTORY;
   private session: InsertSession | undefined;
   private overwriting = false;
+  private clipboardStores = 0;
 
   constructor(
     private readonly draft: Draft,
@@ -44,6 +45,7 @@ export class OmpVimEngine implements VimEngine {
     this.vim.begin(startMode());
     if (this.vim.mode === "insert") this.session = sessionStarted(draft, false, false);
     else this.commit(clamped(this.lines(), "normal"));
+    this.clipboardRead(["+", "*"]);
   }
 
   mode(): VimMode {
@@ -114,9 +116,13 @@ export class OmpVimEngine implements VimEngine {
 
   private run(key: string): boolean {
     const before = this.vim.mode;
+    const registerBefore = this.vim.register;
     const buffer = this.lines();
     const commands = this.vim.handleKey(key, buffer);
     if (commands === null) return false;
+    const register = this.vim.register;
+    if (register !== null && register !== registerBefore && CLIPBOARD_REGISTER.test(register))
+      this.clipboardRead([register]);
     const undoTaken = this.session?.undoTaken ?? false;
     if (typing(before) && !typing(this.vim.mode)) this.sessionEnded();
     const edit = applied(
@@ -138,11 +144,21 @@ export class OmpVimEngine implements VimEngine {
     return true;
   }
 
+  // The clipboard is read ahead, while a draft opens and when "+ or "* is named, because a put cannot wait for it.
+  private clipboardRead(names: readonly string[]): void {
+    const stores = this.clipboardStores;
+    void this.clipboard.read().then((text) => {
+      if (text === "" || stores !== this.clipboardStores) return;
+      this.registers = names.reduce((registers, name) => clipboardLoaded(registers, name, text), this.registers);
+    });
+  }
+
   private copied(commands: readonly VimCommand[], registers: Registers): void {
     const store = commands.find((command) => command.kind === "yank" || command.kind === "delete");
     const entry = registers.unnamed;
     if (!store || !entry || entry === this.registers.unnamed) return;
     const named = store.register !== undefined && CLIPBOARD_REGISTER.test(store.register);
+    if (named) this.clipboardStores++;
     if (named || (store.kind === "yank" && this.everyYank()))
       this.clipboard.copy(entry.linewise ? `${entry.text}\n` : entry.text);
   }
