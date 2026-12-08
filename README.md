@@ -38,22 +38,27 @@ The picker opens below the prompt, and the prompt stays in view. While the picke
 
 Type text to filter the drafts. The first row of the box shows the text that you type, and the row below it counts the drafts that match out of the drafts in the scope. The letters that match show in pink. The usual line-edit keys work in this text, for example `left`, `ctrl+a`, `ctrl+e`, `ctrl+w` and `ctrl+u`. A key that you give to a picker action stops its work in this text.
 
-The picker draws one box, as wide as its drafts need. A purple bar marks the chosen draft. Each draft shows its age, its project and its branch; when the box is narrow, the branch and then the project drop out. The last row of the list shows the three scopes as tabs, with the number of drafts in each. A deleted draft stays in the list as a faded row, with the key that brings it back, until the picker closes.
+The picker draws one box, as wide as its drafts need, or as wide as the terminal while the preview shows. A purple bar marks the chosen draft. Each draft shows its age, its project and its branch; when the box is narrow, the branch and then the project drop out. The last row of the list shows the three scopes as tabs, with the number of drafts in each. A deleted draft stays in the list as a faded row, with the key that brings it back, until the picker closes.
+
+The preview shows the chosen draft in full: its age, project, branch and number of lines, its folder and the exact time it was stashed, then its text, wrapped, with the letters that match the filter in pink. In a terminal of 80 columns or more the preview stands beside the list; in a narrower one it goes below the list, and a terminal too short for it leaves it out. When the text is longer than the preview, a count such as `9/12` says which row shows last, and `ctrl+shift+n` and `ctrl+shift+p` scroll it. `alt+p` hides the preview and shows it again; the picker remembers that choice until omp quits.
 
 The row at the bottom shows the most used keys. `ctrl+/` shows all the keys, and shows fewer again.
 
-| Default keys                       | Setting            | What it does                                                     |
-| ---------------------------------- | ------------------ | ---------------------------------------------------------------- |
-| `up`, `ctrl+p`                     | `pickerUpKeys`     | Moves up through the drafts                                      |
-| `down`, `ctrl+n`                   | `pickerDownKeys`   | Moves down through the drafts                                    |
-| `enter`                            | `pickerInsertKeys` | Inserts the draft at the cursor                                  |
-| `alt+up`, `alt+k`                  | `pickerStartKeys`  | Puts the draft on a line above the prompt text                   |
-| `alt+down`, `alt+j`                | `pickerEndKeys`    | Puts the draft on a line below the prompt text                   |
-| `ctrl+x`                           | `pickerDeleteKeys` | Deletes the draft                                                |
-| `ctrl+-`, `ctrl+_`, `ctrl+shift+-` | `pickerUndoKeys`   | Undoes the last deletion. This key works until the picker closes |
-| `ctrl+space`                       | `pickerScopeKeys`  | Changes the scope: this folder, this project, or all drafts      |
-| `escape`, `ctrl+c`                 | `pickerCloseKeys`  | Closes the picker                                                |
-| `ctrl+/`                           | `pickerHelpKeys`   | Shows or hides all the picker keys                               |
+| Default keys                       | Setting                 | What it does                                                     |
+| ---------------------------------- | ----------------------- | ---------------------------------------------------------------- |
+| `up`, `ctrl+p`                     | `pickerUpKeys`          | Moves up through the drafts                                      |
+| `down`, `ctrl+n`                   | `pickerDownKeys`        | Moves down through the drafts                                    |
+| `enter`                            | `pickerInsertKeys`      | Inserts the draft at the cursor                                  |
+| `alt+up`, `alt+k`                  | `pickerStartKeys`       | Puts the draft on a line above the prompt text                   |
+| `alt+down`, `alt+j`                | `pickerEndKeys`         | Puts the draft on a line below the prompt text                   |
+| `ctrl+x`                           | `pickerDeleteKeys`      | Deletes the draft                                                |
+| `ctrl+-`, `ctrl+_`, `ctrl+shift+-` | `pickerUndoKeys`        | Undoes the last deletion. This key works until the picker closes |
+| `ctrl+space`                       | `pickerScopeKeys`       | Changes the scope: this folder, this project, or all drafts      |
+| `alt+p`                            | `pickerPreviewKeys`     | Shows or hides the preview                                       |
+| `ctrl+shift+p`, `shift+up`         | `pickerPreviewUpKeys`   | Scrolls the preview up                                           |
+| `ctrl+shift+n`, `shift+down`       | `pickerPreviewDownKeys` | Scrolls the preview down                                         |
+| `escape`, `ctrl+c`                 | `pickerCloseKeys`       | Closes the picker                                                |
+| `ctrl+/`                           | `pickerHelpKeys`        | Shows or hides all the picker keys                               |
 
 To change the keys of an action, put the key names in its setting with a space between them. Then restart omp:
 
