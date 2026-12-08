@@ -20,6 +20,19 @@ test("/ moves the cursor to the next match as the search is typed, ignoring case
   expect(engine.messages).toEqual([]);
 });
 
+test("? searches backward from the cursor and wraps to the last match", () => {
+  const { sut } = makeSUT(TEXT, 20);
+  const cursors: number[] = [];
+
+  type(sut, "?retry");
+  cursors.push(sut.view().cursor);
+  sut.press({ id: "enter" });
+  type(sut, "?retry");
+  cursors.push(sut.view().cursor);
+
+  expect(cursors).toEqual([0, 38]);
+});
+
 function type(sut: VimDraftEditor, text: string): void {
   for (const character of text) sut.press(keyOf(character));
 }
