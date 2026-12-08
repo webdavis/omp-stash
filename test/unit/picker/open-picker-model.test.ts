@@ -650,6 +650,17 @@ test("ctrl+g hands the edit buffer to the user's editor and puts back what it re
   expect(writer.messages).toEqual([]);
 });
 
+test("an editor that could not run leaves the buffer, and no editor at all is told", () => {
+  const { sut, notices } = makeSUT();
+  press(sut, "alt+e", "ctrl+g");
+
+  sut.returned([undefined]);
+  sut.returned("no editor");
+
+  expect(sut.snapshot().editing?.text).toBe("fix the retry loop");
+  expect(notices.messages).toEqual(["noEditor"]);
+});
+
 test("alt+e leaves a deleted draft alone", () => {
   const { sut, editors } = makeSUT();
 
