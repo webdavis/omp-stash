@@ -33,6 +33,9 @@ import type { Admission } from "../stash/admission.ts";
 import type { PreviewMemory } from "./preview-memory.ts";
 import type { StashNotices } from "../stash/stash-notices.ts";
 
+const CANCEL_HINT = "cancel";
+const DISCARD_HINT = "discard changes";
+
 type Editing = { draft: Draft; editor: DraftEditor; discard: boolean };
 
 export class OpenPickerModel implements PickerModel {
@@ -71,7 +74,11 @@ export class OpenPickerModel implements PickerModel {
   }
 
   hints(): PickerHint[] {
-    return this.keys.hints();
+    if (!this.editing) return this.keys.hints();
+    const discard = this.editing.discard;
+    return this.keys
+      .editHints()
+      .map((hint) => (discard && hint.does === CANCEL_HINT ? { ...hint, does: DISCARD_HINT } : hint));
   }
 
   previewLimit(max: number): void {

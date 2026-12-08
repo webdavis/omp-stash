@@ -6,7 +6,12 @@ export class PickerKeysStub implements PickerKeys {
     private readonly commands: Record<string, PickerCommand>,
     private readonly shownHints: PickerHint[] = [],
     private readonly editCommands: Record<string, PickerEditCommand> = {},
+    private readonly shownEditHints: PickerHint[] = [],
   ) {}
+
+  editHints(): PickerHint[] {
+    return this.shownEditHints;
+  }
 
   editCommandFor(key: PickerKey): PickerEditCommand | undefined {
     return this.editCommands[key.id];

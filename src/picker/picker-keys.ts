@@ -4,4 +4,5 @@ export interface PickerKeys {
   commandFor(key: PickerKey): PickerCommand;
   editCommandFor(key: PickerKey): PickerEditCommand | undefined;
   hints(): PickerHint[];
+  editHints(): PickerHint[];
 }

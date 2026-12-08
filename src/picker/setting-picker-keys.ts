@@ -37,10 +37,10 @@ const ACTIONS: Action[] = [
   { setting: "pickerHelpKeys", command: { do: "help" }, hint: "all keys", compact: true },
 ];
 
-const EDIT_ACTIONS: { setting: PickerKeySetting; command: PickerEditCommand }[] = [
-  { setting: "pickerSaveKeys", command: "save" },
-  { setting: "pickerCancelKeys", command: "cancel" },
-  { setting: "pickerEditorKeys", command: "external" },
+const EDIT_ACTIONS: { setting: PickerKeySetting; command: PickerEditCommand; hint: string }[] = [
+  { setting: "pickerSaveKeys", command: "save", hint: "save" },
+  { setting: "pickerCancelKeys", command: "cancel", hint: "cancel" },
+  { setting: "pickerEditorKeys", command: "external", hint: "editor" },
 ];
 
 export class SettingPickerKeys implements PickerKeys {
@@ -60,6 +60,11 @@ export class SettingPickerKeys implements PickerKeys {
   editCommandFor(key: PickerKey): PickerEditCommand | undefined {
     const settings = this.settings.current();
     return EDIT_ACTIONS.find(({ setting }) => keyNamesIn(settings[setting]).includes(key.id))?.command;
+  }
+
+  editHints(): PickerHint[] {
+    const settings = this.settings.current();
+    return EDIT_ACTIONS.map(({ setting, hint }) => ({ key: keyLabelOf(settings[setting]), does: hint, compact: true }));
   }
 
   hints(): PickerHint[] {
