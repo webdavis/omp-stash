@@ -50,6 +50,8 @@ const COMMANDS: Record<string, PickerCommand> = {
   "ctrl+space": { do: "cycle-scope" },
   "ctrl+/": { do: "help" },
   "alt+p": { do: "preview" },
+  "ctrl+shift+n": { do: "scroll-preview", by: 1 },
+  "ctrl+shift+p": { do: "scroll-preview", by: -1 },
 };
 const HINTS = [
   { key: "enter", does: "insert" },
@@ -113,7 +115,15 @@ test("the snapshot shows the scope, the query, the rows and the selection", () =
     total: 1,
     help: false,
     rows: [{ text: "fix the retry loop", age: "4m", place: "~/a", selected: true, hits: [] }],
-    preview: { text: "fix the retry loop", hits: [], age: "4m", place: "~/a", path: "~/a", time: "today 11:56" },
+    preview: {
+      text: "fix the retry loop",
+      hits: [],
+      age: "4m",
+      place: "~/a",
+      path: "~/a",
+      time: "today 11:56",
+      scroll: 0,
+    },
   });
 });
 
@@ -415,6 +425,42 @@ test("alt+p takes the chosen draft out of the snapshot's preview", () => {
   press(sut, "alt+p");
 
   expect(sut.snapshot().preview).toBeUndefined();
+});
+
+test("ctrl+shift+n scrolls the preview down as far as the view allows", () => {
+  const { sut } = makeSUT();
+  sut.previewLimit(2);
+
+  press(sut, "ctrl+shift+n", "ctrl+shift+n", "ctrl+shift+n");
+
+  expect(sut.snapshot().preview?.scroll).toBe(2);
+});
+
+test("ctrl+shift+p scrolls the preview up and stops at the top", () => {
+  const { sut } = makeSUT();
+  sut.previewLimit(5);
+
+  press(sut, "ctrl+shift+n", "ctrl+shift+n", "ctrl+shift+p", "ctrl+shift+p", "ctrl+shift+p");
+
+  expect(sut.snapshot().preview?.scroll).toBe(0);
+});
+
+test("the preview does not scroll before the view gives its limit", () => {
+  const { sut } = makeSUT();
+
+  press(sut, "ctrl+shift+n");
+
+  expect(sut.snapshot().preview?.scroll).toBe(0);
+});
+
+test("another chosen draft shows its preview from the top", () => {
+  const { sut } = makeSUT();
+  sut.previewLimit(5);
+  press(sut, "ctrl+shift+n", "ctrl+shift+n");
+
+  press(sut, "down");
+
+  expect(sut.snapshot().preview?.scroll).toBe(0);
 });
 
 test("a picker opened after the preview was hidden starts with it hidden", () => {

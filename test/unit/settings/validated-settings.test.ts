@@ -28,6 +28,8 @@ const DEFAULTS: StashSettings = {
   pickerCloseKeys: "escape ctrl+c",
   pickerHelpKeys: "ctrl+/",
   pickerPreviewKeys: "alt+p",
+  pickerPreviewDownKeys: "ctrl+shift+n shift+down",
+  pickerPreviewUpKeys: "ctrl+shift+p shift+up",
 };
 
 test("constructing it does not message its collaborators", () => {

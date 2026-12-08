@@ -16,6 +16,7 @@ export type PickerState = {
   readonly deleted: readonly Draft[];
   readonly help: boolean;
   readonly preview: boolean;
+  readonly previewScroll?: { readonly id: number; readonly by: number };
 };
 export type PickerList = { readonly drafts: Draft[]; readonly scopes: PickerSnapshot["scopes"] };
 
@@ -54,6 +55,13 @@ export function helpToggled(state: PickerState): PickerState {
 
 export function previewToggled(state: PickerState): PickerState {
   return { ...state, preview: !state.preview };
+}
+
+export function previewScrolled(state: PickerState, by: number, rows: readonly Draft[], max: number): PickerState {
+  const draft = rows[positionOf(state, rows)];
+  if (draft === undefined) return state;
+  const from = scrollOf(state, draft);
+  return { ...state, previewScroll: { id: draft.id, by: Math.max(0, Math.min(from + by, max)) } };
 }
 
 export function selectedDeleted(state: PickerState, rows: readonly Draft[]): PickerState {
@@ -101,9 +109,14 @@ export function pickerSnapshotOf(
           ...(chosen.branch && { branch: chosen.branch }),
           path: pathOf(rows[position].draft, home),
           time: exactTimeOf(rows[position].draft.stashedAt, now),
+          scroll: scrollOf(state, rows[position].draft),
         },
       }),
   };
+}
+
+function scrollOf(state: PickerState, draft: Draft): number {
+  return state.previewScroll?.id === draft.id ? state.previewScroll.by : 0;
 }
 
 function pathOf(draft: Draft, home: string | undefined): string {

@@ -15,7 +15,7 @@ export function previewRowsOf(
   height: number,
   glyphs: Glyphs,
   cutter: TextCutter,
-): Span[][] {
+): { rows: Span[][]; max: number } {
   const head = [previewTagsOf(preview, width, glyphs, cutter), previewFolderRowOf(preview, width, glyphs, cutter), []];
   const body = wrapRows(preview.text, width, cutter).map(({ from, to }) =>
     markedTextOf(
@@ -24,5 +24,9 @@ export function previewRowsOf(
       TEXT,
     ),
   );
-  return [...head, ...body].slice(0, height);
+  const room = Math.max(0, height - head.length);
+  return {
+    rows: [...head, ...body.slice(preview.scroll, preview.scroll + room)].slice(0, height),
+    max: Math.max(0, body.length - room),
+  };
 }

@@ -14,6 +14,7 @@ const PREVIEW: PickerPreview = {
   place: "app",
   path: "~/app",
   time: "today 14:32",
+  scroll: 0,
 };
 
 function texts(rows: Span[][]): string[] {
@@ -23,7 +24,7 @@ function texts(rows: Span[][]): string[] {
 test("the preview stacks the tags, the folder, a blank row and the draft's text", () => {
   const { rowsOf } = makeSUT();
 
-  const rows = texts(rowsOf(PREVIEW, 40, 6));
+  const rows = texts(rowsOf(PREVIEW, 40, 6).rows);
 
   expect(rows.map((row) => row.trimEnd())).toEqual([
     " <time> 2m ago   ▣ app   ≡ 2 lines",
@@ -37,7 +38,7 @@ test("the preview stacks the tags, the folder, a blank row and the draft's text"
 test("the draft's text wraps to the preview's width", () => {
   const { rowsOf } = makeSUT();
 
-  const rows = texts(rowsOf(PREVIEW, 10, 8)).slice(3);
+  const rows = texts(rowsOf(PREVIEW, 10, 8).rows).slice(3);
 
   expect(rows).toEqual(["fix the", "retry loop", "back off"]);
 });
@@ -45,7 +46,7 @@ test("the draft's text wraps to the preview's width", () => {
 test("the draft's text marks the filter's matches", () => {
   const { rowsOf } = makeSUT();
 
-  const rows = rowsOf({ ...PREVIEW, hits: [4, 5, 21] }, 40, 6).slice(3);
+  const rows = rowsOf({ ...PREVIEW, hits: [4, 5, 21] }, 40, 6).rows.slice(3);
 
   expect(rows).toEqual([
     [
@@ -64,9 +65,33 @@ test("the draft's text marks the filter's matches", () => {
 test("the preview shows only as many rows as its height", () => {
   const { rowsOf } = makeSUT();
 
-  const rows = texts(rowsOf(PREVIEW, 40, 4));
+  const rows = texts(rowsOf(PREVIEW, 40, 4).rows);
 
   expect(rows.slice(3)).toEqual(["fix the retry loop"]);
+});
+
+test("a scrolled preview starts the draft's text that many rows down", () => {
+  const { rowsOf } = makeSUT();
+
+  const rows = texts(rowsOf({ ...PREVIEW, scroll: 1 }, 10, 5).rows);
+
+  expect(rows.slice(3)).toEqual(["retry loop", "back off"]);
+});
+
+test("the preview can scroll until the last row of the text shows", () => {
+  const { rowsOf } = makeSUT();
+
+  const { max } = rowsOf(PREVIEW, 10, 4);
+
+  expect(max).toBe(2);
+});
+
+test("a text that fits cannot scroll", () => {
+  const { rowsOf } = makeSUT();
+
+  const { max } = rowsOf(PREVIEW, 40, 6);
+
+  expect(max).toBe(0);
 });
 
 function makeSUT() {

@@ -165,6 +165,28 @@ test("alt+p shows or hides the preview", () => {
   expect(command).toEqual({ do: "preview" });
 });
 
+test("ctrl+shift+n and shift+down scroll the preview down", () => {
+  const { sut } = makeSUT();
+
+  const commands = ["ctrl+shift+n", "shift+down"].map((id) => sut.commandFor({ id }));
+
+  expect(commands).toEqual([
+    { do: "scroll-preview", by: 1 },
+    { do: "scroll-preview", by: 1 },
+  ]);
+});
+
+test("ctrl+shift+p and shift+up scroll the preview up", () => {
+  const { sut } = makeSUT();
+
+  const commands = ["ctrl+shift+p", "shift+up"].map((id) => sut.commandFor({ id }));
+
+  expect(commands).toEqual([
+    { do: "scroll-preview", by: -1 },
+    { do: "scroll-preview", by: -1 },
+  ]);
+});
+
 test("backspace cuts the character before the filter's cursor", () => {
   const { sut } = makeSUT();
   const key: PickerKey = { id: "backspace" };
@@ -242,6 +264,7 @@ test("the hints name each action after the first key that does it and mark those
     { key: "ctrl-minus", does: "undo" },
     { key: "ctrl-space", does: "scope" },
     { key: "alt-p", does: "preview", compact: true },
+    { key: "ctrl-shift-p/n", does: "scroll" },
     { key: "esc", does: "close", compact: true },
     { key: "ctrl-/", does: "all keys", compact: true },
   ]);
@@ -266,6 +289,7 @@ test("the hints show the first key of each setting", () => {
     { key: "ctrl-minus", does: "undo" },
     { key: "ctrl-space", does: "scope" },
     { key: "alt-p", does: "preview", compact: true },
+    { key: "ctrl-shift-p/n", does: "scroll" },
     { key: "q", does: "close", compact: true },
     { key: "ctrl-/", does: "all keys", compact: true },
   ]);
