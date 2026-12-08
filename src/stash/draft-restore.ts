@@ -8,4 +8,5 @@ export interface DraftRestore {
   newest(): Promise<Draft | undefined>;
   newestIntoBlankPrompt(): Promise<NewestOutcome>;
   chosen(drafts: readonly Draft[], how: RestoreHow): ChosenOutcome;
+  copied(drafts: readonly Draft[], how: RestoreHow): void;
 }

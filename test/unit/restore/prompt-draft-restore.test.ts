@@ -200,6 +200,16 @@ test("several chosen drafts of which one changed in the stash are answered as ch
   expect(outcome).toBe("changed in stash");
 });
 
+test("copied drafts go in as one text with a blank line between, and stay in the stash", () => {
+  const { sut, prompt, writer, notices } = makeSUT({ prompt: "typed" });
+
+  sut.copied([SELECTED, ALSO_SELECTED], "append");
+
+  expect(prompt.messages).toEqual([{ replace: "typed\nfix the retry loop\n\nwrite the readme" }]);
+  expect(writer.messages).toEqual([]);
+  expect(notices.messages).toEqual([]);
+});
+
 function makeSUT({
   prompt: current = "",
   drafts = [NEWEST] as Draft[],
