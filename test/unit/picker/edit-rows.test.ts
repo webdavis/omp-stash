@@ -45,6 +45,46 @@ test.each([
   expect(texts([tags.slice(1)])).toEqual([" " + " <time> 2m ago   ▣ app   ≡ 2 lines "]);
 });
 
+test("the text shows from the fourth row with a block cursor on the character under it", () => {
+  const { rowsOf } = makeSUT();
+
+  const rows = rowsOf({ ...EDITING, cursor: 4 }, 40, 6).slice(3);
+
+  expect(rows).toEqual([
+    [
+      { t: "fix ", s: "text" },
+      { t: "t", s: "fill bg:caret" },
+      { t: "he retry loop", s: "text" },
+    ],
+    [{ t: "back off", s: "text" }],
+  ]);
+});
+
+test("a cursor at a line's end is a block on a space after it", () => {
+  const { rowsOf } = makeSUT();
+
+  const rows = rowsOf({ ...EDITING, cursor: 18 }, 40, 6).slice(3);
+
+  expect(rows[0]).toEqual([
+    { t: "fix the retry loop", s: "text" },
+    { t: " ", s: "fill bg:caret" },
+  ]);
+});
+
+test("a cursor where a long line wraps shows at the end of the row before the wrap", () => {
+  const { rowsOf } = makeSUT();
+
+  const rows = rowsOf({ ...EDITING, cursor: 7 }, 10, 8).slice(3);
+
+  expect(rows.slice(0, 2)).toEqual([
+    [
+      { t: "fix the", s: "text" },
+      { t: " ", s: "fill bg:caret" },
+    ],
+    [{ t: "retry loop", s: "text" }],
+  ]);
+});
+
 function makeSUT() {
   const glyphs = new GlyphsStub();
   trackForMemoryLeaks(glyphs, "GlyphsStub");
