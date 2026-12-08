@@ -6,3 +6,9 @@ test("a key omp hands over gives its id and the text it prints", () => {
 
   expect(keys).toEqual([{ id: "a", printable: "a" }, { id: "ctrl+a" }]);
 });
+
+test("a key release is no key", () => {
+  const key = pickerKeyOf({ id: "a", text: "a", kind: "release" });
+
+  expect(key).toBeUndefined();
+});
