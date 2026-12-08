@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import { FollowingListWindow } from "../../../src/picker/following-list-window.ts";
 import { MeasuredTextCutter } from "../../../src/picker/measured-text-cutter.ts";
-import type { PickerHint, PickerRow, PickerSnapshot } from "../../../src/picker/picker.ts";
+import type { PickerHint, PickerPreview, PickerRow, PickerSnapshot } from "../../../src/picker/picker.ts";
 import { pickerFrameOf, type PickerFrame } from "../../../src/picker/picker-frame.ts";
 import { GlyphsStub } from "../../helpers/glyphs-stub.ts";
 import { trackForMemoryLeaks } from "../../helpers/track-for-memory-leaks.ts";
@@ -15,6 +15,15 @@ const HINTS: PickerHint[] = [
   { key: "esc", does: "close", compact: true },
   { key: "ctrl-/", does: "all keys", compact: true },
 ];
+const PREVIEW: PickerPreview = {
+  text: "the chosen draft",
+  hits: [],
+  age: "2m",
+  place: "p",
+  path: "~/p",
+  time: "today 14:32",
+  scroll: 0,
+};
 const TABS_WIDTH = " This folder 3 ".length + " This project 3 ".length + " Everywhere 3 ".length + 2;
 
 function row(text: string, selected = false): PickerRow {
@@ -146,6 +155,50 @@ test("an empty list says why in place of the drafts", () => {
     `│   No draft matches "zzz".`.padEnd(frame.width - 1) + "│",
     `│   backspace widens the filter, ctrl-space looks everywhere.`.padEnd(frame.width - 1) + "│",
   ]);
+});
+
+test("a terminal of 80 columns or more puts the preview beside the list", () => {
+  const { frameOf } = makeSUT();
+
+  const rows = texts(frameOf(snapshotOf(drafts(2), { preview: PREVIEW }), 80, 30));
+
+  const line = rows[4].indexOf("│", 2);
+  expect([rows[3][line], rows.at(-3)?.[line]]).toEqual(["┬", "┴"]);
+  expect(rows[4].slice(line + 1)).toStartWith("  <time> 2m ago");
+});
+
+test("the rows beside the preview are at most twelve, with the tabs last", () => {
+  const { frameOf } = makeSUT();
+
+  const rows = texts(frameOf(snapshotOf(drafts(2), { preview: PREVIEW }), 80, 30));
+
+  expect(rows.length).toBe(6 + 12 + 1);
+  expect(rows[4 + 11]).toContain("This folder");
+});
+
+test("a short terminal keeps six rows for the prompt beside the preview too", () => {
+  const { frameOf } = makeSUT();
+
+  const frame = frameOf(snapshotOf(drafts(2), { preview: PREVIEW }), 80, 20);
+
+  expect(frame.rows.length).toBe(20 - 6);
+});
+
+test("the frame says how far the preview beside the list can scroll", () => {
+  const { frameOf } = makeSUT();
+  const text = Array.from({ length: 30 }, (_, index) => `line ${index + 1}`).join("\n");
+
+  const frame = frameOf(snapshotOf(drafts(2), { preview: { ...PREVIEW, text } }), 80, 30);
+
+  expect(frame.previewMax).toBe(30 - 9);
+});
+
+test("a frame without a preview cannot scroll one", () => {
+  const { frameOf } = makeSUT();
+
+  const frame = frameOf(snapshotOf(drafts(2)), 80, 30);
+
+  expect(frame.previewMax).toBe(0);
 });
 
 function makeSUT() {
