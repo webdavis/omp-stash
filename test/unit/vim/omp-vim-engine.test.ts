@@ -237,6 +237,14 @@ test("a yank or delete into another register leaves the system clipboard alone",
   expect(clipboard.copies).toEqual([]);
 });
 
+test("with omp's vim yanks copying to the clipboard, every yank copies but a delete does not", () => {
+  const { sut, clipboard } = makeSUT("retry the loop", 0, "normal", { everyYank: true });
+
+  keys(sut, 'yy"aywdw');
+
+  expect(clipboard.copies).toEqual(["retry the loop\n", "retry "]);
+});
+
 function keys(sut: OmpVimEngine, typed: string): void {
   for (const character of typed) sut.handle({ id: character, printable: character });
 }
