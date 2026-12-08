@@ -62,6 +62,15 @@ test("R overwrites the text in replace mode, and u undoes the overwrites as one 
   expect(buffer).toEqual({ text: "retry", cursor: 0 });
 });
 
+test("backspace in replace mode puts back what the last overwrite replaced", () => {
+  const { sut, buffer } = makeSUT("retry", 0);
+
+  keys(sut, "Rab");
+  sut.handle({ id: "backspace" });
+
+  expect(buffer).toEqual({ text: "aetry", cursor: 1 });
+});
+
 function keys(sut: OmpVimEngine, typed: string): void {
   for (const character of typed) sut.handle({ id: character, printable: character });
 }
