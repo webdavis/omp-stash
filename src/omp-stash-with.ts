@@ -60,6 +60,7 @@ import { RunPreviewMemory } from "./picker/run-preview-memory.ts";
 import { FollowingListWindow } from "./picker/following-list-window.ts";
 import type { Glyphs } from "./picker/glyphs.ts";
 import type { Markdown } from "./picker/markdown.ts";
+import type { ExternalEditor } from "./picker/external-editor.ts";
 import { SettingDraftEditors } from "./editor/setting-draft-editors.ts";
 import type { VimEngines } from "./editor/vim-engine.ts";
 import type { VimSetting } from "./editor/vim-setting.ts";
@@ -89,6 +90,7 @@ export type Outside = {
   markdown: Markdown;
   vimSetting: VimSetting;
   vimEngines: VimEngines;
+  externalEditor: ExternalEditor;
 };
 
 export async function ompStashWith(outside: Outside): Promise<void> {
@@ -175,6 +177,7 @@ export async function ompStashWith(outside: Outside): Promise<void> {
         PLUM,
         () => new FollowingListWindow(),
         outside.markdown,
+        outside.externalEditor,
       ),
     ),
   );

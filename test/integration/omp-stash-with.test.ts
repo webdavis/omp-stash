@@ -11,6 +11,7 @@ import { OmpSpy } from "../helpers/omp-spy.ts";
 import { RealPathsSpy } from "../helpers/real-paths-spy.ts";
 import { StashPathStub } from "../helpers/stash-path-stub.ts";
 import { trackForMemoryLeaks } from "../helpers/track-for-memory-leaks.ts";
+import { ExternalEditorSpy } from "../helpers/external-editor-spy.ts";
 import { VimEngineSpy } from "../helpers/vim-engine-spy.ts";
 import { VimSettingStub } from "../helpers/vim-setting-stub.ts";
 
@@ -336,6 +337,7 @@ async function makeSUT({ settings = {} }: { settings?: Record<string, unknown> }
     markdown: new MarkdownSpy(),
     vimSetting: new VimSettingStub(false),
     vimEngines: new VimEngineSpy().engines,
+    externalEditor: new ExternalEditorSpy(),
   };
   await ompStashWith(outside);
   trackForMemoryLeaks(omp, "OmpSpy");

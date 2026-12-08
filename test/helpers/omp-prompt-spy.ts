@@ -4,7 +4,7 @@ import type { PickerSheet } from "../../src/picker/picker-sheet.ts";
 type Look = () => PickerSheet;
 type Drawn = Look | "the keyboard view";
 type Widget = (host: { size(): { columns: number; rows: number } }) => Drawn;
-type KeyboardView = (host: unknown, theme: unknown, keybindings: unknown, done: () => void) => Drawn;
+type KeyboardView = (host: OmpPromptSpy["host"], theme: unknown, keybindings: unknown, done: () => void) => Drawn;
 
 export class OmpPromptSpy {
   readonly messages: string[] = [];
@@ -14,6 +14,15 @@ export class OmpPromptSpy {
   keyboardRefusal: Error | undefined;
   private widget: Widget | undefined;
   private pressKey: ((key: PickerKey) => void) | undefined;
+
+  readonly host = {
+    suspend: async <R>(run: () => Promise<R>): Promise<R> => {
+      this.messages.push("suspend");
+      const result = await run();
+      this.messages.push("resume");
+      return result;
+    },
+  };
 
   context = () => ({
     ui: {
@@ -25,7 +34,7 @@ export class OmpPromptSpy {
         this.messages.push(`custom overlay ${options.overlay}`);
         if (this.keyboardRefusal) return Promise.reject(this.keyboardRefusal);
         const { promise, resolve } = Promise.withResolvers<void>();
-        view(undefined, undefined, undefined, () => {
+        view(this.host, undefined, undefined, () => {
           this.messages.push("keyboard released");
           resolve();
         });
