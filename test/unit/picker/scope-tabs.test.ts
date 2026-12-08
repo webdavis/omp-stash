@@ -8,7 +8,7 @@ const SCOPES = [
 ] as const;
 
 test("the scopes show as tabs with their counts, the current one on the purple", () => {
-  const tabs = scopeTabsOf([...SCOPES], "project");
+  const tabs = scopeTabsOf([...SCOPES], "project", "unicode");
 
   expect(tabs).toEqual([
     { t: " This folder 5 ", s: "tabOffText bg:tabOff" },
@@ -16,5 +16,19 @@ test("the scopes show as tabs with their counts, the current one on the purple",
     { t: " This project 6 ", s: "tabOnText bg:tabOn" },
     { t: " " },
     { t: " Everywhere 9 ", s: "tabOffText bg:tabOff" },
+  ]);
+});
+
+test("with the nerd icon set each tab gets round caps in its own colour", () => {
+  const tabs = scopeTabsOf([SCOPES[0], SCOPES[2]], "path", "nerd");
+
+  expect(tabs).toEqual([
+    { t: "\ue0b6", s: "tabOn bg:fill" },
+    { t: "This folder 5", s: "tabOnText bg:tabOn" },
+    { t: "\ue0b4", s: "tabOn bg:fill" },
+    { t: " " },
+    { t: "\ue0b6", s: "tabOff bg:fill" },
+    { t: "Everywhere 9", s: "tabOffText bg:tabOff" },
+    { t: "\ue0b4", s: "tabOff bg:fill" },
   ]);
 });
