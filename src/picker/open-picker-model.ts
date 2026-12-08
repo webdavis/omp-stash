@@ -97,7 +97,8 @@ export class OpenPickerModel implements PickerModel {
 
   refresh(): boolean {
     if (this.loaded === undefined || this.marker.changeMarker() === this.seen) return false;
-    this.loaded = undefined;
+    const rows = this.rows();
+    this.reloaded(rows[positionOf(this.state, rows)]);
     return true;
   }
 
