@@ -18,7 +18,7 @@ import { PickerKeysStub } from "../../helpers/picker-keys-stub.ts";
 import { StashNoticesSpy } from "../../helpers/stash-notices-spy.ts";
 import { trackForMemoryLeaks } from "../../helpers/track-for-memory-leaks.ts";
 
-const NOW = new Date("2026-01-10T12:00:00.000Z");
+const NOW = new Date(2026, 0, 10, 12, 0);
 const HOME = "/work";
 const PLACE: Place = { path: "/work/a", projectKey: "/work" };
 const UNDER: Record<Scope, ScopeFilter> = {
@@ -113,7 +113,7 @@ test("the snapshot shows the scope, the query, the rows and the selection", () =
     total: 1,
     help: false,
     rows: [{ text: "fix the retry loop", age: "4m", place: "~/a", selected: true, hits: [] }],
-    preview: { text: "fix the retry loop", hits: [], age: "4m", place: "~/a", path: "~/a" },
+    preview: { text: "fix the retry loop", hits: [], age: "4m", place: "~/a", path: "~/a", time: "today 11:56" },
   });
 });
 

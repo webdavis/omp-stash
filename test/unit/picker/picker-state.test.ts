@@ -16,7 +16,7 @@ import {
   type PickerState,
 } from "../../../src/picker/picker-state.ts";
 
-const NOW = new Date("2026-01-10T12:00:00.000Z");
+const NOW = new Date(2026, 0, 10, 12, 0);
 const NEWER: Draft = {
   id: 2,
   text: "fix the retry loop",
@@ -62,7 +62,7 @@ test("the snapshot shows the scope, the query, the rows and the selection", () =
     total: 1,
     help: false,
     rows: [{ text: "fix the retry loop", age: "4m", place: "~/a", selected: true, hits: [] }],
-    preview: { text: "fix the retry loop", hits: [], age: "4m", place: "~/a", path: "~/a" },
+    preview: { text: "fix the retry loop", hits: [], age: "4m", place: "~/a", path: "~/a", time: "today 11:56" },
   });
 });
 
@@ -89,6 +89,7 @@ test("the preview shows the chosen draft with its matches, age, project, branch 
     place: "app",
     branch: "main",
     path: "~/app/src",
+    time: "today 11:58",
   });
 });
 
