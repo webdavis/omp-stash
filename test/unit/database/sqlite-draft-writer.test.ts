@@ -165,6 +165,17 @@ test("update changes a draft's text", () => {
   ]);
 });
 
+test("update leaves a row whose text changed after it was read", () => {
+  const { sut, handle } = makeSUT();
+  sut.add(newDraft("one"));
+  handle.run("UPDATE drafts SET text = 'one, edited elsewhere'");
+
+  const result = sut.update(draft(1, "one"), "one, edited here");
+
+  expect(result).toEqual({ updated: 0 });
+  expect(handle.query("SELECT text FROM drafts").all()).toEqual([{ text: "one, edited elsewhere" }]);
+});
+
 test("add over the cap is reported rejected", () => {
   const { sut } = makeSUT();
 
