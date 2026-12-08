@@ -102,6 +102,17 @@ test("a count shows as pending until its command is complete", () => {
   expect(sut.pending()).toBe("2d");
 });
 
+test("a count repeats a command", () => {
+  const x = makeSUT("retry the loop", 0);
+  const dw = makeSUT("one two three four", 0);
+
+  keys(x.sut, "3x");
+  keys(dw.sut, "2dw");
+
+  expect(x.buffer).toEqual({ text: "ry the loop", cursor: 0 });
+  expect(dw.buffer).toEqual({ text: "three four", cursor: 0 });
+});
+
 function keys(sut: OmpVimEngine, typed: string): void {
   for (const character of typed) sut.handle({ id: character, printable: character });
 }
