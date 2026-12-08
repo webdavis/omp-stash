@@ -36,9 +36,11 @@ If auto-restore is on, the extension restores the newest draft after you send yo
 
 The picker opens below the prompt, and the prompt stays in view. While the picker is open, it gets all the keys.
 
-Type text to filter the drafts. The first row shows the text that you type. The usual line-edit keys work in this text, for example `left`, `ctrl+a`, `ctrl+e`, `ctrl+w` and `ctrl+u`. A key that you give to a picker action stops its work in this text.
+Type text to filter the drafts. The first row of the box shows the text that you type, and the row below it counts the drafts that match out of the drafts in the scope. The letters that match show in pink. The usual line-edit keys work in this text, for example `left`, `ctrl+a`, `ctrl+e`, `ctrl+w` and `ctrl+u`. A key that you give to a picker action stops its work in this text.
 
-The picker shows its keys below the drafts.
+The picker draws one box, as wide as its drafts need. A purple bar marks the chosen draft. Each draft shows its age, its project and its branch; when the box is narrow, the branch and then the project drop out. The last row of the list shows the three scopes as tabs, with the number of drafts in each. A deleted draft stays in the list as a faded row, with the key that brings it back, until the picker closes.
+
+The row at the bottom shows the most used keys. `ctrl+/` shows all the keys, and shows fewer again.
 
 | Default keys                       | Setting            | What it does                                                     |
 | ---------------------------------- | ------------------ | ---------------------------------------------------------------- |
@@ -51,6 +53,7 @@ The picker shows its keys below the drafts.
 | `ctrl+-`, `ctrl+_`, `ctrl+shift+-` | `pickerUndoKeys`   | Undoes the last deletion. This key works until the picker closes |
 | `ctrl+space`                       | `pickerScopeKeys`  | Changes the scope: this folder, this project, or all drafts      |
 | `escape`, `ctrl+c`                 | `pickerCloseKeys`  | Closes the picker                                                |
+| `ctrl+/`                           | `pickerHelpKeys`   | Shows or hides all the picker keys                               |
 
 To change the keys of an action, put the key names in its setting with a space between them. Then restart omp:
 
