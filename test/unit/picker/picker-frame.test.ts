@@ -270,6 +270,18 @@ test("an edited draft shows in the preview after its mode's tag", () => {
   expect(rows[7]).toContain("│ the chosen draft, edited");
 });
 
+test("the filter fades while a draft is edited", () => {
+  const { frameOf } = makeSUT();
+  const editing = { text: "the chosen draft", cursor: 0, mode: "plain", pending: "", discard: false } as const;
+
+  const filter = frameOf(snapshotOf(drafts(2), { preview: PREVIEW, editing, query: "ab", cursor: 1 }), 80, 30).rows[1];
+
+  expect(filter.slice(1, -1)).toEqual([
+    { t: "> ab", s: "faint bg:fill" },
+    { t: expect.stringMatching(/^ +$/), s: "bg:fill" },
+  ]);
+});
+
 function makeSUT() {
   const window = new FollowingListWindow();
   const glyphs = new GlyphsStub();

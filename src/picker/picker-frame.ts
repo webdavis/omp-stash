@@ -21,6 +21,7 @@ import type { TextCutter } from "./text-cutter.ts";
 export type PickerFrame = { rows: Span[][]; width: number; previewMax: number };
 
 const TITLE = "stash";
+const FADED = "faint";
 const FRAME_CELLS = 4;
 const NARROWEST_INNER = 24;
 const ROWS_KEPT_FOR_THE_PROMPT = 6;
@@ -66,8 +67,9 @@ export function pickerFrameOf(
     const top = window.topFor(firstOfChosen, lastOfChosen, list.length, listed);
     return list.slice(top, top + listed);
   };
+  const search = searchRowOf(snapshot.query, snapshot.cursor, inner, cutter);
   const head = [
-    searchRowOf(snapshot.query, snapshot.cursor, inner, cutter),
+    snapshot.editing ? [{ t: search.map((span) => span.t).join(""), s: FADED }] : search,
     countRowOf(snapshot.rows.length, snapshot.total),
   ];
   const previewOf = (preview: PickerPreview, width: number, height: number) =>
