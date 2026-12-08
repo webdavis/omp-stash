@@ -6,7 +6,7 @@ import type { PickerCommand, PickerEditCommand } from "../../../src/picker/picke
 import type { PickerModel } from "../../../src/picker/picker-model.ts";
 import { OpenPickerModel } from "../../../src/picker/open-picker-model.ts";
 import type { Place, Scope, ScopeFilter } from "../../../src/draft/scope.ts";
-import type { RemoveResult } from "../../../src/draft/store-result.ts";
+import type { RemoveResult, UpdateResult } from "../../../src/draft/store-result.ts";
 import type { Verdict } from "../../../src/draft/verdict.ts";
 import { AdmissionStub } from "../../helpers/admission-stub.ts";
 import { AdvancingClockStub } from "../../helpers/advancing-clock-stub.ts";
@@ -560,6 +560,16 @@ test("ctrl+s on a draft the stash would not take keeps editing, writes nothing a
   expect(sut.snapshot().editing).toBeDefined();
 });
 
+test("a save the stash fails keeps editing and says why", () => {
+  const { sut, notices } = makeSUT({ updated: { failed: "locked" } });
+  press(sut, "alt+e");
+
+  press(sut, "ctrl+s");
+
+  expect(notices.messages).toEqual(["failed locked"]);
+  expect(sut.snapshot().editing).toBeDefined();
+});
+
 test("alt+e leaves a deleted draft alone", () => {
   const { sut, editors } = makeSUT();
 
@@ -629,13 +639,14 @@ function makeSUT({
   clock = new ClockStub(NOW) as Clock,
   previewShown = true,
   verdict = { admitted: true } as Verdict,
+  updated = { updated: 1 } as UpdateResult,
 } = {}) {
   const journal: string[] = [];
   const reader = new DraftReaderSpy((filter) => byScope[filter.kind] ?? []);
   const ranker = new DraftRankerSpy();
   const keys = new PickerKeysStub(COMMANDS, HINTS, EDIT_COMMANDS);
   const drafts = new DraftRestoreSpy("restored", journal, chosen);
-  const writer = new DraftWriterSpy({ stashed: 1 }, removed, journal);
+  const writer = new DraftWriterSpy({ stashed: 1 }, removed, journal, updated);
   const notices = new StashNoticesSpy();
   const memory = new PreviewMemorySpy(previewShown);
   const editors = new DraftEditorsSpy();
