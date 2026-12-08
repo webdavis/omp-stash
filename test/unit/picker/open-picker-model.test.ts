@@ -850,6 +850,34 @@ test("a left click on the current tab keeps the chosen draft", () => {
   expect(sut.snapshot().rows.map((row) => row.selected)).toEqual([false, true]);
 });
 
+test("the wheel over the list or a draft moves the choice one row, and stops at the ends", () => {
+  const { sut } = makeSUT();
+
+  const chosen = () => sut.snapshot().rows.findIndex((row) => row.selected);
+
+  sut.point({ on: "list" }, "wheel-down");
+  const once = chosen();
+  sut.point({ on: "row", index: 0 }, "wheel-down");
+  const past = chosen();
+  sut.point({ on: "list" }, "wheel-up");
+  sut.point({ on: "row", index: 1 }, "wheel-up");
+
+  expect([once, past, chosen()]).toEqual([1, 1, 0]);
+});
+
+test("the wheel over the preview scrolls it three rows", () => {
+  const { sut } = makeSUT();
+  sut.previewLimit(10);
+
+  sut.point({ on: "preview" }, "wheel-down");
+  sut.point({ on: "preview" }, "wheel-down");
+  const down = sut.snapshot().preview?.scroll;
+  sut.point({ on: "preview" }, "wheel-up");
+
+  expect(down).toBe(6);
+  expect(sut.snapshot().preview?.scroll).toBe(3);
+});
+
 test("a click while a draft is edited does nothing", () => {
   const { sut } = makeSUT();
   press(sut, "alt+e");
