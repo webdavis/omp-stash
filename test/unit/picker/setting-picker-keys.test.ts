@@ -349,6 +349,18 @@ test("the hints show the first key of each setting", () => {
   ]);
 });
 
+test("the edit hints name the first key that saves, cancels and opens the user's editor", () => {
+  const { sut } = makeSUT({ pickerSaveKeys: "ctrl+o ctrl+s" });
+
+  const hints = sut.editHints();
+
+  expect(hints).toEqual([
+    { key: "ctrl-o", does: "save", compact: true },
+    { key: "ctrl-c", does: "cancel", compact: true },
+    { key: "ctrl-g", does: "editor", compact: true },
+  ]);
+});
+
 function makeSUT(values: Partial<StashSettings> = {}) {
   const settings = new SettingsStub(values);
   const sut = new SettingPickerKeys(settings);

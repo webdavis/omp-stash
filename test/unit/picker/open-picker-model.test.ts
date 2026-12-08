@@ -64,6 +64,11 @@ const EDIT_COMMANDS: Record<string, PickerEditCommand> = {
   "ctrl+c": "cancel",
   "ctrl+g": "external",
 };
+const EDIT_HINTS = [
+  { key: "ctrl-s", does: "save", compact: true as const },
+  { key: "ctrl-c", does: "cancel", compact: true as const },
+  { key: "ctrl-g", does: "editor", compact: true as const },
+];
 const HINTS = [
   { key: "enter", does: "insert" },
   { key: "esc", does: "close" },
@@ -661,6 +666,18 @@ test("an editor that could not run leaves the buffer, and no editor at all is to
   expect(notices.messages).toEqual(["noEditor"]);
 });
 
+test("while editing the hints are the edit keys, and cancel reads discard changes once it asks", () => {
+  const { sut } = makeSUT();
+  press(sut, "alt+e");
+  const editing = sut.hints();
+  sut.press({ id: "x", printable: "!" });
+
+  press(sut, "ctrl+c");
+
+  expect(editing).toEqual(EDIT_HINTS);
+  expect(sut.hints()).toEqual([EDIT_HINTS[0], { ...EDIT_HINTS[1], does: "discard changes" }, EDIT_HINTS[2]]);
+});
+
 test("alt+e leaves a deleted draft alone", () => {
   const { sut, editors } = makeSUT();
 
@@ -736,7 +753,7 @@ function makeSUT({
   const journal: string[] = [];
   const reader = new DraftReaderSpy((filter) => byScope[filter.kind] ?? []);
   const ranker = new DraftRankerSpy();
-  const keys = new PickerKeysStub(COMMANDS, HINTS, EDIT_COMMANDS);
+  const keys = new PickerKeysStub(COMMANDS, HINTS, EDIT_COMMANDS, EDIT_HINTS);
   const drafts = new DraftRestoreSpy("restored", journal, chosen);
   const writer = new DraftWriterSpy({ stashed: 1 }, removed, journal, updated);
   const notices = new StashNoticesSpy();
