@@ -200,6 +200,17 @@ test(". repeats the last change made in normal mode", () => {
   expect(buffer).toEqual({ text: "three", cursor: 0 });
 });
 
+test("u puts the cursor where the change began, and ctrl+r makes the change again", () => {
+  const { sut, buffer } = makeSUT("one two", 4);
+
+  keys(sut, "dwu");
+  const undone = { ...buffer };
+  sut.handle({ id: "ctrl+r" });
+
+  expect(undone).toEqual({ text: "one two", cursor: 4 });
+  expect(buffer).toEqual({ text: "one ", cursor: 3 });
+});
+
 function keys(sut: OmpVimEngine, typed: string): void {
   for (const character of typed) sut.handle({ id: character, printable: character });
 }
