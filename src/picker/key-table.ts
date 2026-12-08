@@ -24,3 +24,43 @@ export function keyTableOf(hints: PickerHint[], cutter: TextCutter): Span[][] {
     }),
   );
 }
+
+const ALL_KEYS = "all keys";
+const ROW_COUNTS = [2, 3, 4, 5];
+
+export function fullKeyTableOf(hints: PickerHint[], width: number, cutter: TextCutter): Span[][] {
+  const shown = hints.filter((hint) => hint.does !== ALL_KEYS);
+  const allKeys = hints.find((hint) => hint.does === ALL_KEYS);
+  const widest = (column: PickerHint[], part: "key" | "does") =>
+    Math.max(0, ...column.map((hint) => cutter.widthOf(hint[part])));
+  const tables = ROW_COUNTS.map((rows) =>
+    Array.from({ length: Math.ceil(shown.length / rows) }, (_, at) => shown.slice(at * rows, (at + 1) * rows)),
+  );
+  const tableWidth = (columns: PickerHint[][]) =>
+    columns.reduce(
+      (sum, column, at) =>
+        sum + widest(column, "key") + KEY_GAP + widest(column, "does") + (at < columns.length - 1 ? COLUMN_GAP : 0),
+      0,
+    );
+  const columns = tables.find((table) => tableWidth(table) <= width) ?? tables[tables.length - 1];
+  const rows = (columns[0] ?? []).map((_, row) =>
+    columns.flatMap((column, at) => {
+      const hint = column[row];
+      if (!hint) return [];
+      const last = columns[at + 1]?.[row] === undefined;
+      return [
+        { t: cutter.pad(hint.key, widest(column, "key") + KEY_GAP), s: "key" },
+        { t: last ? hint.does : cutter.pad(hint.does, widest(column, "does") + COLUMN_GAP), s: DOES_STYLE },
+      ];
+    }),
+  );
+  return allKeys
+    ? [
+        ...rows,
+        [
+          { t: allKeys.key, s: "key" },
+          { t: " fewer keys", s: DOES_STYLE },
+        ],
+      ]
+    : rows;
+}
