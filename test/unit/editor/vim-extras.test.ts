@@ -105,6 +105,18 @@ test("* searches forward for the word under the cursor and # backward, and n rep
   expect(cursors).toEqual([20, 38, 20]);
 });
 
+test("H, M and L go to the first non-blank of the draft's first, middle and last line", () => {
+  const { sut } = makeSUT("  one\n  two\n  three\n  four", 0);
+  const cursors: number[] = [];
+
+  for (const character of "LMH") {
+    sut.press(keyOf(character));
+    cursors.push(sut.view().cursor);
+  }
+
+  expect(cursors).toEqual([22, 8, 2]);
+});
+
 function type(sut: VimDraftEditor, text: string): void {
   for (const character of text) sut.press(keyOf(character));
 }

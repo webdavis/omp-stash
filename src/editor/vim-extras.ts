@@ -4,6 +4,8 @@ import type { VimBuffer, VimEngine, VimMode } from "./vim-engine.ts";
 const MOVING_MODES: VimMode[] = ["normal", "visual", "visual-line"];
 
 const WORD = /\w+/g;
+const LINE_BREAK = /\n/g;
+const LEADING_BLANKS = /^[ \t]*/;
 
 type Search = { forward: boolean; query: string; missed: boolean; from: number };
 
@@ -45,6 +47,14 @@ export class VimExtras {
         this.jump(word, this.last.forward);
         return true;
       }
+      case "H":
+      case "M":
+      case "L": {
+        const starts = this.lineStarts();
+        const line = { H: 0, M: Math.floor((starts.length - 1) / 2), L: starts.length - 1 }[key.printable];
+        this.buffer.cursor = this.firstNonBlank(starts[line]);
+        return true;
+      }
       default:
         return false;
     }
@@ -67,6 +77,14 @@ export class VimExtras {
     const at = this.find(search.query, search.forward, search.from);
     search.missed = search.query !== "" && at < 0;
     this.buffer.cursor = at < 0 ? search.from : at;
+  }
+
+  private lineStarts(): number[] {
+    return [0, ...[...this.buffer.text.matchAll(LINE_BREAK)].map((match) => match.index + 1)];
+  }
+
+  private firstNonBlank(start: number): number {
+    return start + (LEADING_BLANKS.exec(this.buffer.text.slice(start))?.[0].length ?? 0);
   }
 
   private wordAtCursor(): string | undefined {
