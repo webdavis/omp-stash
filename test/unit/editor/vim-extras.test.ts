@@ -63,6 +63,22 @@ test("an emptied search puts the cursor back and misses nothing", () => {
   expect(sut.view()).toMatchObject({ cursor: 3, search: { query: "", missed: false } });
 });
 
+test.each(["visual", "visual-line"] as const)("a search moves the cursor in %s mode too", (mode) => {
+  const { sut } = makeSUT(TEXT, 0, { mode });
+
+  type(sut, "/loop");
+
+  expect(sut.view()).toMatchObject({ cursor: 10 });
+});
+
+test("a search does not start in insert mode", () => {
+  const { sut } = makeSUT(TEXT, 0, { mode: "insert" });
+
+  type(sut, "/");
+
+  expect(sut.view().search).toBeUndefined();
+});
+
 function type(sut: VimDraftEditor, text: string): void {
   for (const character of text) sut.press(keyOf(character));
 }
