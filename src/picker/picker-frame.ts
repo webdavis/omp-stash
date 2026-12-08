@@ -47,9 +47,9 @@ export function pickerFrameOf(
 ): PickerFrame {
   const room = size.columns - FRAME_CELLS;
   const bodyMaxBeside = (keys: Span[][]) => size.rows - ROWS_KEPT_FOR_THE_PROMPT - CHROME_ROWS - keys.length;
-  const allKeys = snapshot.help ? fullKeyTableOf(hints, room, cutter) : [];
-  const keys =
-    snapshot.help && bodyMaxBeside(allKeys) >= FEWEST_BODY_ROWS_BESIDE_ALL_KEYS ? allKeys : [keyRowOf(hints)];
+  const help = snapshot.help && !snapshot.editing;
+  const allKeys = help ? fullKeyTableOf(hints, room, cutter) : [];
+  const keys = help && bodyMaxBeside(allKeys) >= FEWEST_BODY_ROWS_BESIDE_ALL_KEYS ? allKeys : [keyRowOf(hints)];
   const bodyMax = bodyMaxBeside(keys);
   const tabs = scopeTabsOf(snapshot.scopes, snapshot.scope, glyphs.preset());
   const keyOf = (does: string) => hints.find((hint) => hint.does === does)?.key ?? "";
