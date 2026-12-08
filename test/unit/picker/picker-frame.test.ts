@@ -23,6 +23,7 @@ const PREVIEW: PickerPreview = {
   path: "~/p",
   time: "today 14:32",
   scroll: 0,
+  raw: false,
 };
 const TABS_WIDTH = " This folder 3 ".length + " This project 3 ".length + " Everywhere 3 ".length + 2;
 

@@ -7,7 +7,7 @@ export type PickerCommand =
   | { do: "move"; by: -1 | 1 }
   | { do: "scroll-preview"; by: -1 | 1 }
   | { do: "cycle-scope" }
-  | { do: "insert" | "prepend" | "append" | "delete" | "undo" | "close" | "help" | "preview" | "ignore" }
+  | { do: "insert" | "prepend" | "append" | "delete" | "undo" | "close" | "help" | "preview" | "raw" | "ignore" }
   | { do: "edit"; edit: LineEdit }
   | { do: "type"; text: string };
 export type PickerRow = {
@@ -28,6 +28,7 @@ export type PickerPreview = {
   path: string;
   time: string;
   scroll: number;
+  raw: boolean;
 };
 export type PickerSnapshot = {
   scope: Scope;

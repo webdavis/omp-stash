@@ -68,7 +68,7 @@ test("each drawing tells the model how far the preview can scroll", () => {
   model.shown = {
     ...EMPTY,
     rows: [{ text, age: "2h", place: "proj", selected: true, hits: [] }],
-    preview: { text, hits: [], age: "2h", place: "proj", path: "~/proj", time: "today 09:00", scroll: 0 },
+    preview: { text, hits: [], age: "2h", place: "proj", path: "~/proj", time: "today 09:00", scroll: 0, raw: false },
   };
   void sut.show(model);
 
