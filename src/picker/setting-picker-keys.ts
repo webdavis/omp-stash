@@ -6,11 +6,16 @@ import { readlineEditFor } from "./readline-keys.ts";
 import type { Settings } from "../settings/settings.ts";
 import type { PickerKeySetting } from "../settings/stash-settings.ts";
 
-type Action = { setting: PickerKeySetting; command: PickerCommand; hint?: string; compact?: true };
+type Action = {
+  setting: PickerKeySetting;
+  command: PickerCommand;
+  hint?: string;
+  compact?: true;
+  pairedWith?: PickerKeySetting;
+};
 
-const MOVE_HINT = "move";
 const ACTIONS: Action[] = [
-  { setting: "pickerUpKeys", command: { do: "move", by: -1 } },
+  { setting: "pickerUpKeys", command: { do: "move", by: -1 }, hint: "move", pairedWith: "pickerDownKeys" },
   { setting: "pickerDownKeys", command: { do: "move", by: 1 } },
   { setting: "pickerInsertKeys", command: { do: "insert" }, hint: "insert", compact: true },
   { setting: "pickerStartKeys", command: { do: "prepend" }, hint: "above" },
@@ -39,10 +44,10 @@ export class SettingPickerKeys implements PickerKeys {
 
   hints(): PickerHint[] {
     const settings = this.settings.current();
-    const move = { key: keyPairLabelOf(settings.pickerUpKeys, settings.pickerDownKeys), does: MOVE_HINT };
-    const actions = ACTIONS.flatMap(({ setting, hint, compact }) =>
-      hint ? [{ key: keyLabelOf(settings[setting]), does: hint, ...(compact && { compact }) }] : [],
-    );
-    return [move, ...actions];
+    return ACTIONS.flatMap(({ setting, hint, compact, pairedWith }) => {
+      if (!hint) return [];
+      const key = pairedWith ? keyPairLabelOf(settings[setting], settings[pairedWith]) : keyLabelOf(settings[setting]);
+      return [{ key, does: hint, ...(compact && { compact }) }];
+    });
   }
 }
