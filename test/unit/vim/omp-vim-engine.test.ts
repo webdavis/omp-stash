@@ -94,6 +94,14 @@ test("when a key's text enters insert mode part-way, the rest of the text is typ
   expect(sut.mode()).toBe("insert");
 });
 
+test("a count shows as pending until its command is complete", () => {
+  const { sut } = makeSUT("retry the loop", 0);
+
+  keys(sut, "2d");
+
+  expect(sut.pending()).toBe("2d");
+});
+
 function keys(sut: OmpVimEngine, typed: string): void {
   for (const character of typed) sut.handle({ id: character, printable: character });
 }
