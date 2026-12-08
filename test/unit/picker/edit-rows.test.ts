@@ -85,6 +85,18 @@ test("a cursor where a long line wraps shows at the end of the row before the wr
   ]);
 });
 
+test("vim's visual selection is drawn in the edit tag's colours", () => {
+  const { rowsOf } = makeSUT();
+
+  const rows = rowsOf({ ...EDITING, mode: "visual", cursor: 6, selection: { from: 4, to: 7 } }, 40, 6).slice(3);
+
+  expect(rows[0]).toEqual([
+    { t: "fix ", s: "text" },
+    { t: "the", s: "tabOnText bg:tabOn" },
+    { t: " retry loop", s: "text" },
+  ]);
+});
+
 function makeSUT() {
   const glyphs = new GlyphsStub();
   trackForMemoryLeaks(glyphs, "GlyphsStub");

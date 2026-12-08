@@ -38,7 +38,10 @@ export function editRowsOf(
   const wrapped = wrapRows(editing.text, width, cutter);
   const cursorRow = wrapped.findLastIndex(({ from }) => from <= editing.cursor);
   const body = wrapped.map(({ from, to }, index) => {
-    const styleAt = (offset: number) => (index === cursorRow && offset === editing.cursor ? CARET : TEXT);
+    const styleAt = (offset: number) => {
+      if (editing.selection && offset >= editing.selection.from && offset < editing.selection.to) return TAG_STYLE;
+      return index === cursorRow && offset === editing.cursor ? CARET : TEXT;
+    };
     const row = styledRowOf(editing.text, from, to, styleAt);
     return index === cursorRow && editing.cursor >= to ? [...row, { t: " ", s: CARET }] : row;
   });
