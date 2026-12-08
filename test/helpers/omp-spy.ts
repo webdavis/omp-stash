@@ -10,6 +10,8 @@ const SCOPE_OF_TAB: Record<string, string> = { "This folder": "path", "This proj
 
 type Kind = "main" | "sub";
 
+const LIST_ACROSS_THE_BOX = { columns: 79, rows: 24 };
+
 export class OmpSpy {
   promptText = "";
   widget: unknown;
@@ -79,7 +81,7 @@ export class OmpSpy {
   }
 
   pickerShown(): PickerShown {
-    this.pickerWidget!({ size: () => ({ columns: 80, rows: 24 }) });
+    this.pickerWidget!({ size: () => LIST_ACROSS_THE_BOX });
     const sheet = this.pickerLook!();
     const rows = sheet.term.stash.rows;
     const tab = rows.flat().find((span) => span.s?.includes("bg:tabOn"))!;

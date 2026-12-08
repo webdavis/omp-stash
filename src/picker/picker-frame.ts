@@ -8,12 +8,14 @@ import { keyRowOf } from "./key-row.ts";
 import type { ListWindow } from "./list-window.ts";
 import type { PickerHint, PickerSnapshot } from "./picker.ts";
 import type { TerminalSize } from "./picker-sheet.ts";
+import { previewRowsOf } from "./preview-rows.ts";
 import { scopeTabsOf } from "./scope-tabs.ts";
 import { searchRowOf } from "./search-row.ts";
+import { sideBySideOf } from "./side-by-side.ts";
 import type { Span } from "./span.ts";
 import type { TextCutter } from "./text-cutter.ts";
 
-export type PickerFrame = { rows: Span[][]; width: number };
+export type PickerFrame = { rows: Span[][]; width: number; previewMax: number };
 
 const TITLE = "stash";
 const FRAME_CELLS = 4;
@@ -22,6 +24,11 @@ const ROWS_KEPT_FOR_THE_PROMPT = 6;
 const CHROME_ROWS = 6;
 const FEWEST_BODY_ROWS_BESIDE_ALL_KEYS = 4;
 const MOST_LISTED = 10;
+const FEWEST_COLUMNS_FOR_SIDE_BY_SIDE = 80;
+const LIST_SHARE_BESIDE_PREVIEW = 0.45;
+const COLUMN_LINE_CELLS = 3;
+const MOST_ROWS_BESIDE_PREVIEW = 12;
+const FEWEST_ROWS_BESIDE_PREVIEW = 2;
 
 export function pickerFrameOf(
   snapshot: PickerSnapshot,
@@ -36,7 +43,7 @@ export function pickerFrameOf(
   const allKeys = snapshot.help ? fullKeyTableOf(hints, room, cutter) : [];
   const keys =
     snapshot.help && bodyMaxBeside(allKeys) >= FEWEST_BODY_ROWS_BESIDE_ALL_KEYS ? allKeys : [keyRowOf(hints)];
-  const listed = Math.max(1, Math.min(bodyMaxBeside(keys) - 1, MOST_LISTED));
+  const bodyMax = bodyMaxBeside(keys);
   const tabs = scopeTabsOf(snapshot.scopes, snapshot.scope, glyphs.preset());
   const keyOf = (does: string) => hints.find((hint) => hint.does === does)?.key ?? "";
   const empty = snapshot.empty ? emptyRowsOf(snapshot.empty, snapshot.query, snapshot.scope, keyOf("scope")) : [];
@@ -47,14 +54,27 @@ export function pickerFrameOf(
     0,
     snapshot.rows.findIndex((row) => row.selected),
   );
-  const top = window.topFor(chosen, chosen, snapshot.rows.length, listed);
-  const list = snapshot.empty
-    ? empty
-    : draftListOf(snapshot.rows, inner, keyOf("undo"), cutter).slice(top, top + listed);
+  const listOf = (width: number, listed: number) => {
+    const top = window.topFor(chosen, chosen, snapshot.rows.length, listed);
+    return snapshot.empty ? empty : draftListOf(snapshot.rows, width, keyOf("undo"), cutter).slice(top, top + listed);
+  };
   const head = [
     searchRowOf(snapshot.query, snapshot.cursor, inner, cutter),
     countRowOf(snapshot.rows.length, snapshot.total),
   ];
-  const rows = boxOf(TITLE, [head, [...list, tabs], keys], inner, glyphs.preset(), cutter);
-  return { rows, width: inner + FRAME_CELLS };
+  const frameOf = (body: Span[][], previewMax = 0, split?: { section: number; column: number }) => ({
+    rows: boxOf(TITLE, [head, body, keys], inner, glyphs.preset(), cutter, split),
+    width: inner + FRAME_CELLS,
+    previewMax,
+  });
+  if (snapshot.preview && size.columns >= FEWEST_COLUMNS_FOR_SIDE_BY_SIDE) {
+    const height = Math.max(FEWEST_ROWS_BESIDE_PREVIEW, Math.min(bodyMax, MOST_ROWS_BESIDE_PREVIEW));
+    const listWidth = Math.floor(inner * LIST_SHARE_BESIDE_PREVIEW);
+    const previewWidth = inner - listWidth - COLUMN_LINE_CELLS;
+    const list = listOf(listWidth, Math.min(height - 1, MOST_LISTED));
+    const preview = previewRowsOf(snapshot.preview, previewWidth, height, glyphs, cutter);
+    const body = sideBySideOf(list, tabs, preview.rows, listWidth, previewWidth, height, glyphs.preset(), cutter);
+    return frameOf(body, preview.max, { section: 1, column: listWidth + 1 });
+  }
+  return frameOf([...listOf(inner, Math.max(1, Math.min(bodyMax - 1, MOST_LISTED))), tabs]);
 }
