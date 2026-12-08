@@ -9,6 +9,7 @@ import type { DraftWriter } from "../draft/draft-writer.ts";
 import type { PickerHint, PickerKey, PickerSnapshot } from "./picker.ts";
 import type { PickerAnswer, PickerModel } from "./picker-model.ts";
 import type { PickerKeys } from "./picker-keys.ts";
+import type { PointerButton, PointerTarget } from "./pointer.ts";
 import {
   actedOnDrafts,
   chosenMarked,
@@ -17,12 +18,14 @@ import {
   lastDeleteUndone,
   pickerSnapshotOf,
   pickerStateFor,
+  positionOf,
   previewScrolled,
   previewOpened,
   previewToggled,
   queryEdited,
   queryTyped,
   rawToggled,
+  rowChosen,
   scopeCycled,
   selectedDeleted,
   selectedDraft,
@@ -174,6 +177,13 @@ export class OpenPickerModel implements PickerModel {
       case "ignore":
         return "open";
     }
+  }
+
+  point(target: PointerTarget, button: PointerButton): PickerAnswer {
+    if (this.editing || button !== "left" || target.on !== "row") return "open";
+    if (positionOf(this.state, this.rows()) === target.index) return this.restore("insert");
+    this.state = rowChosen(this.state, target.index);
+    return "open";
   }
 
   private pressEditing(editing: Editing, key: PickerKey): PickerAnswer {
