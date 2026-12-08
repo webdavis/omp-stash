@@ -24,6 +24,18 @@ test("backspace removes the character before the cursor, a line break included",
   expect(sut.view()).toMatchObject({ text: "on", cursor: 2 });
 });
 
+test("left and right step over a line break, and up and down keep the column where the line allows", () => {
+  const { sut } = makeSUT("first\nab\nthird");
+  const cursors: number[] = [];
+
+  for (const id of ["up", "up", "right", "left", "left", "down", "down", "up", "up"]) {
+    sut.press({ id });
+    cursors.push(sut.view().cursor);
+  }
+
+  expect(cursors).toEqual([8, 2, 3, 2, 1, 7, 10, 7, 1]);
+});
+
 function press(sut: PlainDraftEditor, ...keys: EditorKey[]): void {
   for (const key of keys) sut.press(key);
 }
