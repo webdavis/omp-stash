@@ -183,6 +183,22 @@ test("alt+e edits the chosen draft", () => {
   expect(command).toEqual({ do: "edit-draft" });
 });
 
+test("ctrl+s saves an edited draft", () => {
+  const { sut } = makeSUT();
+
+  const command = sut.editCommandFor({ id: "ctrl+s" });
+
+  expect(command).toBe("save");
+});
+
+test("a key that is no edit key gives no edit command", () => {
+  const { sut } = makeSUT();
+
+  const command = sut.editCommandFor({ id: "s", printable: "s" });
+
+  expect(command).toBeUndefined();
+});
+
 test("ctrl+shift+n and shift+down scroll the preview down", () => {
   const { sut } = makeSUT();
 

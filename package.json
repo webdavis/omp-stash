@@ -119,6 +119,11 @@
         "default": "alt+e",
         "description": "Sets the picker keys that edit the chosen draft in place. Put a space between key names. Restart omp to apply the change."
       },
+      "pickerSaveKeys": {
+        "type": "string",
+        "default": "ctrl+s",
+        "description": "Sets the picker keys that save the draft being edited. Put a space between key names. Restart omp to apply the change."
+      },
       "pickerDeleteKeys": {
         "type": "string",
         "default": "ctrl+x",

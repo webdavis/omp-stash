@@ -2,7 +2,7 @@ import { expect, test } from "bun:test";
 import type { Clock } from "../../../src/clock/clock.ts";
 import type { ChosenOutcome } from "../../../src/stash/draft-restore.ts";
 import type { Draft } from "../../../src/draft/draft.ts";
-import type { PickerCommand } from "../../../src/picker/picker.ts";
+import type { PickerCommand, PickerEditCommand } from "../../../src/picker/picker.ts";
 import type { PickerModel } from "../../../src/picker/picker-model.ts";
 import { OpenPickerModel } from "../../../src/picker/open-picker-model.ts";
 import type { Place, Scope, ScopeFilter } from "../../../src/draft/scope.ts";
@@ -55,6 +55,9 @@ const COMMANDS: Record<string, PickerCommand> = {
   "ctrl+shift+p": { do: "scroll-preview", by: -1 },
   "alt+r": { do: "raw" },
   "alt+e": { do: "edit-draft" },
+};
+const EDIT_COMMANDS: Record<string, PickerEditCommand> = {
+  "ctrl+s": "save",
 };
 const HINTS = [
   { key: "enter", does: "insert" },
@@ -507,6 +510,20 @@ test("alt+e opens the chosen draft in the editor with the preview shown, and key
   expect(texts(sut)).toEqual(["fix the retry loop", "write the readme"]);
 });
 
+test("ctrl+s writes the edited text, leaves the editor and reads the drafts again", () => {
+  const { sut, writer, reader } = makeSUT();
+  press(sut, "alt+e");
+  sut.press({ id: "x", printable: "!" });
+
+  const state = press(sut, "ctrl+s");
+  const snapshot = sut.snapshot();
+
+  expect(state).toBe("open");
+  expect(writer.messages).toEqual(["update 2 fix the retry loop!"]);
+  expect(snapshot.editing).toBeUndefined();
+  expect(listed(reader)).toEqual([UNDER.path, UNDER.path]);
+});
+
 test("alt+e leaves a deleted draft alone", () => {
   const { sut, editors } = makeSUT();
 
@@ -579,7 +596,7 @@ function makeSUT({
   const journal: string[] = [];
   const reader = new DraftReaderSpy((filter) => byScope[filter.kind] ?? []);
   const ranker = new DraftRankerSpy();
-  const keys = new PickerKeysStub(COMMANDS, HINTS);
+  const keys = new PickerKeysStub(COMMANDS, HINTS, EDIT_COMMANDS);
   const drafts = new DraftRestoreSpy("restored", journal, chosen);
   const writer = new DraftWriterSpy({ stashed: 1 }, removed, journal);
   const notices = new StashNoticesSpy();
