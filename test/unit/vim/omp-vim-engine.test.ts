@@ -47,6 +47,21 @@ test(". types the last insert's text again", () => {
   expect(buffer).toEqual({ text: "xxyyab", cursor: 2 });
 });
 
+test("R overwrites the text in replace mode, and u undoes the overwrites as one change", () => {
+  const { sut, buffer } = makeSUT("retry", 0);
+
+  keys(sut, "R");
+  const mode = sut.mode();
+  keys(sut, "ab");
+  const overwritten = buffer.text;
+  sut.handle({ id: "escape" });
+  keys(sut, "u");
+
+  expect(mode).toBe("replace");
+  expect(overwritten).toBe("abtry");
+  expect(buffer).toEqual({ text: "retry", cursor: 0 });
+});
+
 function keys(sut: OmpVimEngine, typed: string): void {
   for (const character of typed) sut.handle({ id: character, printable: character });
 }

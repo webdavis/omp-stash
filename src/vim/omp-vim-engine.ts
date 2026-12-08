@@ -3,6 +3,7 @@ import type { VimBuffer as Draft, VimEngine, VimMode } from "../editor/vim-engin
 import { flatten, type VimBuffer, VimState, visualRange } from "./omp-vim-state.ts";
 import { segmentOf, sessionStarted, sessionTyped, type InsertSession } from "./insert-session.ts";
 import { clamped } from "./moved.ts";
+import { overwritten } from "./overwrite.ts";
 import { NO_REGISTERS, type Registers } from "./registers.ts";
 import { NO_HISTORY, pushed, type History } from "./undo-history.ts";
 import { applied } from "./vim-applied.ts";
@@ -62,6 +63,10 @@ export class OmpVimEngine implements VimEngine {
     const mode = this.vim.mode;
     if (mode === "insert") return false;
     const text = key.printable;
+    if (mode === "replace" && text && !CHORD.test(key.id)) {
+      for (const grapheme of graphemesOf(text)) this.overwrite(grapheme);
+      return true;
+    }
     // f, t and r wait for a character: space is that character; arrows and other named keys cancel.
     const awaiting = AWAITING_A_CHARACTER.test(this.vim.pendingText);
     if (awaiting && key.id === "space") return this.run(" ");
@@ -106,7 +111,18 @@ export class OmpVimEngine implements VimEngine {
     const now = this.vim.mode;
     if (!typing(before) && typing(now)) this.session = sessionStarted(this.draft, now === "replace", edit.undoTaken);
     else if (this.session) this.session = { ...this.session, undoTaken: edit.undoTaken };
+    if (this.session && (before === "replace" || now === "replace")) this.session = { ...this.session, overwrites: [] };
     return true;
+  }
+
+  private overwrite(grapheme: string): void {
+    const session = this.session;
+    if (!session) return;
+    const buffer = this.lines();
+    const { buffer: next, overwrite } = overwritten(buffer, grapheme);
+    if (!session.undoTaken) this.history = pushed(this.history, flatten(buffer));
+    this.session = { ...session, undoTaken: true, overwrites: [...session.overwrites, overwrite] };
+    this.commit(next);
   }
 
   private sessionEnded(): void {
