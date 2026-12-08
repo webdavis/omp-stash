@@ -227,13 +227,13 @@ test("the hints name each action after the first key that does it", () => {
   expect(hints).toEqual([
     { key: "↑/↓", does: "move" },
     { key: "enter", does: "insert" },
-    { key: "alt+up", does: "above" },
-    { key: "alt+down", does: "below" },
-    { key: "ctrl+x", does: "delete" },
-    { key: "ctrl+-", does: "undo" },
-    { key: "ctrl+space", does: "scope" },
+    { key: "alt-↑", does: "above" },
+    { key: "alt-↓", does: "below" },
+    { key: "ctrl-x", does: "delete" },
+    { key: "ctrl-minus", does: "undo" },
+    { key: "ctrl-space", does: "scope" },
     { key: "esc", does: "close" },
-    { key: "ctrl+/", does: "all keys" },
+    { key: "ctrl-/", does: "all keys" },
   ]);
 });
 
@@ -249,14 +249,14 @@ test("the hints show the first key of each setting", () => {
 
   expect(hints).toEqual([
     { key: "k/j", does: "move" },
-    { key: "ctrl+m", does: "insert" },
-    { key: "alt+up", does: "above" },
-    { key: "alt+down", does: "below" },
-    { key: "ctrl+x", does: "delete" },
-    { key: "ctrl+-", does: "undo" },
-    { key: "ctrl+space", does: "scope" },
+    { key: "ctrl-m", does: "insert" },
+    { key: "alt-↑", does: "above" },
+    { key: "alt-↓", does: "below" },
+    { key: "ctrl-x", does: "delete" },
+    { key: "ctrl-minus", does: "undo" },
+    { key: "ctrl-space", does: "scope" },
     { key: "q", does: "close" },
-    { key: "ctrl+/", does: "all keys" },
+    { key: "ctrl-/", does: "all keys" },
   ]);
 });
 
