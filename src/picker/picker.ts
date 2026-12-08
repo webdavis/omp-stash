@@ -25,6 +25,7 @@ export type PickerPreview = {
   place: string;
   branch?: string;
   path: string;
+  time: string;
 };
 export type PickerSnapshot = {
   scope: Scope;

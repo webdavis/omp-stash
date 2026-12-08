@@ -3,6 +3,7 @@ import { lineEdited, lineTyped, type Line, type LineEdit } from "./line-edit.ts"
 import type { PickerSnapshot } from "./picker.ts";
 import type { Ranked } from "./draft-ranker.ts";
 import { projectContextOf } from "../place/project-context.ts";
+import { exactTimeOf } from "./exact-time.ts";
 import { homePathLabelOf } from "../place/home-path-label.ts";
 import { relativeAgeOf } from "./relative-age.ts";
 import { nextScope, type Scope } from "../draft/scope.ts";
@@ -99,6 +100,7 @@ export function pickerSnapshotOf(
           place: chosen.place,
           ...(chosen.branch && { branch: chosen.branch }),
           path: pathOf(rows[position].draft, home),
+          time: exactTimeOf(rows[position].draft.stashedAt, now),
         },
       }),
   };
