@@ -1,5 +1,6 @@
 import { expect, test } from "bun:test";
 import type { Draft } from "../../../src/draft/draft.ts";
+import type { PickerSnapshot } from "../../../src/picker/picker.ts";
 import {
   lastDeleteUndone,
   pickerSnapshotOf,
@@ -10,6 +11,7 @@ import {
   selectedDeleted,
   selectedDraft,
   selectionMoved,
+  type PickerList,
   type PickerState,
 } from "../../../src/picker/picker-state.ts";
 
@@ -25,23 +27,33 @@ const ELSEWHERE: Draft = { id: 3, text: "plan the release", origin: { path: "/wo
 const ROWS = [NEWER, OLDER];
 const START = pickerStateFor("path");
 const BACKSPACE = { to: "left", cut: true } as const;
+const COUNTS: PickerSnapshot["scopes"] = [
+  { scope: "path", count: 2 },
+  { scope: "project", count: 3 },
+  { scope: "all", count: 4 },
+];
+
+function listOf(drafts: Draft[]): PickerList {
+  return { drafts, scopes: COUNTS };
+}
 
 function selection(state: PickerState, rows: Draft[]): boolean[] {
-  return pickerSnapshotOf(state, rows, rows, NOW, "/work").rows.map((row) => row.selected);
+  return pickerSnapshotOf(state, listOf(rows), rows, NOW, "/work").rows.map((row) => row.selected);
 }
 
 function deletedRows(state: PickerState, rows: Draft[]): boolean[] {
-  return pickerSnapshotOf(state, rows, rows, NOW, "/work").rows.map((row) => row.deleted === true);
+  return pickerSnapshotOf(state, listOf(rows), rows, NOW, "/work").rows.map((row) => row.deleted === true);
 }
 
 test("the snapshot shows the scope, the query, the rows and the selection", () => {
-  const snapshot = pickerSnapshotOf(START, [NEWER], [NEWER], NOW, "/work");
+  const snapshot = pickerSnapshotOf(START, listOf([NEWER]), [NEWER], NOW, "/work");
 
   expect(snapshot).toEqual({
     scope: "path",
     query: "",
     cursor: 0,
     empty: undefined,
+    scopes: COUNTS,
     rows: [{ text: "fix the retry loop", age: "4m", place: "~/a", selected: true }],
   });
 });
@@ -127,7 +139,7 @@ test("the selection returns to the first row when backspace shortens the query",
 test("the snapshot shows where the query's cursor is", () => {
   const moved = queryEdited(queryTyped(START, "ab"), { to: "left" });
 
-  const snapshot = pickerSnapshotOf(moved, ROWS, ROWS, NOW, "/work");
+  const snapshot = pickerSnapshotOf(moved, listOf(ROWS), ROWS, NOW, "/work");
 
   expect(snapshot.cursor).toBe(1);
 });
@@ -189,14 +201,14 @@ test("undo with nothing deleted changes nothing", () => {
 });
 
 test("an empty scope reports nothing stashed", () => {
-  const { rows, empty } = pickerSnapshotOf(START, [], [], NOW, "/work");
+  const { rows, empty } = pickerSnapshotOf(START, listOf([]), [], NOW, "/work");
 
   expect(rows).toEqual([]);
   expect(empty).toBe("nothing stashed");
 });
 
 test("a query with no match reports no match", () => {
-  const { rows, empty } = pickerSnapshotOf(queryTyped(START, "zzz"), ROWS, [], NOW, "/work");
+  const { rows, empty } = pickerSnapshotOf(queryTyped(START, "zzz"), listOf(ROWS), [], NOW, "/work");
 
   expect(rows).toEqual([]);
   expect(empty).toBe("no match");

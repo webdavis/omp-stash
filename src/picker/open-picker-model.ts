@@ -17,14 +17,15 @@ import {
   selectedDeleted,
   selectedDraft,
   selectionMoved,
+  type PickerList,
   type PickerState,
 } from "./picker-state.ts";
-import { filterFor, type Place, type Scope } from "../draft/scope.ts";
+import { filterFor, SCOPES, type Place, type Scope } from "../draft/scope.ts";
 import type { StashNotices } from "../stash/stash-notices.ts";
 
 export class OpenPickerModel implements PickerModel {
   private state: PickerState;
-  private loaded: Draft[] | undefined;
+  private loaded: PickerList | undefined;
 
   constructor(
     private readonly reader: DraftReader,
@@ -42,9 +43,8 @@ export class OpenPickerModel implements PickerModel {
   }
 
   snapshot(): PickerSnapshot {
-    const loaded = this.loadedDrafts();
-    const rows = this.rows(loaded);
-    return pickerSnapshotOf(this.state, loaded, rows, this.clock.now(), this.home);
+    const list = this.list();
+    return pickerSnapshotOf(this.state, list, this.rows(list), this.clock.now(), this.home);
   }
 
   hints(): PickerHint[] {
@@ -85,13 +85,16 @@ export class OpenPickerModel implements PickerModel {
     }
   }
 
-  private loadedDrafts(): Draft[] {
-    this.loaded ??= this.reader.list(filterFor(this.state.scope, this.place));
+  private list(): PickerList {
+    this.loaded ??= {
+      drafts: this.reader.list(filterFor(this.state.scope, this.place)),
+      scopes: SCOPES.map((scope) => ({ scope, count: this.reader.count(filterFor(scope, this.place)) })),
+    };
     return this.loaded;
   }
 
-  private rows(loaded = this.loadedDrafts()): Draft[] {
-    return this.ranker.rank(loaded, this.state.query).map(({ draft }) => draft);
+  private rows(list = this.list()): Draft[] {
+    return this.ranker.rank(list.drafts, this.state.query).map(({ draft }) => draft);
   }
 
   private restore(how: RestoreHow): "open" | "closed" {
