@@ -17,10 +17,6 @@ export function pickerStateFor(scope: Scope): PickerState {
   return { scope, query: "", cursor: 0, index: 0, deleted: [] };
 }
 
-export function visibleDrafts(state: PickerState, drafts: readonly Draft[]): Draft[] {
-  return drafts.filter((draft) => !state.deleted.some((gone) => gone.id === draft.id));
-}
-
 export function selectedDraft(state: PickerState, rows: readonly Draft[]): Draft | undefined {
   return rows[positionOf(state, rows)];
 }
@@ -52,7 +48,7 @@ export function lastDeleteUndone(state: PickerState): PickerState {
 
 export function pickerSnapshotOf(
   state: PickerState,
-  visible: readonly Draft[],
+  loaded: readonly Draft[],
   rows: readonly Draft[],
   now: Date,
   home: string | undefined,
@@ -62,12 +58,13 @@ export function pickerSnapshotOf(
     scope: state.scope,
     query: state.query,
     cursor: state.cursor,
-    empty: rows.length === 0 ? (visible.length === 0 ? "nothing stashed" : "no match") : undefined,
+    empty: rows.length === 0 ? (loaded.length === 0 ? "nothing stashed" : "no match") : undefined,
     rows: rows.map((draft, index) => ({
       text: draft.text,
       age: relativeAgeOf(draft.stashedAt, now),
       ...projectContextOf(draft.origin, home),
       selected: index === position,
+      ...(state.deleted.some((gone) => gone.id === draft.id) && { deleted: true as const }),
     })),
   };
 }

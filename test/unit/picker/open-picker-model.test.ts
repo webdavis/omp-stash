@@ -67,6 +67,10 @@ function texts(sut: PickerModel): string[] {
   return sut.snapshot().rows.map((row) => row.text);
 }
 
+function deleted(sut: PickerModel): boolean[] {
+  return sut.snapshot().rows.map((row) => row.deleted === true);
+}
+
 test("constructing it does not message its collaborators", () => {
   const { reader, drafts, writer } = makeSUT();
 
@@ -211,28 +215,28 @@ test("it reads each scope from the store once", () => {
   expect(reader.messages).toEqual(["list path undefined"]);
 });
 
-test("delete hides the row and leaves the store alone", () => {
+test("delete keeps the row, marks it deleted and leaves the store alone", () => {
   const { sut, writer } = makeSUT();
 
   const state = press(sut, "ctrl+x");
 
-  expect(texts(sut)).toEqual(["write the readme"]);
+  expect(deleted(sut)).toEqual([true, false]);
   expect(writer.messages).toEqual([]);
   expect(state).toBe("open");
 });
 
-test("a pending delete stays hidden in each scope the picker changes to", () => {
+test("a pending delete stays marked in each scope the picker changes to", () => {
   const reread = { path: [NEWER], project: [{ ...NEWER }, OLDER], all: [{ ...NEWER }, OLDER, ELSEWHERE] };
   const { sut, writer } = makeSUT({ byScope: reread });
   press(sut, "ctrl+x");
 
   press(sut, "ctrl+space");
-  const project = texts(sut);
+  const project = deleted(sut);
   press(sut, "ctrl+space");
-  const all = texts(sut);
+  const all = deleted(sut);
 
-  expect(project).toEqual(["write the readme"]);
-  expect(all).toEqual(["write the readme", "plan the release"]);
+  expect(project).toEqual([true, false]);
+  expect(all).toEqual([true, false, false]);
   expect(writer.messages).toEqual([]);
 });
 
@@ -281,7 +285,7 @@ test("closing with nothing deleted leaves the store alone", () => {
 test("closing commits the pending deletes in one removal", () => {
   const { sut, writer, notices } = makeSUT({ removed: { removed: 2 } });
 
-  press(sut, "ctrl+x", "ctrl+x");
+  press(sut, "ctrl+x", "down", "ctrl+x");
   const state = press(sut, "escape");
 
   expect(writer.messages).toEqual(["remove 2,1"]);
@@ -291,7 +295,7 @@ test("closing commits the pending deletes in one removal", () => {
 
 test("closing commits the deletes made in each scope in one removal", () => {
   const { sut, writer } = makeSUT({ byScope: EVERY_SCOPE });
-  press(sut, "ctrl+x", "ctrl+space", "ctrl+x");
+  press(sut, "ctrl+x", "ctrl+space", "down", "ctrl+x");
 
   press(sut, "escape");
 
@@ -301,7 +305,7 @@ test("closing commits the deletes made in each scope in one removal", () => {
 test("closing hands the writer the deleted drafts with the text the picker showed", () => {
   const { sut, writer } = makeSUT();
 
-  press(sut, "ctrl+x", "ctrl+x", "escape");
+  press(sut, "ctrl+x", "down", "ctrl+x", "escape");
 
   expect(writer.removals).toEqual([[NEWER, OLDER]]);
 });
@@ -309,7 +313,7 @@ test("closing hands the writer the deleted drafts with the text the picker showe
 test("undone deletes are not committed", () => {
   const { sut, writer } = makeSUT();
 
-  press(sut, "ctrl+x", "ctrl+x", "ctrl+-", "escape");
+  press(sut, "ctrl+x", "down", "ctrl+x", "ctrl+-", "escape");
 
   expect(writer.messages).toEqual(["remove 2"]);
 });
@@ -317,7 +321,7 @@ test("undone deletes are not committed", () => {
 test("restoring a draft also commits the pending deletes", () => {
   const { sut, journal } = makeSUT();
 
-  const state = press(sut, "ctrl+x", "enter");
+  const state = press(sut, "ctrl+x", "down", "enter");
 
   expect(journal).toEqual(["insert 1", "remove 2"]);
   expect(state).toBe("closed");
@@ -353,7 +357,7 @@ test("deleted drafts that could not be removed when the picker closes are report
 
 test("a pending delete that changed or was removed in the stash is told when the picker closes", () => {
   const { sut, notices } = makeSUT({ removed: { removed: 1 } });
-  press(sut, "ctrl+x", "ctrl+x");
+  press(sut, "ctrl+x", "down", "ctrl+x");
 
   press(sut, "escape");
 
@@ -370,7 +374,7 @@ test("a restored draft that changed or was removed in the stash is told", () => 
 
 test("a restored draft and a pending delete that both changed in the stash are told once", () => {
   const { sut, notices } = makeSUT({ chosen: "changed in stash", removed: { removed: 0 } });
-  press(sut, "ctrl+x");
+  press(sut, "ctrl+x", "down");
 
   press(sut, "enter");
 

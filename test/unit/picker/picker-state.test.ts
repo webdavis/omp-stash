@@ -10,7 +10,6 @@ import {
   selectedDeleted,
   selectedDraft,
   selectionMoved,
-  visibleDrafts,
   type PickerState,
 } from "../../../src/picker/picker-state.ts";
 
@@ -29,6 +28,10 @@ const BACKSPACE = { to: "left", cut: true } as const;
 
 function selection(state: PickerState, rows: Draft[]): boolean[] {
   return pickerSnapshotOf(state, rows, rows, NOW, "/work").rows.map((row) => row.selected);
+}
+
+function deletedRows(state: PickerState, rows: Draft[]): boolean[] {
+  return pickerSnapshotOf(state, rows, rows, NOW, "/work").rows.map((row) => row.deleted === true);
 }
 
 test("the snapshot shows the scope, the query, the rows and the selection", () => {
@@ -147,44 +150,42 @@ test("the selection returns to the first row when the scope changes", () => {
   expect(selection(cycled, rows)).toEqual([true, false, false]);
 });
 
-test("delete hides the selected draft", () => {
+test("delete keeps the selected draft's row and marks it deleted", () => {
   const deleted = selectedDeleted(START, ROWS);
 
-  expect(visibleDrafts(deleted, ROWS)).toEqual([OLDER]);
+  expect(deletedRows(deleted, ROWS)).toEqual([true, false]);
 });
 
 test("delete with no rows changes nothing", () => {
   expect(selectedDeleted(START, [])).toBe(START);
 });
 
-test("the selection falls back to the last row when a delete hides the selected one", () => {
+test("the selection stays on the row of the draft it deleted", () => {
   const deleted = selectedDeleted(selectionMoved(START, 1, ROWS), ROWS);
-  const rows = visibleDrafts(deleted, ROWS);
 
-  expect(selection(deleted, rows)).toEqual([true]);
-  expect(selectedDraft(deleted, rows)).toBe(NEWER);
+  expect(selection(deleted, ROWS)).toEqual([false, true]);
 });
 
 test("undo brings the last delete back", () => {
   const undone = lastDeleteUndone(selectedDeleted(START, ROWS));
 
-  expect(visibleDrafts(undone, ROWS)).toEqual(ROWS);
+  expect(deletedRows(undone, ROWS)).toEqual([false, false]);
 });
 
 test("undo brings deletes back newest first", () => {
   const once = selectedDeleted(START, ROWS);
-  const twice = selectedDeleted(once, visibleDrafts(once, ROWS));
+  const twice = selectedDeleted(selectionMoved(once, 1, ROWS), ROWS);
 
   const undone = lastDeleteUndone(twice);
 
-  expect(visibleDrafts(undone, ROWS)).toEqual([OLDER]);
+  expect(deletedRows(undone, ROWS)).toEqual([true, false]);
   expect(undone.deleted).toEqual([NEWER]);
 });
 
 test("undo with nothing deleted changes nothing", () => {
   const undone = lastDeleteUndone(START);
 
-  expect(visibleDrafts(undone, ROWS)).toEqual(ROWS);
+  expect(deletedRows(undone, ROWS)).toEqual([false, false]);
 });
 
 test("an empty scope reports nothing stashed", () => {
