@@ -1,6 +1,8 @@
 import type { DraftEditor, EditorKey, EditorView } from "./draft-editor.ts";
 import { plainTyped } from "./plain-typing.ts";
-import type { VimBuffer, VimEngine, VimEngines } from "./vim-engine.ts";
+import type { VimBuffer, VimEngine, VimEngines, VimMode } from "./vim-engine.ts";
+
+const TYPING_MODES: VimMode[] = ["insert", "replace"];
 
 export class VimDraftEditor implements DraftEditor {
   private readonly buffer: VimBuffer;
@@ -21,7 +23,7 @@ export class VimDraftEditor implements DraftEditor {
   }
 
   press(key: EditorKey): void {
-    if (this.engine.handle(key) || this.engine.mode() !== "insert") return;
+    if (this.engine.handle(key) || !TYPING_MODES.includes(this.engine.mode())) return;
     const before = { ...this.buffer };
     const typed = plainTyped(before, key);
     if (!typed) return;

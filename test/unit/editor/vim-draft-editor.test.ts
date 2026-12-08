@@ -22,6 +22,15 @@ test("in normal mode a key vim leaves is not typed", () => {
   expect(sut.view()).toMatchObject({ text: "retry", cursor: 5, mode: "normal" });
 });
 
+test("in replace mode a line break that vim leaves is typed and reported to it", () => {
+  const { sut, engine } = makeSUT("retry", { mode: "replace" });
+
+  press(sut, { id: "enter" });
+
+  expect(engine.messages).toEqual(["handle enter at 5", 'typed after "retry" at 5']);
+  expect(sut.view()).toMatchObject({ text: "retry\n", cursor: 6 });
+});
+
 function press(sut: VimDraftEditor, ...keys: EditorKey[]): void {
   for (const key of keys) sut.press(key);
 }
