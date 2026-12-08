@@ -1,5 +1,6 @@
 import { expect, test } from "bun:test";
 import { FollowingListWindow } from "../../../src/picker/following-list-window.ts";
+import { FollowingTextWindow } from "../../../src/picker/following-text-window.ts";
 import { MeasuredTextCutter } from "../../../src/picker/measured-text-cutter.ts";
 import type { PickerHint, PickerPreview, PickerRow, PickerSnapshot } from "../../../src/picker/picker.ts";
 import { pickerFrameOf, type PickerFrame } from "../../../src/picker/picker-frame.ts";
@@ -284,12 +285,14 @@ test("the filter fades while a draft is edited", () => {
 
 function makeSUT() {
   const window = new FollowingListWindow();
+  const textWindow = new FollowingTextWindow();
+  trackForMemoryLeaks(textWindow, "FollowingTextWindow");
   const glyphs = new GlyphsStub();
   const markdown = new MarkdownSpy();
   trackForMemoryLeaks(window, "FollowingListWindow");
   trackForMemoryLeaks(glyphs, "GlyphsStub");
   trackForMemoryLeaks(markdown, "MarkdownSpy");
   const frameOf = (snapshot: PickerSnapshot, columns: number, rows: number) =>
-    pickerFrameOf(snapshot, HINTS, { columns, rows }, CUTTER, glyphs, window, markdown);
+    pickerFrameOf(snapshot, HINTS, { columns, rows }, CUTTER, glyphs, window, markdown, textWindow);
   return { frameOf };
 }

@@ -1,5 +1,6 @@
 import { expect, test } from "bun:test";
 import { FollowingListWindow } from "../../../src/picker/following-list-window.ts";
+import { FollowingTextWindow } from "../../../src/picker/following-text-window.ts";
 import { MeasuredTextCutter } from "../../../src/picker/measured-text-cutter.ts";
 import { pickerSheetOf } from "../../../src/picker/picker-sheet.ts";
 import type { PickerHint, PickerSnapshot } from "../../../src/picker/picker.ts";
@@ -69,5 +70,6 @@ function sheetOf(snapshot: Partial<PickerSnapshot> = {}, hints: PickerHint[] = [
     PLUM,
     new FollowingListWindow(),
     new MarkdownSpy(),
+    new FollowingTextWindow(),
   );
 }

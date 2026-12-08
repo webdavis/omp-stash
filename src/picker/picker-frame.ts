@@ -17,6 +17,7 @@ import { searchRowOf } from "./search-row.ts";
 import { sideBySideOf } from "./side-by-side.ts";
 import type { Span } from "./span.ts";
 import type { TextCutter } from "./text-cutter.ts";
+import type { TextWindow } from "./text-window.ts";
 
 export type PickerFrame = { rows: Span[][]; width: number; previewMax: number };
 
@@ -42,6 +43,7 @@ export function pickerFrameOf(
   glyphs: Glyphs,
   window: ListWindow,
   markdown: Markdown,
+  textWindow: TextWindow,
 ): PickerFrame {
   const room = size.columns - FRAME_CELLS;
   const bodyMaxBeside = (keys: Span[][]) => size.rows - ROWS_KEPT_FOR_THE_PROMPT - CHROME_ROWS - keys.length;
@@ -74,7 +76,7 @@ export function pickerFrameOf(
   ];
   const previewOf = (preview: PickerPreview, width: number, height: number) =>
     snapshot.editing
-      ? editRowsOf(preview, snapshot.editing, width, height, glyphs, cutter)
+      ? editRowsOf(preview, snapshot.editing, width, height, glyphs, cutter, textWindow)
       : previewRowsOf(preview, snapshot.query, width, height, glyphs, cutter, markdown);
   const frameOf = (body: Span[][][], previewMax = 0, split?: { section: number; column: number }) => ({
     rows: boxOf(TITLE, [head, ...body, keys], inner, glyphs.preset(), cutter, split),

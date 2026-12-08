@@ -58,6 +58,7 @@ import type { StashPath } from "./stash-file/stash-path.ts";
 import { SubsequenceDraftRanker } from "./picker/subsequence-draft-ranker.ts";
 import { RunPreviewMemory } from "./picker/run-preview-memory.ts";
 import { FollowingListWindow } from "./picker/following-list-window.ts";
+import { FollowingTextWindow } from "./picker/following-text-window.ts";
 import type { Glyphs } from "./picker/glyphs.ts";
 import type { Markdown } from "./picker/markdown.ts";
 import type { ExternalEditor } from "./picker/external-editor.ts";
@@ -178,6 +179,7 @@ export async function ompStashWith(outside: Outside): Promise<void> {
         () => new FollowingListWindow(),
         outside.markdown,
         outside.externalEditor,
+        () => new FollowingTextWindow(),
       ),
     ),
   );

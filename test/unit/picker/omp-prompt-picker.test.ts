@@ -1,5 +1,6 @@
 import { expect, test } from "bun:test";
 import { FollowingListWindow } from "../../../src/picker/following-list-window.ts";
+import { FollowingTextWindow } from "../../../src/picker/following-text-window.ts";
 import { MeasuredTextCutter } from "../../../src/picker/measured-text-cutter.ts";
 import { OmpPromptPicker } from "../../../src/picker/omp-prompt-picker.ts";
 import type { PickerSnapshot } from "../../../src/picker/picker.ts";
@@ -62,6 +63,16 @@ test("every drawing of one showing scrolls the list with the same window", () =>
   omp.press("down down");
 
   expect(windows.made).toBe(1);
+});
+
+test("every drawing of one showing scrolls the edited text with the same window", () => {
+  const { sut, omp, model, windows } = makeSUT();
+  void sut.show(model);
+  omp.mount();
+
+  omp.press("a b");
+
+  expect(windows.text).toBe(1);
 });
 
 test("each drawing tells the model how far the preview can scroll", () => {
@@ -167,7 +178,7 @@ function makeSUT(edited: (string | undefined)[] = []) {
   const omp = new OmpPromptSpy();
   const editor = new ExternalEditorSpy(edited);
   const model = new PickerModelSpy();
-  const windows = { made: 0 };
+  const windows = { made: 0, text: 0 };
   const sut = new OmpPromptPicker(
     omp.context,
     omp.sheet,
@@ -181,6 +192,10 @@ function makeSUT(edited: (string | undefined)[] = []) {
     },
     new MarkdownSpy(),
     editor,
+    () => {
+      windows.text++;
+      return new FollowingTextWindow();
+    },
   );
   trackForMemoryLeaks(sut, "OmpPromptPicker");
   trackForMemoryLeaks(omp, "OmpPromptSpy");
