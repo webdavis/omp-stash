@@ -166,6 +166,19 @@ test("cancelling an operator's search cancels the operator", () => {
   expect(engine.messages).toEqual(["handle escape at 4"]);
 });
 
+test("ctrl+e and ctrl+y ask to scroll the text a row down and up, each as a new request", () => {
+  const { sut } = makeSUT(TEXT, 0);
+  const scrolls = ["ctrl+e", "ctrl+y"].map((id) => {
+    sut.press({ id });
+    return sut.view().scroll;
+  });
+
+  expect(scrolls).toEqual([
+    { seq: 1, by: 1 },
+    { seq: 2, by: -1 },
+  ]);
+});
+
 function type(sut: VimDraftEditor, text: string): void {
   for (const character of text) sut.press(keyOf(character));
 }

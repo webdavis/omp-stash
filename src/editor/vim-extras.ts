@@ -1,4 +1,4 @@
-import type { EditorKey, EditorView } from "./draft-editor.ts";
+import type { EditorKey, EditorScroll, EditorView } from "./draft-editor.ts";
 import type { VimBuffer, VimEngine, VimMode } from "./vim-engine.ts";
 
 const MOVING_MODES: VimMode[] = ["normal", "visual", "visual-line"];
@@ -17,6 +17,7 @@ export class VimExtras {
   private last: { query: string; forward: boolean } | undefined;
   private waiting: "m" | "'" | "`" | undefined;
   private readonly marks = new Map<string, number>();
+  private scrolled: EditorScroll | undefined;
 
   constructor(
     private readonly buffer: VimBuffer,
@@ -27,6 +28,10 @@ export class VimExtras {
     if (!this.searching) return undefined;
     const { forward, query, missed } = this.searching;
     return { forward, query, missed };
+  }
+
+  scroll(): EditorScroll | undefined {
+    return this.scrolled;
   }
 
   press(key: EditorKey): boolean {
@@ -52,6 +57,10 @@ export class VimExtras {
       return true;
     }
     if (this.engine.pending() !== "") return false;
+    if (key.id === "ctrl+e" || key.id === "ctrl+y") {
+      this.scrolled = { seq: (this.scrolled?.seq ?? 0) + 1, by: key.id === "ctrl+e" ? 1 : -1 };
+      return true;
+    }
     switch (key.printable) {
       case "/":
       case "?":

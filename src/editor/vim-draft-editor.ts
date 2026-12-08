@@ -19,6 +19,7 @@ export class VimDraftEditor implements DraftEditor {
   view(): EditorView {
     const selection = this.engine.selection();
     const search = this.extras.search();
+    const scroll = this.extras.scroll();
     return {
       text: this.buffer.text,
       cursor: this.buffer.cursor,
@@ -26,6 +27,7 @@ export class VimDraftEditor implements DraftEditor {
       pending: this.engine.pending(),
       ...(selection && { selection }),
       ...(search && { search }),
+      ...(scroll && { scroll }),
     };
   }
 
