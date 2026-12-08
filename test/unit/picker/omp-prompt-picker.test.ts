@@ -5,7 +5,7 @@ import { MeasuredTextCutter } from "../../../src/picker/measured-text-cutter.ts"
 import { OmpPromptPicker } from "../../../src/picker/omp-prompt-picker.ts";
 import type { PickerSnapshot } from "../../../src/picker/picker.ts";
 import type { Span } from "../../../src/picker/span.ts";
-import { PLUM } from "../../../src/theme/palette.ts";
+import { OMP, PLUM } from "../../../src/theme/palette.ts";
 import { ExternalEditorSpy } from "../../helpers/external-editor-spy.ts";
 import { GlyphsStub } from "../../helpers/glyphs-stub.ts";
 import { MarkdownSpy } from "../../helpers/markdown-spy.ts";
@@ -225,6 +225,20 @@ test("while it shows, the picker looks four times a second for a change the mode
 
   expect(ticker.messages).toEqual(["every 250", "stop"]);
   expect(omp.messages.filter((message) => message === "redraw")).toEqual(["redraw"]);
+});
+
+test("while it shows, the picker redraws in the theme's new colours when the theme changes", async () => {
+  const { sut, omp, model, ticker, themes } = makeSUT();
+  void sut.show(model);
+  const look = omp.drawn();
+  omp.mount();
+  themes.current = OMP;
+  themes.isChanged = true;
+
+  await ticker.fire();
+
+  expect(omp.messages.filter((message) => message === "redraw")).toEqual(["redraw"]);
+  expect(look().term.palette).toEqual(OMP);
 });
 
 function texts(rows: Span[][]): string[] {
