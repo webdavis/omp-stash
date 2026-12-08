@@ -41,6 +41,7 @@ export type StashSettings = {
   swapKey: string;
   autoRestore: boolean;
   scope: Scope;
+  theme: string;
 } & Record<PickerKeySetting, string>;
 
 export const DEFAULT_SETTINGS: StashSettings = {
@@ -53,5 +54,6 @@ export const DEFAULT_SETTINGS: StashSettings = {
   swapKey: "alt+x",
   autoRestore: false,
   scope: "path",
+  theme: "plum",
   ...DEFAULT_PICKER_KEYS,
 };

@@ -17,6 +17,7 @@ const DEFAULTS: StashSettings = {
   swapKey: "alt+x",
   autoRestore: false,
   scope: "path",
+  theme: "plum",
   pickerUpKeys: "up ctrl+p",
   pickerDownKeys: "down ctrl+n",
   pickerInsertKeys: "enter",

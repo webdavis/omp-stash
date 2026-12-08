@@ -89,6 +89,11 @@
         "default": "path",
         "description": "Sets the drafts that the indicator and the picker show at the start: this folder, this project, or all drafts. Restart omp to apply the change."
       },
+      "theme": {
+        "type": "string",
+        "default": "plum",
+        "description": "Sets the picker's colours: plum, omp to follow omp's theme, or the name of a theme file. The change applies the next time the picker opens."
+      },
       "pickerUpKeys": {
         "type": "string",
         "default": "up ctrl+p",
