@@ -1,5 +1,6 @@
 import { expect, test } from "bun:test";
 import type { Draft } from "../../../src/draft/draft.ts";
+import type { RemoveResult } from "../../../src/draft/store-result.ts";
 import type { ScopeFilter } from "../../../src/draft/scope.ts";
 import { OmpDraftMentionProvider } from "../../../src/mention/omp-draft-mention-provider.ts";
 import { MeasuredTextCutter } from "../../../src/picker/measured-text-cutter.ts";
@@ -9,6 +10,7 @@ import { DraftRankerSpy } from "../../helpers/draft-ranker-spy.ts";
 import { DraftReaderSpy } from "../../helpers/draft-reader-spy.ts";
 import { DraftWriterSpy } from "../../helpers/draft-writer-spy.ts";
 import { OMP_APPLIED, OMP_SUGGESTIONS, OmpAutocompleteSpy } from "../../helpers/omp-autocomplete-spy.ts";
+import { StashNoticesSpy } from "../../helpers/stash-notices-spy.ts";
 import { trackForMemoryLeaks } from "../../helpers/track-for-memory-leaks.ts";
 
 const NOW = new Date(2026, 0, 10, 12, 0);
@@ -67,18 +69,33 @@ test("accepting an offered draft puts its text in place of the token and removes
   expect(current.messages).toEqual(["applyCompletion src/ @src"]);
 });
 
-function makeSUT({ drafts = [FIX, README] }: { drafts?: Draft[] } = {}) {
+test("a draft that @st: inserted but the stash could not remove, or had changed, is told", async () => {
+  const accepted = async (removed: RemoveResult) => {
+    const { sut, current, notices } = makeSUT({ removed });
+    const provider = sut.factory(current);
+    await provider.getSuggestions(["@st:"], 0, 4);
+    provider.applyCompletion(["@st:"], 0, 4, { value: "2", label: "fix the retry loop" }, "@st:");
+    return notices.messages;
+  };
+
+  expect(await accepted({ failed: "locked" })).toEqual(["notRemoved locked"]);
+  expect(await accepted({ removed: 0 })).toEqual(["draftNotRemovedAsSeen"]);
+});
+
+function makeSUT({ removed = { removed: 1 } as RemoveResult } = {}) {
   const current = new OmpAutocompleteSpy();
-  const reader = new DraftReaderSpy(drafts);
+  const reader = new DraftReaderSpy([FIX, README]);
   const scope = new CurrentScopeStub(HERE);
   const ranker = new DraftRankerSpy();
   const clock = new ClockStub(NOW);
-  const writer = new DraftWriterSpy({ stashed: 1 }, { removed: 1 });
+  const writer = new DraftWriterSpy({ stashed: 1 }, removed);
+  const notices = new StashNoticesSpy();
   const sut = new OmpDraftMentionProvider(
     reader,
     scope,
     ranker,
     writer,
+    notices,
     clock,
     new MeasuredTextCutter(Bun.stringWidth),
     "/work",
@@ -90,5 +107,6 @@ function makeSUT({ drafts = [FIX, README] }: { drafts?: Draft[] } = {}) {
   trackForMemoryLeaks(ranker, "DraftRankerSpy");
   trackForMemoryLeaks(clock, "ClockStub");
   trackForMemoryLeaks(writer, "DraftWriterSpy");
-  return { sut, current, reader, writer };
+  trackForMemoryLeaks(notices, "StashNoticesSpy");
+  return { sut, current, reader, writer, notices };
 }
