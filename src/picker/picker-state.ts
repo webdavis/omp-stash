@@ -18,7 +18,12 @@ export function pickerStateFor(scope: Scope): PickerState {
 }
 
 export function selectedDraft(state: PickerState, rows: readonly Draft[]): Draft | undefined {
-  return rows[positionOf(state, rows)];
+  const draft = rows[positionOf(state, rows)];
+  return draft === undefined || isDeleted(state, draft) ? undefined : draft;
+}
+
+function isDeleted(state: PickerState, draft: Draft): boolean {
+  return state.deleted.some((gone) => gone.id === draft.id);
 }
 
 export function selectionMoved(state: PickerState, by: number, rows: readonly Draft[]): PickerState {
@@ -64,7 +69,7 @@ export function pickerSnapshotOf(
       age: relativeAgeOf(draft.stashedAt, now),
       ...projectContextOf(draft.origin, home),
       selected: index === position,
-      ...(state.deleted.some((gone) => gone.id === draft.id) && { deleted: true as const }),
+      ...(isDeleted(state, draft) && { deleted: true as const }),
     })),
   };
 }
