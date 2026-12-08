@@ -42,11 +42,12 @@ export class VimExtras {
     else if (key.printable !== undefined) search.query += key.printable;
     else return;
     const at = this.find(search.query, search.forward, search.from);
-    search.missed = at < 0;
+    search.missed = search.query !== "" && at < 0;
     this.buffer.cursor = at < 0 ? search.from : at;
   }
 
   private find(query: string, forward: boolean, from: number): number {
+    if (query === "") return -1;
     const text = this.buffer.text.toLowerCase();
     const wanted = query.toLowerCase();
     if (forward) {

@@ -54,6 +54,15 @@ test("backspace takes the last letter off the search and searches again", () => 
   expect(sut.view()).toMatchObject({ cursor: 6, search: { query: "the", missed: false } });
 });
 
+test("an emptied search puts the cursor back and misses nothing", () => {
+  const { sut } = makeSUT(TEXT, 3);
+
+  type(sut, "/t");
+  sut.press({ id: "backspace" });
+
+  expect(sut.view()).toMatchObject({ cursor: 3, search: { query: "", missed: false } });
+});
+
 function type(sut: VimDraftEditor, text: string): void {
   for (const character of text) sut.press(keyOf(character));
 }
