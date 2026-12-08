@@ -60,6 +60,15 @@ test("a theme without a file uses plum and says where its file should be", () =>
   expect(notices.messages).toEqual([`noFile mine ${MINE}`]);
 });
 
+test("the plum theme is built in and needs no file", () => {
+  const { sut, themeFiles, notices } = makeSUT("plum");
+
+  const palette = sut.palette();
+
+  expect(palette).toEqual(PLUM);
+  expect([...themeFiles.reads, ...notices.messages]).toEqual([]);
+});
+
 function makeSUT(theme: string | undefined, files: Record<string, ThemeFile> = {}) {
   const settings = new SettingsStub(theme === undefined ? undefined : { theme });
   const themeFiles = new ThemeFilesSpy(files);
