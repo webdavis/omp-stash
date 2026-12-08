@@ -123,6 +123,15 @@ test("a cursor below the rows that fit scrolls the text only as far as its row",
   expect(texts(rows)).toEqual(["three", "four"]);
 });
 
+test("vim's scroll request puts the cursor's row where it asks", () => {
+  const { rowsOf } = makeSUT();
+  const text = "one\ntwo\nthree\nfour";
+
+  const rows = rowsOf({ ...EDITING, text, cursor: 4, scroll: { seq: 1, to: "top" } }, 40, 5).slice(3);
+
+  expect(texts(rows)).toEqual(["two", "three"]);
+});
+
 function makeSUT() {
   const glyphs = new GlyphsStub();
   const window = new FollowingTextWindow();

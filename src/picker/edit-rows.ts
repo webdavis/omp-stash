@@ -49,7 +49,7 @@ export function editRowsOf(
   });
   const search = editing.search ? [searchRowOf(editing.search)] : [];
   const room = Math.max(0, height - HEAD_ROWS - search.length);
-  const top = window.topFor(cursorRow, body.length, room);
+  const top = window.topFor(cursorRow, body.length, room, editing.scroll);
   const shown = body.slice(top, top + room);
   const padding = search.length > 0 ? Array.from({ length: room - shown.length }, (): Span[] => []) : [];
   return { rows: [...head, ...shown, ...padding, ...search].slice(0, height), max: 0 };
