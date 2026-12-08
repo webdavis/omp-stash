@@ -42,6 +42,14 @@ test("an empty draft that is not saved is told as info", () => {
   expect(notifier.messages).toEqual([`info an empty draft is not saved`]);
 });
 
+test("no editor to open is warned with the variables that set one", () => {
+  const { sut, notifier } = makeSUT();
+
+  sut.noEditor();
+
+  expect(notifier.messages).toEqual([`warning no editor is set. Set $VISUAL or $EDITOR`]);
+});
+
 test("a refused chip is warned", () => {
   const { sut, notifier } = makeSUT();
 
