@@ -10,6 +10,7 @@ export type PickerCommand =
   | { do: "insert" | "prepend" | "append" | "delete" | "undo" | "close" | "help" | "preview" | "raw" | "ignore" }
   | { do: "edit"; edit: LineEdit }
   | { do: "type"; text: string };
+export type MatchingLine = { number: number; text: string; hits: number[] };
 export type PickerRow = {
   text: string;
   age: string;
@@ -18,6 +19,7 @@ export type PickerRow = {
   selected: boolean;
   deleted?: true;
   hits: number[];
+  line?: MatchingLine;
 };
 export type PickerPreview = {
   text: string;
