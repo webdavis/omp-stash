@@ -120,12 +120,20 @@ test("a drawn preview shows the draft's text as omp draws a reply, at the previe
   expect(rows).toEqual([[{ t: 'markdown "fix the retry loop\\nback off" 40 []', s: "raw" }]]);
 });
 
+test("a drawn preview marks each run of the draft's text that equals a filter word", () => {
+  const { rowsOf } = makeSUT();
+
+  const rows = rowsOf({ ...PREVIEW, raw: false }, 40, 6, "RETRY zzz").rows.slice(3);
+
+  expect(rows).toEqual([[{ t: 'markdown "fix the retry loop\\nback off" 40 ["retry"]', s: "raw" }]]);
+});
+
 function makeSUT() {
   const glyphs = new GlyphsStub();
   const markdown = new MarkdownSpy();
   trackForMemoryLeaks(glyphs, "GlyphsStub");
   trackForMemoryLeaks(markdown, "MarkdownSpy");
-  const rowsOf = (preview: PickerPreview, width: number, height: number) =>
-    previewRowsOf(preview, width, height, glyphs, CUTTER, markdown);
+  const rowsOf = (preview: PickerPreview, width: number, height: number, query = "") =>
+    previewRowsOf(preview, query, width, height, glyphs, CUTTER, markdown);
   return { rowsOf };
 }
