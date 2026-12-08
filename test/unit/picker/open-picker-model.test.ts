@@ -535,6 +535,18 @@ test("the saved draft stays chosen when the drafts read again come in another or
   expect(sut.snapshot().rows.find((row) => row.selected)?.text).toBe("write the readme");
 });
 
+test("ctrl+s on blank text keeps editing, writes nothing and says an empty draft is not saved", () => {
+  const { sut, writer, notices, editors } = makeSUT();
+  press(sut, "alt+e");
+  editors.opened[0].replace(" \n ");
+
+  press(sut, "ctrl+s");
+
+  expect(writer.messages).toEqual([]);
+  expect(notices.messages).toEqual(["emptyDraft"]);
+  expect(sut.snapshot().editing?.text).toBe(" \n ");
+});
+
 test("alt+e leaves a deleted draft alone", () => {
   const { sut, editors } = makeSUT();
 

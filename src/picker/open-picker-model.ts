@@ -1,4 +1,5 @@
 import type { Clock } from "../clock/clock.ts";
+import { isBlank } from "../draft/blank-text.ts";
 import type { Draft } from "../draft/draft.ts";
 import type { DraftRanker, Ranked } from "./draft-ranker.ts";
 import type { DraftReader } from "../draft/draft-reader.ts";
@@ -45,7 +46,7 @@ export class OpenPickerModel implements PickerModel {
     private readonly keys: PickerKeys,
     private readonly drafts: DraftRestore,
     private readonly writer: DraftWriter,
-    private readonly notices: Pick<StashNotices, "notDeleted" | "draftNotRemovedAsSeen">,
+    private readonly notices: Pick<StashNotices, "notDeleted" | "draftNotRemovedAsSeen" | "emptyDraft">,
     private readonly memory: PreviewMemory,
     private readonly editors: DraftEditors,
     private readonly clock: Clock,
@@ -128,7 +129,12 @@ export class OpenPickerModel implements PickerModel {
   }
 
   private save({ draft, editor }: Editing): void {
-    this.writer.update(draft, editor.view().text);
+    const { text } = editor.view();
+    if (isBlank(text)) {
+      this.notices.emptyDraft();
+      return;
+    }
+    this.writer.update(draft, text);
     this.editing = undefined;
     this.loaded = undefined;
     this.state = draftChosen(this.state, draft.id, this.rows());
