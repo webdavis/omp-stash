@@ -189,6 +189,7 @@ export async function ompStashWith(outside: Outside): Promise<void> {
         outside.markdown,
         outside.externalEditor,
         () => new FollowingTextWindow(),
+        new OmpTicker(current.get),
       ),
     ),
   );

@@ -12,6 +12,7 @@ import type { PickerView } from "./picker-view.ts";
 import { targetAt, type PointerButton } from "./pointer.ts";
 import type { TextCutter } from "./text-cutter.ts";
 import type { TextWindow } from "./text-window.ts";
+import type { Ticker } from "../clock/ticker.ts";
 
 export type MountedSheet<Render> = { render: Render; redraw(): void };
 export type SheetPointer = {
@@ -35,6 +36,7 @@ type PromptContext<Render> = {
 const WIDGET_KEY = "omp-stash-picker";
 const UNDER_THE_PROMPT = { placement: "belowEditor" } as const;
 const KEEPING_THE_PROMPT_IN_VIEW = { overlay: true, mouse: "click" } as const;
+const LOOK_FOR_CHANGES_MS = 250;
 
 export class OmpPromptPicker<Render = ExtensionRender> implements PickerView {
   constructor(
@@ -51,6 +53,7 @@ export class OmpPromptPicker<Render = ExtensionRender> implements PickerView {
     private readonly markdown: Markdown,
     private readonly editor: ExternalEditor,
     private readonly textWindows: () => TextWindow,
+    private readonly ticker: Ticker,
   ) {}
 
   async show(model: PickerModel): Promise<void> {
@@ -90,6 +93,9 @@ export class OmpPromptPicker<Render = ExtensionRender> implements PickerView {
       },
       UNDER_THE_PROMPT,
     );
+    const stopLooking = this.ticker.every(LOOK_FOR_CHANGES_MS, () => {
+      if (model.refresh()) redraw();
+    });
     try {
       await ui.custom((host, _theme, _keybindings, done) => {
         answered = (answer) => {
@@ -100,6 +106,7 @@ export class OmpPromptPicker<Render = ExtensionRender> implements PickerView {
         return this.keyboard((key) => answered(model.press(key)));
       }, KEEPING_THE_PROMPT_IN_VIEW);
     } finally {
+      stopLooking();
       ui.setWidget(WIDGET_KEY, undefined);
     }
   }
