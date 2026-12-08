@@ -11,7 +11,7 @@ A draft is a prompt in the stash. The stash is a SQLite database on disk. The dr
 
 ## Install
 
-```sh
+```bash
 omp plugin install npm:@webdavis/omp-stash
 ```
 
@@ -52,7 +52,7 @@ The picker shows its keys below the drafts.
 
 To change the keys of an action, put the key names in its setting with a space between them. Then restart omp:
 
-```sh
+```bash
 omp plugin config set @webdavis/omp-stash pickerScopeKeys "tab ctrl+space"
 ```
 
@@ -62,7 +62,7 @@ Write a key name as omp writes it: the modifiers in the order `ctrl+alt+shift+su
 
 Change a setting, then restart omp:
 
-```sh
+```bash
 omp plugin config set @webdavis/omp-stash view summary
 ```
 
@@ -96,7 +96,7 @@ All omp profiles share one database: `~/.local/share/omp-stash/stash.db`. If you
 
 Other programs use the `drafts` table. Only the `text` column is necessary. The newest draft has the highest `id`.
 
-```sh
+```bash
 sqlite3 -cmd ".timeout 5000" ~/.local/share/omp-stash/stash.db "insert into drafts (text) values ('rebase the branch')"
 ```
 
@@ -114,7 +114,7 @@ Do not put the database in iCloud, in Dropbox or in a network folder. SQLite fil
 
 ## Develop
 
-```sh
+```bash
 bun install                # installs the dependencies in package.json
 bun test test/unit         # runs the unit tests, which do not start omp
 bun test test/integration  # runs the integration tests, which use a fake omp
@@ -129,19 +129,19 @@ bun run scripts:check      # runs shellcheck and shfmt on the shell scripts
 
 `workflows:check` needs `actionlint` and `zizmor`. They are separate programs, not dependencies. Install them:
 
-```sh
+```bash
 brew install actionlint zizmor
 ```
 
 `workflows:check` also needs a `gh` login. Then zizmor can do the audits that call the GitHub API, as CI does. Log in:
 
-```sh
+```bash
 gh auth login
 ```
 
 `scripts:check` needs `shellcheck` and `shfmt`. They are separate programs, not dependencies. Install them:
 
-```sh
+```bash
 brew install shellcheck shfmt
 ```
 
