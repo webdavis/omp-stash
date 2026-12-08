@@ -1,5 +1,7 @@
 import type { EditorKey, EditorView } from "./draft-editor.ts";
-import type { VimBuffer, VimEngine } from "./vim-engine.ts";
+import type { VimBuffer, VimEngine, VimMode } from "./vim-engine.ts";
+
+const MOVING_MODES: VimMode[] = ["normal", "visual", "visual-line"];
 
 type Search = { forward: boolean; query: string; missed: boolean; from: number };
 
@@ -22,7 +24,7 @@ export class VimExtras {
       this.searchKey(this.searching, key);
       return true;
     }
-    if (this.engine.mode() !== "normal" || this.engine.pending() !== "") return false;
+    if (!MOVING_MODES.includes(this.engine.mode()) || this.engine.pending() !== "") return false;
     if (key.printable !== "/" && key.printable !== "?") return false;
     this.searching = { forward: key.printable === "/", query: "", missed: false, from: this.buffer.cursor };
     return true;
