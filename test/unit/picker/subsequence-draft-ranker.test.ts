@@ -123,6 +123,15 @@ test("drafts that match in their text come before drafts that need a field", () 
   expect(ranked.map(({ draft }) => draft.id)).toEqual([2, 1]);
 });
 
+test("one filter word never matches partly in the text and partly in a field", () => {
+  const { sut } = makeSUT();
+  const drafts = [placed(1, "fix", { project: { root: "/work/app", name: "app", branch: "login" } })];
+
+  const ranked = [sut.rank(drafts, "fixlogin"), sut.rank(drafts, "loginfix"), sut.rank(drafts, "appfix")];
+
+  expect(ranked).toEqual([[], [], []]);
+});
+
 function placed(id: number, text: string, origin: Origin): Draft {
   return { id, text, origin };
 }
