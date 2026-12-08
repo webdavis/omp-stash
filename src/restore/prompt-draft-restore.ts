@@ -18,6 +18,10 @@ export class PromptDraftRestore implements DraftRestore {
     private readonly notices: Pick<StashNotices, "notRemoved" | "draftNotRemovedAsSeen">,
   ) {}
 
+  async newest(): Promise<Draft | undefined> {
+    return this.reader.list(await this.scope.filter(), 1)[0];
+  }
+
   async newestIntoBlankPrompt(): Promise<NewestOutcome> {
     const filter = await this.scope.filter();
     if (!isBlank(this.prompt.text())) return "prompt taken";

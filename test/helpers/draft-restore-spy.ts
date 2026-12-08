@@ -6,14 +6,20 @@ export class DraftRestoreSpy implements DraftRestore {
   readonly chosenDrafts: Draft[] = [];
 
   constructor(
-    private readonly newest: NewestOutcome = "restored",
+    private readonly newestOutcome: NewestOutcome = "restored",
     private readonly journal: string[] = [],
     private readonly chosenOutcome: ChosenOutcome = "removed",
+    private readonly newestDraft: Draft | undefined = undefined,
   ) {}
+
+  async newest(): Promise<Draft | undefined> {
+    this.record("newest");
+    return this.newestDraft;
+  }
 
   async newestIntoBlankPrompt(): Promise<NewestOutcome> {
     this.record("newestIntoBlankPrompt");
-    return this.newest;
+    return this.newestOutcome;
   }
 
   chosen(draft: Draft, how: RestoreHow): ChosenOutcome {
