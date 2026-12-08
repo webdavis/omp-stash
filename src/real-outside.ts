@@ -1,9 +1,12 @@
 import { realpathSync } from "node:fs";
 import type { ExtensionAPI } from "@oh-my-pi/pi-coding-agent";
+import { settings as ompSettings } from "@oh-my-pi/pi-coding-agent/config/settings";
 import { MeasuredTextCutter } from "./picker/measured-text-cutter.ts";
 import { NodeRealPaths } from "./place/node-real-paths.ts";
 import { OmpGlyphs } from "./picker/omp-glyphs.ts";
 import { OmpMarkdown } from "./picker/omp-markdown.ts";
+import { OmpVimEngine } from "./vim/omp-vim-engine.ts";
+import { OmpVimSetting } from "./editor/omp-vim-setting.ts";
 import { ompKeyboardView } from "./picker/omp-keyboard-view.ts";
 import { ompPickerNode } from "./picker/omp-picker-node.ts";
 import type { Outside } from "./omp-stash-with.ts";
@@ -19,6 +22,7 @@ function importOmpPluginLoaderOnFirstRead() {
 export function realOutside(omp: ExtensionAPI): Outside {
   const environment = new ProcessEnvironment(process.env);
   const stashPath = new XdgStashPath(environment);
+  const vimSetting = new OmpVimSetting(ompSettings);
   return {
     omp,
     startupFolder: process.cwd(),
@@ -36,5 +40,7 @@ export function realOutside(omp: ExtensionAPI): Outside {
     textCutter: new MeasuredTextCutter(Bun.stringWidth),
     glyphs: new OmpGlyphs(),
     markdown: new OmpMarkdown(),
+    vimSetting,
+    vimEngines: (buffer) => new OmpVimEngine(buffer, () => vimSetting.startMode()),
   };
 }

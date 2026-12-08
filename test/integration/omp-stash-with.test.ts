@@ -11,6 +11,8 @@ import { OmpSpy } from "../helpers/omp-spy.ts";
 import { RealPathsSpy } from "../helpers/real-paths-spy.ts";
 import { StashPathStub } from "../helpers/stash-path-stub.ts";
 import { trackForMemoryLeaks } from "../helpers/track-for-memory-leaks.ts";
+import { VimEngineSpy } from "../helpers/vim-engine-spy.ts";
+import { VimSettingStub } from "../helpers/vim-setting-stub.ts";
 
 const STASH_KEY = "alt+s";
 const PICK_KEY = "alt+shift+s";
@@ -332,6 +334,8 @@ async function makeSUT({ settings = {} }: { settings?: Record<string, unknown> }
     textCutter: new MeasuredTextCutter(Bun.stringWidth),
     glyphs: new GlyphsStub(),
     markdown: new MarkdownSpy(),
+    vimSetting: new VimSettingStub(false),
+    vimEngines: new VimEngineSpy().engines,
   };
   await ompStashWith(outside);
   trackForMemoryLeaks(omp, "OmpSpy");

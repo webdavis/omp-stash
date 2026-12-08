@@ -114,6 +114,11 @@
         "default": "alt+down alt+j",
         "description": "Sets the picker keys that put the draft on a line below the prompt text. Put a space between key names. Restart omp to apply the change."
       },
+      "pickerEditKeys": {
+        "type": "string",
+        "default": "alt+e",
+        "description": "Sets the picker keys that edit the chosen draft in place. Put a space between key names. Restart omp to apply the change."
+      },
       "pickerDeleteKeys": {
         "type": "string",
         "default": "ctrl+x",

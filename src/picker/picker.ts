@@ -1,3 +1,4 @@
+import type { EditorView } from "../editor/draft-editor.ts";
 import type { LineEdit } from "../editor/line-edit.ts";
 import type { Scope } from "../draft/scope.ts";
 
@@ -7,7 +8,20 @@ export type PickerCommand =
   | { do: "move"; by: -1 | 1 }
   | { do: "scroll-preview"; by: -1 | 1 }
   | { do: "cycle-scope" }
-  | { do: "insert" | "prepend" | "append" | "delete" | "undo" | "close" | "help" | "preview" | "raw" | "ignore" }
+  | {
+      do:
+        | "insert"
+        | "prepend"
+        | "append"
+        | "delete"
+        | "undo"
+        | "close"
+        | "help"
+        | "preview"
+        | "raw"
+        | "edit-draft"
+        | "ignore";
+    }
   | { do: "edit"; edit: LineEdit }
   | { do: "type"; text: string };
 export type MatchingLine = { number: number; text: string; hits: number[] };
@@ -32,6 +46,7 @@ export type PickerPreview = {
   scroll: number;
   raw: boolean;
 };
+export type PickerEditing = EditorView & { discard: boolean };
 export type PickerSnapshot = {
   scope: Scope;
   scopes: { scope: Scope; count: number }[];
@@ -42,4 +57,5 @@ export type PickerSnapshot = {
   help: boolean;
   empty?: "nothing stashed" | "no match";
   preview?: PickerPreview;
+  editing?: PickerEditing;
 };
