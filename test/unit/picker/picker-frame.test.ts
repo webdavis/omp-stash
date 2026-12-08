@@ -238,6 +238,14 @@ test("a terminal too short for the preview below the list leaves it out", () => 
   expect(texts(frame).some((row) => row.includes("<time>"))).toBe(false);
 });
 
+test("the box fills the terminal's width while the preview shows", () => {
+  const { frameOf } = makeSUT();
+
+  const widths = [100, 70].map((columns) => frameOf(snapshotOf(drafts(2), { preview: PREVIEW }), columns, 30).width);
+
+  expect(widths).toEqual([100, 70]);
+});
+
 function makeSUT() {
   const window = new FollowingListWindow();
   const glyphs = new GlyphsStub();

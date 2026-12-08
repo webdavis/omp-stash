@@ -50,7 +50,7 @@ export function pickerFrameOf(
   const empty = snapshot.empty ? emptyRowsOf(snapshot.empty, snapshot.query, snapshot.scope, keyOf("scope")) : [];
   const widthOf = (row: Span[]) => row.reduce((sum, span) => sum + cutter.widthOf(span.t), 0);
   const needed = [draftListWidthOf(snapshot.rows, cutter), ...[...keys, tabs, ...empty].map(widthOf)];
-  const inner = Math.min(room, Math.max(NARROWEST_INNER, ...needed));
+  const inner = snapshot.preview ? room : Math.min(room, Math.max(NARROWEST_INNER, ...needed));
   const chosen = Math.max(
     0,
     snapshot.rows.findIndex((row) => row.selected),
