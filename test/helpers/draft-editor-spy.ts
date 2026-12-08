@@ -12,6 +12,11 @@ export class DraftEditorSpy implements DraftEditor {
     return { text: this.text, cursor: this.text.length, mode: this.mode, pending: "" };
   }
 
+  replace(text: string): void {
+    this.messages.push(`replace ${text}`);
+    this.text = text;
+  }
+
   press(key: EditorKey): void {
     this.messages.push(`press ${key.id}`);
     this.text += key.printable ?? "";
