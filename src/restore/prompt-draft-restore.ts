@@ -1,14 +1,13 @@
 import { isBlank } from "../draft/blank-text.ts";
 import type { CurrentScope } from "../draft/current-scope.ts";
 import type { Draft } from "../draft/draft.ts";
+import { joinedTextOf } from "../draft/joined-text.ts";
 import type { DraftReader } from "../draft/draft-reader.ts";
 import type { ChosenOutcome, DraftRestore, NewestOutcome, RestoreHow } from "../stash/draft-restore.ts";
 import type { DraftWriter } from "../draft/draft-writer.ts";
 import type { PromptInsertion } from "./prompt-insertion.ts";
 import type { Prompt } from "../stash/prompt.ts";
 import type { StashNotices } from "../stash/stash-notices.ts";
-
-const BETWEEN_DRAFTS = "\n\n";
 
 export class PromptDraftRestore implements DraftRestore {
   constructor(
@@ -40,7 +39,7 @@ export class PromptDraftRestore implements DraftRestore {
   }
 
   copied(drafts: readonly Draft[], how: RestoreHow): void {
-    this.place(drafts.map((draft) => draft.text).join(BETWEEN_DRAFTS), how);
+    this.place(joinedTextOf(drafts), how);
   }
 
   private place(text: string, how: RestoreHow): void {
