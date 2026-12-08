@@ -85,6 +85,15 @@ test("a cursor move while typing starts a fresh insert, and . repeats only that 
   expect(buffer).toEqual({ text: "abcxzzy", cursor: 4 });
 });
 
+test("when a key's text enters insert mode part-way, the rest of the text is typed", () => {
+  const { sut, buffer } = makeSUT("ab", 0);
+
+  sut.handle({ id: "i", printable: "ihi" });
+
+  expect(buffer).toEqual({ text: "hiab", cursor: 2 });
+  expect(sut.mode()).toBe("insert");
+});
+
 function keys(sut: OmpVimEngine, typed: string): void {
   for (const character of typed) sut.handle({ id: character, printable: character });
 }
