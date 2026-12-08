@@ -59,6 +59,10 @@ export function chosenMarked(state: PickerState, rows: readonly Draft[]): Picker
   return selectionMoved({ ...state, marked }, 1, rows);
 }
 
+export function rowChosen(state: PickerState, index: number): PickerState {
+  return { ...state, index };
+}
+
 export function draftChosen(state: PickerState, id: number, rows: readonly Draft[]): PickerState {
   const index = rows.findIndex((draft) => draft.id === id);
   return index < 0 ? state : { ...state, index };
@@ -164,7 +168,7 @@ function pathOf(draft: Draft, home: string | undefined): string {
   return draft.origin.path === undefined ? "" : homePathLabelOf(draft.origin.path, home);
 }
 
-function positionOf(state: PickerState, rows: readonly unknown[]): number {
+export function positionOf(state: PickerState, rows: readonly unknown[]): number {
   return Math.min(state.index, rows.length - 1);
 }
 

@@ -802,6 +802,44 @@ test("a changed file the stash fails to write, or finds changed, says so", () =>
   expect(changed.notices.messages).toEqual(["draftNotRemovedAsSeen"]);
 });
 
+test("a left click on a draft chooses it", () => {
+  const { sut, drafts } = makeSUT();
+
+  const state = sut.point({ on: "row", index: 1 }, "left");
+
+  expect(state).toBe("open");
+  expect(sut.snapshot().rows.map((row) => row.selected)).toEqual([false, true]);
+  expect(drafts.messages).toEqual([]);
+});
+
+test("a left click on the chosen draft inserts it", () => {
+  const { sut, drafts } = makeSUT();
+
+  const state = sut.point({ on: "row", index: 0 }, "left");
+
+  expect(state).toBe("closed");
+  expect(drafts.messages).toEqual(["insert 2"]);
+});
+
+test("another button's click on a draft does nothing", () => {
+  const { sut, drafts } = makeSUT();
+
+  const states = [sut.point({ on: "row", index: 0 }, "right"), sut.point({ on: "row", index: 1 }, "middle")];
+
+  expect(states).toEqual(["open", "open"]);
+  expect(sut.snapshot().rows.map((row) => row.selected)).toEqual([true, false]);
+  expect(drafts.messages).toEqual([]);
+});
+
+test("a click while a draft is edited does nothing", () => {
+  const { sut } = makeSUT();
+  press(sut, "alt+e");
+
+  sut.point({ on: "row", index: 1 }, "left");
+
+  expect(sut.snapshot().rows.map((row) => row.selected)).toEqual([true, false]);
+});
+
 test("ctrl+c leaves an unchanged edit, writes nothing and keeps the picker open", () => {
   const { sut, writer } = makeSUT();
   press(sut, "alt+e");
