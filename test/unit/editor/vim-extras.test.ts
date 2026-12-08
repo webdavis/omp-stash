@@ -156,6 +156,16 @@ test("an operator before n runs up to the next match of the last search", () => 
   expect(engine.messages).toEqual(["handle escape at 20", "handle v at 20", "handle c at 37"]);
 });
 
+test("cancelling an operator's search cancels the operator", () => {
+  const { sut, engine } = makeSUT(TEXT, 4);
+  engine.currentPending = "d";
+
+  type(sut, "/loop");
+  sut.press({ id: "escape" });
+
+  expect(engine.messages).toEqual(["handle escape at 4"]);
+});
+
 function type(sut: VimDraftEditor, text: string): void {
   for (const character of text) sut.press(keyOf(character));
 }

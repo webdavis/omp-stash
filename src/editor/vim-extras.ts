@@ -121,6 +121,7 @@ export class VimExtras {
     if (key.id === "escape") {
       this.buffer.cursor = search.from;
       this.searching = undefined;
+      if (search.operator) this.engine.handle(ESCAPE);
       return;
     }
     if (key.id === "backspace") search.query = search.query.slice(0, -1);
