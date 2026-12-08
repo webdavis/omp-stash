@@ -33,6 +33,16 @@ test("? searches backward from the cursor and wraps to the last match", () => {
   expect(cursors).toEqual([0, 38]);
 });
 
+test("escape ends a search and puts the cursor back where it started", () => {
+  const { sut } = makeSUT(TEXT, 3);
+
+  type(sut, "/then");
+  sut.press({ id: "escape" });
+
+  expect(sut.view()).toMatchObject({ cursor: 3 });
+  expect(sut.view().search).toBeUndefined();
+});
+
 function type(sut: VimDraftEditor, text: string): void {
   for (const character of text) sut.press(keyOf(character));
 }
