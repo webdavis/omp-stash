@@ -7,9 +7,18 @@ const MODIFIERS: Record<string, string> = { bold: "\x1b[1m", italic: "\x1b[3m", 
 const MODIFIER_ORDER = Object.keys(MODIFIERS);
 const BACKGROUND = "bg:";
 const RESET = "\x1b[0m";
+const RAW = "raw";
+const BACKGROUND_ENDS = /\x1b\[(?:0|49)m/g;
 
 export function paintedRow(spans: Span[], palette: Palette, theme: Pick<Theme, "depth">): string {
-  return spans.map((span) => paintedSpan(span, palette, theme)).join("");
+  return spans
+    .map((span) => (span.s === RAW ? paintedRawSpan(span, palette, theme) : paintedSpan(span, palette, theme)))
+    .join("");
+}
+
+function paintedRawSpan(span: Span, palette: Palette, theme: Pick<Theme, "depth">): string {
+  const fill = bgSgr(palette.fill, theme.depth);
+  return `${fill}${span.t.replace(BACKGROUND_ENDS, (end) => `${end}${fill}`)}${RESET}`;
 }
 
 function paintedSpan(span: Span, palette: Palette, theme: Pick<Theme, "depth">): string {
