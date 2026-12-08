@@ -54,11 +54,15 @@ test("the black hole register keeps nothing and leaves the others alone", () => 
   expect(registers).toBe(yanked);
 });
 
-test('"+ and "* stand for the unnamed register', () => {
-  const registers = stored(NO_REGISTERS, { text: "loop", linewise: false, yank: true, name: "+" });
+test('"+ and "* each keep their own text, and fill the unnamed register too', () => {
+  const plus = stored(NO_REGISTERS, { text: "loop", linewise: false, yank: true, name: "+" });
 
-  expect(registerNamed(registers, undefined)).toEqual({ text: "loop", linewise: false });
-  expect(registerNamed(registers, "*")).toEqual({ text: "loop", linewise: false });
+  const registers = stored(plus, { text: "retry", linewise: true, yank: true, name: "*" });
+
+  expect(registerNamed(registers, "+")).toEqual({ text: "loop", linewise: false });
+  expect(registerNamed(registers, "*")).toEqual({ text: "retry", linewise: true });
+  expect(registerNamed(registers, undefined)).toEqual({ text: "retry", linewise: true });
+  expect(registerNamed(registers, "0")).toBeUndefined();
 });
 
 test("a register never written, or a name vim has no register for, is empty", () => {
