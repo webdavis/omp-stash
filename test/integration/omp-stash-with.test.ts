@@ -163,6 +163,7 @@ test("a picker restore tells once when the chosen draft and a deleted draft both
   await omp.press(STASH_KEY);
   await omp.press(PICK_KEY);
   omp.picker?.onKey({ id: "ctrl+x" });
+  omp.picker?.onKey({ id: "down" });
   memory.run("DELETE FROM drafts");
 
   omp.picker?.onKey({ id: "enter" });

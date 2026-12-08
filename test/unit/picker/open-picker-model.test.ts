@@ -327,6 +327,24 @@ test("restoring a draft also commits the pending deletes", () => {
   expect(state).toBe("closed");
 });
 
+test("insert, above and below leave a deleted draft alone", () => {
+  const { sut, drafts } = makeSUT();
+  press(sut, "ctrl+x");
+
+  const states = ["enter", "ctrl+a", "ctrl+e"].map((key) => press(sut, key));
+
+  expect(states).toEqual(["open", "open", "open"]);
+  expect(drafts.messages).toEqual([]);
+});
+
+test("deleting a deleted draft again changes nothing", () => {
+  const { sut, writer } = makeSUT();
+
+  press(sut, "ctrl+x", "ctrl+x", "escape");
+
+  expect(writer.messages).toEqual(["remove 2"]);
+});
+
 test("ctrl+c closes the picker", () => {
   const { sut } = makeSUT();
 
