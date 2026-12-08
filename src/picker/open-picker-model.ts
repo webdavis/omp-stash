@@ -16,6 +16,7 @@ import {
   previewToggled,
   queryEdited,
   queryTyped,
+  rawToggled,
   scopeCycled,
   selectedDeleted,
   selectedDraft,
@@ -99,6 +100,9 @@ export class OpenPickerModel implements PickerModel {
       case "preview":
         this.state = previewToggled(this.state);
         this.memory.remember(this.state.preview);
+        return "open";
+      case "raw":
+        this.state = rawToggled(this.state);
         return "open";
       case "ignore":
         return "open";

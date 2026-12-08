@@ -144,6 +144,11 @@
         "default": "alt+p",
         "description": "Sets the picker keys that show or hide the preview. Put a space between key names. Restart omp to apply the change."
       },
+      "pickerRawKeys": {
+        "type": "string",
+        "default": "alt+r",
+        "description": "Sets the picker keys that switch the preview between drawn and raw text. Put a space between key names. Restart omp to apply the change."
+      },
       "pickerPreviewDownKeys": {
         "type": "string",
         "default": "ctrl+shift+n shift+down",

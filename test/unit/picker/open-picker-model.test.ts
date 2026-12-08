@@ -52,6 +52,7 @@ const COMMANDS: Record<string, PickerCommand> = {
   "alt+p": { do: "preview" },
   "ctrl+shift+n": { do: "scroll-preview", by: 1 },
   "ctrl+shift+p": { do: "scroll-preview", by: -1 },
+  "alt+r": { do: "raw" },
 };
 const HINTS = [
   { key: "enter", does: "insert" },
@@ -123,6 +124,7 @@ test("the snapshot shows the scope, the query, the rows and the selection", () =
       path: "~/a",
       time: "today 11:56",
       scroll: 0,
+      raw: false,
     },
   });
 });
@@ -425,6 +427,17 @@ test("alt+p takes the chosen draft out of the snapshot's preview", () => {
   press(sut, "alt+p");
 
   expect(sut.snapshot().preview).toBeUndefined();
+});
+test("alt+r shows the preview's raw text and the drawn text again", () => {
+  const { sut } = makeSUT();
+  const before = sut.snapshot().preview?.raw;
+
+  const state = press(sut, "alt+r");
+  const raw = sut.snapshot().preview?.raw;
+  press(sut, "alt+r");
+
+  expect([before, raw, sut.snapshot().preview?.raw]).toEqual([false, true, false]);
+  expect(state).toBe("open");
 });
 
 test("ctrl+shift+n scrolls the preview down as far as the view allows", () => {
