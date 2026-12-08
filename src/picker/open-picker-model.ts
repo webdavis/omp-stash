@@ -130,7 +130,7 @@ export class OpenPickerModel implements PickerModel {
   }
 
   private pressEditing(editing: Editing, key: PickerKey): "open" {
-    switch (this.keys.editCommandFor(key)) {
+    switch (this.keys.editCommandFor(key) ?? this.plainCancel(editing, key)) {
       case "save":
         this.save(editing);
         break;
@@ -143,6 +143,11 @@ export class OpenPickerModel implements PickerModel {
         editing.editor.press(key);
     }
     return "open";
+  }
+
+  private plainCancel(editing: Editing, key: PickerKey): "cancel" | undefined {
+    const closes = editing.editor.view().mode === "plain" && this.keys.commandFor(key).do === "close";
+    return closes ? "cancel" : undefined;
   }
 
   private save({ draft, editor }: Editing): void {
