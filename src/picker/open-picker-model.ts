@@ -29,6 +29,7 @@ import {
 } from "./picker-state.ts";
 import { filterFor, SCOPES, type Place, type Scope } from "../draft/scope.ts";
 import type { DraftEditor, DraftEditors } from "../editor/draft-editor.ts";
+import type { Admission } from "../stash/admission.ts";
 import type { PreviewMemory } from "./preview-memory.ts";
 import type { StashNotices } from "../stash/stash-notices.ts";
 
@@ -46,9 +47,10 @@ export class OpenPickerModel implements PickerModel {
     private readonly keys: PickerKeys,
     private readonly drafts: DraftRestore,
     private readonly writer: DraftWriter,
-    private readonly notices: Pick<StashNotices, "notDeleted" | "draftNotRemovedAsSeen" | "emptyDraft">,
+    private readonly notices: Pick<StashNotices, "notDeleted" | "draftNotRemovedAsSeen" | "emptyDraft" | "refused">,
     private readonly memory: PreviewMemory,
     private readonly editors: DraftEditors,
+    private readonly admission: Admission,
     private readonly clock: Clock,
     private readonly home: string | undefined,
     private readonly place: Place,
@@ -132,6 +134,11 @@ export class OpenPickerModel implements PickerModel {
     const { text } = editor.view();
     if (isBlank(text)) {
       this.notices.emptyDraft();
+      return;
+    }
+    const verdict = this.admission.check(text);
+    if (!verdict.admitted) {
+      this.notices.refused(verdict.reason);
       return;
     }
     this.writer.update(draft, text);

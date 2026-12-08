@@ -7,6 +7,8 @@ import type { PickerModel } from "../../../src/picker/picker-model.ts";
 import { OpenPickerModel } from "../../../src/picker/open-picker-model.ts";
 import type { Place, Scope, ScopeFilter } from "../../../src/draft/scope.ts";
 import type { RemoveResult } from "../../../src/draft/store-result.ts";
+import type { Verdict } from "../../../src/draft/verdict.ts";
+import { AdmissionStub } from "../../helpers/admission-stub.ts";
 import { AdvancingClockStub } from "../../helpers/advancing-clock-stub.ts";
 import { ClockStub } from "../../helpers/clock-stub.ts";
 import { DraftRankerSpy } from "../../helpers/draft-ranker-spy.ts";
@@ -547,6 +549,17 @@ test("ctrl+s on blank text keeps editing, writes nothing and says an empty draft
   expect(sut.snapshot().editing?.text).toBe(" \n ");
 });
 
+test("ctrl+s on a draft the stash would not take keeps editing, writes nothing and says why", () => {
+  const { sut, writer, notices } = makeSUT({ verdict: { admitted: false, reason: "chip" } });
+  press(sut, "alt+e");
+
+  press(sut, "ctrl+s");
+
+  expect(writer.messages).toEqual([]);
+  expect(notices.messages).toEqual(["refused chip"]);
+  expect(sut.snapshot().editing).toBeDefined();
+});
+
 test("alt+e leaves a deleted draft alone", () => {
   const { sut, editors } = makeSUT();
 
@@ -615,6 +628,7 @@ function makeSUT({
   chosen = "removed" as ChosenOutcome,
   clock = new ClockStub(NOW) as Clock,
   previewShown = true,
+  verdict = { admitted: true } as Verdict,
 } = {}) {
   const journal: string[] = [];
   const reader = new DraftReaderSpy((filter) => byScope[filter.kind] ?? []);
@@ -625,6 +639,7 @@ function makeSUT({
   const notices = new StashNoticesSpy();
   const memory = new PreviewMemorySpy(previewShown);
   const editors = new DraftEditorsSpy();
+  const admission = new AdmissionStub(verdict);
   const sut = new OpenPickerModel(
     reader,
     ranker,
@@ -634,6 +649,7 @@ function makeSUT({
     notices,
     memory,
     editors,
+    admission,
     clock,
     HOME,
     PLACE,
@@ -649,5 +665,6 @@ function makeSUT({
   trackForMemoryLeaks(notices, "StashNoticesSpy");
   trackForMemoryLeaks(memory, "PreviewMemorySpy");
   trackForMemoryLeaks(editors, "DraftEditorsSpy");
+  trackForMemoryLeaks(admission, "AdmissionStub");
   return { sut, journal, reader, ranker, drafts, writer, notices, memory, editors };
 }
