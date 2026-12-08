@@ -12,6 +12,7 @@ import { MarkdownSpy } from "../../helpers/markdown-spy.ts";
 import { OmpPromptSpy } from "../../helpers/omp-prompt-spy.ts";
 import { PickerModelSpy } from "../../helpers/picker-model-spy.ts";
 import { TickerSpy } from "../../helpers/ticker-spy.ts";
+import { ThemesStub } from "../../helpers/themes-stub.ts";
 import { trackForMemoryLeaks } from "../../helpers/track-for-memory-leaks.ts";
 
 const EMPTY: PickerSnapshot = {
@@ -236,13 +237,14 @@ function makeSUT(edited: (string | undefined)[] = []) {
   const model = new PickerModelSpy();
   const ticker = new TickerSpy();
   const windows = { made: 0, text: 0 };
+  const themes = new ThemesStub(PLUM);
   const sut = new OmpPromptPicker(
     omp.context,
     omp.sheet,
     omp.keyboard,
     new MeasuredTextCutter(Bun.stringWidth),
     new GlyphsStub(),
-    PLUM,
+    themes,
     () => {
       windows.made++;
       return new FollowingListWindow();
@@ -260,5 +262,6 @@ function makeSUT(edited: (string | undefined)[] = []) {
   trackForMemoryLeaks(model, "PickerModelSpy");
   trackForMemoryLeaks(editor, "ExternalEditorSpy");
   trackForMemoryLeaks(ticker, "TickerSpy");
-  return { sut, omp, model, windows, editor, ticker };
+  trackForMemoryLeaks(themes, "ThemesStub");
+  return { sut, omp, model, windows, editor, ticker, themes };
 }

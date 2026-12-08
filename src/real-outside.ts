@@ -11,6 +11,7 @@ import { OmpMarkdown } from "./picker/omp-markdown.ts";
 import { OmpExternalEditor } from "./picker/omp-external-editor.ts";
 import { OmpVimEngine } from "./vim/omp-vim-engine.ts";
 import { OmpVimSetting } from "./editor/omp-vim-setting.ts";
+import { NodeThemeFiles } from "./theme/node-theme-files.ts";
 import { ompKeyboardView } from "./picker/omp-keyboard-view.ts";
 import { ompPickerNode } from "./picker/omp-picker-node.ts";
 import type { Outside } from "./omp-stash-with.ts";
@@ -55,5 +56,6 @@ export function realOutside(omp: ExtensionAPI): Outside {
       ),
     externalEditor: new OmpExternalEditor(getEditorCommand),
     clipboard,
+    themeFiles: new NodeThemeFiles(),
   };
 }
