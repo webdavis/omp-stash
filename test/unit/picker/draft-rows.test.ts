@@ -108,6 +108,41 @@ test("a deleted draft's first line is cut inside its quotes to leave room for th
   expect(texts([row])).toEqual([`  deleted "${"a".repeat(2)}…"  ctrl-minus undo`]);
 });
 
+test("a draft that matches below its first line shows that line under it, with its number and matches", () => {
+  const line = { number: 3, text: "the fix", hits: [4, 5, 6] };
+
+  const rows = listOf([{ ...ROW, line }], 30);
+
+  expect(rows[1]).toEqual([
+    { t: "  " },
+    { t: "  ↳  3 ", s: "faint" },
+    { t: "the ", s: "label" },
+    { t: "fix", s: "match bold" },
+    { t: " ".repeat(14) },
+  ]);
+});
+
+test("the chosen draft's matching line has the bar and the selected background", () => {
+  const line = { number: 2, text: "the fix", hits: [] };
+
+  const rows = listOf([{ ...ROW, selected: true, line }], 30);
+
+  expect(rows[1].slice(0, 3)).toEqual([
+    { t: "▌ ", s: "bar bg:selected" },
+    { t: "  ↳  2 ", s: "faint bg:selected" },
+    { t: "the fix", s: "label bg:selected" },
+  ]);
+});
+
+test("a matching line wider than the room shows the part around its first match, cut at both ends", () => {
+  const text = `${"a".repeat(30)}fix${"b".repeat(30)}`;
+  const line = { number: 12, text, hits: [30, 31, 32] };
+
+  const rows = listOf([{ ...ROW, line }], 20);
+
+  expect(texts(rows)[1]).toBe(`    ↳ 12 …${"a".repeat(3)}fix${"b".repeat(3)}…`);
+});
+
 const CUTTER = new MeasuredTextCutter(Bun.stringWidth);
 
 function listOf(rows: PickerRow[], width: number) {
