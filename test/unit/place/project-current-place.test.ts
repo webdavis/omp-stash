@@ -38,6 +38,14 @@ test("without a project the key is the path", async () => {
   expect(place.projectKey).toBe(PATH);
 });
 
+test("the repository is the one that the project's worktrees share", async () => {
+  const { sut } = makeSUT({ project: { ...PROJECT, repo: "/work/omp-stash/.git" } });
+
+  const place = await sut.now();
+
+  expect(place.repo).toBe("/work/omp-stash/.git");
+});
+
 function makeSUT({ asked = true, project = undefined as Project | undefined } = {}) {
   const workplace = new WorkplaceStub(asked ? { path: PATH } : undefined);
   const detector = new ProjectDetectorSpy({ [PATH]: project });
