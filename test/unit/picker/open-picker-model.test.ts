@@ -750,6 +750,58 @@ test("ctrl+g in the list with no editor set says so", () => {
   expect(notices.messages).toEqual(["noEditor"]);
 });
 
+test("a draft whose file the user's editor changed is written back, and the drafts are read again", () => {
+  const { sut, writer, reader } = makeSUT();
+  press(sut, "down", "ctrl+g");
+
+  sut.returned(["write the readme first"]);
+
+  expect(writer.messages).toEqual(["update 1 write the readme first"]);
+  expect(listed(reader)).toEqual([UNDER.path, UNDER.path]);
+  expect(sut.snapshot().rows.map((row) => row.selected)).toEqual([false, true]);
+});
+
+test("of several drafts in the user's editor, only those whose files changed are written back", () => {
+  const { sut, writer } = makeSUT();
+  press(sut, "tab", "tab", "ctrl+g");
+
+  sut.returned(["fix the retry loop", "write the readme first"]);
+
+  expect(writer.messages).toEqual(["update 1 write the readme first"]);
+});
+
+test("a file the user's editor emptied, or an editor that failed, leaves the draft alone", () => {
+  const { sut, writer } = makeSUT();
+  press(sut, "tab", "tab", "ctrl+g");
+
+  sut.returned([" \n", undefined]);
+
+  expect(writer.messages).toEqual([]);
+});
+
+test("a changed file the stash would not take is not written back, and says why", () => {
+  const { sut, writer, notices } = makeSUT({ verdict: { admitted: false, reason: "too long" } });
+  press(sut, "ctrl+g");
+
+  sut.returned(["fix the retry loop twice"]);
+
+  expect(writer.messages).toEqual([]);
+  expect(notices.messages).toEqual(["refused too long"]);
+});
+
+test("a changed file the stash fails to write, or finds changed, says so", () => {
+  const failed = makeSUT({ updated: { failed: "locked" } });
+  const changed = makeSUT({ updated: { updated: 0 } });
+  press(failed.sut, "ctrl+g");
+  press(changed.sut, "ctrl+g");
+
+  failed.sut.returned(["fix the retry loop twice"]);
+  changed.sut.returned(["fix the retry loop twice"]);
+
+  expect(failed.notices.messages).toEqual(["failed locked"]);
+  expect(changed.notices.messages).toEqual(["draftNotRemovedAsSeen"]);
+});
+
 test("ctrl+c leaves an unchanged edit, writes nothing and keeps the picker open", () => {
   const { sut, writer } = makeSUT();
   press(sut, "alt+e");

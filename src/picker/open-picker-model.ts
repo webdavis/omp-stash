@@ -100,8 +100,18 @@ export class OpenPickerModel implements PickerModel {
       this.notices.noEditor();
       return;
     }
-    const [text] = texts;
-    if (this.editing && text !== undefined) this.editing.editor.replace(text);
+    if (this.editing) {
+      const [text] = texts;
+      if (text !== undefined) this.editing.editor.replace(text);
+      return;
+    }
+    const chosen = selectedDraft(this.state, this.rows());
+    this.handedOff.forEach((draft, index) => {
+      const text = texts[index];
+      if (text !== undefined && text !== draft.text && !isBlank(text)) this.written(draft, text);
+    });
+    this.handedOff = [];
+    this.reloaded(chosen);
   }
 
   press(key: PickerKey): PickerAnswer {
@@ -197,7 +207,7 @@ export class OpenPickerModel implements PickerModel {
     }
     if (!this.written(draft, text)) return;
     this.editing = undefined;
-    this.reloaded(draft.id);
+    this.reloaded(draft);
   }
 
   private written(draft: Draft, text: string): boolean {
@@ -215,9 +225,9 @@ export class OpenPickerModel implements PickerModel {
     return true;
   }
 
-  private reloaded(chosen: number): void {
+  private reloaded(chosen: Draft | undefined): void {
     this.loaded = undefined;
-    this.state = draftChosen(this.state, chosen, this.rows());
+    if (chosen) this.state = draftChosen(this.state, chosen.id, this.rows());
   }
 
   private startEditing(): void {
