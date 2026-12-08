@@ -21,6 +21,7 @@ import {
   pickerSnapshotOf,
   pickerStateFor,
   positionOf,
+  goneMarksForgotten,
   previewScrolled,
   previewOpened,
   previewToggled,
@@ -99,6 +100,7 @@ export class OpenPickerModel implements PickerModel {
     if (this.loaded === undefined || this.marker.changeMarker() === this.seen) return false;
     const rows = this.rows();
     this.reloaded(rows[positionOf(this.state, rows)]);
+    this.state = goneMarksForgotten(this.state, this.list().drafts);
     return true;
   }
 
