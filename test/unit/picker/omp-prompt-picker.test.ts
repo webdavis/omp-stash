@@ -44,15 +44,6 @@ test("the drawn picker sheet follows the terminal's width", () => {
   expect(width).toBe(54);
 });
 
-test("each key read from the terminal's input reaches the model", () => {
-  const { sut, omp, model } = makeSUT();
-  void sut.show(model);
-
-  omp.input("a down");
-
-  expect(model.messages).toEqual(["press a a", "press down undefined"]);
-});
-
 test("each key omp hands the picker reaches the model", () => {
   const { sut, omp, model } = makeSUT();
   void sut.show(model);
@@ -60,15 +51,6 @@ test("each key omp hands the picker reaches the model", () => {
   omp.press("a down");
 
   expect(model.messages).toEqual(["press a a", "press down undefined"]);
-});
-
-test("the input is kept from omp while the picker shows", () => {
-  const { sut, omp, model } = makeSUT();
-  void sut.show(model);
-
-  const answer = omp.input("ctrl+c");
-
-  expect(answer).toEqual({ consume: true });
 });
 
 test("the picker holds the keyboard beside the prompt while it shows", () => {
@@ -85,29 +67,19 @@ test("a key shows the model's new state in the mounted picker", () => {
   omp.mount();
   model.shown = { scope: "all", query: "", cursor: 0, rows: [] };
 
-  omp.input("ctrl+space");
+  omp.press("ctrl+space");
 
   expect(omp.painted?.title).toBe("stash · all");
 });
 
-test("the picker leaves and gives the input and the keyboard back when the model closes", () => {
+test("the picker leaves and gives the keyboard back when the model closes", () => {
   const { sut, omp, model } = makeSUT();
   model.answer = "closed";
   void sut.show(model);
 
-  omp.input("escape");
+  omp.press("escape");
 
-  expect(omp.messages.slice(3)).toEqual(["input released", "keyboard released", "setWidget omp-stash-picker removed"]);
-});
-
-test("a key after the one that closes the model is not pressed", () => {
-  const { sut, omp, model } = makeSUT();
-  model.answer = "closed";
-  void sut.show(model);
-
-  omp.input("escape a");
-
-  expect(model.messages).toEqual(["press escape undefined"]);
+  expect(omp.messages.slice(2)).toEqual(["keyboard released", "setWidget omp-stash-picker removed"]);
 });
 
 test("show resolves when the model closes", async () => {
@@ -116,32 +88,16 @@ test("show resolves when the model closes", async () => {
   const shown = sut.show(model);
   const before = await Promise.race([shown.then(() => "resolved"), Promise.resolve("pending")]);
 
-  omp.input("escape");
+  omp.press("escape");
 
   expect(before).toBe("pending");
   await expect(shown).resolves.toBeUndefined();
 });
 
-test("input that holds no key leaves the picker as it is drawn", () => {
-  const { sut, omp, model } = makeSUT();
-  void sut.show(model);
-  omp.mount();
-
-  omp.input("");
-
-  expect(omp.messages).not.toContain("redraw");
-});
-
 function makeSUT() {
   const omp = new OmpPromptSpy();
   const model = new PickerModelSpy();
-  const sut = new OmpPromptPicker(
-    omp.context,
-    omp.keysIn,
-    omp.sheet,
-    omp.keyboard,
-    new MeasuredTextCutter(Bun.stringWidth),
-  );
+  const sut = new OmpPromptPicker(omp.context, omp.sheet, omp.keyboard, new MeasuredTextCutter(Bun.stringWidth));
   trackForMemoryLeaks(sut, "OmpPromptPicker");
   trackForMemoryLeaks(omp, "OmpPromptSpy");
   trackForMemoryLeaks(model, "PickerModelSpy");
