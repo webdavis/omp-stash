@@ -1,0 +1,41 @@
+import { expect, test } from "bun:test";
+import type { EditorKey } from "../../../src/editor/draft-editor.ts";
+import type { VimMode } from "../../../src/editor/vim-engine.ts";
+import { VimDraftEditor } from "../../../src/editor/vim-draft-editor.ts";
+import { trackForMemoryLeaks } from "../../helpers/track-for-memory-leaks.ts";
+import { VimEngineSpy } from "../../helpers/vim-engine-spy.ts";
+
+const TEXT = "Retry the loop.\nThe retry waits.\nThen retry stops.";
+
+test("/ moves the cursor to the next match as the search is typed, ignoring case, and enter keeps it there", () => {
+  const { sut, engine } = makeSUT(TEXT, 0);
+
+  type(sut, "/RET");
+  const searching = sut.view();
+  sut.press({ id: "enter" });
+
+  expect(searching).toMatchObject({ cursor: 20, search: { forward: true, query: "RET", missed: false } });
+  expect(sut.view()).toMatchObject({ cursor: 20 });
+  expect(sut.view().search).toBeUndefined();
+  expect(engine.messages).toEqual([]);
+});
+
+function type(sut: VimDraftEditor, text: string): void {
+  for (const character of text) sut.press(keyOf(character));
+}
+
+function keyOf(character: string): EditorKey {
+  return {
+    id: character === character.toLowerCase() ? character : `shift+${character.toLowerCase()}`,
+    printable: character,
+  };
+}
+
+function makeSUT(text: string, cursor: number, { mode = "normal" }: { mode?: VimMode } = {}) {
+  const engine = new VimEngineSpy(mode);
+  const sut = new VimDraftEditor(text, engine.engines);
+  engine.buffer.cursor = cursor;
+  trackForMemoryLeaks(sut, "VimDraftEditor");
+  trackForMemoryLeaks(engine, "VimEngineSpy");
+  return { sut, engine };
+}
