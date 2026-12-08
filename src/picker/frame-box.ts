@@ -1,3 +1,4 @@
+import { fittedRow } from "./fitted-row.ts";
 import type { GlyphPreset } from "./glyphs.ts";
 import type { Span } from "./span.ts";
 import type { TextCutter } from "./text-cutter.ts";
@@ -36,23 +37,11 @@ export function boxOf(
     ...(index > 0 ? [border(lines.middle)] : []),
     ...rows.map((row) => [
       { t: `${lines.side} `, s: LINE },
-      ...fitted(row, inner, cutter).map(onFill),
+      ...fittedRow(row, inner, cutter).map(onFill),
       { t: ` ${lines.side}`, s: LINE },
     ]),
   ]);
   return [top, ...body, border(lines.bottom)];
-}
-
-function fitted(row: Span[], width: number, cutter: TextCutter): Span[] {
-  const kept: Span[] = [];
-  let room = width;
-  for (const span of row) {
-    if (room <= 0) break;
-    const t = cutter.cut(span.t, room);
-    kept.push({ ...span, t });
-    room -= cutter.widthOf(t);
-  }
-  return room > 0 ? [...kept, { t: " ".repeat(room) }] : kept;
 }
 
 function onFill(span: Span): Span {
