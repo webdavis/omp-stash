@@ -6,6 +6,8 @@ const MOVING_MODES: VimMode[] = ["normal", "visual", "visual-line"];
 const WORD = /\w+/g;
 const OPERATOR = /^\d*([dcy])$/;
 const ESCAPE: EditorKey = { id: "escape" };
+const PAGE_DOWN = ["1", "0", "j"];
+const PAGE_UP = ["1", "0", "k"];
 const MARK_NAME = /^[a-z]$/;
 const LINE_BREAK = /\n/g;
 const LEADING_BLANKS = /^[ \t]*/;
@@ -58,7 +60,14 @@ export class VimExtras {
     }
     if (this.engine.pending() !== "") return false;
     if (key.id === "ctrl+e" || key.id === "ctrl+y") {
-      this.scrolled = { seq: (this.scrolled?.seq ?? 0) + 1, by: key.id === "ctrl+e" ? 1 : -1 };
+      this.scrolled = { seq: this.nextSeq(), by: key.id === "ctrl+e" ? 1 : -1 };
+      return true;
+    }
+    if (key.id === "ctrl+f" || key.id === "ctrl+b") {
+      for (const command of key.id === "ctrl+f" ? PAGE_DOWN : PAGE_UP) {
+        this.engine.handle({ id: command, printable: command });
+      }
+      this.scrolled = { seq: this.nextSeq(), to: key.id === "ctrl+f" ? "top" : "bottom" };
       return true;
     }
     switch (key.printable) {
@@ -94,6 +103,10 @@ export class VimExtras {
       default:
         return false;
     }
+  }
+
+  private nextSeq(): number {
+    return (this.scrolled?.seq ?? 0) + 1;
   }
 
   private operatorRun(operator: string, from: number, to: number): void {

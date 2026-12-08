@@ -179,6 +179,27 @@ test("ctrl+e and ctrl+y ask to scroll the text a row down and up, each as a new 
   ]);
 });
 
+test("ctrl+f and ctrl+b move ten lines down and up through vim and ask to put the cursor's row at the top and bottom", () => {
+  const { sut, engine } = makeSUT(TEXT, 0);
+  const scrolls = ["ctrl+f", "ctrl+b"].map((id) => {
+    sut.press({ id });
+    return sut.view().scroll;
+  });
+
+  expect(engine.messages).toEqual([
+    "handle 1 at 0",
+    "handle 0 at 0",
+    "handle j at 0",
+    "handle 1 at 0",
+    "handle 0 at 0",
+    "handle k at 0",
+  ]);
+  expect(scrolls).toEqual([
+    { seq: 1, to: "top" },
+    { seq: 2, to: "bottom" },
+  ]);
+});
+
 function type(sut: VimDraftEditor, text: string): void {
   for (const character of text) sut.press(keyOf(character));
 }
