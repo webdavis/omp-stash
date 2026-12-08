@@ -167,6 +167,21 @@ test("~ toggles the case under the cursor and moves on", () => {
   expect(buffer).toEqual({ text: "REtry", cursor: 2 });
 });
 
+test("o and O open a line below and above to type into", () => {
+  const below = makeSUT("one\ntwo", 1);
+  const above = makeSUT("one\ntwo", 5);
+
+  keys(below.sut, "o");
+  typeIn(below.sut, below.buffer, "foo");
+  below.sut.handle({ id: "escape" });
+  keys(above.sut, "O");
+  typeIn(above.sut, above.buffer, "foo");
+  above.sut.handle({ id: "escape" });
+
+  expect(below.buffer).toEqual({ text: "one\nfoo\ntwo", cursor: 6 });
+  expect(above.buffer).toEqual({ text: "one\nfoo\ntwo", cursor: 6 });
+});
+
 function keys(sut: OmpVimEngine, typed: string): void {
   for (const character of typed) sut.handle({ id: character, printable: character });
 }
