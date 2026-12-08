@@ -55,3 +55,11 @@ test("a colour that names one of omp's colours is painted in omp's colour", () =
 
   expect(row).toBe(`\x1b[48;2;16;32;48m\x1b[38;2;0;255;0mhi${RESET}`);
 });
+
+test("a caret whose colour is inverse is painted in the text's colours swapped", () => {
+  const palette = { ...PLUM, fill: "", caret: "inverse" };
+
+  const row = paintedRow([{ t: "x", s: "fill bg:caret" }], palette, TRUECOLOR);
+
+  expect(row).toBe(`\x1b[7mx${RESET}`);
+});
