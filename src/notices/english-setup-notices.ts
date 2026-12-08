@@ -2,7 +2,12 @@ import type { Notifier } from "./notifier.ts";
 import type { OnceGuard } from "./once-guard.ts";
 import type { KeyUse, SetupNotices } from "../settings/setup-notices.ts";
 
-const LOST_USE: Record<KeyUse, string> = { stash: "stash", pick: "open the picker" };
+const LOST_USE: Record<KeyUse, string> = {
+  stash: "stash",
+  pick: "open the picker",
+  "stash a copy": "stash a copy",
+  swap: "swap the prompt with a draft",
+};
 
 export class EnglishSetupNotices implements SetupNotices {
   constructor(
