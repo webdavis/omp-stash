@@ -80,6 +80,10 @@ export function scopeCycled(state: PickerState): PickerState {
   return { ...state, scope: nextScope(state.scope), index: 0 };
 }
 
+export function scopeChosen(state: PickerState, scope: Scope): PickerState {
+  return { ...state, scope, index: 0 };
+}
+
 export function helpToggled(state: PickerState): PickerState {
   return { ...state, help: !state.help };
 }

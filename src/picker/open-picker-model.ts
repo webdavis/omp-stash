@@ -26,6 +26,7 @@ import {
   queryTyped,
   rawToggled,
   rowChosen,
+  scopeChosen,
   scopeCycled,
   selectedDeleted,
   selectedDraft,
@@ -180,9 +181,18 @@ export class OpenPickerModel implements PickerModel {
   }
 
   point(target: PointerTarget, button: PointerButton): PickerAnswer {
-    if (this.editing || button !== "left" || target.on !== "row") return "open";
-    if (positionOf(this.state, this.rows()) === target.index) return this.restore("insert");
-    this.state = rowChosen(this.state, target.index);
+    if (this.editing || button !== "left") return "open";
+    if (target.on === "row") return this.clicked(target.index);
+    if (target.on === "tab" && target.scope !== this.state.scope) {
+      this.state = scopeChosen(this.state, target.scope);
+      this.loaded = undefined;
+    }
+    return "open";
+  }
+
+  private clicked(index: number): PickerAnswer {
+    if (positionOf(this.state, this.rows()) === index) return this.restore("insert");
+    this.state = rowChosen(this.state, index);
     return "open";
   }
 

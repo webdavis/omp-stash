@@ -831,6 +831,25 @@ test("another button's click on a draft does nothing", () => {
   expect(drafts.messages).toEqual([]);
 });
 
+test("a left click on a tab switches to its scope and reads its drafts", () => {
+  const { sut, reader } = makeSUT({ byScope: EVERY_SCOPE });
+
+  sut.point({ on: "tab", scope: "all" }, "left");
+
+  expect(sut.snapshot().scope).toBe("all");
+  expect(texts(sut)).toEqual(["fix the retry loop", "write the readme", "plan the release"]);
+  expect(listed(reader)).toEqual([UNDER.all]);
+});
+
+test("a left click on the current tab keeps the chosen draft", () => {
+  const { sut } = makeSUT();
+  press(sut, "down");
+
+  sut.point({ on: "tab", scope: "path" }, "left");
+
+  expect(sut.snapshot().rows.map((row) => row.selected)).toEqual([false, true]);
+});
+
 test("a click while a draft is edited does nothing", () => {
   const { sut } = makeSUT();
   press(sut, "alt+e");
