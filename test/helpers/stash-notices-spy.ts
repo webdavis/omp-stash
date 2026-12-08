@@ -21,6 +21,10 @@ export class StashNoticesSpy implements StashNotices {
     this.messages.push("noEditor");
   }
 
+  copied(count: number): void {
+    this.messages.push(`copied ${count}`);
+  }
+
   refused(reason: Refusal): void {
     this.messages.push(`refused ${reason}`);
   }
