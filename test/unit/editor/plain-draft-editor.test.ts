@@ -36,6 +36,20 @@ test("left and right step over a line break, and up and down keep the column whe
   expect(cursors).toEqual([8, 2, 3, 2, 1, 7, 10, 7, 1]);
 });
 
+test("alt+b and alt+f move by word across lines, and ctrl+w cuts the word before the cursor", () => {
+  const { sut } = makeSUT("retry the\nloop now");
+  const cursors: number[] = [];
+
+  for (const id of ["alt+b", "alt+b", "alt+left", "alt+f", "alt+right"]) {
+    sut.press({ id });
+    cursors.push(sut.view().cursor);
+  }
+  sut.press({ id: "ctrl+w" });
+
+  expect(cursors).toEqual([15, 10, 6, 9, 14]);
+  expect(sut.view()).toMatchObject({ text: "retry the\n now", cursor: 10 });
+});
+
 function press(sut: PlainDraftEditor, ...keys: EditorKey[]): void {
   for (const key of keys) sut.press(key);
 }
