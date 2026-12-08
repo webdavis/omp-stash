@@ -13,6 +13,10 @@ export class StashNoticesSpy implements StashNotices {
     this.messages.push("nothingToStash");
   }
 
+  emptyDraft(): void {
+    this.messages.push("emptyDraft");
+  }
+
   refused(reason: Refusal): void {
     this.messages.push(`refused ${reason}`);
   }
