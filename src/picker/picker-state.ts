@@ -68,6 +68,10 @@ export function draftChosen(state: PickerState, id: number, rows: readonly Draft
   return index < 0 ? state : { ...state, index };
 }
 
+export function goneMarksForgotten(state: PickerState, drafts: readonly Draft[]): PickerState {
+  return { ...state, marked: state.marked.filter((id) => drafts.some((draft) => draft.id === id)) };
+}
+
 export function queryTyped(state: PickerState, text: string): PickerState {
   return withLine(state, lineTyped(lineOf(state), text));
 }

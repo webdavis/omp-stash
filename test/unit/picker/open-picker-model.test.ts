@@ -1060,6 +1060,19 @@ test("the chosen draft stays chosen when a new draft arrives above it", () => {
   expect(sut.snapshot().rows.find((row) => row.selected)?.text).toBe("write the readme");
 });
 
+test("once its only marked draft is gone from the stash, enter inserts the chosen draft", () => {
+  const byScope = { path: [NEWER, OLDER] };
+  const { sut, marker, drafts } = makeSUT({ byScope });
+  press(sut, "down", "tab");
+  byScope.path = [NEWER];
+  marker.value = 2;
+  sut.refresh();
+
+  press(sut, "enter");
+
+  expect(drafts.messages).toEqual(["insert 2"]);
+});
+
 test("the hints are the keys' hints", () => {
   const { sut } = makeSUT();
 
