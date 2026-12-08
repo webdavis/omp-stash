@@ -190,6 +190,8 @@ export async function ompStashWith(outside: Outside): Promise<void> {
   const pick = guarded(
     new PickKeyAction(
       places,
+      settings,
+      workplace,
       openPicker,
       new OmpPromptPicker<ExtensionRender>(
         current.get,
