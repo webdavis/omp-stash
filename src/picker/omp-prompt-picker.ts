@@ -1,4 +1,5 @@
 import type { ExtensionRender, ExtensionUiHost } from "@oh-my-pi/pi-coding-agent";
+import type { ExternalEditor, Suspend } from "./external-editor.ts";
 import type { Glyphs } from "./glyphs.ts";
 import type { ListWindow } from "./list-window.ts";
 import type { Markdown } from "./markdown.ts";
@@ -16,7 +17,7 @@ type PromptContext<Render> = {
   ui: {
     setWidget(key: string, content: PickerWidget<Render> | undefined, options?: { placement: "belowEditor" }): void;
     custom(
-      view: (host: unknown, theme: unknown, keybindings: unknown, done: () => void) => Render,
+      view: (host: { suspend: Suspend }, theme: unknown, keybindings: unknown, done: () => void) => Render,
       options: { overlay: true },
     ): Promise<void>;
   };
@@ -36,6 +37,7 @@ export class OmpPromptPicker<Render = ExtensionRender> implements PickerView {
     private readonly palette: Palette,
     private readonly windows: () => ListWindow,
     private readonly markdown: Markdown,
+    private readonly editor: ExternalEditor,
   ) {}
 
   async show(model: PickerModel): Promise<void> {
@@ -67,12 +69,22 @@ export class OmpPromptPicker<Render = ExtensionRender> implements PickerView {
     );
     try {
       await ui.custom(
-        (_host, _theme, _keybindings, done) =>
-          this.keyboard((key) => (model.press(key) === "open" ? redraw() : done())),
+        (host, _theme, _keybindings, done) =>
+          this.keyboard((key) => {
+            const answer = model.press(key);
+            if (answer === "closed") done();
+            else if (answer === "external") void this.edit(model, host.suspend, () => redraw());
+            else redraw();
+          }),
         KEEPING_THE_PROMPT_IN_VIEW,
       );
     } finally {
       ui.setWidget(WIDGET_KEY, undefined);
     }
+  }
+
+  private async edit(model: PickerModel, suspend: Suspend, redraw: () => void): Promise<void> {
+    model.returned(await this.editor.edit(model.handoff(), suspend));
+    redraw();
   }
 }

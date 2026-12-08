@@ -5,6 +5,7 @@ import { OmpPromptPicker } from "../../../src/picker/omp-prompt-picker.ts";
 import type { PickerSnapshot } from "../../../src/picker/picker.ts";
 import type { Span } from "../../../src/picker/span.ts";
 import { PLUM } from "../../../src/theme/palette.ts";
+import { ExternalEditorSpy } from "../../helpers/external-editor-spy.ts";
 import { GlyphsStub } from "../../helpers/glyphs-stub.ts";
 import { MarkdownSpy } from "../../helpers/markdown-spy.ts";
 import { OmpPromptSpy } from "../../helpers/omp-prompt-spy.ts";
@@ -139,12 +140,32 @@ test("show resolves when the model closes", async () => {
   await expect(shown).resolves.toBeUndefined();
 });
 
+test("a key the model answers with external hands its texts to the user's editor while omp is suspended, then redraws", async () => {
+  const { sut, omp, model, editor } = makeSUT(["edited"]);
+  model.answer = "external";
+  model.handed = ["draft"];
+  void sut.show(model);
+  omp.mount();
+
+  omp.press("ctrl+g");
+  await Bun.sleep(0);
+
+  expect(editor.messages).toEqual(['edit ["draft"]']);
+  expect(omp.messages.slice(2)).toEqual(["suspend", "resume", "redraw"]);
+  expect(model.messages.filter((message) => !message.startsWith("previewLimit"))).toEqual([
+    "press ctrl+g undefined",
+    "handoff",
+    'returned ["edited"]',
+  ]);
+});
+
 function texts(rows: Span[][]): string[] {
   return rows.map((row) => row.map((span) => span.t).join(""));
 }
 
-function makeSUT() {
+function makeSUT(edited: (string | undefined)[] = []) {
   const omp = new OmpPromptSpy();
+  const editor = new ExternalEditorSpy(edited);
   const model = new PickerModelSpy();
   const windows = { made: 0 };
   const sut = new OmpPromptPicker(
@@ -159,9 +180,11 @@ function makeSUT() {
       return new FollowingListWindow();
     },
     new MarkdownSpy(),
+    editor,
   );
   trackForMemoryLeaks(sut, "OmpPromptPicker");
   trackForMemoryLeaks(omp, "OmpPromptSpy");
   trackForMemoryLeaks(model, "PickerModelSpy");
-  return { sut, omp, model, windows };
+  trackForMemoryLeaks(editor, "ExternalEditorSpy");
+  return { sut, omp, model, windows, editor };
 }
