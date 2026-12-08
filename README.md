@@ -23,6 +23,8 @@ Restart omp after the install.
 | ------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
 | `Alt+S`       | Puts the prompt in the stash and clears the prompt. If the prompt is empty, restores the newest draft and removes it from the stash |
 | `Alt+Shift+S` | Opens the picker                                                                                                                    |
+| `Ctrl+Alt+S`  | Puts the prompt in the stash and leaves the prompt as it is                                                                         |
+| `Alt+X`       | Puts the prompt in the stash and restores the newest draft of the current scope. If the prompt is empty, works as `Alt+S`           |
 
 An indicator above the prompt shows the drafts in the stash. The mark at its left edge is a part of the indicator.
 
@@ -66,19 +68,21 @@ Change a setting, then restart omp:
 omp plugin config set @webdavis/omp-stash view summary
 ```
 
-| Setting       | Values                       | Default       | What it does                                                                 |
-| ------------- | ---------------------------- | ------------- | ---------------------------------------------------------------------------- |
-| `placement`   | `above`, `below`             | `above`       | Puts the indicator above or below the prompt                                 |
-| `view`        | `list`, `summary`, `preview` | `list`        | Shows a list of drafts, one summary row, or the summary and the newest draft |
-| `listSize`    | `1`, `2`, `3`                | `2`           | Sets the number of drafts in the list                                        |
-| `stashKey`    | a key name                   | `alt+s`       | Sets the key that puts the prompt in the stash and restores a draft          |
-| `pickKey`     | a key name                   | `alt+shift+s` | Sets the key that opens the picker                                           |
-| `autoRestore` | `true`, `false`              | `false`       | Sets auto-restore to on at the start of each session                         |
-| `scope`       | `path`, `project`, `all`     | `path`        | Sets the scope that the indicator and the picker start with                  |
+| Setting        | Values                       | Default       | What it does                                                                 |
+| -------------- | ---------------------------- | ------------- | ---------------------------------------------------------------------------- |
+| `placement`    | `above`, `below`             | `above`       | Puts the indicator above or below the prompt                                 |
+| `view`         | `list`, `summary`, `preview` | `list`        | Shows a list of drafts, one summary row, or the summary and the newest draft |
+| `listSize`     | `1`, `2`, `3`                | `2`           | Sets the number of drafts in the list                                        |
+| `stashKey`     | a key name                   | `alt+s`       | Sets the key that puts the prompt in the stash and restores a draft          |
+| `pickKey`      | a key name                   | `alt+shift+s` | Sets the key that opens the picker                                           |
+| `stashCopyKey` | a key name                   | `ctrl+alt+s`  | Sets the key that puts the prompt in the stash and leaves the prompt         |
+| `swapKey`      | a key name                   | `alt+x`       | Sets the key that swaps the prompt with the newest draft                     |
+| `autoRestore`  | `true`, `false`              | `false`       | Sets auto-restore to on at the start of each session                         |
+| `scope`        | `path`, `project`, `all`     | `path`        | Sets the scope that the indicator and the picker start with                  |
 
 `path` is the folder where omp runs. `project` is the git repository of that folder, with all of its worktrees. Outside a git repository, `project` is the same as `path`. `all` is all drafts.
 
-If `stashKey` and `pickKey` name the same key, both use their defaults and the extension shows a warning.
+If two of `stashKey`, `pickKey`, `stashCopyKey` and `swapKey` name the same key, each one you set uses its default and the extension shows a warning.
 
 The picker keys have their own settings. Refer to [The picker](#the-picker).
 
