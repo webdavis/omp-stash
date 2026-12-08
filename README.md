@@ -11,7 +11,7 @@ A draft is a prompt in the stash. The stash is a SQLite database on disk. The dr
 
 ## Install
 
-```sh
+```bash
 omp plugin install npm:@webdavis/omp-stash
 ```
 
@@ -52,7 +52,7 @@ The picker shows its keys below the drafts.
 
 To change the keys of an action, put the key names in its setting with a space between them. Then restart omp:
 
-```sh
+```bash
 omp plugin config set @webdavis/omp-stash pickerScopeKeys "tab ctrl+space"
 ```
 
@@ -62,7 +62,7 @@ Write a key name as omp writes it: the modifiers in the order `ctrl+alt+shift+su
 
 Change a setting, then restart omp:
 
-```sh
+```bash
 omp plugin config set @webdavis/omp-stash view summary
 ```
 
@@ -96,7 +96,7 @@ All omp profiles share one database: `~/.local/share/omp-stash/stash.db`. If you
 
 Other programs use the `drafts` table. Only the `text` column is necessary. The newest draft has the highest `id`.
 
-```sh
+```bash
 sqlite3 -cmd ".timeout 5000" ~/.local/share/omp-stash/stash.db "insert into drafts (text) values ('rebase the branch')"
 ```
 
@@ -114,8 +114,20 @@ Do not put the database in iCloud, in Dropbox or in a network folder. SQLite fil
 
 ## Develop
 
-```sh
-bun install                # installs the dependencies in package.json
+### Setup
+
+Run this once after cloning:
+
+```bash
+bun run setup
+```
+
+It installs the dependencies, installs the linters for the GitHub Actions workflows and the shell scripts with
+Homebrew, and logs you in to GitHub if you are not already, so zizmor can call the GitHub API as CI does.
+
+### Commands
+
+```bash
 bun test test/unit         # runs the unit tests, which do not start omp
 bun test test/integration  # runs the integration tests, which use a fake omp
 bun run test:system        # runs the tests that use real files, processes and other programs
@@ -127,31 +139,23 @@ bun run workflows:check    # runs actionlint and zizmor on the GitHub Actions wo
 bun run scripts:check      # runs shellcheck and shfmt on the shell scripts
 ```
 
-`workflows:check` needs `actionlint` and `zizmor`. They are separate programs, not dependencies. Install them:
+## Versions
 
-```sh
-brew install actionlint zizmor
-```
+Every merge to `main` publishes a new version to npm. See [Releases](https://github.com/webdavis/omp-stash/releases) for
+what changed in each one.
 
-`workflows:check` also needs a `gh` login. Then zizmor can do the audits that call the GitHub API, as CI does. Log in:
+For automatic versioning, `git` commits must follow
+[Conventional Commit](https://www.conventionalcommits.org/en/v1.0.0/) style. This means the `git` commit subject line
+needs to be written in one of the following formats:
 
-```sh
-gh auth login
-```
+- `type: summary`
+- `type(scope): summary`
 
-`scripts:check` needs `shellcheck` and `shfmt`. They are separate programs, not dependencies. Install them:
+The commit type sets the next version number. Here is a breakdown of the different commit types and their corresponding
+version bumps:
 
-```sh
-brew install shellcheck shfmt
-```
-
-## Release
-
-Each merge to `main` makes a release. No manual step is necessary. The `publish` workflow does these steps:
-
-1. It does the checks.
-2. It calculates the next version from the commits since the last git tag. A breaking change increases the first number. A `feat` commit increases the second number. All other commits increase the third number.
-3. It writes the version to `package.json`, commits the change to `main` and creates a git tag for the commit. The commit and the git tag are signed.
-4. It publishes the package to npm and creates the GitHub release.
-
-After a merge, pull `main` to get the version commit.
+| Commit            | Type                                                                                       | Raises           | Example            |
+| ----------------- | ------------------------------------------------------------------------------------------ | ---------------- | ------------------ |
+| A breaking change | Any type followed by `!`, such as `feat!`, or a `BREAKING CHANGE:` line in the commit body | The major number | `1.4.2` to `2.0.0` |
+| A new feature     | `feat`                                                                                     | The minor number | `1.4.2` to `1.5.0` |
+| Anything else     | `fix`, `perf`, `refactor`, `docs`, `style`, `test`, `build`, `ci`, `chore`                 | The patch number | `1.4.2` to `1.4.3` |
