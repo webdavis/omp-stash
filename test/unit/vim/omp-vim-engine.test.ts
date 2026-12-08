@@ -245,6 +245,47 @@ test("with omp's vim yanks copying to the clipboard, every yank copies but a del
   expect(clipboard.copies).toEqual(["retry the loop\n", "retry "]);
 });
 
+test('"+p and "*p put the text the system clipboard held when editing began', async () => {
+  const { sut, buffer } = makeSUT("ab", 0, "normal", { clipboardText: "xy" });
+  await Bun.sleep(0);
+
+  keys(sut, '"+p"*P');
+
+  expect(buffer.text).toBe("axxyyb");
+});
+
+test('naming "+ reads the system clipboard again, so a later p puts what it holds now', async () => {
+  const { sut, buffer, clipboard } = makeSUT("ab", 0, "normal", { clipboardText: "xy" });
+  await Bun.sleep(0);
+  clipboard.text = "line\n";
+
+  keys(sut, '"+');
+  await Bun.sleep(0);
+  keys(sut, "p");
+
+  expect(buffer.text).toBe("ab\nline");
+});
+
+test('"+p puts the last "+y while the system clipboard has no text', async () => {
+  const { sut, buffer } = makeSUT("ab", 0, "normal");
+
+  keys(sut, '"+yl"+');
+  await Bun.sleep(0);
+  keys(sut, "p");
+
+  expect(buffer.text).toBe("aab");
+});
+
+test('a "+y made before the clipboard is read wins over the read', async () => {
+  const { sut, buffer } = makeSUT("ab", 0, "normal", { clipboardText: "xy" });
+
+  keys(sut, '"+yl');
+  await Bun.sleep(0);
+  keys(sut, '"+p');
+
+  expect(buffer.text).toBe("aab");
+});
+
 function keys(sut: OmpVimEngine, typed: string): void {
   for (const character of typed) sut.handle({ id: character, printable: character });
 }
