@@ -303,7 +303,6 @@ async function makeSUT({ settings = {} }: { settings?: Record<string, unknown> }
     stashPath: new StashPathStub("/stash.db"),
     pluginSettings: async () => settings,
     database: () => memory,
-    inputKeys: omp.inputKeys,
     sheet: omp.sheet,
     keyboard: omp.keyboard,
     textCutter: new MeasuredTextCutter(Bun.stringWidth),

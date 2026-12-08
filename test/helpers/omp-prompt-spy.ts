@@ -5,7 +5,6 @@ type Look = () => PickerSheet;
 type Drawn = Look | "the keyboard view";
 type Widget = (host: { size(): { columns: number; rows: number } }) => Drawn;
 type KeyboardView = (host: unknown, theme: unknown, keybindings: unknown, done: () => void) => Drawn;
-type InputListener = (data: string) => { consume: true } | undefined;
 
 export class OmpPromptSpy {
   readonly messages: string[] = [];
@@ -13,7 +12,6 @@ export class OmpPromptSpy {
   rows = 24;
   painted: PickerSheet | undefined;
   private widget: Widget | undefined;
-  private listener: InputListener | undefined;
   private pressKey: ((key: PickerKey) => void) | undefined;
 
   context = () => ({
@@ -21,14 +19,6 @@ export class OmpPromptSpy {
       setWidget: (key: string, content: Widget | undefined, options?: { placement: "belowEditor" }): void => {
         this.messages.push(content ? `setWidget ${key} ${options?.placement}` : `setWidget ${key} removed`);
         this.widget = content;
-      },
-      onTerminalInput: (listener: InputListener): (() => void) => {
-        this.messages.push("onTerminalInput");
-        this.listener = listener;
-        return () => {
-          this.messages.push("input released");
-          this.listener = undefined;
-        };
       },
       custom: (view: KeyboardView, options: { overlay: true }): Promise<void> => {
         this.messages.push(`custom overlay ${options.overlay}`);
@@ -41,9 +31,6 @@ export class OmpPromptSpy {
       },
     },
   });
-
-  keysIn = (data: string): PickerKey[] =>
-    data === "" ? [] : data.split(" ").map((id) => ({ id, printable: id.length === 1 ? id : undefined }));
 
   sheet = (look: Look) => ({
     render: look,
@@ -62,12 +49,8 @@ export class OmpPromptSpy {
     this.painted = this.drawn()();
   }
 
-  input(data: string): { consume: true } | undefined {
-    return this.listener?.(data);
-  }
-
   press(keys: string): void {
-    for (const key of this.keysIn(keys)) this.pressKey?.(key);
+    for (const id of keys.split(" ")) this.pressKey?.({ id, printable: id.length === 1 ? id : undefined });
   }
 
   drawn(): Look {
