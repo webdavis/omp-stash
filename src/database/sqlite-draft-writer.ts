@@ -58,17 +58,20 @@ export class SqliteDraftWriter implements DraftWriter {
 
   update(draft: Draft, text: string): UpdateResult {
     try {
+      const { clause, params } = unchangedRowOf(draft);
       return {
-        updated: this.database.all("UPDATE drafts SET text = ? WHERE id = ? AND text = ? RETURNING id", [
-          text,
-          draft.id,
-          draft.text,
-        ]).length,
+        updated: this.database.all(`UPDATE drafts SET text = ? WHERE ${clause} RETURNING id`, [text, ...params]).length,
       };
     } catch (error) {
       return { failed: failureOf(error) };
     }
   }
+}
+
+function unchangedRowOf(draft: Draft): { clause: string; params: unknown[] } {
+  return draft.storedBytes
+    ? { clause: "id = ? AND typeof(text) = 'text' AND CAST(text AS BLOB) = ?", params: [draft.id, draft.storedBytes] }
+    : { clause: "id = ? AND text = ?", params: [draft.id, draft.text] };
 }
 
 function failureOf(error: unknown): StoreFailure {

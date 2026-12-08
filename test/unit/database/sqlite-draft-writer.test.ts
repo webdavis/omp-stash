@@ -176,6 +176,17 @@ test("update leaves a row whose text changed after it was read", () => {
   expect(handle.query("SELECT text FROM drafts").all()).toEqual([{ text: "one, edited elsewhere" }]);
 });
 
+test("update changes a row whose stored text is not valid UTF-8", () => {
+  const { sut, handle, reader } = makeSUT();
+  handle.run("INSERT INTO drafts (text) VALUES (CAST(X'41FF42' AS TEXT))");
+  const [stored] = reader.list({ kind: "all" });
+
+  const result = sut.update(stored, "fixed");
+
+  expect(result).toEqual({ updated: 1 });
+  expect(handle.query("SELECT text FROM drafts").all()).toEqual([{ text: "fixed" }]);
+});
+
 test("add over the cap is reported rejected", () => {
   const { sut } = makeSUT();
 
