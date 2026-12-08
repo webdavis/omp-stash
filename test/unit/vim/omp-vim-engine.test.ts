@@ -143,6 +143,14 @@ test('"a yanks into register a and "ap puts it back after other yanks', () => {
   expect(buffer).toEqual({ text: "one\ntwo\none", cursor: 8 });
 });
 
+test("J joins the next line with one space and rests on the seam", () => {
+  const { sut, buffer } = makeSUT("one\n  two", 0);
+
+  keys(sut, "J");
+
+  expect(buffer).toEqual({ text: "one two", cursor: 3 });
+});
+
 function keys(sut: OmpVimEngine, typed: string): void {
   for (const character of typed) sut.handle({ id: character, printable: character });
 }
