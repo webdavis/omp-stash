@@ -14,6 +14,7 @@ import { trackForMemoryLeaks } from "../../helpers/track-for-memory-leaks.ts";
 const IN_SCOPE: ScopeFilter = { kind: "path", path: "/work/a" };
 const NEWEST: Draft = { id: 9, text: "older thought", origin: {} };
 const SELECTED: Draft = { id: 9, text: "fix the retry loop", origin: {} };
+const ALSO_SELECTED: Draft = { id: 4, text: "write the readme", origin: {} };
 
 test("constructing it does not message its collaborators", () => {
   const { prompt, insertion, reader, writer, notices } = makeSUT();
@@ -179,6 +180,24 @@ test("a chosen draft that changed or was removed in the stash is answered, not t
 
   expect(outcome).toBe("changed in stash");
   expect(notices.messages).toEqual([]);
+});
+
+test("several chosen drafts go in as one text with a blank line between, and all their rows are removed at once", () => {
+  const { sut, insertion, writer } = makeSUT({ removed: { removed: 2 } });
+
+  const outcome = sut.chosen([SELECTED, ALSO_SELECTED], "insert");
+
+  expect(insertion.messages).toEqual([{ insertAtCursor: "fix the retry loop\n\nwrite the readme" }]);
+  expect(writer.removals).toEqual([[SELECTED, ALSO_SELECTED]]);
+  expect(outcome).toBe("removed");
+});
+
+test("several chosen drafts of which one changed in the stash are answered as changed", () => {
+  const { sut } = makeSUT({ removed: { removed: 1 } });
+
+  const outcome = sut.chosen([SELECTED, ALSO_SELECTED], "insert");
+
+  expect(outcome).toBe("changed in stash");
 });
 
 function makeSUT({
