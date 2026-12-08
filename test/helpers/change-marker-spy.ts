@@ -1,4 +1,4 @@
-import type { ChangeMarker } from "../../src/indicator/change-marker.ts";
+import type { ChangeMarker } from "../../src/draft/change-marker.ts";
 
 export class ChangeMarkerSpy implements ChangeMarker {
   asked = 0;
