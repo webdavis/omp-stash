@@ -8,6 +8,8 @@ import type { PromptInsertion } from "./prompt-insertion.ts";
 import type { Prompt } from "../stash/prompt.ts";
 import type { StashNotices } from "../stash/stash-notices.ts";
 
+const BETWEEN_DRAFTS = "\n\n";
+
 export class PromptDraftRestore implements DraftRestore {
   constructor(
     private readonly scope: CurrentScope,
@@ -28,13 +30,13 @@ export class PromptDraftRestore implements DraftRestore {
     const [draft] = this.reader.list(filter, 1);
     if (draft === undefined) return "nothing stashed";
     this.prompt.replace(draft.text);
-    if (this.remove(draft) === "changed in stash") this.notices.draftNotRemovedAsSeen();
+    if (this.remove([draft]) === "changed in stash") this.notices.draftNotRemovedAsSeen();
     return "restored";
   }
 
-  chosen(draft: Draft, how: RestoreHow): ChosenOutcome {
-    this.place(draft.text, how);
-    return this.remove(draft);
+  chosen(drafts: readonly Draft[], how: RestoreHow): ChosenOutcome {
+    this.place(drafts.map((draft) => draft.text).join(BETWEEN_DRAFTS), how);
+    return this.remove(drafts);
   }
 
   private place(text: string, how: RestoreHow): void {
@@ -44,12 +46,12 @@ export class PromptDraftRestore implements DraftRestore {
     else this.prompt.replace(how === "prepend" ? `${text}\n${current}` : `${current}\n${text}`);
   }
 
-  private remove(draft: Draft): ChosenOutcome {
-    const removal = this.writer.remove([draft]);
+  private remove(drafts: readonly Draft[]): ChosenOutcome {
+    const removal = this.writer.remove(drafts);
     if ("failed" in removal) {
       this.notices.notRemoved(removal.failed);
       return "failed";
     }
-    return removal.removed < 1 ? "changed in stash" : "removed";
+    return removal.removed < drafts.length ? "changed in stash" : "removed";
   }
 }

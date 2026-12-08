@@ -220,7 +220,7 @@ export class OpenPickerModel implements PickerModel {
   private restore(how: RestoreHow): "open" | "closed" {
     const draft = selectedDraft(this.state, this.rows());
     if (draft === undefined) return "open";
-    const outcome = this.drafts.chosen(draft, how);
+    const outcome = this.drafts.chosen([draft], how);
     this.commitDeletes(outcome === "changed in stash");
     return "closed";
   }
