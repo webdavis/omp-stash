@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { lineEdited, lineTyped } from "../../../src/picker/line-edit.ts";
+import { lineEdited, lineTyped } from "../../../src/editor/line-edit.ts";
 
 test("typed text goes in at the cursor, and the cursor moves past it", () => {
   const line = { text: "grep", cursor: 2 };

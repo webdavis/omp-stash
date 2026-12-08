@@ -1,5 +1,5 @@
 import type { Draft } from "../draft/draft.ts";
-import { lineEdited, lineTyped, type Line, type LineEdit } from "./line-edit.ts";
+import { lineEdited, lineTyped, type Line, type LineEdit } from "../editor/line-edit.ts";
 import type { PickerSnapshot } from "./picker.ts";
 import type { Ranked } from "./draft-ranker.ts";
 import { projectContextOf } from "../place/project-context.ts";

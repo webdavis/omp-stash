@@ -1,4 +1,4 @@
-import type { LineEdit } from "./line-edit.ts";
+import type { LineEdit } from "../editor/line-edit.ts";
 import type { Scope } from "../draft/scope.ts";
 
 export type PickerKey = { id: string; printable?: string; pasted?: string };
