@@ -8,6 +8,7 @@ import type { PickerHint, PickerKey, PickerSnapshot } from "./picker.ts";
 import type { PickerModel } from "./picker-model.ts";
 import type { PickerKeys } from "./picker-keys.ts";
 import {
+  draftChosen,
   helpToggled,
   lastDeleteUndone,
   pickerSnapshotOf,
@@ -130,6 +131,7 @@ export class OpenPickerModel implements PickerModel {
     this.writer.update(draft, editor.view().text);
     this.editing = undefined;
     this.loaded = undefined;
+    this.state = draftChosen(this.state, draft.id, this.rows());
   }
 
   private startEditing(): void {

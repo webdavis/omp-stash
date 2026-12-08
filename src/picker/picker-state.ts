@@ -39,6 +39,11 @@ export function selectionMoved(state: PickerState, by: number, rows: readonly Dr
   return { ...state, index: Math.max(0, Math.min(positionOf(state, rows) + by, rows.length - 1)) };
 }
 
+export function draftChosen(state: PickerState, id: number, rows: readonly Draft[]): PickerState {
+  const index = rows.findIndex((draft) => draft.id === id);
+  return index < 0 ? state : { ...state, index };
+}
+
 export function queryTyped(state: PickerState, text: string): PickerState {
   return withLine(state, lineTyped(lineOf(state), text));
 }
