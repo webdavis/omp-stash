@@ -195,20 +195,29 @@ export class OpenPickerModel implements PickerModel {
       this.notices.emptyDraft();
       return;
     }
+    if (!this.written(draft, text)) return;
+    this.editing = undefined;
+    this.reloaded(draft.id);
+  }
+
+  private written(draft: Draft, text: string): boolean {
     const verdict = this.admission.check(text);
     if (!verdict.admitted) {
       this.notices.refused(verdict.reason);
-      return;
+      return false;
     }
     const result = this.writer.update(draft, text);
     if ("failed" in result) {
       this.notices.failed(result.failed);
-      return;
+      return false;
     }
     if (result.updated === 0) this.notices.draftNotRemovedAsSeen();
-    this.editing = undefined;
+    return true;
+  }
+
+  private reloaded(chosen: number): void {
     this.loaded = undefined;
-    this.state = draftChosen(this.state, draft.id, this.rows());
+    this.state = draftChosen(this.state, chosen, this.rows());
   }
 
   private startEditing(): void {
