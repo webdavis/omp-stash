@@ -41,13 +41,13 @@ test("ctrl+n moves down", () => {
   expect(command).toEqual({ do: "move", by: 1 });
 });
 
-test("tab is ignored", () => {
+test("tab selects the chosen draft", () => {
   const { sut } = makeSUT();
   const key: PickerKey = { id: "tab" };
 
   const command = sut.commandFor(key);
 
-  expect(command).toEqual({ do: "ignore" });
+  expect(command).toEqual({ do: "mark" });
 });
 
 test("ctrl+space cycles the scope", () => {
@@ -320,6 +320,7 @@ test("the hints name each action after the first key that does it and mark those
     { key: "alt-i", does: "keep" },
     { key: "alt-↑", does: "above" },
     { key: "alt-↓", does: "below" },
+    { key: "tab", does: "select" },
     { key: "alt-e", does: "edit" },
     { key: "ctrl-x", does: "delete" },
     { key: "ctrl-minus", does: "undo" },
@@ -348,6 +349,7 @@ test("the hints show the first key of each setting", () => {
     { key: "alt-i", does: "keep" },
     { key: "alt-↑", does: "above" },
     { key: "alt-↓", does: "below" },
+    { key: "tab", does: "select" },
     { key: "alt-e", does: "edit" },
     { key: "ctrl-x", does: "delete" },
     { key: "ctrl-minus", does: "undo" },

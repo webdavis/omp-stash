@@ -12,6 +12,7 @@ export type PickerCommand =
       do:
         | "insert"
         | "insert-keep"
+        | "mark"
         | "prepend"
         | "append"
         | "delete"
@@ -33,6 +34,7 @@ export type PickerRow = {
   place: string;
   branch?: string;
   selected: boolean;
+  marked?: true;
   deleted?: true;
   hits: number[];
   line?: MatchingLine;
