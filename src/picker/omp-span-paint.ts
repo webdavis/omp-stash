@@ -12,6 +12,7 @@ const BACKGROUND = "bg:";
 const RESET = "\x1b[0m";
 const RAW = "raw";
 const BACKGROUND_ENDS = /\x1b\[(?:0|49)m/g;
+const INVERSE = "inverse";
 
 export function paintedRow(spans: Span[], palette: Palette, theme: PaintTheme): string {
   return spans
@@ -42,6 +43,7 @@ function paintedSpan(span: Span, palette: Palette, theme: PaintTheme): string {
 
 // Through the colour's hex, because a palette may use one of omp's background colours for text.
 function sgrOf(colour: string, sgr: Sgr, theme: PaintTheme): string {
+  if (colour === INVERSE) return "\x1b[7m";
   if (colour.startsWith("#")) return sgr(colour, theme.depth);
   return theme.has(colour) ? sgr(theme.hex(colour), theme.depth) : "";
 }
