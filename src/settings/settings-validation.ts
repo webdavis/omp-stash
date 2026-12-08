@@ -28,12 +28,15 @@ function keyNames(value: unknown): boolean {
   return typeof value === "string" && keyNamesIn(value).every(isKeyName);
 }
 
+const THEME_NAME = /^[a-z0-9][a-z0-9-]*$/;
+
 const PICKER_KEY_NAMES = Object.keys(DEFAULT_PICKER_KEYS) as PickerKeySetting[];
 
 const VALID: Record<keyof StashSettings, (value: unknown) => boolean> = {
   placement: oneOf(PLACEMENTS),
   view: oneOf(VIEWS),
   scope: oneOf(SCOPES),
+  theme: (value) => typeof value === "string" && THEME_NAME.test(value),
   listSize: oneOf(LIST_SIZES),
   autoRestore: (value) => typeof value === "boolean",
   stashKey: oneShortcutName,
