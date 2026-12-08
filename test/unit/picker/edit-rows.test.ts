@@ -97,6 +97,22 @@ test("vim's visual selection is drawn in the edit tag's colours", () => {
   ]);
 });
 
+test("while vim searches, the last row is the search with a caret, and says when nothing matches", () => {
+  const { rowsOf } = makeSUT();
+  const searching = { ...EDITING, mode: "normal", search: { forward: false, query: "zz", missed: true } } as const;
+
+  const short = rowsOf(searching, 40, 5);
+  const rows = rowsOf(searching, 40, 8);
+
+  expect(texts(short.slice(3, 4))).toEqual(["fix the retry loop"]);
+  expect(texts(rows.slice(3, 7))).toEqual(["fix the retry loop", "back off", "", ""]);
+  expect(rows[7]).toEqual([
+    { t: "?zz", s: "text" },
+    { t: " ", s: "fill bg:caret" },
+    { t: "  no match", s: "match" },
+  ]);
+});
+
 function makeSUT() {
   const glyphs = new GlyphsStub();
   trackForMemoryLeaks(glyphs, "GlyphsStub");

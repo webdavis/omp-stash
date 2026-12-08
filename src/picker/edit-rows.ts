@@ -45,7 +45,11 @@ export function editRowsOf(
     const row = styledRowOf(editing.text, from, to, styleAt);
     return index === cursorRow && editing.cursor >= to ? [...row, { t: " ", s: CARET }] : row;
   });
-  return { rows: [...head, ...body.slice(0, Math.max(0, height - HEAD_ROWS))].slice(0, height), max: 0 };
+  const search = editing.search ? [searchRowOf(editing.search)] : [];
+  const room = Math.max(0, height - HEAD_ROWS - search.length);
+  const shown = body.slice(0, room);
+  const padding = search.length > 0 ? Array.from({ length: room - shown.length }, (): Span[] => []) : [];
+  return { rows: [...head, ...shown, ...padding, ...search].slice(0, height), max: 0 };
 }
 
 function styledRowOf(text: string, from: number, to: number, styleAt: (offset: number) => string): Span[] {
@@ -57,4 +61,12 @@ function styledRowOf(text: string, from: number, to: number, styleAt: (offset: n
     else spans.push({ t: segment, s });
   }
   return spans;
+}
+
+function searchRowOf(search: NonNullable<PickerEditing["search"]>): Span[] {
+  return [
+    { t: `${search.forward ? "/" : "?"}${search.query}`, s: TEXT },
+    { t: " ", s: CARET },
+    ...(search.missed ? [{ t: "  no match", s: "match" }] : []),
+  ];
 }
