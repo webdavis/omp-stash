@@ -260,6 +260,16 @@ test("the chosen draft shows with its matching line when the list scrolls to it"
   ]);
 });
 
+test("an edited draft shows in the preview after its mode's tag", () => {
+  const { frameOf } = makeSUT();
+  const editing = { text: "the chosen draft, edited", cursor: 0, mode: "insert", pending: "", discard: false } as const;
+
+  const rows = texts(frameOf(snapshotOf(drafts(2), { preview: PREVIEW, editing }), 80, 30));
+
+  expect(rows[4]).toContain("│  ✎ INSERT   <time> 2m ago");
+  expect(rows[7]).toContain("│ the chosen draft, edited");
+});
+
 function makeSUT() {
   const window = new FollowingListWindow();
   const glyphs = new GlyphsStub();
