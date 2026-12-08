@@ -8,6 +8,7 @@ import type { TextCutter } from "./text-cutter.ts";
 import { wrapRows } from "./wrap-rows.ts";
 
 const TEXT = "text";
+const HEAD_ROWS = 3;
 
 export function previewRowsOf(
   preview: PickerPreview,
@@ -16,7 +17,6 @@ export function previewRowsOf(
   glyphs: Glyphs,
   cutter: TextCutter,
 ): { rows: Span[][]; max: number } {
-  const head = [previewTagsOf(preview, width, glyphs, cutter), previewFolderRowOf(preview, width, glyphs, cutter), []];
   const body = wrapRows(preview.text, width, cutter).map(({ from, to }) =>
     markedTextOf(
       preview.text.slice(from, to),
@@ -24,9 +24,21 @@ export function previewRowsOf(
       TEXT,
     ),
   );
-  const room = Math.max(0, height - head.length);
+  const room = Math.max(0, height - HEAD_ROWS);
+  const max = Math.max(0, body.length - room);
+  const top = Math.min(preview.scroll, max);
+  const head = [
+    previewTagsOf(preview, width, glyphs, cutter),
+    previewFolderRowOf(preview, width, glyphs, cutter),
+    body.length > room ? scrollCountOf(top + room, body.length, width, cutter) : [],
+  ];
   return {
-    rows: [...head, ...body.slice(preview.scroll, preview.scroll + room)].slice(0, height),
-    max: Math.max(0, body.length - room),
+    rows: [...head, ...body.slice(top, top + room)].slice(0, height),
+    max,
   };
+}
+
+function scrollCountOf(last: number, all: number, width: number, cutter: TextCutter): Span[] {
+  const count = `${last}/${all}`;
+  return [{ t: " ".repeat(Math.max(0, width - cutter.widthOf(count))) }, { t: count, s: "count" }];
 }

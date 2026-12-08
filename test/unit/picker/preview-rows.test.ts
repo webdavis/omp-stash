@@ -94,6 +94,22 @@ test("a text that fits cannot scroll", () => {
   expect(max).toBe(0);
 });
 
+test("a preview with more text than fits says which row of how many shows last", () => {
+  const { rowsOf } = makeSUT();
+
+  const rows = rowsOf({ ...PREVIEW, scroll: 1 }, 10, 4).rows;
+
+  expect(rows[2]).toEqual([{ t: "       " }, { t: "2/3", s: "count" }]);
+});
+
+test("a preview scrolled past what its text needs shows the last rows", () => {
+  const { rowsOf } = makeSUT();
+
+  const rows = texts(rowsOf({ ...PREVIEW, scroll: 5 }, 10, 5).rows);
+
+  expect(rows.slice(2)).toEqual(["       3/3", "retry loop", "back off"]);
+});
+
 function makeSUT() {
   const glyphs = new GlyphsStub();
   trackForMemoryLeaks(glyphs, "GlyphsStub");
