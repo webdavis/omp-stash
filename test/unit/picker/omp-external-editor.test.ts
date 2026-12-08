@@ -40,6 +40,15 @@ test("the files are gone once the editor is done, even when it fails", async () 
   expect(existsSync(dirname(readFileSync(log, "utf8")))).toBe(false);
 });
 
+test("with no editor set nothing opens", async () => {
+  const { sut, suspended } = makeSUT(undefined);
+
+  const texts = await sut.edit(["one"], suspended.suspend);
+
+  expect(texts).toBe("no editor");
+  expect(suspended.runs).toBe(0);
+});
+
 function script(body: string): string {
   const path = join(scratch, `editor-${crypto.randomUUID()}.sh`);
   writeFileSync(path, `#!/bin/sh\n${body}\n`, { mode: 0o755 });
