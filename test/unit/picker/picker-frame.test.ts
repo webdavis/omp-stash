@@ -248,6 +248,18 @@ test("the box fills the terminal's width while the preview shows", () => {
   expect(widths).toEqual([100, 70]);
 });
 
+test("the chosen draft shows with its matching line when the list scrolls to it", () => {
+  const { frameOf } = makeSUT();
+  const rows = drafts(6, 5).map((row) => ({ ...row, line: { number: 2, text: `line of ${row.text}`, hits: [] } }));
+
+  const shown = texts(frameOf(snapshotOf(rows), 100, 24)).slice(4, 14);
+
+  expect(shown.slice(-2).map((row) => row.trim())).toEqual([
+    expect.stringMatching(/^│ ▌ draft 5/),
+    expect.stringMatching(/^│ ▌ {3}↳ {2}2 line of draft 5/),
+  ]);
+});
+
 function makeSUT() {
   const window = new FollowingListWindow();
   const glyphs = new GlyphsStub();

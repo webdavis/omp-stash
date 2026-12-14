@@ -1,5 +1,5 @@
 import { countRowOf } from "./count-row.ts";
-import { draftListOf, draftListWidthOf } from "./draft-rows.ts";
+import { draftListOf, draftListWidthOf, draftRowCountOf } from "./draft-rows.ts";
 import { emptyRowsOf } from "./empty-rows.ts";
 import { boxOf } from "./frame-box.ts";
 import type { Glyphs } from "./glyphs.ts";
@@ -57,9 +57,13 @@ export function pickerFrameOf(
     0,
     snapshot.rows.findIndex((row) => row.selected),
   );
+  const firstOfChosen = snapshot.rows.slice(0, chosen).reduce((sum, row) => sum + draftRowCountOf(row), 0);
+  const lastOfChosen = firstOfChosen + (snapshot.rows[chosen] ? draftRowCountOf(snapshot.rows[chosen]) : 1) - 1;
   const listOf = (width: number, listed: number) => {
-    const top = window.topFor(chosen, chosen, snapshot.rows.length, listed);
-    return snapshot.empty ? empty : draftListOf(snapshot.rows, width, keyOf("undo"), cutter).slice(top, top + listed);
+    if (snapshot.empty) return empty;
+    const list = draftListOf(snapshot.rows, width, keyOf("undo"), cutter);
+    const top = window.topFor(firstOfChosen, lastOfChosen, list.length, listed);
+    return list.slice(top, top + listed);
   };
   const head = [
     searchRowOf(snapshot.query, snapshot.cursor, inner, cutter),
