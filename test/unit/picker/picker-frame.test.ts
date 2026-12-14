@@ -386,6 +386,14 @@ test("beside the preview, the cells belong to the drafts, the blank list rows, t
   ]);
 });
 
+test("a click lands on the shortened tab it hits", () => {
+  const { frameOf } = makeSUT();
+
+  const { regions } = frameOf(snapshotOf(drafts(2), { preview: PREVIEW }), 90, 30);
+
+  expect(targetAt(regions, 15, 26)).toEqual({ on: "tab", scope: "all" });
+});
+
 test("below the list, the preview's cells belong to the preview", () => {
   const { frameOf } = makeSUT();
 
