@@ -105,6 +105,17 @@ test("Enter takes the highlighted draft while @st: lists drafts for the prompt a
   expect([unlisted, listed, changed]).toEqual([undefined, { data: "\t" }, undefined]);
 });
 
+test("Enter sends again once Escape has closed the drafts that @st: listed", async () => {
+  const { sut, current, popup } = makeSUT();
+  popup.text = "say @st:fix";
+  await sut.factory(current).getSuggestions(["say @st:fix"], 0, 11);
+
+  const escaped = sut.input("\x1b");
+  const entered = sut.input("\r");
+
+  expect([escaped, entered]).toEqual([undefined, undefined]);
+});
+
 function makeSUT({ removed = { removed: 1 } as RemoveResult } = {}) {
   const current = new OmpAutocompleteSpy();
   const reader = new DraftReaderSpy([FIX, README]);

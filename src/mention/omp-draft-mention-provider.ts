@@ -23,6 +23,7 @@ type Item = Parameters<Autocomplete["applyCompletion"]>[3];
 type Overrides = Record<string, (...args: never[]) => unknown>;
 
 const ENTER = /^(?:\r|\n|\x1b\[13(?:;1(?::1)?)?u)$/;
+const ESCAPE = /^\x1b(?:\[27(?:;1(?::1)?)?u)?$/;
 const TAB = "\t";
 
 export class OmpDraftMentionProvider {
@@ -50,10 +51,12 @@ export class OmpDraftMentionProvider {
     this.context().ui.addAutocompleteProvider(this.factory);
   }
 
-  readonly input = (data: string): { data: string } | undefined =>
-    ENTER.test(data) && this.listedFor !== undefined && this.listedFor === this.context().ui.getEditorText()
+  readonly input = (data: string): { data: string } | undefined => {
+    if (ESCAPE.test(data)) this.listedFor = undefined;
+    return ENTER.test(data) && this.listedFor !== undefined && this.listedFor === this.context().ui.getEditorText()
       ? { data: TAB }
       : undefined;
+  };
 
   readonly factory = (current: Autocomplete): Autocomplete => {
     const inner = current as unknown as Partial<Record<string, (...args: unknown[]) => unknown>>;
