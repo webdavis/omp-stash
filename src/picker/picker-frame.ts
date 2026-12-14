@@ -73,7 +73,6 @@ export function pickerFrameOf(
     const top = window.topFor(firstOfChosen, lastOfChosen, list.length, listed);
     return { rows: list.slice(top, top + listed), owners: owners.slice(top, top + listed) };
   };
-  const tabPlaces = scopeTabPlacesOf(snapshot.scopes, glyphs.preset(), Infinity, cutter);
   const search = searchRowOf(snapshot.query, snapshot.cursor, inner, cutter);
   const head = [
     snapshot.editing ? [{ t: search.map((span) => span.t).join(""), s: FADED }] : search,
@@ -103,6 +102,7 @@ export function pickerFrameOf(
     const tabs = tabsFor(listWidth);
     const body = sideBySideOf(list.rows, tabs, preview.rows, listWidth, previewWidth, height, glyphs.preset(), cutter);
     const previewLeft = CONTENT_LEFT + listWidth + COLUMN_LINE_CELLS;
+    const tabPlaces = scopeTabPlacesOf(snapshot.scopes, glyphs.preset(), listWidth, cutter);
     const regions = [
       ...listRegionsOf(list.owners, listWidth, height - 1, tabPlaces, BODY_TOP + height - 1),
       { top: BODY_TOP, left: previewLeft, width: previewWidth, height, target: { on: "preview" as const } },
@@ -111,6 +111,7 @@ export function pickerFrameOf(
   }
   const list = listOf(inner, Math.max(1, Math.min(bodyMax - 1, MOST_LISTED)));
   const tabs = tabsFor(inner);
+  const tabPlaces = scopeTabPlacesOf(snapshot.scopes, glyphs.preset(), inner, cutter);
   const listRegions = listRegionsOf(list.owners, inner, list.rows.length, tabPlaces, BODY_TOP + list.rows.length);
   const belowHeight = snapshot.preview ? previewBelowHeightOf(bodyMax, list.rows.length) : 0;
   if (snapshot.preview && belowHeight > 0) {
