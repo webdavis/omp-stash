@@ -30,11 +30,8 @@ export type PickerCommand =
   | { do: "type"; text: string };
 export type PickerEditCommand = "save" | "cancel" | "external";
 export type MatchingLine = { number: number; text: string; hits: number[] };
-export type PickerRow = {
-  text: string;
-  age: string;
-  place: string;
-  branch?: string;
+export type ScopedDraft = { text: string; age: string; place: string; branch?: string };
+export type PickerRow = ScopedDraft & {
   selected: boolean;
   marked?: true;
   deleted?: true;
@@ -60,6 +57,7 @@ export type PickerSnapshot = {
   cursor: number;
   rows: PickerRow[];
   total: number;
+  scoped: ScopedDraft[];
   help: boolean;
   empty?: "nothing stashed" | "no match";
   preview?: PickerPreview;

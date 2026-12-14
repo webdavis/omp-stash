@@ -62,7 +62,7 @@ test("a terminal draws the sheet with the plugin's own look, its laid out box an
 
 function sheetOf(snapshot: Partial<PickerSnapshot> = {}, hints: PickerHint[] = [], rows = 24) {
   return pickerSheetOf(
-    { scope: "path", scopes: [], total: 0, help: false, query: "", cursor: 0, rows: [], ...snapshot },
+    { scope: "path", scopes: [], total: 0, scoped: [], help: false, query: "", cursor: 0, rows: [], ...snapshot },
     hints,
     { columns: 80, rows },
     new MeasuredTextCutter(Bun.stringWidth),
