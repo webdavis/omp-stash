@@ -20,7 +20,7 @@ export class OmpSpy {
   pickerPlacement: string | undefined;
   private pickerWidget: PickerWidget | undefined;
   private pickerLook: (() => PickerSheet) | undefined;
-  private pickerInput: ((data: string) => unknown) | undefined;
+  private pickerPress: ((key: PickerKey) => void) | undefined;
   readonly notices: string[] = [];
   private readonly handlers = new Map<string, (event: never, ctx: never) => unknown>();
   private readonly shortcuts = new Map<string, (ctx: never) => unknown>();
@@ -43,11 +43,10 @@ export class OmpSpy {
     notify: (message: string, type?: string) => {
       this.notices.push(`${type} ${message}`);
     },
-    onTerminalInput: (listener: (data: string) => unknown) => {
-      this.pickerInput = listener;
-      return () => {
-        this.pickerInput = undefined;
-      };
+    custom: (view: (host: unknown, theme: unknown, keybindings: unknown, done: () => void) => unknown) => {
+      const { promise, resolve } = Promise.withResolvers<void>();
+      view(undefined, undefined, undefined, resolve);
+      return promise;
     },
   };
 
@@ -67,15 +66,18 @@ export class OmpSpy {
 
   getShortcutConflict = (): undefined => undefined;
 
-  inputKeys = (data: string): PickerKey[] => [{ id: data }];
-
   sheet = (look: () => PickerSheet) => {
     this.pickerLook = look;
     return { render: { render: () => [] }, redraw: () => {} };
   };
 
+  keyboard = (press: (key: PickerKey) => void) => {
+    this.pickerPress = press;
+    return { render: () => [] };
+  };
+
   get picker(): { onKey(key: PickerKey): void } | undefined {
-    return this.pickerWidget && { onKey: (key) => void this.pickerInput?.(key.id) };
+    return this.pickerWidget && { onKey: (key) => this.pickerPress?.(key) };
   }
 
   pickerShown(): PickerShown {

@@ -9,14 +9,24 @@ test("constructing it does not message its collaborators", () => {
   expect(editor.messages).toEqual([]);
 });
 
-test("insertAtCursor puts a text that omp's paste would attach into the prompt as text", () => {
+test("insertAtCursor puts the text in at the cursor", () => {
   const { sut, editor } = makeSUT();
   editor.text = "ab";
   editor.cursor = 1;
 
-  sut.insertAtCursor("/tmp/shot.png");
+  sut.insertAtCursor("a draft");
 
-  expect(editor.text).toBe("a/tmp/shot.pngb");
+  expect(editor.text).toBe("aa draftb");
+});
+
+test("insertAtCursor leaves the cursor after the text", () => {
+  const { sut, editor } = makeSUT();
+  editor.text = "ab";
+  editor.cursor = 1;
+
+  sut.insertAtCursor("a draft");
+
+  expect(editor.cursor).toBe(8);
 });
 
 test("insertAtCursor puts the text at the end when omp drops the paste", () => {
