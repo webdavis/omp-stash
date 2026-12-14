@@ -1,5 +1,7 @@
 import { expect, test } from "bun:test";
 import type { Draft } from "../../../src/draft/draft.ts";
+import type { Ranked } from "../../../src/picker/draft-ranker.ts";
+import type { PickerSnapshot } from "../../../src/picker/picker.ts";
 import {
   lastDeleteUndone,
   pickerSnapshotOf,
@@ -10,7 +12,7 @@ import {
   selectedDeleted,
   selectedDraft,
   selectionMoved,
-  visibleDrafts,
+  type PickerList,
   type PickerState,
 } from "../../../src/picker/picker-state.ts";
 
@@ -26,21 +28,53 @@ const ELSEWHERE: Draft = { id: 3, text: "plan the release", origin: { path: "/wo
 const ROWS = [NEWER, OLDER];
 const START = pickerStateFor("path");
 const BACKSPACE = { to: "left", cut: true } as const;
+const COUNTS: PickerSnapshot["scopes"] = [
+  { scope: "path", count: 2 },
+  { scope: "project", count: 3 },
+  { scope: "all", count: 4 },
+];
+
+function listOf(drafts: Draft[]): PickerList {
+  return { drafts, scopes: COUNTS };
+}
+
+function rankedOf(drafts: Draft[]): Ranked[] {
+  return drafts.map((draft) => ({ draft, hits: [] }));
+}
 
 function selection(state: PickerState, rows: Draft[]): boolean[] {
-  return pickerSnapshotOf(state, rows, rows, NOW, "/work").rows.map((row) => row.selected);
+  return pickerSnapshotOf(state, listOf(rows), rankedOf(rows), NOW, "/work").rows.map((row) => row.selected);
+}
+
+function deletedRows(state: PickerState, rows: Draft[]): boolean[] {
+  return pickerSnapshotOf(state, listOf(rows), rankedOf(rows), NOW, "/work").rows.map((row) => row.deleted === true);
 }
 
 test("the snapshot shows the scope, the query, the rows and the selection", () => {
-  const snapshot = pickerSnapshotOf(START, [NEWER], [NEWER], NOW, "/work");
+  const snapshot = pickerSnapshotOf(START, listOf([NEWER]), rankedOf([NEWER]), NOW, "/work");
 
   expect(snapshot).toEqual({
     scope: "path",
     query: "",
     cursor: 0,
     empty: undefined,
-    rows: [{ text: "fix the retry loop", age: "4m", place: "~/a", selected: true }],
+    scopes: COUNTS,
+    total: 1,
+    help: false,
+    rows: [{ text: "fix the retry loop", age: "4m", place: "~/a", selected: true, hits: [] }],
   });
+});
+
+test("the snapshot counts the scope's drafts before the filter", () => {
+  const snapshot = pickerSnapshotOf(queryTyped(START, "fix"), listOf(ROWS), rankedOf([NEWER]), NOW, "/work");
+
+  expect(snapshot.total).toBe(2);
+});
+
+test("each row carries the offsets of its text that the filter matched", () => {
+  const snapshot = pickerSnapshotOf(queryTyped(START, "fx"), listOf(ROWS), [{ draft: NEWER, hits: [0, 2] }], NOW, "/");
+
+  expect(snapshot.rows[0].hits).toEqual([0, 2]);
 });
 
 test("the selection starts on the first row", () => {
@@ -124,7 +158,7 @@ test("the selection returns to the first row when backspace shortens the query",
 test("the snapshot shows where the query's cursor is", () => {
   const moved = queryEdited(queryTyped(START, "ab"), { to: "left" });
 
-  const snapshot = pickerSnapshotOf(moved, ROWS, ROWS, NOW, "/work");
+  const snapshot = pickerSnapshotOf(moved, listOf(ROWS), rankedOf(ROWS), NOW, "/work");
 
   expect(snapshot.cursor).toBe(1);
 });
@@ -147,55 +181,53 @@ test("the selection returns to the first row when the scope changes", () => {
   expect(selection(cycled, rows)).toEqual([true, false, false]);
 });
 
-test("delete hides the selected draft", () => {
+test("delete keeps the selected draft's row and marks it deleted", () => {
   const deleted = selectedDeleted(START, ROWS);
 
-  expect(visibleDrafts(deleted, ROWS)).toEqual([OLDER]);
+  expect(deletedRows(deleted, ROWS)).toEqual([true, false]);
 });
 
 test("delete with no rows changes nothing", () => {
   expect(selectedDeleted(START, [])).toBe(START);
 });
 
-test("the selection falls back to the last row when a delete hides the selected one", () => {
+test("the selection stays on the row of the draft it deleted", () => {
   const deleted = selectedDeleted(selectionMoved(START, 1, ROWS), ROWS);
-  const rows = visibleDrafts(deleted, ROWS);
 
-  expect(selection(deleted, rows)).toEqual([true]);
-  expect(selectedDraft(deleted, rows)).toBe(NEWER);
+  expect(selection(deleted, ROWS)).toEqual([false, true]);
 });
 
 test("undo brings the last delete back", () => {
   const undone = lastDeleteUndone(selectedDeleted(START, ROWS));
 
-  expect(visibleDrafts(undone, ROWS)).toEqual(ROWS);
+  expect(deletedRows(undone, ROWS)).toEqual([false, false]);
 });
 
 test("undo brings deletes back newest first", () => {
   const once = selectedDeleted(START, ROWS);
-  const twice = selectedDeleted(once, visibleDrafts(once, ROWS));
+  const twice = selectedDeleted(selectionMoved(once, 1, ROWS), ROWS);
 
   const undone = lastDeleteUndone(twice);
 
-  expect(visibleDrafts(undone, ROWS)).toEqual([OLDER]);
+  expect(deletedRows(undone, ROWS)).toEqual([true, false]);
   expect(undone.deleted).toEqual([NEWER]);
 });
 
 test("undo with nothing deleted changes nothing", () => {
   const undone = lastDeleteUndone(START);
 
-  expect(visibleDrafts(undone, ROWS)).toEqual(ROWS);
+  expect(deletedRows(undone, ROWS)).toEqual([false, false]);
 });
 
 test("an empty scope reports nothing stashed", () => {
-  const { rows, empty } = pickerSnapshotOf(START, [], [], NOW, "/work");
+  const { rows, empty } = pickerSnapshotOf(START, listOf([]), rankedOf([]), NOW, "/work");
 
   expect(rows).toEqual([]);
   expect(empty).toBe("nothing stashed");
 });
 
 test("a query with no match reports no match", () => {
-  const { rows, empty } = pickerSnapshotOf(queryTyped(START, "zzz"), ROWS, [], NOW, "/work");
+  const { rows, empty } = pickerSnapshotOf(queryTyped(START, "zzz"), listOf(ROWS), rankedOf([]), NOW, "/work");
 
   expect(rows).toEqual([]);
   expect(empty).toBe("no match");

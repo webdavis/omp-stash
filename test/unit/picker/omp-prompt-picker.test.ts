@@ -1,47 +1,65 @@
 import { expect, test } from "bun:test";
+import { FollowingListWindow } from "../../../src/picker/following-list-window.ts";
 import { MeasuredTextCutter } from "../../../src/picker/measured-text-cutter.ts";
 import { OmpPromptPicker } from "../../../src/picker/omp-prompt-picker.ts";
+import type { PickerSnapshot } from "../../../src/picker/picker.ts";
+import type { Span } from "../../../src/picker/span.ts";
+import { PLUM } from "../../../src/theme/palette.ts";
+import { GlyphsStub } from "../../helpers/glyphs-stub.ts";
 import { OmpPromptSpy } from "../../helpers/omp-prompt-spy.ts";
 import { PickerModelSpy } from "../../helpers/picker-model-spy.ts";
 import { trackForMemoryLeaks } from "../../helpers/track-for-memory-leaks.ts";
 
+const EMPTY: PickerSnapshot = {
+  scope: "path",
+  scopes: [
+    { scope: "path", count: 0 },
+    { scope: "project", count: 0 },
+    { scope: "all", count: 0 },
+  ],
+  total: 0,
+  help: false,
+  query: "",
+  cursor: 0,
+  rows: [],
+};
+
 test("show draws the model's snapshot and key hints as a picker sheet under the prompt", () => {
   const { sut, omp, model } = makeSUT();
-  model.shown = { scope: "project", query: "", cursor: 0, rows: [] };
-  model.shownHints = [{ key: "enter", does: "insert" }];
+  model.shown = { ...EMPTY, scope: "project" };
+  model.shownHints = [{ key: "enter", does: "insert", compact: true }];
 
   void sut.show(model);
 
+  const sheet = omp.drawn()();
   expect(omp.messages).toContain("setWidget omp-stash-picker belowEditor");
-  expect(omp.drawn()()).toMatchObject({
-    title: "stash · project",
-    term: {
-      notes: [
-        "",
-        [
-          { t: "enter  ", s: "warning" },
-          { t: "insert", s: "muted" },
-        ],
-      ],
-    },
-  });
+  expect(sheet).toMatchObject({ title: "stash", term: { look: "omp-stash" } });
+  expect(texts(sheet.term.stash.rows)).toContainEqual(expect.stringContaining("enter insert"));
 });
 
 test("the drawn picker sheet follows the terminal's width", () => {
   const { sut, omp, model } = makeSUT();
   model.shown = {
-    scope: "path",
-    query: "",
-    cursor: 0,
-    rows: [{ text: "a draft ".repeat(20), age: "2h", place: "proj", selected: false }],
+    ...EMPTY,
+    rows: [{ text: "a draft ".repeat(20), age: "2h", place: "proj", selected: false, hits: [] }],
   };
   void sut.show(model);
   const look = omp.drawn();
   omp.columns = 60;
 
-  const width = look().term.rows["0"].reduce((sum, span) => sum + span.t.length, 0);
+  const { width } = look().term.stash;
 
-  expect(width).toBe(54);
+  expect(width).toBe(60);
+});
+
+test("every drawing of one showing scrolls the list with the same window", () => {
+  const { sut, omp, model, windows } = makeSUT();
+  void sut.show(model);
+  omp.mount();
+
+  omp.press("down down");
+
+  expect(windows.made).toBe(1);
 });
 
 test("each key omp hands the picker reaches the model", () => {
@@ -65,11 +83,11 @@ test("a key shows the model's new state in the mounted picker", () => {
   const { sut, omp, model } = makeSUT();
   void sut.show(model);
   omp.mount();
-  model.shown = { scope: "all", query: "", cursor: 0, rows: [] };
+  model.shown = { ...EMPTY, scope: "all" };
 
   omp.press("ctrl+space");
 
-  expect(omp.painted?.title).toBe("stash · all");
+  expect(omp.painted?.term.stash.rows.flat()).toContainEqual({ t: " Everywhere 0 ", s: "tabOnText bg:tabOn" });
 });
 
 test("the picker leaves and gives the keyboard back when the model closes", async () => {
@@ -105,12 +123,28 @@ test("show resolves when the model closes", async () => {
   await expect(shown).resolves.toBeUndefined();
 });
 
+function texts(rows: Span[][]): string[] {
+  return rows.map((row) => row.map((span) => span.t).join(""));
+}
+
 function makeSUT() {
   const omp = new OmpPromptSpy();
   const model = new PickerModelSpy();
-  const sut = new OmpPromptPicker(omp.context, omp.sheet, omp.keyboard, new MeasuredTextCutter(Bun.stringWidth));
+  const windows = { made: 0 };
+  const sut = new OmpPromptPicker(
+    omp.context,
+    omp.sheet,
+    omp.keyboard,
+    new MeasuredTextCutter(Bun.stringWidth),
+    new GlyphsStub(),
+    PLUM,
+    () => {
+      windows.made++;
+      return new FollowingListWindow();
+    },
+  );
   trackForMemoryLeaks(sut, "OmpPromptPicker");
   trackForMemoryLeaks(omp, "OmpPromptSpy");
   trackForMemoryLeaks(model, "PickerModelSpy");
-  return { sut, omp, model };
+  return { sut, omp, model, windows };
 }

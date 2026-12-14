@@ -1,0 +1,159 @@
+import { expect, test } from "bun:test";
+import { FollowingListWindow } from "../../../src/picker/following-list-window.ts";
+import { MeasuredTextCutter } from "../../../src/picker/measured-text-cutter.ts";
+import type { PickerHint, PickerRow, PickerSnapshot } from "../../../src/picker/picker.ts";
+import { pickerFrameOf, type PickerFrame } from "../../../src/picker/picker-frame.ts";
+import { GlyphsStub } from "../../helpers/glyphs-stub.ts";
+import { trackForMemoryLeaks } from "../../helpers/track-for-memory-leaks.ts";
+
+const CUTTER = new MeasuredTextCutter(Bun.stringWidth);
+const HINTS: PickerHint[] = [
+  { key: "↑/↓", does: "move" },
+  { key: "enter", does: "insert", compact: true },
+  { key: "ctrl-minus", does: "undo" },
+  { key: "ctrl-space", does: "scope" },
+  { key: "esc", does: "close", compact: true },
+  { key: "ctrl-/", does: "all keys", compact: true },
+];
+const TABS_WIDTH = " This folder 3 ".length + " This project 3 ".length + " Everywhere 3 ".length + 2;
+
+function row(text: string, selected = false): PickerRow {
+  return { text, age: "2m", place: "p", selected, hits: [] };
+}
+
+function drafts(count: number, chosen = 0): PickerRow[] {
+  return Array.from({ length: count }, (_, index) => row(`draft ${index}`, index === chosen));
+}
+
+function snapshotOf(rows: PickerRow[], more: Partial<PickerSnapshot> = {}): PickerSnapshot {
+  return {
+    scope: "path",
+    scopes: [
+      { scope: "path", count: 3 },
+      { scope: "project", count: 3 },
+      { scope: "all", count: 3 },
+    ],
+    query: "",
+    cursor: 0,
+    rows,
+    total: rows.length,
+    help: false,
+    ...more,
+  };
+}
+
+function texts(frame: PickerFrame): string[] {
+  return frame.rows.map((spans) => spans.map((span) => span.t).join(""));
+}
+
+test("the box is as wide as its widest content needs", () => {
+  const { frameOf } = makeSUT();
+
+  const frame = frameOf(snapshotOf([row("x".repeat(60))]), 100, 24);
+
+  expect(frame.width).toBe(4 + 2 + 60 + 4 + 3);
+});
+
+test("a box with short drafts is as wide as its scope tabs", () => {
+  const { frameOf } = makeSUT();
+
+  const frame = frameOf(snapshotOf([row("short")]), 100, 24);
+
+  expect(frame.width).toBe(4 + TABS_WIDTH);
+});
+
+test("the box never grows wider than the terminal", () => {
+  const { frameOf } = makeSUT();
+
+  const frame = frameOf(snapshotOf([row("x".repeat(60))]), 50, 24);
+
+  expect(frame.width).toBe(50);
+});
+
+test("every row of the box is as wide as the box", () => {
+  const { frameOf } = makeSUT();
+
+  const frame = frameOf(snapshotOf(drafts(3)), 100, 24);
+
+  expect(new Set(texts(frame).map((text) => Bun.stringWidth(text)))).toEqual(new Set([frame.width]));
+});
+
+test("the box stacks the title, the filter, the count, the drafts, the tabs and the keys", () => {
+  const { frameOf } = makeSUT();
+
+  const frame = frameOf(snapshotOf([row("one", true), row("two")], { total: 3 }), 100, 24);
+
+  expect(texts(frame).map((text) => text.replace(/ +│$/, "").replace(/─+/g, "─"))).toEqual([
+    "╭ stash ─╮",
+    "│ >   type to filter",
+    "│   2/3",
+    "├─┤",
+    "│ ▌ one  2m  p",
+    "│   two  2m  p",
+    "│  This folder 3   This project 3   Everywhere 3",
+    "├─┤",
+    "│ enter insert     esc close     ctrl-/ all keys",
+    "╰─╯",
+  ]);
+});
+
+test("the list shows at most ten drafts, leaving six rows for the prompt", () => {
+  const { frameOf } = makeSUT();
+
+  const frame = frameOf(snapshotOf(drafts(15)), 100, 24);
+
+  expect(frame.rows.length).toBe(6 + 10 + 1 + 1);
+});
+
+test("a short terminal shows fewer drafts", () => {
+  const { frameOf } = makeSUT();
+
+  const frame = frameOf(snapshotOf(drafts(15)), 100, 16);
+
+  expect(frame.rows.length).toBe(16 - 6);
+});
+
+test("the list scrolls to keep the chosen draft in view", () => {
+  const { frameOf } = makeSUT();
+
+  const frame = frameOf(snapshotOf(drafts(15, 12)), 100, 24);
+
+  expect(texts(frame)[4]).toStartWith("│   draft 3 ");
+});
+
+test("the full key table shows in place of the short key row", () => {
+  const { frameOf } = makeSUT();
+
+  const frame = frameOf(snapshotOf(drafts(2), { help: true }), 100, 24);
+
+  expect(texts(frame).at(-2)).toStartWith("│ ctrl-/ fewer keys");
+});
+
+test("a terminal too short for the full key table keeps the short key row", () => {
+  const { frameOf } = makeSUT();
+
+  const frame = frameOf(snapshotOf(drafts(2), { help: true }), 100, 17);
+
+  expect(texts(frame).at(-2)).toStartWith("│ enter insert");
+});
+
+test("an empty list says why in place of the drafts", () => {
+  const { frameOf } = makeSUT();
+
+  const frame = frameOf(snapshotOf([], { query: "zzz", empty: "no match" }), 100, 24);
+
+  expect(texts(frame).slice(4, 6)).toEqual([
+    `│   No draft matches "zzz".`.padEnd(frame.width - 1) + "│",
+    `│   backspace widens the filter, ctrl-space looks everywhere.`.padEnd(frame.width - 1) + "│",
+  ]);
+});
+
+function makeSUT() {
+  const window = new FollowingListWindow();
+  const glyphs = new GlyphsStub();
+  trackForMemoryLeaks(window, "FollowingListWindow");
+  trackForMemoryLeaks(glyphs, "GlyphsStub");
+  const frameOf = (snapshot: PickerSnapshot, columns: number, rows: number) =>
+    pickerFrameOf(snapshot, HINTS, { columns, rows }, CUTTER, glyphs, window);
+  return { frameOf };
+}

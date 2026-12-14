@@ -47,6 +47,7 @@ const COMMANDS: Record<string, PickerCommand> = {
   up: { do: "move", by: -1 },
   backspace: { do: "edit", edit: { to: "left", cut: true } },
   "ctrl+space": { do: "cycle-scope" },
+  "ctrl+/": { do: "help" },
 };
 const HINTS = [
   { key: "enter", does: "insert" },
@@ -67,6 +68,14 @@ function texts(sut: PickerModel): string[] {
   return sut.snapshot().rows.map((row) => row.text);
 }
 
+function listed(reader: DraftReaderSpy): ScopeFilter[] {
+  return reader.filters.filter((_, index) => reader.messages[index].startsWith("list"));
+}
+
+function deleted(sut: PickerModel): boolean[] {
+  return sut.snapshot().rows.map((row) => row.deleted === true);
+}
+
 test("constructing it does not message its collaborators", () => {
   const { reader, drafts, writer } = makeSUT();
 
@@ -81,7 +90,7 @@ test("it starts with the scope's drafts, newest first", () => {
   const rows = texts(sut);
 
   expect(rows).toEqual(["fix the retry loop", "write the readme"]);
-  expect(reader.filters).toEqual([UNDER.path]);
+  expect(listed(reader)).toEqual([UNDER.path]);
 });
 
 test("the snapshot shows the scope, the query, the rows and the selection", () => {
@@ -94,7 +103,14 @@ test("the snapshot shows the scope, the query, the rows and the selection", () =
     query: "",
     cursor: 0,
     empty: undefined,
-    rows: [{ text: "fix the retry loop", age: "4m", place: "~/a", selected: true }],
+    scopes: [
+      { scope: "path", count: 1 },
+      { scope: "project", count: 0 },
+      { scope: "all", count: 0 },
+    ],
+    total: 1,
+    help: false,
+    rows: [{ text: "fix the retry loop", age: "4m", place: "~/a", selected: true, hits: [] }],
   });
 });
 
@@ -170,6 +186,14 @@ test("typing narrows the rows by rank", () => {
   expect(texts(sut)).toEqual(["fix the retry loop"]);
 });
 
+test("each row carries where the ranker found the filter in its text", () => {
+  const { sut } = makeSUT();
+
+  type(sut, "retry");
+
+  expect(sut.snapshot().rows[0].hits).toEqual([8, 9, 10, 11, 12]);
+});
+
 test("backspace widens the rows again", () => {
   const { sut } = makeSUT();
 
@@ -188,7 +212,7 @@ test("cycling the scope reads the next scope's drafts", () => {
 
   expect(sut.snapshot().scope).toBe("project");
   expect(texts(sut)).toEqual(["fix the retry loop", "write the readme"]);
-  expect(reader.filters).toEqual([UNDER.path, UNDER.project]);
+  expect(listed(reader)).toEqual([UNDER.path, UNDER.project]);
   expect(state).toBe("open");
 });
 
@@ -208,31 +232,44 @@ test("it reads each scope from the store once", () => {
   press(sut, "ctrl+x");
   sut.snapshot();
 
-  expect(reader.messages).toEqual(["list path undefined"]);
+  expect(reader.messages).toEqual(["list path undefined", "count path", "count project", "count all"]);
 });
 
-test("delete hides the row and leaves the store alone", () => {
+test("the snapshot counts the drafts of each scope at the picker's place", () => {
+  const { sut, reader } = makeSUT({ byScope: EVERY_SCOPE });
+
+  const { scopes } = sut.snapshot();
+
+  expect(scopes).toEqual([
+    { scope: "path", count: 1 },
+    { scope: "project", count: 2 },
+    { scope: "all", count: 3 },
+  ]);
+  expect(reader.filters.slice(1)).toEqual([UNDER.path, UNDER.project, UNDER.all]);
+});
+
+test("delete keeps the row, marks it deleted and leaves the store alone", () => {
   const { sut, writer } = makeSUT();
 
   const state = press(sut, "ctrl+x");
 
-  expect(texts(sut)).toEqual(["write the readme"]);
+  expect(deleted(sut)).toEqual([true, false]);
   expect(writer.messages).toEqual([]);
   expect(state).toBe("open");
 });
 
-test("a pending delete stays hidden in each scope the picker changes to", () => {
+test("a pending delete stays marked in each scope the picker changes to", () => {
   const reread = { path: [NEWER], project: [{ ...NEWER }, OLDER], all: [{ ...NEWER }, OLDER, ELSEWHERE] };
   const { sut, writer } = makeSUT({ byScope: reread });
   press(sut, "ctrl+x");
 
   press(sut, "ctrl+space");
-  const project = texts(sut);
+  const project = deleted(sut);
   press(sut, "ctrl+space");
-  const all = texts(sut);
+  const all = deleted(sut);
 
-  expect(project).toEqual(["write the readme"]);
-  expect(all).toEqual(["write the readme", "plan the release"]);
+  expect(project).toEqual([true, false]);
+  expect(all).toEqual([true, false, false]);
   expect(writer.messages).toEqual([]);
 });
 
@@ -281,7 +318,7 @@ test("closing with nothing deleted leaves the store alone", () => {
 test("closing commits the pending deletes in one removal", () => {
   const { sut, writer, notices } = makeSUT({ removed: { removed: 2 } });
 
-  press(sut, "ctrl+x", "ctrl+x");
+  press(sut, "ctrl+x", "down", "ctrl+x");
   const state = press(sut, "escape");
 
   expect(writer.messages).toEqual(["remove 2,1"]);
@@ -291,7 +328,7 @@ test("closing commits the pending deletes in one removal", () => {
 
 test("closing commits the deletes made in each scope in one removal", () => {
   const { sut, writer } = makeSUT({ byScope: EVERY_SCOPE });
-  press(sut, "ctrl+x", "ctrl+space", "ctrl+x");
+  press(sut, "ctrl+x", "ctrl+space", "down", "ctrl+x");
 
   press(sut, "escape");
 
@@ -301,7 +338,7 @@ test("closing commits the deletes made in each scope in one removal", () => {
 test("closing hands the writer the deleted drafts with the text the picker showed", () => {
   const { sut, writer } = makeSUT();
 
-  press(sut, "ctrl+x", "ctrl+x", "escape");
+  press(sut, "ctrl+x", "down", "ctrl+x", "escape");
 
   expect(writer.removals).toEqual([[NEWER, OLDER]]);
 });
@@ -309,7 +346,7 @@ test("closing hands the writer the deleted drafts with the text the picker showe
 test("undone deletes are not committed", () => {
   const { sut, writer } = makeSUT();
 
-  press(sut, "ctrl+x", "ctrl+x", "ctrl+-", "escape");
+  press(sut, "ctrl+x", "down", "ctrl+x", "ctrl+-", "escape");
 
   expect(writer.messages).toEqual(["remove 2"]);
 });
@@ -317,10 +354,28 @@ test("undone deletes are not committed", () => {
 test("restoring a draft also commits the pending deletes", () => {
   const { sut, journal } = makeSUT();
 
-  const state = press(sut, "ctrl+x", "enter");
+  const state = press(sut, "ctrl+x", "down", "enter");
 
   expect(journal).toEqual(["insert 1", "remove 2"]);
   expect(state).toBe("closed");
+});
+
+test("insert, above and below leave a deleted draft alone", () => {
+  const { sut, drafts } = makeSUT();
+  press(sut, "ctrl+x");
+
+  const states = ["enter", "ctrl+a", "ctrl+e"].map((key) => press(sut, key));
+
+  expect(states).toEqual(["open", "open", "open"]);
+  expect(drafts.messages).toEqual([]);
+});
+
+test("deleting a deleted draft again changes nothing", () => {
+  const { sut, writer } = makeSUT();
+
+  press(sut, "ctrl+x", "ctrl+x", "escape");
+
+  expect(writer.messages).toEqual(["remove 2"]);
 });
 
 test("ctrl+c closes the picker", () => {
@@ -329,6 +384,18 @@ test("ctrl+c closes the picker", () => {
   const state = press(sut, "ctrl+c");
 
   expect(state).toBe("closed");
+});
+
+test("ctrl+/ shows the full key table and hides it again", () => {
+  const { sut } = makeSUT();
+  const before = sut.snapshot().help;
+
+  const state = press(sut, "ctrl+/");
+  const shown = sut.snapshot().help;
+  press(sut, "ctrl+/");
+
+  expect([before, shown, sut.snapshot().help]).toEqual([false, true, false]);
+  expect(state).toBe("open");
 });
 
 test("an ignored key leaves the picker open and unchanged", () => {
@@ -353,7 +420,7 @@ test("deleted drafts that could not be removed when the picker closes are report
 
 test("a pending delete that changed or was removed in the stash is told when the picker closes", () => {
   const { sut, notices } = makeSUT({ removed: { removed: 1 } });
-  press(sut, "ctrl+x", "ctrl+x");
+  press(sut, "ctrl+x", "down", "ctrl+x");
 
   press(sut, "escape");
 
@@ -370,7 +437,7 @@ test("a restored draft that changed or was removed in the stash is told", () => 
 
 test("a restored draft and a pending delete that both changed in the stash are told once", () => {
   const { sut, notices } = makeSUT({ chosen: "changed in stash", removed: { removed: 0 } });
-  press(sut, "ctrl+x");
+  press(sut, "ctrl+x", "down");
 
   press(sut, "enter");
 

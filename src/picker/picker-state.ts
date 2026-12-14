@@ -1,6 +1,7 @@
 import type { Draft } from "../draft/draft.ts";
 import { lineEdited, lineTyped, type Line, type LineEdit } from "./line-edit.ts";
 import type { PickerSnapshot } from "./picker.ts";
+import type { Ranked } from "./draft-ranker.ts";
 import { projectContextOf } from "../place/project-context.ts";
 import { relativeAgeOf } from "./relative-age.ts";
 import { nextScope, type Scope } from "../draft/scope.ts";
@@ -11,18 +12,21 @@ export type PickerState = {
   readonly cursor: number;
   readonly index: number;
   readonly deleted: readonly Draft[];
+  readonly help: boolean;
 };
+export type PickerList = { readonly drafts: Draft[]; readonly scopes: PickerSnapshot["scopes"] };
 
 export function pickerStateFor(scope: Scope): PickerState {
-  return { scope, query: "", cursor: 0, index: 0, deleted: [] };
-}
-
-export function visibleDrafts(state: PickerState, drafts: readonly Draft[]): Draft[] {
-  return drafts.filter((draft) => !state.deleted.some((gone) => gone.id === draft.id));
+  return { scope, query: "", cursor: 0, index: 0, deleted: [], help: false };
 }
 
 export function selectedDraft(state: PickerState, rows: readonly Draft[]): Draft | undefined {
-  return rows[positionOf(state, rows)];
+  const draft = rows[positionOf(state, rows)];
+  return draft === undefined || isDeleted(state, draft) ? undefined : draft;
+}
+
+function isDeleted(state: PickerState, draft: Draft): boolean {
+  return state.deleted.some((gone) => gone.id === draft.id);
 }
 
 export function selectionMoved(state: PickerState, by: number, rows: readonly Draft[]): PickerState {
@@ -41,6 +45,10 @@ export function scopeCycled(state: PickerState): PickerState {
   return { ...state, scope: nextScope(state.scope), index: 0 };
 }
 
+export function helpToggled(state: PickerState): PickerState {
+  return { ...state, help: !state.help };
+}
+
 export function selectedDeleted(state: PickerState, rows: readonly Draft[]): PickerState {
   const draft = selectedDraft(state, rows);
   return draft === undefined ? state : { ...state, deleted: [...state.deleted, draft] };
@@ -52,8 +60,8 @@ export function lastDeleteUndone(state: PickerState): PickerState {
 
 export function pickerSnapshotOf(
   state: PickerState,
-  visible: readonly Draft[],
-  rows: readonly Draft[],
+  list: PickerList,
+  rows: readonly Ranked[],
   now: Date,
   home: string | undefined,
 ): PickerSnapshot {
@@ -62,17 +70,22 @@ export function pickerSnapshotOf(
     scope: state.scope,
     query: state.query,
     cursor: state.cursor,
-    empty: rows.length === 0 ? (visible.length === 0 ? "nothing stashed" : "no match") : undefined,
-    rows: rows.map((draft, index) => ({
+    empty: rows.length === 0 ? (list.drafts.length === 0 ? "nothing stashed" : "no match") : undefined,
+    scopes: list.scopes,
+    total: list.drafts.length,
+    help: state.help,
+    rows: rows.map(({ draft, hits }, index) => ({
       text: draft.text,
       age: relativeAgeOf(draft.stashedAt, now),
       ...projectContextOf(draft.origin, home),
       selected: index === position,
+      ...(isDeleted(state, draft) && { deleted: true as const }),
+      hits,
     })),
   };
 }
 
-function positionOf(state: PickerState, rows: readonly Draft[]): number {
+function positionOf(state: PickerState, rows: readonly unknown[]): number {
   return Math.min(state.index, rows.length - 1);
 }
 
