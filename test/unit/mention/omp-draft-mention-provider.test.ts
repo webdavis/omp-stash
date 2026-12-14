@@ -91,6 +91,20 @@ test("the drafts join omp's popup once, however often they are added", () => {
   expect(popup.factories).toEqual([sut.factory]);
 });
 
+test("Enter takes the highlighted draft while @st: lists drafts for the prompt as it stands, and sends otherwise", async () => {
+  const { sut, current, popup } = makeSUT();
+  const provider = sut.factory(current);
+  popup.text = "say @st:fix";
+
+  const unlisted = sut.input("\r");
+  await provider.getSuggestions(["say @st:fix"], 0, 11);
+  const listed = sut.input("\r");
+  popup.text = "say @st:fix more";
+  const changed = sut.input("\r");
+
+  expect([unlisted, listed, changed]).toEqual([undefined, { data: "\t" }, undefined]);
+});
+
 function makeSUT({ removed = { removed: 1 } as RemoveResult } = {}) {
   const current = new OmpAutocompleteSpy();
   const reader = new DraftReaderSpy([FIX, README]);
@@ -99,9 +113,14 @@ function makeSUT({ removed = { removed: 1 } as RemoveResult } = {}) {
   const clock = new ClockStub(NOW);
   const writer = new DraftWriterSpy({ stashed: 1 }, removed);
   const notices = new StashNoticesSpy();
-  const popup = { factories: [] as unknown[] };
+  const popup = { factories: [] as unknown[], text: "" };
   const sut = new OmpDraftMentionProvider(
-    () => ({ ui: { addAutocompleteProvider: (factory) => popup.factories.push(factory) } }),
+    () => ({
+      ui: {
+        addAutocompleteProvider: (factory) => popup.factories.push(factory),
+        getEditorText: () => popup.text,
+      },
+    }),
     reader,
     scope,
     ranker,
