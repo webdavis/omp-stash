@@ -76,7 +76,7 @@ omp plugin config set @webdavis/omp-stash view summary
 | `autoRestore` | `true`, `false`              | `false`       | Sets auto-restore to on at the start of each session                         |
 | `scope`       | `path`, `project`, `all`     | `path`        | Sets the scope that the indicator and the picker start with                  |
 
-`path` is the folder where omp runs. `project` is the git repository of that folder. Outside a git repository, `project` is the same as `path`. `all` is all drafts.
+`path` is the folder where omp runs. `project` is the git repository of that folder, with all of its worktrees. Outside a git repository, `project` is the same as `path`. `all` is all drafts.
 
 If `stashKey` and `pickKey` name the same key, both use their defaults and the extension shows a warning.
 

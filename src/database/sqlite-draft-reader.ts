@@ -63,9 +63,13 @@ function draftOf(row: Row): Draft | undefined {
   };
 }
 
+const PROJECT_CLAUSE = "WHERE COALESCE(NULLIF(project_root, ''), path) = ?";
+const REPO_CLAUSE = "WHERE repo = ? OR (COALESCE(repo, '') = '' AND COALESCE(NULLIF(project_root, ''), path) = ?)";
+
 function scopeClause(filter: ScopeFilter): { clause: string; params: string[] } {
   if (filter.kind === "path") return { clause: "WHERE path = ?", params: [filter.path] };
-  if (filter.kind === "project")
-    return { clause: "WHERE COALESCE(NULLIF(project_root, ''), path) = ?", params: [filter.key] };
+  if (filter.kind === "project" && filter.repo !== undefined)
+    return { clause: REPO_CLAUSE, params: [filter.repo, filter.key] };
+  if (filter.kind === "project") return { clause: PROJECT_CLAUSE, params: [filter.key] };
   return { clause: "", params: [] };
 }
