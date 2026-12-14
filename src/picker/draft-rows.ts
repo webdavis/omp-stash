@@ -58,13 +58,14 @@ function leadOf(row: PickerRow): Span {
 function matchingLineRowOf(line: MatchingLine, width: number, cutter: TextCutter): Span[] {
   const room = Math.max(ELLIPSIS.length * 2 + 1, width - LINE_LEAD_CELLS);
   const first = line.hits[0] ?? 0;
-  const matched = Math.min(room, (line.hits.at(-1) ?? first) - first + 1);
-  const from = Math.max(0, Math.min(first - Math.floor((room - matched) / 2), line.text.length - room));
-  const to = Math.min(line.text.length, from + room);
-  const shownFrom = from > 0 ? from + ELLIPSIS.length : from;
-  const shownTo = to < line.text.length ? to - ELLIPSIS.length : to;
-  const shown = `${from > 0 ? ELLIPSIS : ""}${line.text.slice(shownFrom, shownTo)}${to < line.text.length ? ELLIPSIS : ""}`;
-  const hits = line.hits.filter((hit) => hit >= shownFrom && hit < shownTo).map((hit) => hit - from);
+  const before = line.text.slice(0, first);
+  const after = line.text.slice(first);
+  const matched = Math.min(room, cutter.widthOf(line.text.slice(first, (line.hits.at(-1) ?? first) + 1)));
+  const left = cutter.cutStart(before, Math.max(Math.floor((room - matched) / 2), room - cutter.widthOf(after)));
+  const right = cutter.cut(after, room - cutter.widthOf(left));
+  const shown = left + right;
+  const end = first + right.length - (right === after ? 0 : ELLIPSIS.length);
+  const hits = line.hits.filter((hit) => hit < end).map((hit) => hit - first + left.length);
   return [
     { t: `  ↳ ${String(line.number).padStart(2)} `, s: "faint" },
     ...markedTextOf(shown, hits, "label"),
