@@ -11,6 +11,9 @@ import { OmpSpy } from "../helpers/omp-spy.ts";
 import { RealPathsSpy } from "../helpers/real-paths-spy.ts";
 import { StashPathStub } from "../helpers/stash-path-stub.ts";
 import { trackForMemoryLeaks } from "../helpers/track-for-memory-leaks.ts";
+import { ExternalEditorSpy } from "../helpers/external-editor-spy.ts";
+import { VimEngineSpy } from "../helpers/vim-engine-spy.ts";
+import { VimSettingStub } from "../helpers/vim-setting-stub.ts";
 
 const STASH_KEY = "alt+s";
 const PICK_KEY = "alt+shift+s";
@@ -174,6 +177,20 @@ test("a picker restore tells once when the chosen draft and a deleted draft both
   expect(omp.notices).toEqual(["info omp-stash: the draft changed or was removed in the stash since you saw it"]);
 });
 
+test("a draft edited in the picker with alt+e and saved with ctrl+s is changed in the stash", async () => {
+  const { omp, memory } = await makeSUT();
+  omp.promptText = "half a thought";
+  await omp.startSession();
+  await omp.press(STASH_KEY);
+  await omp.press(PICK_KEY);
+
+  omp.picker?.onKey({ id: "alt+e" });
+  omp.picker?.onKey({ id: "paste", printable: ", finished", pasted: ", finished" });
+  omp.picker?.onKey({ id: "ctrl+s" });
+
+  expect(memory.all("SELECT text FROM drafts")).toEqual([{ text: "half a thought, finished" }]);
+});
+
 test("the stash command reports the count, the scope, auto-restore and the database", async () => {
   const { omp } = await makeSUT();
   omp.promptText = "half a thought";
@@ -332,6 +349,9 @@ async function makeSUT({ settings = {} }: { settings?: Record<string, unknown> }
     textCutter: new MeasuredTextCutter(Bun.stringWidth),
     glyphs: new GlyphsStub(),
     markdown: new MarkdownSpy(),
+    vimSetting: new VimSettingStub(false),
+    vimEngines: new VimEngineSpy().engines,
+    externalEditor: new ExternalEditorSpy(),
   };
   await ompStashWith(outside);
   trackForMemoryLeaks(omp, "OmpSpy");

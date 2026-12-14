@@ -151,6 +151,42 @@ test.each([
   expect(handle.query("SELECT id FROM drafts").all()).toEqual([]);
 });
 
+test("update changes a draft's text", () => {
+  const { sut, handle } = makeSUT();
+  sut.add(newDraft("one"));
+  sut.add(newDraft("two"));
+
+  const result = sut.update(draft(2, "two"), "two, edited");
+
+  expect(result).toEqual({ updated: 1 });
+  expect(handle.query("SELECT id, text FROM drafts").all()).toEqual([
+    { id: 1, text: "one" },
+    { id: 2, text: "two, edited" },
+  ]);
+});
+
+test("update leaves a row whose text changed after it was read", () => {
+  const { sut, handle } = makeSUT();
+  sut.add(newDraft("one"));
+  handle.run("UPDATE drafts SET text = 'one, edited elsewhere'");
+
+  const result = sut.update(draft(1, "one"), "one, edited here");
+
+  expect(result).toEqual({ updated: 0 });
+  expect(handle.query("SELECT text FROM drafts").all()).toEqual([{ text: "one, edited elsewhere" }]);
+});
+
+test("update changes a row whose stored text is not valid UTF-8", () => {
+  const { sut, handle, reader } = makeSUT();
+  handle.run("INSERT INTO drafts (text) VALUES (CAST(X'41FF42' AS TEXT))");
+  const [stored] = reader.list({ kind: "all" });
+
+  const result = sut.update(stored, "fixed");
+
+  expect(result).toEqual({ updated: 1 });
+  expect(handle.query("SELECT text FROM drafts").all()).toEqual([{ text: "fixed" }]);
+});
+
 test("add over the cap is reported rejected", () => {
   const { sut } = makeSUT();
 
@@ -196,6 +232,14 @@ test("remove on a locked database is reported locked", () => {
   const { sut } = makeSpiedSUT({ code: "SQLITE_LOCKED" });
 
   const result = sut.remove([draft(1, "one")]);
+
+  expect(result).toEqual({ failed: "locked" });
+});
+
+test("update on a locked database is reported locked", () => {
+  const { sut } = makeSpiedSUT({ code: "SQLITE_BUSY" });
+
+  const result = sut.update(draft(1, "one"), "two");
 
   expect(result).toEqual({ failed: "locked" });
 });

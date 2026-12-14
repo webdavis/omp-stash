@@ -1,5 +1,5 @@
 import type { Draft } from "../draft/draft.ts";
-import { lineEdited, lineTyped, type Line, type LineEdit } from "./line-edit.ts";
+import { lineEdited, lineTyped, type Line, type LineEdit } from "../editor/line-edit.ts";
 import type { PickerSnapshot } from "./picker.ts";
 import type { Ranked } from "./draft-ranker.ts";
 import { projectContextOf } from "../place/project-context.ts";
@@ -39,6 +39,11 @@ export function selectionMoved(state: PickerState, by: number, rows: readonly Dr
   return { ...state, index: Math.max(0, Math.min(positionOf(state, rows) + by, rows.length - 1)) };
 }
 
+export function draftChosen(state: PickerState, id: number, rows: readonly Draft[]): PickerState {
+  const index = rows.findIndex((draft) => draft.id === id);
+  return index < 0 ? state : { ...state, index };
+}
+
 export function queryTyped(state: PickerState, text: string): PickerState {
   return withLine(state, lineTyped(lineOf(state), text));
 }
@@ -57,6 +62,10 @@ export function helpToggled(state: PickerState): PickerState {
 
 export function previewToggled(state: PickerState): PickerState {
   return { ...state, preview: !state.preview };
+}
+
+export function previewOpened(state: PickerState): PickerState {
+  return { ...state, preview: true };
 }
 
 export function rawToggled(state: PickerState): PickerState {

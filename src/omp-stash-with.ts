@@ -58,8 +58,13 @@ import type { StashPath } from "./stash-file/stash-path.ts";
 import { SubsequenceDraftRanker } from "./picker/subsequence-draft-ranker.ts";
 import { RunPreviewMemory } from "./picker/run-preview-memory.ts";
 import { FollowingListWindow } from "./picker/following-list-window.ts";
+import { FollowingTextWindow } from "./picker/following-text-window.ts";
 import type { Glyphs } from "./picker/glyphs.ts";
 import type { Markdown } from "./picker/markdown.ts";
+import type { ExternalEditor } from "./picker/external-editor.ts";
+import { SettingDraftEditors } from "./editor/setting-draft-editors.ts";
+import type { VimEngines } from "./editor/vim-engine.ts";
+import type { VimSetting } from "./editor/vim-setting.ts";
 import { PLUM } from "./theme/palette.ts";
 import type { TextCutter } from "./picker/text-cutter.ts";
 import { ValidatedSettings } from "./settings/validated-settings.ts";
@@ -84,6 +89,9 @@ export type Outside = {
   textCutter: TextCutter;
   glyphs: Glyphs;
   markdown: Markdown;
+  vimSetting: VimSetting;
+  vimEngines: VimEngines;
+  externalEditor: ExternalEditor;
 };
 
 export async function ompStashWith(outside: Outside): Promise<void> {
@@ -150,6 +158,8 @@ export async function ompStashWith(outside: Outside): Promise<void> {
       writer,
       stashNotices,
       previewMemory,
+      new SettingDraftEditors(outside.vimSetting, outside.vimEngines),
+      admission,
       outside.clock,
       home,
       place,
@@ -168,6 +178,8 @@ export async function ompStashWith(outside: Outside): Promise<void> {
         PLUM,
         () => new FollowingListWindow(),
         outside.markdown,
+        outside.externalEditor,
+        () => new FollowingTextWindow(),
       ),
     ),
   );

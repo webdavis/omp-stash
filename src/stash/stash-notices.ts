@@ -4,6 +4,8 @@ import type { Refusal } from "../draft/verdict.ts";
 export interface StashNotices {
   nothingStashed(): void;
   nothingToStash(): void;
+  emptyDraft(): void;
+  noEditor(): void;
   refused(reason: Refusal): void;
   failed(reason: StoreFailure): void;
   notRemoved(reason: StoreFailure): void;

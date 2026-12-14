@@ -1,5 +1,6 @@
 import { expect, test } from "bun:test";
 import { FollowingListWindow } from "../../../src/picker/following-list-window.ts";
+import { FollowingTextWindow } from "../../../src/picker/following-text-window.ts";
 import { MeasuredTextCutter } from "../../../src/picker/measured-text-cutter.ts";
 import type { PickerHint, PickerPreview, PickerRow, PickerSnapshot } from "../../../src/picker/picker.ts";
 import { pickerFrameOf, type PickerFrame } from "../../../src/picker/picker-frame.ts";
@@ -260,14 +261,47 @@ test("the chosen draft shows with its matching line when the list scrolls to it"
   ]);
 });
 
+test("an edited draft shows in the preview after its mode's tag", () => {
+  const { frameOf } = makeSUT();
+  const editing = { text: "the chosen draft, edited", cursor: 0, mode: "insert", pending: "", discard: false } as const;
+
+  const rows = texts(frameOf(snapshotOf(drafts(2), { preview: PREVIEW, editing }), 80, 30));
+
+  expect(rows[4]).toContain("│  ✎ INSERT   <time> 2m ago");
+  expect(rows[7]).toContain("│ the chosen draft, edited");
+});
+
+test("the filter fades while a draft is edited", () => {
+  const { frameOf } = makeSUT();
+  const editing = { text: "the chosen draft", cursor: 0, mode: "plain", pending: "", discard: false } as const;
+
+  const filter = frameOf(snapshotOf(drafts(2), { preview: PREVIEW, editing, query: "ab", cursor: 1 }), 80, 30).rows[1];
+
+  expect(filter.slice(1, -1)).toEqual([
+    { t: "> ab", s: "faint bg:fill" },
+    { t: expect.stringMatching(/^ +$/), s: "bg:fill" },
+  ]);
+});
+
+test("an edit shows the short key row even while all keys show", () => {
+  const { frameOf } = makeSUT();
+  const editing = { text: "the chosen draft", cursor: 0, mode: "plain", pending: "", discard: false } as const;
+
+  const rows = texts(frameOf(snapshotOf(drafts(2), { preview: PREVIEW, editing, help: true }), 80, 30));
+
+  expect(rows.at(-2)).toContain("enter insert     esc close     ctrl-/ all keys");
+});
+
 function makeSUT() {
   const window = new FollowingListWindow();
+  const textWindow = new FollowingTextWindow();
+  trackForMemoryLeaks(textWindow, "FollowingTextWindow");
   const glyphs = new GlyphsStub();
   const markdown = new MarkdownSpy();
   trackForMemoryLeaks(window, "FollowingListWindow");
   trackForMemoryLeaks(glyphs, "GlyphsStub");
   trackForMemoryLeaks(markdown, "MarkdownSpy");
   const frameOf = (snapshot: PickerSnapshot, columns: number, rows: number) =>
-    pickerFrameOf(snapshot, HINTS, { columns, rows }, CUTTER, glyphs, window, markdown);
+    pickerFrameOf(snapshot, HINTS, { columns, rows }, CUTTER, glyphs, window, markdown, textWindow);
   return { frameOf };
 }

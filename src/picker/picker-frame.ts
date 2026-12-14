@@ -1,5 +1,6 @@
 import { countRowOf } from "./count-row.ts";
 import { draftListOf, draftListWidthOf, draftRowCountOf } from "./draft-rows.ts";
+import { editRowsOf } from "./edit-rows.ts";
 import { emptyRowsOf } from "./empty-rows.ts";
 import { boxOf } from "./frame-box.ts";
 import type { Glyphs } from "./glyphs.ts";
@@ -7,7 +8,7 @@ import { fullKeyTableOf } from "./key-table.ts";
 import { keyRowOf } from "./key-row.ts";
 import type { ListWindow } from "./list-window.ts";
 import type { Markdown } from "./markdown.ts";
-import type { PickerHint, PickerSnapshot } from "./picker.ts";
+import type { PickerHint, PickerPreview, PickerSnapshot } from "./picker.ts";
 import type { TerminalSize } from "./picker-sheet.ts";
 import { previewBelowHeightOf } from "./preview-below.ts";
 import { previewRowsOf } from "./preview-rows.ts";
@@ -16,10 +17,12 @@ import { searchRowOf } from "./search-row.ts";
 import { sideBySideOf } from "./side-by-side.ts";
 import type { Span } from "./span.ts";
 import type { TextCutter } from "./text-cutter.ts";
+import type { TextWindow } from "./text-window.ts";
 
 export type PickerFrame = { rows: Span[][]; width: number; previewMax: number };
 
 const TITLE = "stash";
+const FADED = "faint";
 const FRAME_CELLS = 4;
 const NARROWEST_INNER = 24;
 const ROWS_KEPT_FOR_THE_PROMPT = 6;
@@ -40,12 +43,13 @@ export function pickerFrameOf(
   glyphs: Glyphs,
   window: ListWindow,
   markdown: Markdown,
+  textWindow: TextWindow,
 ): PickerFrame {
   const room = size.columns - FRAME_CELLS;
   const bodyMaxBeside = (keys: Span[][]) => size.rows - ROWS_KEPT_FOR_THE_PROMPT - CHROME_ROWS - keys.length;
-  const allKeys = snapshot.help ? fullKeyTableOf(hints, room, cutter) : [];
-  const keys =
-    snapshot.help && bodyMaxBeside(allKeys) >= FEWEST_BODY_ROWS_BESIDE_ALL_KEYS ? allKeys : [keyRowOf(hints)];
+  const help = snapshot.help && !snapshot.editing;
+  const allKeys = help ? fullKeyTableOf(hints, room, cutter) : [];
+  const keys = help && bodyMaxBeside(allKeys) >= FEWEST_BODY_ROWS_BESIDE_ALL_KEYS ? allKeys : [keyRowOf(hints)];
   const bodyMax = bodyMaxBeside(keys);
   const tabs = scopeTabsOf(snapshot.scopes, snapshot.scope, glyphs.preset());
   const keyOf = (does: string) => hints.find((hint) => hint.does === does)?.key ?? "";
@@ -65,10 +69,15 @@ export function pickerFrameOf(
     const top = window.topFor(firstOfChosen, lastOfChosen, list.length, listed);
     return list.slice(top, top + listed);
   };
+  const search = searchRowOf(snapshot.query, snapshot.cursor, inner, cutter);
   const head = [
-    searchRowOf(snapshot.query, snapshot.cursor, inner, cutter),
+    snapshot.editing ? [{ t: search.map((span) => span.t).join(""), s: FADED }] : search,
     countRowOf(snapshot.rows.length, snapshot.total),
   ];
+  const previewOf = (preview: PickerPreview, width: number, height: number) =>
+    snapshot.editing
+      ? editRowsOf(preview, snapshot.editing, width, height, glyphs, cutter, textWindow)
+      : previewRowsOf(preview, snapshot.query, width, height, glyphs, cutter, markdown);
   const frameOf = (body: Span[][][], previewMax = 0, split?: { section: number; column: number }) => ({
     rows: boxOf(TITLE, [head, ...body, keys], inner, glyphs.preset(), cutter, split),
     width: inner + FRAME_CELLS,
@@ -79,14 +88,14 @@ export function pickerFrameOf(
     const listWidth = Math.floor(inner * LIST_SHARE_BESIDE_PREVIEW);
     const previewWidth = inner - listWidth - COLUMN_LINE_CELLS;
     const list = listOf(listWidth, Math.min(height - 1, MOST_LISTED));
-    const preview = previewRowsOf(snapshot.preview, snapshot.query, previewWidth, height, glyphs, cutter, markdown);
+    const preview = previewOf(snapshot.preview, previewWidth, height);
     const body = sideBySideOf(list, tabs, preview.rows, listWidth, previewWidth, height, glyphs.preset(), cutter);
     return frameOf([body], preview.max, { section: 1, column: listWidth + 1 });
   }
   const list = listOf(inner, Math.max(1, Math.min(bodyMax - 1, MOST_LISTED)));
   const belowHeight = snapshot.preview ? previewBelowHeightOf(bodyMax, list.length) : 0;
   if (snapshot.preview && belowHeight > 0) {
-    const preview = previewRowsOf(snapshot.preview, snapshot.query, inner, belowHeight, glyphs, cutter, markdown);
+    const preview = previewOf(snapshot.preview, inner, belowHeight);
     const padding = Array.from({ length: belowHeight - preview.rows.length }, (): Span[] => []);
     return frameOf(
       [
