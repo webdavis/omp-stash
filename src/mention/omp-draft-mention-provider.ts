@@ -22,12 +22,18 @@ type Autocomplete = Parameters<Factory>[0];
 type Item = Parameters<Autocomplete["applyCompletion"]>[3];
 type Overrides = Record<string, (...args: never[]) => unknown>;
 
+const ENTER = /^(?:\r|\n|\x1b\[13(?:;1(?::1)?)?u)$/;
+const TAB = "\t";
+
 export class OmpDraftMentionProvider {
   private offered: readonly Draft[] = [];
+  private listedFor: string | undefined;
   private added = false;
 
   constructor(
-    private readonly context: () => { ui: Pick<ExtensionContext["ui"], "addAutocompleteProvider"> },
+    private readonly context: () => {
+      ui: Pick<ExtensionContext["ui"], "addAutocompleteProvider" | "getEditorText">;
+    },
     private readonly reader: DraftReader,
     private readonly scope: CurrentScope,
     private readonly ranker: DraftRanker,
@@ -44,13 +50,18 @@ export class OmpDraftMentionProvider {
     this.context().ui.addAutocompleteProvider(this.factory);
   }
 
+  readonly input = (data: string): { data: string } | undefined =>
+    ENTER.test(data) && this.listedFor !== undefined && this.listedFor === this.context().ui.getEditorText()
+      ? { data: TAB }
+      : undefined;
+
   readonly factory = (current: Autocomplete): Autocomplete => {
     const inner = current as unknown as Partial<Record<string, (...args: unknown[]) => unknown>>;
     const mentionOn = (lines: string[], line: number, col: number) => mentionAt(lines[line] ?? "", col);
     const overrides: Overrides = {
       getSuggestions: (lines: string[], line: number, col: number, ...rest: []) => {
         const mention = mentionOn(lines, line, col);
-        return mention ? this.suggestions(mention) : current.getSuggestions(lines, line, col, ...rest);
+        return mention ? this.suggestions(lines, mention) : current.getSuggestions(lines, line, col, ...rest);
       },
       trySyncMentionCompletion: (lines: string[], line: number, col: number, ...rest: unknown[]) =>
         mentionOn(lines, line, col) ? null : inner.trySyncMentionCompletion?.call(current, lines, line, col, ...rest),
@@ -72,9 +83,13 @@ export class OmpDraftMentionProvider {
     });
   };
 
-  private async suggestions({ prefix, query }: Mention): Promise<{ items: MentionRow[]; prefix: string }> {
+  private async suggestions(
+    lines: string[],
+    { prefix, query }: Mention,
+  ): Promise<{ items: MentionRow[]; prefix: string }> {
     const ranked = this.ranker.rank(this.reader.list(await this.scope.filter()), query);
     this.offered = ranked.map(({ draft }) => draft);
+    this.listedFor = ranked.length > 0 ? lines.join("\n") : undefined;
     return { items: mentionRowsOf(ranked, this.clock.now(), this.home, this.cutter), prefix };
   }
 
