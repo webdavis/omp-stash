@@ -54,11 +54,11 @@ export function pickerFrameOf(
   const allKeys = help ? fullKeyTableOf(hints, room, cutter) : [];
   const keys = help && bodyMaxBeside(allKeys) >= FEWEST_BODY_ROWS_BESIDE_ALL_KEYS ? allKeys : [keyRowOf(hints)];
   const bodyMax = bodyMaxBeside(keys);
-  const tabs = scopeTabsOf(snapshot.scopes, snapshot.scope, glyphs.preset());
+  const tabsFor = (width: number) => scopeTabsOf(snapshot.scopes, snapshot.scope, glyphs.preset(), width, cutter);
   const keyOf = (does: string) => hints.find((hint) => hint.does === does)?.key ?? "";
   const empty = snapshot.empty ? emptyRowsOf(snapshot.empty, snapshot.query, snapshot.scope, keyOf("scope")) : [];
   const widthOf = (row: Span[]) => row.reduce((sum, span) => sum + cutter.widthOf(span.t), 0);
-  const needed = [draftListWidthOf(snapshot.scoped, cutter), ...[...keys, tabs, ...empty].map(widthOf)];
+  const needed = [draftListWidthOf(snapshot.scoped, cutter), ...[...keys, tabsFor(Infinity), ...empty].map(widthOf)];
   const inner = snapshot.preview ? room : Math.min(room, Math.max(NARROWEST_INNER, ...needed));
   const chosen = Math.max(
     0,
@@ -73,7 +73,7 @@ export function pickerFrameOf(
     const top = window.topFor(firstOfChosen, lastOfChosen, list.length, listed);
     return { rows: list.slice(top, top + listed), owners: owners.slice(top, top + listed) };
   };
-  const tabPlaces = scopeTabPlacesOf(snapshot.scopes, glyphs.preset(), cutter);
+  const tabPlaces = scopeTabPlacesOf(snapshot.scopes, glyphs.preset(), Infinity, cutter);
   const search = searchRowOf(snapshot.query, snapshot.cursor, inner, cutter);
   const head = [
     snapshot.editing ? [{ t: search.map((span) => span.t).join(""), s: FADED }] : search,
@@ -100,6 +100,7 @@ export function pickerFrameOf(
     const previewWidth = inner - listWidth - COLUMN_LINE_CELLS;
     const list = listOf(listWidth, Math.min(height - 1, MOST_LISTED));
     const preview = previewOf(snapshot.preview, previewWidth, height);
+    const tabs = tabsFor(listWidth);
     const body = sideBySideOf(list.rows, tabs, preview.rows, listWidth, previewWidth, height, glyphs.preset(), cutter);
     const previewLeft = CONTENT_LEFT + listWidth + COLUMN_LINE_CELLS;
     const regions = [
@@ -109,6 +110,7 @@ export function pickerFrameOf(
     return frameOf([body], regions, preview.max, { section: 1, column: listWidth + 1 });
   }
   const list = listOf(inner, Math.max(1, Math.min(bodyMax - 1, MOST_LISTED)));
+  const tabs = tabsFor(inner);
   const listRegions = listRegionsOf(list.owners, inner, list.rows.length, tabPlaces, BODY_TOP + list.rows.length);
   const belowHeight = snapshot.preview ? previewBelowHeightOf(bodyMax, list.rows.length) : 0;
   if (snapshot.preview && belowHeight > 0) {
