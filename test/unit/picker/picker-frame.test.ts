@@ -198,7 +198,16 @@ test("the rows beside the preview are at most twelve, with the tabs last", () =>
   const rows = texts(frameOf(snapshotOf(drafts(2), { preview: PREVIEW }), 80, 30));
 
   expect(rows.length).toBe(6 + 12 + 1);
-  expect(rows[4 + 11]).toContain("This folder");
+  expect(rows[4 + 11]).toContain("Folder 3");
+});
+
+test("beside the preview the tabs shorten their names to fit the list's column", () => {
+  const { frameOf } = makeSUT();
+
+  const rows = texts(frameOf(snapshotOf(drafts(2), { preview: PREVIEW }), 90, 30));
+
+  const tabs = rows[4 + 11];
+  expect(tabs.slice(2, tabs.indexOf("│", 2)).trim()).toBe("Folder 3   Project 3   All 3");
 });
 
 test("a short terminal keeps six rows for the prompt beside the preview too", () => {
