@@ -23,6 +23,7 @@ const EMPTY: PickerSnapshot = {
     { scope: "all", count: 0 },
   ],
   total: 0,
+  scoped: [],
   help: false,
   query: "",
   cursor: 0,
@@ -44,10 +45,8 @@ test("show draws the model's snapshot and key hints as a picker sheet under the 
 
 test("the drawn picker sheet follows the terminal's width", () => {
   const { sut, omp, model } = makeSUT();
-  model.shown = {
-    ...EMPTY,
-    rows: [{ text: "a draft ".repeat(20), age: "2h", place: "proj", selected: false, hits: [] }],
-  };
+  const draft = { text: "a draft ".repeat(20), age: "2h", place: "proj" };
+  model.shown = { ...EMPTY, rows: [{ ...draft, selected: false, hits: [] }], scoped: [draft] };
   void sut.show(model);
   const look = omp.drawn();
   omp.columns = 60;

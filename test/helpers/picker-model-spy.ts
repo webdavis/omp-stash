@@ -10,7 +10,16 @@ export class PickerModelSpy implements PickerModel {
   changed = false;
 
   constructor(
-    public shown: PickerSnapshot = { scope: "path", scopes: [], total: 0, help: false, query: "", cursor: 0, rows: [] },
+    public shown: PickerSnapshot = {
+      scope: "path",
+      scopes: [],
+      total: 0,
+      scoped: [],
+      help: false,
+      query: "",
+      cursor: 0,
+      rows: [],
+    },
   ) {}
 
   hints(): PickerHint[] {

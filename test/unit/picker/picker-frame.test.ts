@@ -50,6 +50,7 @@ function snapshotOf(rows: PickerRow[], more: Partial<PickerSnapshot> = {}): Pick
     cursor: 0,
     rows,
     total: rows.length,
+    scoped: rows,
     help: false,
     ...more,
   };
@@ -73,6 +74,18 @@ test("a box with short drafts is as wide as its scope tabs", () => {
   const frame = frameOf(snapshotOf([row("short")]), 100, 24);
 
   expect(frame.width).toBe(4 + TABS_WIDTH);
+});
+
+test("the box keeps the width of the scope's drafts while the filter hides the widest", () => {
+  const { frameOf } = makeSUT();
+
+  const frame = frameOf(
+    snapshotOf([row("short")], { query: "sh", scoped: [row("short"), row("x".repeat(60))] }),
+    100,
+    24,
+  );
+
+  expect(frame.width).toBe(4 + 2 + 60 + 4 + 3);
 });
 
 test("the box never grows wider than the terminal", () => {

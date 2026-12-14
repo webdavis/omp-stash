@@ -60,6 +60,7 @@ test("the snapshot shows the scope, the query, the rows and the selection", () =
     empty: undefined,
     scopes: COUNTS,
     total: 1,
+    scoped: [{ text: "fix the retry loop", age: "4m", place: "~/a" }],
     help: false,
     rows: [{ text: "fix the retry loop", age: "4m", place: "~/a", selected: true, hits: [] }],
     preview: {

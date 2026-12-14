@@ -1,10 +1,10 @@
 import { markedTextOf } from "./marked-text.ts";
-import type { MatchingLine, PickerRow } from "./picker.ts";
+import type { MatchingLine, PickerRow, ScopedDraft } from "./picker.ts";
 import { firstLineOf } from "../place/row-text.ts";
 import type { Span } from "./span.ts";
 import type { TextCutter } from "./text-cutter.ts";
 
-type Column = { of: (row: PickerRow) => string; width: number };
+type Column = { of: (row: ScopedDraft) => string; width: number };
 type Measured = { widest: number; columns: Column[] };
 
 const COLUMNS: Column["of"][] = [(row) => row.age, (row) => row.place, (row) => row.branch ?? ""];
@@ -18,7 +18,7 @@ const MARKED: Span = { t: " •", s: "bar" };
 const ELLIPSIS = "…";
 const LINE_LEAD_CELLS = LEAD_CELLS + "  ↳ 00 ".length;
 
-export function draftListWidthOf(rows: PickerRow[], cutter: TextCutter): number {
+export function draftListWidthOf(rows: ScopedDraft[], cutter: TextCutter): number {
   const { widest, columns } = measuredOf(rows, cutter);
   return LEAD_CELLS + widest + tailOf(columns);
 }
@@ -89,7 +89,7 @@ function deletedRowOf(row: PickerRow, width: number, undoKey: string, cutter: Te
   return [{ t: gone, s: "label italic" }, ...undo, ...padding(room - cutter.widthOf(gone))];
 }
 
-function measuredOf(rows: PickerRow[], cutter: TextCutter): Measured {
+function measuredOf(rows: ScopedDraft[], cutter: TextCutter): Measured {
   const widest = (texts: string[]) => texts.reduce((most, text) => Math.max(most, cutter.widthOf(text)), 0);
   return {
     widest: widest(rows.map((row) => firstLineOf(row.text))),
