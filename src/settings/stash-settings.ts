@@ -25,6 +25,8 @@ export type StashSettings = {
   listSize: (typeof LIST_SIZES)[number];
   stashKey: string;
   pickKey: string;
+  stashCopyKey: string;
+  swapKey: string;
   autoRestore: boolean;
   scope: Scope;
 } & Record<PickerKeySetting, string>;
@@ -35,6 +37,8 @@ export const DEFAULT_SETTINGS: StashSettings = {
   listSize: 2,
   stashKey: "alt+s",
   pickKey: "alt+shift+s",
+  stashCopyKey: "ctrl+alt+s",
+  swapKey: "alt+x",
   autoRestore: false,
   scope: "path",
   ...DEFAULT_PICKER_KEYS,

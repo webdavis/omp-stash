@@ -1,4 +1,4 @@
-export type KeyUse = "stash" | "pick";
+export type KeyUse = "stash" | "pick" | "stash a copy" | "swap";
 
 export interface SetupNotices {
   settingRejected(name: string, value: unknown, using: unknown): void;

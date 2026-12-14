@@ -52,6 +52,17 @@ test("a taken pick key is warned as not opening the picker", () => {
   ]);
 });
 
+test.each([
+  ["stash a copy", "stash a copy"],
+  ["swap", "swap the prompt with a draft"],
+] as const)("a taken %s key is warned with what it will not do", (use, lost) => {
+  const { sut, notifier } = makeSUT();
+
+  sut.keyTaken("alt+x", "omp app.model.cycle", use);
+
+  expect(notifier.messages).toEqual([`warning alt+x is already used by omp app.model.cycle, so it will not ${lost}`]);
+});
+
 test("unreadable settings show once", () => {
   const { sut, notifier } = makeSUT();
 
