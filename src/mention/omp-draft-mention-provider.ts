@@ -33,7 +33,7 @@ export class OmpDraftMentionProvider {
 
   constructor(
     private readonly context: () => {
-      ui: Pick<ExtensionContext["ui"], "addAutocompleteProvider" | "getEditorText">;
+      ui: Pick<ExtensionContext["ui"], "addAutocompleteProvider" | "onTerminalInput" | "getEditorText">;
     },
     private readonly reader: DraftReader,
     private readonly scope: CurrentScope,
@@ -48,7 +48,9 @@ export class OmpDraftMentionProvider {
   add(): void {
     if (this.added) return;
     this.added = true;
-    this.context().ui.addAutocompleteProvider(this.factory);
+    const { ui } = this.context();
+    ui.addAutocompleteProvider(this.factory);
+    ui.onTerminalInput(this.input);
   }
 
   readonly input = (data: string): { data: string } | undefined => {
