@@ -4,6 +4,7 @@ export class VimSettingStub implements VimSetting {
   constructor(
     private readonly vim: boolean,
     private readonly start: "insert" | "normal" = "insert",
+    private readonly everyYank = false,
   ) {}
 
   on(): boolean {
@@ -12,5 +13,9 @@ export class VimSettingStub implements VimSetting {
 
   startMode(): "insert" | "normal" {
     return this.start;
+  }
+
+  yanksToClipboard(): boolean {
+    return this.everyYank;
   }
 }

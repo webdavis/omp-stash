@@ -10,9 +10,8 @@ export type Store = {
 export const NO_REGISTERS: Registers = { named: {} };
 
 const LETTER = /^[a-zA-Z]$/;
-const NUMBERED_OR_SMALL = /^[0-9-]$/;
-const CLIPBOARD = /^[+*]$/;
-const READABLE = /^[a-zA-Z0-9-]$/;
+const NUMBERED_SMALL_OR_CLIPBOARD = /^[0-9+*-]$/;
+const READABLE = /^[a-zA-Z0-9+*-]$/;
 
 export function stored(registers: Registers, { text, linewise, yank, name }: Store): Registers {
   if (name === "_") return registers;
@@ -25,17 +24,21 @@ export function stored(registers: Registers, { text, linewise, yank, name }: Sto
     return { unnamed: entry, named: { ...registers.named, [key]: entry } };
   }
   const entry = { text, linewise };
-  // shortcut: "+ and "* are the unnamed register until the picker has a clipboard port.
-  if (name !== undefined && CLIPBOARD.test(name)) return { ...registers, unnamed: entry };
-  if (name !== undefined && NUMBERED_OR_SMALL.test(name))
+  if (name !== undefined && NUMBERED_SMALL_OR_CLIPBOARD.test(name))
     return { unnamed: entry, named: { ...registers.named, [name]: entry } };
   if (yank) return { unnamed: entry, named: { ...registers.named, "0": entry } };
   if (linewise || text.includes("\n")) return { unnamed: entry, named: { ...shifted(registers.named), "1": entry } };
   return { unnamed: entry, named: { ...registers.named, "-": entry } };
 }
 
+export function clipboardLoaded(registers: Registers, name: string, text: string): Registers {
+  const linewise = text.endsWith("\n");
+  const entry = { text: linewise ? text.slice(0, -1) : text, linewise };
+  return { ...registers, named: { ...registers.named, [name]: entry } };
+}
+
 export function registerNamed(registers: Registers, name: string | undefined): Register | undefined {
-  if (name === undefined || name === '"' || CLIPBOARD.test(name)) return registers.unnamed;
+  if (name === undefined || name === '"') return registers.unnamed;
   return READABLE.test(name) ? registers.named[name.toLowerCase()] : undefined;
 }
 

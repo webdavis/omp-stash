@@ -4,6 +4,7 @@ import { FollowingTextWindow } from "../../../src/picker/following-text-window.t
 import { MeasuredTextCutter } from "../../../src/picker/measured-text-cutter.ts";
 import type { PickerHint, PickerPreview, PickerRow, PickerSnapshot } from "../../../src/picker/picker.ts";
 import { pickerFrameOf, type PickerFrame } from "../../../src/picker/picker-frame.ts";
+import { targetAt } from "../../../src/picker/pointer.ts";
 import { GlyphsStub } from "../../helpers/glyphs-stub.ts";
 import { MarkdownSpy } from "../../helpers/markdown-spy.ts";
 import { trackForMemoryLeaks } from "../../helpers/track-for-memory-leaks.ts";
@@ -107,6 +108,14 @@ test("the box stacks the title, the filter, the count, the drafts, the tabs and 
     "│ enter insert     esc close     ctrl-/ all keys",
     "╰─╯",
   ]);
+});
+
+test("the count adds how many listed drafts are marked", () => {
+  const { frameOf } = makeSUT();
+
+  const frame = frameOf(snapshotOf([{ ...row("one", true), marked: true }, row("two")], { total: 3 }), 100, 24);
+
+  expect(texts(frame)[2]).toStartWith("│   2/3 (1) ");
 });
 
 test("the list shows at most ten drafts, leaving six rows for the prompt", () => {
@@ -290,6 +299,90 @@ test("an edit shows the short key row even while all keys show", () => {
   const rows = texts(frameOf(snapshotOf(drafts(2), { preview: PREVIEW, editing, help: true }), 80, 30));
 
   expect(rows.at(-2)).toContain("enter insert     esc close     ctrl-/ all keys");
+});
+
+test("the frame says which draft, tab or part of the list each cell belongs to", () => {
+  const { frameOf } = makeSUT();
+
+  const { regions } = frameOf(snapshotOf(drafts(2)), 100, 24);
+
+  expect([
+    targetAt(regions, 4, 2),
+    targetAt(regions, 5, 30),
+    targetAt(regions, 6, 2),
+    targetAt(regions, 6, 2 + 16),
+    targetAt(regions, 6, 2 + 33),
+    targetAt(regions, 6, 2 + 15),
+    targetAt(regions, 3, 2),
+    targetAt(regions, 4, 1),
+  ]).toEqual([
+    { on: "row", index: 0 },
+    { on: "row", index: 1 },
+    { on: "tab", scope: "path" },
+    { on: "tab", scope: "project" },
+    { on: "tab", scope: "all" },
+    undefined,
+    undefined,
+    undefined,
+  ]);
+});
+
+test("the cells of a scrolled list belong to the drafts they show, both rows of a draft with its matching line", () => {
+  const { frameOf } = makeSUT();
+  const rows = drafts(15, 14).map((row, index) =>
+    index === 14 ? { ...row, line: { number: 3, text: "deep", hits: [0] } } : row,
+  );
+
+  const { regions } = frameOf(snapshotOf(rows), 100, 24);
+
+  expect([4, 12, 13].map((row) => targetAt(regions, row, 3))).toEqual([
+    { on: "row", index: 6 },
+    { on: "row", index: 14 },
+    { on: "row", index: 14 },
+  ]);
+});
+
+test("beside the preview, the cells belong to the drafts, the blank list rows, the tabs and the preview", () => {
+  const { frameOf } = makeSUT();
+
+  const { regions } = frameOf(snapshotOf(drafts(2), { preview: PREVIEW }), 80, 30);
+
+  expect([
+    targetAt(regions, 5, 3),
+    targetAt(regions, 9, 3),
+    targetAt(regions, 15, 3),
+    targetAt(regions, 4, 39),
+    targetAt(regions, 15, 77),
+    targetAt(regions, 9, 37),
+  ]).toEqual([
+    { on: "row", index: 1 },
+    { on: "list" },
+    { on: "tab", scope: "path" },
+    { on: "preview" },
+    { on: "preview" },
+    undefined,
+  ]);
+});
+
+test("below the list, the preview's cells belong to the preview", () => {
+  const { frameOf } = makeSUT();
+
+  const { regions } = frameOf(snapshotOf(drafts(2), { preview: PREVIEW }), 79, 24);
+
+  expect([7, 8, 13, 14].map((row) => targetAt(regions, row, 3))).toEqual([
+    undefined,
+    { on: "preview" },
+    { on: "preview" },
+    undefined,
+  ]);
+});
+
+test("a list that says why it is empty has no draft cells", () => {
+  const { frameOf } = makeSUT();
+
+  const { regions } = frameOf(snapshotOf([], { empty: "nothing stashed" }), 100, 24);
+
+  expect(targetAt(regions, 4, 3)).toEqual({ on: "list" });
 });
 
 function makeSUT() {

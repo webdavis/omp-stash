@@ -8,5 +8,9 @@ type StashTerm = { stash?: PickerFrame; palette?: Palette };
 definePickerLook("omp-stash", (node, cx) => {
   const { stash, palette } = pickerTerm(node) as StashTerm;
   if (!stash || !palette) return { rows: [] };
-  return { rows: stash.rows.map((row) => paintedRow(row, palette, cx.theme)) };
+  const pointer = node.children()[0];
+  return {
+    rows: stash.rows.map((row) => paintedRow(row, palette, cx.theme)),
+    ...(pointer && { hits: [{ row: 0, col: 0, width: stash.width, height: stash.rows.length, node: pointer }] }),
+  };
 });

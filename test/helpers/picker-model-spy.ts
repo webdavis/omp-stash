@@ -1,5 +1,6 @@
 import type { PickerHint, PickerKey, PickerSnapshot } from "../../src/picker/picker.ts";
 import type { PickerAnswer, PickerModel } from "../../src/picker/picker-model.ts";
+import type { PointerButton, PointerTarget } from "../../src/picker/pointer.ts";
 
 export class PickerModelSpy implements PickerModel {
   readonly messages: string[] = [];
@@ -34,6 +35,11 @@ export class PickerModelSpy implements PickerModel {
 
   press(key: PickerKey): PickerAnswer {
     this.messages.push(`press ${key.id} ${key.printable}`);
+    return this.answer;
+  }
+
+  point(target: PointerTarget, button: PointerButton): PickerAnswer {
+    this.messages.push(`point ${JSON.stringify(target)} ${button}`);
     return this.answer;
   }
 }

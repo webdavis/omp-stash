@@ -1,5 +1,6 @@
 import { expect, test } from "bun:test";
-import { scopeTabsOf } from "../../../src/picker/scope-tabs.ts";
+import { MeasuredTextCutter } from "../../../src/picker/measured-text-cutter.ts";
+import { scopeTabPlacesOf, scopeTabsOf } from "../../../src/picker/scope-tabs.ts";
 
 const SCOPES = [
   { scope: "path", count: 5 },
@@ -30,5 +31,15 @@ test("with the nerd icon set each tab gets round caps in its own colour", () => 
     { t: "\ue0b6", s: "tabOff bg:fill" },
     { t: "Everywhere 9", s: "tabOffText bg:tabOff" },
     { t: "\ue0b4", s: "tabOff bg:fill" },
+  ]);
+});
+
+test("each tab's place is where its first cell and its width lie in the tabs row", () => {
+  const places = scopeTabPlacesOf([...SCOPES], "unicode", new MeasuredTextCutter(Bun.stringWidth));
+
+  expect(places).toEqual([
+    { scope: "path", left: 0, width: 15 },
+    { scope: "project", left: 16, width: 16 },
+    { scope: "all", left: 33, width: 14 },
   ]);
 });

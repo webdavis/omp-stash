@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { NO_REGISTERS, registerNamed, stored } from "../../../src/vim/registers.ts";
+import { clipboardLoaded, NO_REGISTERS, registerNamed, stored } from "../../../src/vim/registers.ts";
 
 test("a yank fills the unnamed register and register 0", () => {
   const registers = stored(NO_REGISTERS, { text: "loop", linewise: false, yank: true });
@@ -54,11 +54,25 @@ test("the black hole register keeps nothing and leaves the others alone", () => 
   expect(registers).toBe(yanked);
 });
 
-test('"+ and "* stand for the unnamed register', () => {
-  const registers = stored(NO_REGISTERS, { text: "loop", linewise: false, yank: true, name: "+" });
+test('"+ and "* each keep their own text, and fill the unnamed register too', () => {
+  const plus = stored(NO_REGISTERS, { text: "loop", linewise: false, yank: true, name: "+" });
 
+  const registers = stored(plus, { text: "retry", linewise: true, yank: true, name: "*" });
+
+  expect(registerNamed(registers, "+")).toEqual({ text: "loop", linewise: false });
+  expect(registerNamed(registers, "*")).toEqual({ text: "retry", linewise: true });
+  expect(registerNamed(registers, undefined)).toEqual({ text: "retry", linewise: true });
+  expect(registerNamed(registers, "0")).toBeUndefined();
+});
+
+test("the clipboard's text loads into its register alone, as lines when it ends with a line break", () => {
+  const yanked = stored(NO_REGISTERS, { text: "loop", linewise: false, yank: true });
+
+  const registers = clipboardLoaded(clipboardLoaded(yanked, "+", "retry"), "*", "one\ntwo\n");
+
+  expect(registerNamed(registers, "+")).toEqual({ text: "retry", linewise: false });
+  expect(registerNamed(registers, "*")).toEqual({ text: "one\ntwo", linewise: true });
   expect(registerNamed(registers, undefined)).toEqual({ text: "loop", linewise: false });
-  expect(registerNamed(registers, "*")).toEqual({ text: "loop", linewise: false });
 });
 
 test("a register never written, or a name vim has no register for, is empty", () => {

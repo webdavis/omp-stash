@@ -41,13 +41,13 @@ test("ctrl+n moves down", () => {
   expect(command).toEqual({ do: "move", by: 1 });
 });
 
-test("tab is ignored", () => {
+test("tab selects the chosen draft", () => {
   const { sut } = makeSUT();
   const key: PickerKey = { id: "tab" };
 
   const command = sut.commandFor(key);
 
-  expect(command).toEqual({ do: "ignore" });
+  expect(command).toEqual({ do: "mark" });
 });
 
 test("ctrl+space cycles the scope", () => {
@@ -66,6 +66,24 @@ test("enter inserts", () => {
   const command = sut.commandFor(key);
 
   expect(command).toEqual({ do: "insert" });
+});
+
+test("alt+i inserts and keeps the draft", () => {
+  const { sut } = makeSUT();
+  const key: PickerKey = { id: "alt+i" };
+
+  const command = sut.commandFor(key);
+
+  expect(command).toEqual({ do: "insert-keep" });
+});
+
+test("ctrl+y copies", () => {
+  const { sut } = makeSUT();
+  const key: PickerKey = { id: "ctrl+y" };
+
+  const command = sut.commandFor(key);
+
+  expect(command).toEqual({ do: "copy" });
 });
 
 test("alt+up and alt+k prepend", () => {
@@ -181,6 +199,15 @@ test("alt+e edits the chosen draft", () => {
   const command = sut.commandFor(key);
 
   expect(command).toEqual({ do: "edit-draft" });
+});
+
+test("ctrl+g opens the chosen draft in the user's editor", () => {
+  const { sut } = makeSUT();
+  const key: PickerKey = { id: "ctrl+g" };
+
+  const command = sut.commandFor(key);
+
+  expect(command).toEqual({ do: "external" });
 });
 
 test("ctrl+s saves an edited draft", () => {
@@ -308,9 +335,13 @@ test("the hints name each action after the first key that does it and mark those
   expect(hints).toEqual([
     { key: "↑/↓", does: "move" },
     { key: "enter", does: "insert", compact: true },
+    { key: "alt-i", does: "keep" },
     { key: "alt-↑", does: "above" },
     { key: "alt-↓", does: "below" },
+    { key: "tab", does: "select" },
+    { key: "ctrl-y", does: "copy" },
     { key: "alt-e", does: "edit" },
+    { key: "ctrl-g", does: "editor" },
     { key: "ctrl-x", does: "delete" },
     { key: "ctrl-minus", does: "undo" },
     { key: "ctrl-space", does: "scope" },
@@ -335,9 +366,13 @@ test("the hints show the first key of each setting", () => {
   expect(hints).toEqual([
     { key: "k/j", does: "move" },
     { key: "ctrl-m", does: "insert", compact: true },
+    { key: "alt-i", does: "keep" },
     { key: "alt-↑", does: "above" },
     { key: "alt-↓", does: "below" },
+    { key: "tab", does: "select" },
+    { key: "ctrl-y", does: "copy" },
     { key: "alt-e", does: "edit" },
+    { key: "ctrl-g", does: "editor" },
     { key: "ctrl-x", does: "delete" },
     { key: "ctrl-minus", does: "undo" },
     { key: "ctrl-space", does: "scope" },

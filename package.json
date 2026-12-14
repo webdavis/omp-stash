@@ -104,6 +104,11 @@
         "default": "enter",
         "description": "Sets the picker keys that insert the draft at the cursor. Put a space between key names. Restart omp to apply the change."
       },
+      "pickerKeepKeys": {
+        "type": "string",
+        "default": "alt+i",
+        "description": "Sets the picker keys that insert the draft at the cursor and keep it in the stash. Put a space between key names. Restart omp to apply the change."
+      },
       "pickerStartKeys": {
         "type": "string",
         "default": "alt+up alt+k",
@@ -113,6 +118,16 @@
         "type": "string",
         "default": "alt+down alt+j",
         "description": "Sets the picker keys that put the draft on a line below the prompt text. Put a space between key names. Restart omp to apply the change."
+      },
+      "pickerMarkKeys": {
+        "type": "string",
+        "default": "tab",
+        "description": "Sets the picker keys that select the chosen draft, or take its selection away, so that the next action acts on every selected draft. Put a space between key names. Restart omp to apply the change."
+      },
+      "pickerCopyKeys": {
+        "type": "string",
+        "default": "ctrl+y",
+        "description": "Sets the picker keys that copy the draft to the clipboard. Put a space between key names. Restart omp to apply the change."
       },
       "pickerEditKeys": {
         "type": "string",

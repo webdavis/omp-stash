@@ -44,7 +44,13 @@ The preview shows the chosen draft in full: its age, project, branch and number 
 
 `alt+e` edits the chosen draft in place. The preview opens if it is hidden and shows the draft's raw text with a cursor, while the list and the prompt stay in view. A tag before the preview's tags shows the editor's mode. `ctrl+s` saves the text and goes back to the list. An empty draft is not saved. `ctrl+c` stops editing without saving. If you changed the text, the key row first shows `ctrl-c discard changes`: a second `ctrl+c` drops the changes, and any other key goes on editing. `ctrl+g` opens the text in the program that `$VISUAL` or `$EDITOR` names. When that program closes, its text is in the editor, not saved yet.
 
-If omp's Vim mode is on, the draft editor works as omp's prompt does in Vim mode, and starts in the mode that omp's `tui.vimStartMode` setting names. It adds `/` and `?` to search the draft, `n`, `N`, `*` and `#` to search again, `H`, `M` and `L`, marks with `m`, `'` and `` ` ``, `ctrl+f`, `ctrl+b`, `ctrl+e` and `ctrl+y` to scroll, and `zz`, `zt` and `zb`. If Vim mode is off, the line-edit keys of the filter work, `enter` starts a new line, and `escape` also stops editing.
+If omp's Vim mode is on, the draft editor works as omp's prompt does in Vim mode, and starts in the mode that omp's `tui.vimStartMode` setting names. It adds `/` and `?` to search the draft, `n`, `N`, `*` and `#` to search again, `H`, `M` and `L`, marks with `m`, `'` and `` ` ``, `ctrl+f`, `ctrl+b`, `ctrl+e` and `ctrl+y` to scroll, and `zz`, `zt` and `zb`. As in omp's prompt, the `+` and `*` registers are the system clipboard: `"+y` copies to the clipboard and `"+p` puts the clipboard's text. If omp's `tui.vimYankToClipboard` setting is on, every yank also copies to the clipboard. If Vim mode is off, the line-edit keys of the filter work, `enter` starts a new line, and `escape` also stops editing.
+
+`alt+i` inserts the draft and keeps it in the stash. `ctrl+y` copies the draft to the clipboard, and the picker stays open. `ctrl+g` opens the draft in the program that `$VISUAL` or `$EDITOR` names. When that program closes, the draft gets the text of its file. If the file is empty, the draft stays as it was.
+
+`tab` selects the chosen draft, or takes its selection away, and moves down one row. A dot marks a selected draft, and the count adds the number of selected drafts, such as `5/6 (2)`. While drafts are selected, the keys that insert, keep, copy, delete or open drafts in an editor act on the selected drafts in the order of the list instead of on the chosen draft. The drafts go in, or are copied, as one text with a blank line between them. `ctrl+g` opens one file for each draft.
+
+A click on a draft chooses it, and a click on the chosen draft inserts it. A click on a tab changes the scope. The mouse wheel over the list moves through the drafts, and over the preview it scrolls the preview.
 
 The row at the bottom shows the most used keys. `ctrl+/` shows all the keys, and shows fewer again.
 
@@ -53,12 +59,15 @@ The row at the bottom shows the most used keys. `ctrl+/` shows all the keys, and
 | `up`, `ctrl+p`                     | `pickerUpKeys`          | Moves up through the drafts                                      |
 | `down`, `ctrl+n`                   | `pickerDownKeys`        | Moves down through the drafts                                    |
 | `enter`                            | `pickerInsertKeys`      | Inserts the draft at the cursor                                  |
+| `alt+i`                            | `pickerKeepKeys`        | Inserts the draft at the cursor and keeps it in the stash        |
 | `alt+up`, `alt+k`                  | `pickerStartKeys`       | Puts the draft on a line above the prompt text                   |
 | `alt+down`, `alt+j`                | `pickerEndKeys`         | Puts the draft on a line below the prompt text                   |
+| `tab`                              | `pickerMarkKeys`        | Selects the draft, or takes its selection away                   |
+| `ctrl+y`                           | `pickerCopyKeys`        | Copies the draft to the clipboard                                |
 | `alt+e`                            | `pickerEditKeys`        | Edits the draft in place                                         |
 | `ctrl+s`                           | `pickerSaveKeys`        | Saves the draft that you edit                                    |
 | `ctrl+c`                           | `pickerCancelKeys`      | Stops editing the draft without saving it                        |
-| `ctrl+g`                           | `pickerEditorKeys`      | Opens the draft that you edit in `$VISUAL` or `$EDITOR`          |
+| `ctrl+g`                           | `pickerEditorKeys`      | Opens the draft in `$VISUAL` or `$EDITOR`                        |
 | `ctrl+x`                           | `pickerDeleteKeys`      | Deletes the draft                                                |
 | `ctrl+-`, `ctrl+_`, `ctrl+shift+-` | `pickerUndoKeys`        | Undoes the last deletion. This key works until the picker closes |
 | `ctrl+space`                       | `pickerScopeKeys`       | Changes the scope: this folder, this project, or all drafts      |
@@ -110,6 +119,7 @@ The picker keys have their own settings. Refer to [The picker](#the-picker).
 - A prompt with a pasted chip or an attached image, such as `📄 #1` or `📷 #1`, does not go in the stash. omp does not let an extension read the content behind the label. The extension shows a warning. To paste plain text, press `Ctrl+Shift+V`.
 - A draft can contain a maximum of 1,000,000 characters. A draft cannot contain a NUL character.
 - In Vim mode, the draft editor has no block Visual mode, macros, `:` commands, `ctrl+d` or `ctrl+u`.
+- While the picker is open, it takes the mouse. To select text with the mouse, hold the terminal's modifier key, usually `shift`.
 - The picker and the indicator show only in an interactive session. Subagents do not use the stash.
 
 ## Storage
