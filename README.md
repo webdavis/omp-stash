@@ -28,6 +28,8 @@ Restart omp after the install.
 
 An indicator above the prompt shows the drafts in the stash. The mark at its left edge is a part of the indicator.
 
+Type `@st:` at the start of a line or after a space to list the drafts of the current scope in omp's completion popup. Letters after the colon filter the drafts as the picker's filter does. `Tab` puts the chosen draft's text in place of `@st:` and removes the draft from the stash. The popup only inserts drafts; use the picker to copy, edit or keep them.
+
 Run `/stash` to see the number of drafts, the auto-restore state and the database path. Run `/stash auto` to set auto-restore to on or off for the current session.
 
 If auto-restore is on, the extension restores the newest draft after you send your next prompt. A `!` shell command is not a prompt.
