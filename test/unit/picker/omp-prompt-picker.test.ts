@@ -5,13 +5,14 @@ import { MeasuredTextCutter } from "../../../src/picker/measured-text-cutter.ts"
 import { OmpPromptPicker } from "../../../src/picker/omp-prompt-picker.ts";
 import type { PickerSnapshot } from "../../../src/picker/picker.ts";
 import type { Span } from "../../../src/picker/span.ts";
-import { PLUM } from "../../../src/theme/palette.ts";
+import { OMP, PLUM } from "../../../src/theme/palette.ts";
 import { ExternalEditorSpy } from "../../helpers/external-editor-spy.ts";
 import { GlyphsStub } from "../../helpers/glyphs-stub.ts";
 import { MarkdownSpy } from "../../helpers/markdown-spy.ts";
 import { OmpPromptSpy } from "../../helpers/omp-prompt-spy.ts";
 import { PickerModelSpy } from "../../helpers/picker-model-spy.ts";
 import { TickerSpy } from "../../helpers/ticker-spy.ts";
+import { ThemesStub } from "../../helpers/themes-stub.ts";
 import { trackForMemoryLeaks } from "../../helpers/track-for-memory-leaks.ts";
 
 const EMPTY: PickerSnapshot = {
@@ -226,6 +227,20 @@ test("while it shows, the picker looks four times a second for a change the mode
   expect(omp.messages.filter((message) => message === "redraw")).toEqual(["redraw"]);
 });
 
+test("while it shows, the picker redraws in the theme's new colours when the theme changes", async () => {
+  const { sut, omp, model, ticker, themes } = makeSUT();
+  void sut.show(model);
+  const look = omp.drawn();
+  omp.mount();
+  themes.current = OMP;
+  themes.isChanged = true;
+
+  await ticker.fire();
+
+  expect(omp.messages.filter((message) => message === "redraw")).toEqual(["redraw"]);
+  expect(look().term.palette).toEqual(OMP);
+});
+
 function texts(rows: Span[][]): string[] {
   return rows.map((row) => row.map((span) => span.t).join(""));
 }
@@ -236,13 +251,14 @@ function makeSUT(edited: (string | undefined)[] = []) {
   const model = new PickerModelSpy();
   const ticker = new TickerSpy();
   const windows = { made: 0, text: 0 };
+  const themes = new ThemesStub(PLUM);
   const sut = new OmpPromptPicker(
     omp.context,
     omp.sheet,
     omp.keyboard,
     new MeasuredTextCutter(Bun.stringWidth),
     new GlyphsStub(),
-    PLUM,
+    themes,
     () => {
       windows.made++;
       return new FollowingListWindow();
@@ -260,5 +276,6 @@ function makeSUT(edited: (string | undefined)[] = []) {
   trackForMemoryLeaks(model, "PickerModelSpy");
   trackForMemoryLeaks(editor, "ExternalEditorSpy");
   trackForMemoryLeaks(ticker, "TickerSpy");
-  return { sut, omp, model, windows, editor, ticker };
+  trackForMemoryLeaks(themes, "ThemesStub");
+  return { sut, omp, model, windows, editor, ticker, themes };
 }

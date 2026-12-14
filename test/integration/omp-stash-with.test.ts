@@ -16,6 +16,8 @@ import { ExternalEditorSpy } from "../helpers/external-editor-spy.ts";
 import { VimEngineSpy } from "../helpers/vim-engine-spy.ts";
 import { VimSettingStub } from "../helpers/vim-setting-stub.ts";
 import { OmpAutocompleteSpy } from "../helpers/omp-autocomplete-spy.ts";
+import { ThemeFilesSpy, type ThemeFile } from "../helpers/theme-files-spy.ts";
+import { PLUM } from "../../src/theme/palette.ts";
 
 const STASH_KEY = "alt+s";
 const PICK_KEY = "alt+shift+s";
@@ -372,13 +374,28 @@ test("the picker opens under the prompt, which stays in view", async () => {
   expect(omp.pickerPlacement).toBe("belowEditor");
 });
 
-async function makeSUT({ settings = {} }: { settings?: Record<string, unknown> } = {}) {
+test("the picker paints in the theme file that the settings name", async () => {
+  const { omp } = await makeSUT({
+    settings: { theme: "mine" },
+    themes: { "/agent/omp-stash/themes/mine.json": { text: `{"colors":{"tabOn":"#aa3355"}}`, modified: 1 } },
+  });
+  await omp.startSession();
+
+  await omp.press(PICK_KEY);
+
+  expect(omp.pickerPalette()).toEqual({ ...PLUM, tabOn: "#aa3355" });
+});
+
+async function makeSUT({
+  settings = {},
+  themes = {},
+}: { settings?: Record<string, unknown>; themes?: Record<string, ThemeFile> } = {}) {
   const omp = new OmpSpy();
   const { database: memory } = memoryDatabase(new UserVersionSchema());
   const outside: Outside = {
     omp,
     startupFolder: "/work",
-    environment: new ProcessEnvironment({}),
+    environment: new ProcessEnvironment({ PI_CODING_AGENT_DIR: "/agent" }),
     clock: new ClockStub(new Date(0)),
     realPaths: new RealPathsSpy((path) => path),
     stashPath: new StashPathStub("/stash.db"),
@@ -393,6 +410,7 @@ async function makeSUT({ settings = {} }: { settings?: Record<string, unknown> }
     vimEngines: new VimEngineSpy().engines,
     externalEditor: new ExternalEditorSpy(),
     clipboard: new ClipboardSpy(),
+    themeFiles: new ThemeFilesSpy(themes),
   };
   await ompStashWith(outside);
   trackForMemoryLeaks(omp, "OmpSpy");

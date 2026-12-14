@@ -45,3 +45,27 @@ export const PLUM: Palette = {
   undoKey: "#8f7a55",
   caret: "#e5e5e7",
 };
+
+export const OMP: Palette = {
+  fill: "",
+  line: "border",
+  accent: "accent",
+  key: "warning",
+  muted: "muted",
+  label: "dim",
+  value: "text",
+  text: "text",
+  strong: "text",
+  faint: "dim",
+  selected: "selectedBg",
+  chip: "selectedBg",
+  bar: "accent",
+  count: "warning",
+  match: "error",
+  tabOn: "selectedBg",
+  tabOnText: "accent",
+  tabOff: "",
+  tabOffText: "muted",
+  undoKey: "dim",
+  caret: "inverse",
+};

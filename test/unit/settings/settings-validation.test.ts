@@ -12,6 +12,7 @@ const DEFAULTS: StashSettings = {
   swapKey: "alt+x",
   autoRestore: false,
   scope: "path",
+  theme: "plum",
   pickerUpKeys: "up ctrl+p",
   pickerDownKeys: "down ctrl+n",
   pickerInsertKeys: "enter",
@@ -165,6 +166,20 @@ test("a pick key that is not text uses the default and is rejected", () => {
   expect(settings.pickKey).toBe(DEFAULTS.pickKey);
   expect(rejected).toEqual([{ name: "pickKey", value: 5, using: DEFAULTS.pickKey }]);
 });
+
+test.each(["omp", "mine", "dark-2"])("the theme name %p is kept", (theme) => {
+  expect(validateSettings({ theme })).toEqual({ settings: { ...DEFAULTS, theme }, rejected: [] });
+});
+
+test.each(["", "Mine", "-dark", "../plum", "my theme", 5])(
+  "a theme name that is not lower-case letters, digits and hyphens uses plum and is rejected: %p",
+  (theme) => {
+    const { settings, rejected } = validateSettings({ theme });
+
+    expect(settings.theme).toBe("plum");
+    expect(rejected).toEqual([{ name: "theme", value: theme, using: "plum" }]);
+  },
+);
 
 test("a setting left unset is not rejected", () => {
   expect(validateSettings({ view: "summary" }).rejected).toEqual([]);
