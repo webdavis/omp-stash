@@ -3,6 +3,8 @@ import { lineEdited, lineTyped, type Line, type LineEdit } from "./line-edit.ts"
 import type { PickerSnapshot } from "./picker.ts";
 import type { Ranked } from "./draft-ranker.ts";
 import { projectContextOf } from "../place/project-context.ts";
+import { exactTimeOf } from "./exact-time.ts";
+import { homePathLabelOf } from "../place/home-path-label.ts";
 import { relativeAgeOf } from "./relative-age.ts";
 import { nextScope, type Scope } from "../draft/scope.ts";
 
@@ -13,11 +15,13 @@ export type PickerState = {
   readonly index: number;
   readonly deleted: readonly Draft[];
   readonly help: boolean;
+  readonly preview: boolean;
+  readonly previewScroll?: { readonly id: number; readonly by: number };
 };
 export type PickerList = { readonly drafts: Draft[]; readonly scopes: PickerSnapshot["scopes"] };
 
-export function pickerStateFor(scope: Scope): PickerState {
-  return { scope, query: "", cursor: 0, index: 0, deleted: [], help: false };
+export function pickerStateFor(scope: Scope, preview = true): PickerState {
+  return { scope, query: "", cursor: 0, index: 0, deleted: [], help: false, preview };
 }
 
 export function selectedDraft(state: PickerState, rows: readonly Draft[]): Draft | undefined {
@@ -49,6 +53,17 @@ export function helpToggled(state: PickerState): PickerState {
   return { ...state, help: !state.help };
 }
 
+export function previewToggled(state: PickerState): PickerState {
+  return { ...state, preview: !state.preview };
+}
+
+export function previewScrolled(state: PickerState, by: number, rows: readonly Draft[], max: number): PickerState {
+  const draft = rows[positionOf(state, rows)];
+  if (draft === undefined) return state;
+  const from = scrollOf(state, draft);
+  return { ...state, previewScroll: { id: draft.id, by: Math.max(0, Math.min(from + by, max)) } };
+}
+
 export function selectedDeleted(state: PickerState, rows: readonly Draft[]): PickerState {
   const draft = selectedDraft(state, rows);
   return draft === undefined ? state : { ...state, deleted: [...state.deleted, draft] };
@@ -66,6 +81,15 @@ export function pickerSnapshotOf(
   home: string | undefined,
 ): PickerSnapshot {
   const position = positionOf(state, rows);
+  const shown = rows.map(({ draft, hits }, index) => ({
+    text: draft.text,
+    age: relativeAgeOf(draft.stashedAt, now),
+    ...projectContextOf(draft.origin, home),
+    selected: index === position,
+    ...(isDeleted(state, draft) && { deleted: true as const }),
+    hits,
+  }));
+  const chosen = shown[position];
   return {
     scope: state.scope,
     query: state.query,
@@ -74,15 +98,29 @@ export function pickerSnapshotOf(
     scopes: list.scopes,
     total: list.drafts.length,
     help: state.help,
-    rows: rows.map(({ draft, hits }, index) => ({
-      text: draft.text,
-      age: relativeAgeOf(draft.stashedAt, now),
-      ...projectContextOf(draft.origin, home),
-      selected: index === position,
-      ...(isDeleted(state, draft) && { deleted: true as const }),
-      hits,
-    })),
+    rows: shown,
+    ...(state.preview &&
+      chosen && {
+        preview: {
+          text: chosen.text,
+          hits: chosen.hits,
+          age: chosen.age,
+          place: chosen.place,
+          ...(chosen.branch && { branch: chosen.branch }),
+          path: pathOf(rows[position].draft, home),
+          time: exactTimeOf(rows[position].draft.stashedAt, now),
+          scroll: scrollOf(state, rows[position].draft),
+        },
+      }),
   };
+}
+
+function scrollOf(state: PickerState, draft: Draft): number {
+  return state.previewScroll?.id === draft.id ? state.previewScroll.by : 0;
+}
+
+function pathOf(draft: Draft, home: string | undefined): string {
+  return draft.origin.path === undefined ? "" : homePathLabelOf(draft.origin.path, home);
 }
 
 function positionOf(state: PickerState, rows: readonly unknown[]): number {

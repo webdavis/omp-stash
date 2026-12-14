@@ -4,4 +4,5 @@ export interface PickerModel {
   snapshot(): PickerSnapshot;
   hints(): PickerHint[];
   press(key: PickerKey): "open" | "closed";
+  previewLimit(max: number): void;
 }
