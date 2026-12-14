@@ -149,6 +149,11 @@ export function pickerSnapshotOf(
     empty: rows.length === 0 ? (list.drafts.length === 0 ? "nothing stashed" : "no match") : undefined,
     scopes: list.scopes,
     total: list.drafts.length,
+    scoped: list.drafts.map((draft) => ({
+      text: draft.text,
+      age: relativeAgeOf(draft.stashedAt, now),
+      ...projectContextOf(draft.origin, home),
+    })),
     help: state.help,
     rows: shown,
     ...(state.preview &&

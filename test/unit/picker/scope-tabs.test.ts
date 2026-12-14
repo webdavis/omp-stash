@@ -7,9 +7,10 @@ const SCOPES = [
   { scope: "project", count: 6 },
   { scope: "all", count: 9 },
 ] as const;
+const CUTTER = new MeasuredTextCutter(Bun.stringWidth);
 
 test("the scopes show as tabs with their counts, the current one on the purple", () => {
-  const tabs = scopeTabsOf([...SCOPES], "project", "unicode");
+  const tabs = scopeTabsOf([...SCOPES], "project", "unicode", Infinity, CUTTER);
 
   expect(tabs).toEqual([
     { t: " This folder 5 ", s: "tabOffText bg:tabOff" },
@@ -21,7 +22,7 @@ test("the scopes show as tabs with their counts, the current one on the purple",
 });
 
 test("with the nerd icon set each tab gets round caps in its own colour", () => {
-  const tabs = scopeTabsOf([SCOPES[0], SCOPES[2]], "path", "nerd");
+  const tabs = scopeTabsOf([SCOPES[0], SCOPES[2]], "path", "nerd", Infinity, CUTTER);
 
   expect(tabs).toEqual([
     { t: "\ue0b6", s: "tabOn bg:fill" },
@@ -35,7 +36,7 @@ test("with the nerd icon set each tab gets round caps in its own colour", () => 
 });
 
 test("each tab's place is where its first cell and its width lie in the tabs row", () => {
-  const places = scopeTabPlacesOf([...SCOPES], "unicode", new MeasuredTextCutter(Bun.stringWidth));
+  const places = scopeTabPlacesOf([...SCOPES], "unicode", Infinity, CUTTER);
 
   expect(places).toEqual([
     { scope: "path", left: 0, width: 15 },

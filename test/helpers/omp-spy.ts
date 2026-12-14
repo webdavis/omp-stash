@@ -54,6 +54,7 @@ export class OmpSpy {
     addAutocompleteProvider: (factory: (current: OmpAutocomplete) => OmpAutocomplete) => {
       this.autocompleteFactories.push(factory);
     },
+    onTerminalInput: () => () => {},
   };
 
   exec = async (): Promise<ExecResult> => ({ stdout: "", stderr: "", code: 1, killed: false });
