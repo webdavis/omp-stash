@@ -116,6 +116,15 @@ test("Enter sends again once Escape has closed the drafts that @st: listed", asy
   expect([escaped, entered]).toEqual([undefined, undefined]);
 });
 
+test("the prompt's keys reach the drafts once, however often they are added", () => {
+  const { sut, popup } = makeSUT();
+
+  sut.add();
+  sut.add();
+
+  expect(popup.inputs).toEqual([sut.input]);
+});
+
 function makeSUT({ removed = { removed: 1 } as RemoveResult } = {}) {
   const current = new OmpAutocompleteSpy();
   const reader = new DraftReaderSpy([FIX, README]);
@@ -124,11 +133,15 @@ function makeSUT({ removed = { removed: 1 } as RemoveResult } = {}) {
   const clock = new ClockStub(NOW);
   const writer = new DraftWriterSpy({ stashed: 1 }, removed);
   const notices = new StashNoticesSpy();
-  const popup = { factories: [] as unknown[], text: "" };
+  const popup = { factories: [] as unknown[], inputs: [] as unknown[], text: "" };
   const sut = new OmpDraftMentionProvider(
     () => ({
       ui: {
         addAutocompleteProvider: (factory) => popup.factories.push(factory),
+        onTerminalInput: (input: (data: string) => unknown) => {
+          popup.inputs.push(input);
+          return () => {};
+        },
         getEditorText: () => popup.text,
       },
     }),
