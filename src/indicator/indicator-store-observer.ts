@@ -1,4 +1,4 @@
-import type { ChangeMarker } from "./change-marker.ts";
+import type { ChangeMarker } from "../draft/change-marker.ts";
 import type { Clock } from "../clock/clock.ts";
 import type { CurrentScope } from "../draft/current-scope.ts";
 import type { DraftReader } from "../draft/draft-reader.ts";
@@ -8,7 +8,7 @@ import type { ScopeFilter } from "../draft/scope.ts";
 import type { Settings } from "../settings/settings.ts";
 import type { StoreObserver } from "../stash/store-observer.ts";
 import type { Switch } from "../settings/switch.ts";
-import type { Ticker } from "./ticker.ts";
+import type { Ticker } from "../clock/ticker.ts";
 
 const POLL_INTERVAL_MS = 250;
 

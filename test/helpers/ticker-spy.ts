@@ -1,4 +1,4 @@
-import type { Ticker } from "../../src/indicator/ticker.ts";
+import type { Ticker } from "../../src/clock/ticker.ts";
 
 export class TickerSpy implements Ticker {
   readonly messages: string[] = [];

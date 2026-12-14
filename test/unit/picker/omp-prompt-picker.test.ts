@@ -11,6 +11,7 @@ import { GlyphsStub } from "../../helpers/glyphs-stub.ts";
 import { MarkdownSpy } from "../../helpers/markdown-spy.ts";
 import { OmpPromptSpy } from "../../helpers/omp-prompt-spy.ts";
 import { PickerModelSpy } from "../../helpers/picker-model-spy.ts";
+import { TickerSpy } from "../../helpers/ticker-spy.ts";
 import { trackForMemoryLeaks } from "../../helpers/track-for-memory-leaks.ts";
 
 const EMPTY: PickerSnapshot = {
@@ -209,6 +210,22 @@ test("a press the model answers with closed gives the keyboard back", async () =
   expect(omp.messages).toContain("keyboard released");
 });
 
+test("while it shows, the picker looks four times a second for a change the model finds, and redraws it", async () => {
+  const { sut, omp, model, ticker } = makeSUT();
+  const shown = sut.show(model);
+  omp.mount();
+
+  await ticker.fire();
+  model.changed = true;
+  await ticker.fire();
+  model.answer = "closed";
+  omp.press("escape");
+  await shown;
+
+  expect(ticker.messages).toEqual(["every 250", "stop"]);
+  expect(omp.messages.filter((message) => message === "redraw")).toEqual(["redraw"]);
+});
+
 function texts(rows: Span[][]): string[] {
   return rows.map((row) => row.map((span) => span.t).join(""));
 }
@@ -217,6 +234,7 @@ function makeSUT(edited: (string | undefined)[] = []) {
   const omp = new OmpPromptSpy();
   const editor = new ExternalEditorSpy(edited);
   const model = new PickerModelSpy();
+  const ticker = new TickerSpy();
   const windows = { made: 0, text: 0 };
   const sut = new OmpPromptPicker(
     omp.context,
@@ -235,10 +253,12 @@ function makeSUT(edited: (string | undefined)[] = []) {
       windows.text++;
       return new FollowingTextWindow();
     },
+    ticker,
   );
   trackForMemoryLeaks(sut, "OmpPromptPicker");
   trackForMemoryLeaks(omp, "OmpPromptSpy");
   trackForMemoryLeaks(model, "PickerModelSpy");
   trackForMemoryLeaks(editor, "ExternalEditorSpy");
-  return { sut, omp, model, windows, editor };
+  trackForMemoryLeaks(ticker, "TickerSpy");
+  return { sut, omp, model, windows, editor, ticker };
 }

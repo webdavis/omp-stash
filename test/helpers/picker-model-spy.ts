@@ -7,6 +7,7 @@ export class PickerModelSpy implements PickerModel {
   answer: PickerAnswer = "open";
   handed: string[] = [];
   shownHints: PickerHint[] = [];
+  changed = false;
 
   constructor(
     public shown: PickerSnapshot = { scope: "path", scopes: [], total: 0, help: false, query: "", cursor: 0, rows: [] },
@@ -22,6 +23,11 @@ export class PickerModelSpy implements PickerModel {
 
   previewLimit(max: number): void {
     this.messages.push(`previewLimit ${max}`);
+  }
+
+  refresh(): boolean {
+    this.messages.push("refresh");
+    return this.changed;
   }
 
   handoff(): string[] {
