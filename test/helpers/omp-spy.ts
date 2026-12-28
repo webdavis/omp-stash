@@ -1,6 +1,7 @@
 import type { ExecResult } from "@oh-my-pi/pi-coding-agent";
 import type { PickerKey } from "../../src/picker/picker.ts";
 import type { PickerSheet } from "../../src/picker/picker-sheet.ts";
+import type { Palette } from "../../src/theme/palette.ts";
 import type { OmpAutocomplete } from "./omp-autocomplete-spy.ts";
 
 type PickerWidget = (host: { size(): { columns: number; rows: number } }) => unknown;
@@ -101,6 +102,11 @@ export class OmpSpy {
           .trimEnd(),
       ),
     };
+  }
+
+  pickerPalette(): Palette {
+    this.pickerWidget!({ size: () => LIST_ACROSS_THE_BOX });
+    return this.pickerLook!().term.palette;
   }
 
   indicatorLines(): readonly string[] {

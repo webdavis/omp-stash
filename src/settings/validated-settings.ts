@@ -1,12 +1,13 @@
 import type { PluginSettingsStore } from "./plugin-settings-store.ts";
 import type { SetupNotices } from "./setup-notices.ts";
 import type { Settings } from "./settings.ts";
+import type { SettingsLoader } from "./settings-loader.ts";
 import { validateSettings } from "./settings-validation.ts";
 import { DEFAULT_SETTINGS, type StashSettings } from "./stash-settings.ts";
 
 const PLUGIN = "@webdavis/omp-stash";
 
-export class ValidatedSettings implements Settings {
+export class ValidatedSettings implements Settings, SettingsLoader {
   private settings = DEFAULT_SETTINGS;
 
   constructor(

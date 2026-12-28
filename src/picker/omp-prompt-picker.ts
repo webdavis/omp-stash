@@ -3,7 +3,7 @@ import type { ExternalEditor, Suspend } from "./external-editor.ts";
 import type { Glyphs } from "./glyphs.ts";
 import type { ListWindow } from "./list-window.ts";
 import type { Markdown } from "./markdown.ts";
-import type { Palette } from "../theme/palette.ts";
+import type { Themes } from "../theme/themes.ts";
 import type { PickerKey } from "./picker.ts";
 import type { PickerFrame } from "./picker-frame.ts";
 import type { PickerAnswer, PickerModel } from "./picker-model.ts";
@@ -48,7 +48,7 @@ export class OmpPromptPicker<Render = ExtensionRender> implements PickerView {
     private readonly keyboard: KeyboardView<Render>,
     private readonly cutter: TextCutter,
     private readonly glyphs: Glyphs,
-    private readonly palette: Palette,
+    private readonly themes: Themes,
     private readonly windows: () => ListWindow,
     private readonly markdown: Markdown,
     private readonly editor: ExternalEditor,
@@ -73,7 +73,7 @@ export class OmpPromptPicker<Render = ExtensionRender> implements PickerView {
             host.size(),
             this.cutter,
             this.glyphs,
-            this.palette,
+            this.themes.palette(),
             window,
             this.markdown,
             textWindow,
@@ -94,7 +94,8 @@ export class OmpPromptPicker<Render = ExtensionRender> implements PickerView {
       UNDER_THE_PROMPT,
     );
     const stopLooking = this.ticker.every(LOOK_FOR_CHANGES_MS, () => {
-      if (model.refresh()) redraw();
+      const stashChanged = model.refresh();
+      if (this.themes.changed() || stashChanged) redraw();
     });
     try {
       await ui.custom((host, _theme, _keybindings, done) => {

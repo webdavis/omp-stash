@@ -72,7 +72,10 @@ import type { Clipboard } from "./clipboard/clipboard.ts";
 import { SettingDraftEditors } from "./editor/setting-draft-editors.ts";
 import type { VimEngines } from "./editor/vim-engine.ts";
 import type { VimSetting } from "./editor/vim-setting.ts";
-import { PLUM } from "./theme/palette.ts";
+import { EnglishThemeNotices } from "./notices/english-theme-notices.ts";
+import { SettingThemes } from "./theme/setting-themes.ts";
+import type { ThemeFiles } from "./theme/theme-files.ts";
+import { themesFolderOf } from "./theme/themes-folder.ts";
 import type { TextCutter } from "./picker/text-cutter.ts";
 import { ValidatedSettings } from "./settings/validated-settings.ts";
 import { ViewIndicatorRows } from "./indicator/view-indicator-rows.ts";
@@ -100,6 +103,7 @@ export type Outside = {
   vimEngines: VimEngines;
   externalEditor: ExternalEditor;
   clipboard: Clipboard;
+  themeFiles: ThemeFiles;
 };
 
 export async function ompStashWith(outside: Outside): Promise<void> {
@@ -109,6 +113,12 @@ export async function ompStashWith(outside: Outside): Promise<void> {
   const stashNotices = new EnglishStashNotices(notifier, MAX_DRAFT_CHARACTERS, new KeyedOnceGuard());
   const setupNotices = new EnglishSetupNotices(notifier, new KeyedOnceGuard());
   const settings = new ValidatedSettings(new OmpPluginSettingsStore(outside.pluginSettings), setupNotices);
+  const themes = new SettingThemes(
+    settings,
+    themesFolderOf(outside.environment),
+    outside.themeFiles,
+    new EnglishThemeNotices(notifier, new KeyedOnceGuard()),
+  );
   const gate = new InteractiveMainGate(new OmpSessionKind(current.get));
   const prompt = new OmpPrompt(current.get);
   const workplace = new OmpWorkplace(current.get, outside.environment, outside.realPaths);
@@ -190,6 +200,8 @@ export async function ompStashWith(outside: Outside): Promise<void> {
   const pick = guarded(
     new PickKeyAction(
       places,
+      settings,
+      workplace,
       openPicker,
       new OmpPromptPicker<ExtensionRender>(
         current.get,
@@ -197,7 +209,7 @@ export async function ompStashWith(outside: Outside): Promise<void> {
         outside.keyboard,
         outside.textCutter,
         outside.glyphs,
-        PLUM,
+        themes,
         () => new FollowingListWindow(),
         outside.markdown,
         outside.externalEditor,
