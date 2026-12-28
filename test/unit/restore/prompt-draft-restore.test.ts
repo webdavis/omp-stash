@@ -25,6 +25,24 @@ test("constructing it does not message its collaborators", () => {
   expect(notices.messages).toEqual([]);
 });
 
+test("newest reads the newest draft in scope and changes nothing", async () => {
+  const { sut, reader, prompt, writer } = makeSUT();
+
+  const newest = await sut.newest();
+
+  expect(newest).toEqual(NEWEST);
+  expect(reader.messages).toEqual(["list path 1"]);
+  expect(reader.filters).toEqual([IN_SCOPE]);
+  expect(prompt.messages).toEqual([]);
+  expect(writer.messages).toEqual([]);
+});
+
+test("newest is nothing when the scope holds no draft", async () => {
+  const { sut } = makeSUT({ drafts: [] });
+
+  expect(await sut.newest()).toBeUndefined();
+});
+
 test("the newest draft in scope goes into the blank prompt and leaves the stack", async () => {
   const { sut, reader, prompt, writer, notices } = makeSUT({ prompt: " \n" });
 

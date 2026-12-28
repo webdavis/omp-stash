@@ -5,7 +5,7 @@ export class PromptSpy implements Prompt {
   private asked = 0;
 
   constructor(
-    private readonly reads: string | string[],
+    private reads: string | string[],
     private readonly journal: string[] = [],
   ) {}
 
@@ -17,5 +17,10 @@ export class PromptSpy implements Prompt {
   replace(text: string): void {
     this.messages.push({ replace: text });
     this.journal.push(`replace ${JSON.stringify(text)}`);
+  }
+
+  type(text: string): void {
+    this.reads = text;
+    this.asked = 0;
   }
 }
