@@ -1,35 +1,39 @@
-import type { DraftRanker } from "./draft-ranker.ts";
+import type { DraftRanker, Ranked } from "./draft-ranker.ts";
 import type { Draft } from "../draft/draft.ts";
 
+type Match = { span: number; hits: number[] };
+type Scored = Ranked & { score: number };
+
 export class SubsequenceDraftRanker implements DraftRanker {
-  rank(drafts: Draft[], query: string): Draft[] {
+  rank(drafts: Draft[], query: string): Ranked[] {
     const words = query.toLowerCase().split(/\s+/).filter(Boolean);
     return drafts
-      .map((draft) => ({ draft, score: scoreOf(draft.text.toLowerCase(), words) }))
-      .filter((ranked): ranked is { draft: Draft; score: number } => ranked.score !== undefined)
+      .map((draft) => scoredOf(draft, words))
+      .filter((scored): scored is Scored => scored !== undefined)
       .sort((a, b) => a.score - b.score)
-      .map((ranked) => ranked.draft);
+      .map(({ draft, hits }) => ({ draft, hits }));
   }
 }
 
-function spanOf(text: string, word: string): number | undefined {
-  let from = 0;
-  let start = -1;
+function matchOf(text: string, word: string): Match | undefined {
+  const hits: number[] = [];
+  let at = 0;
   for (const letter of word) {
-    const at = text.indexOf(letter, from);
-    if (at < 0) return undefined;
-    if (start < 0) start = at;
-    from = at + 1;
+    while (at < text.length && text[at].toLowerCase() !== letter) at++;
+    if (at === text.length) return undefined;
+    hits.push(at++);
   }
-  return from - start;
+  return { span: at - hits[0], hits };
 }
 
-function scoreOf(text: string, words: string[]): number | undefined {
-  let total = 0;
+function scoredOf(draft: Draft, words: string[]): Scored | undefined {
+  let score = 0;
+  const hits = new Set<number>();
   for (const word of words) {
-    const span = spanOf(text, word);
-    if (span === undefined) return undefined;
-    total += span;
+    const match = matchOf(draft.text, word);
+    if (match === undefined) return undefined;
+    score += match.span;
+    for (const hit of match.hits) hits.add(hit);
   }
-  return total;
+  return { draft, score, hits: [...hits].sort((a, b) => a - b) };
 }

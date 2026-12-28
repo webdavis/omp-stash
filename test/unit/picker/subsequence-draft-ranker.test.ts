@@ -9,7 +9,7 @@ test("an empty query keeps the order", () => {
 
   const ranked = sut.rank(drafts, "");
 
-  expect(ranked.map(({ id }) => id)).toEqual([1, 2]);
+  expect(ranked.map(({ draft }) => draft.id)).toEqual([1, 2]);
 });
 
 test("a draft that does not match is dropped", () => {
@@ -18,7 +18,7 @@ test("a draft that does not match is dropped", () => {
 
   const ranked = sut.rank(drafts, "fb");
 
-  expect(ranked.map(({ id }) => id)).toEqual([1]);
+  expect(ranked.map(({ draft }) => draft.id)).toEqual([1]);
 });
 
 test("a query matches its letters in order", () => {
@@ -27,7 +27,7 @@ test("a query matches its letters in order", () => {
 
   const ranked = sut.rank(drafts, "fb");
 
-  expect(ranked.map(({ id }) => id)).toEqual([2]);
+  expect(ranked.map(({ draft }) => draft.id)).toEqual([2]);
 });
 
 test("case is ignored", () => {
@@ -36,7 +36,7 @@ test("case is ignored", () => {
 
   const ranked = sut.rank(drafts, "fB");
 
-  expect(ranked.map(({ id }) => id)).toEqual([1]);
+  expect(ranked.map(({ draft }) => draft.id)).toEqual([1]);
 });
 
 test("every word of the query must match", () => {
@@ -45,7 +45,7 @@ test("every word of the query must match", () => {
 
   const ranked = sut.rank(drafts, "bug fix");
 
-  expect(ranked.map(({ id }) => id)).toEqual([1]);
+  expect(ranked.map(({ draft }) => draft.id)).toEqual([1]);
 });
 
 test("a tighter match ranks first", () => {
@@ -54,7 +54,7 @@ test("a tighter match ranks first", () => {
 
   const ranked = sut.rank(drafts, "ab");
 
-  expect(ranked.map(({ id }) => id)).toEqual([2, 1]);
+  expect(ranked.map(({ draft }) => draft.id)).toEqual([2, 1]);
 });
 
 test("equal matches keep newest first", () => {
@@ -63,7 +63,33 @@ test("equal matches keep newest first", () => {
 
   const ranked = sut.rank(drafts, "ab");
 
-  expect(ranked.map(({ id }) => id)).toEqual([2, 1]);
+  expect(ranked.map(({ draft }) => draft.id)).toEqual([2, 1]);
+});
+
+test("each draft says which offsets of its text the query's letters land on", () => {
+  const { sut } = makeSUT();
+  const drafts = [draft(1, "Fix the Bug")];
+
+  const ranked = sut.rank(drafts, "bug fx");
+
+  expect(ranked[0].hits).toEqual([0, 2, 8, 9, 10]);
+});
+
+test("a letter two words land on is a hit once", () => {
+  const { sut } = makeSUT();
+  const drafts = [draft(1, "ab")];
+
+  const ranked = sut.rank(drafts, "a ab");
+
+  expect(ranked[0].hits).toEqual([0, 1]);
+});
+
+test("an empty query marks no hits", () => {
+  const { sut } = makeSUT();
+
+  const ranked = sut.rank([draft(1, "ab")], "");
+
+  expect(ranked[0].hits).toEqual([]);
 });
 
 function makeSUT() {

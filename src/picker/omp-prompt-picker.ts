@@ -1,4 +1,7 @@
 import type { ExtensionRender, ExtensionUiHost } from "@oh-my-pi/pi-coding-agent";
+import type { Glyphs } from "./glyphs.ts";
+import type { ListWindow } from "./list-window.ts";
+import type { Palette } from "../theme/palette.ts";
 import type { PickerKey } from "./picker.ts";
 import type { PickerModel } from "./picker-model.ts";
 import { pickerSheetOf, type PickerSheet } from "./picker-sheet.ts";
@@ -28,15 +31,20 @@ export class OmpPromptPicker<Render = ExtensionRender> implements PickerView {
     private readonly sheet: (look: () => PickerSheet) => MountedSheet<Render>,
     private readonly keyboard: KeyboardView<Render>,
     private readonly cutter: TextCutter,
+    private readonly glyphs: Glyphs,
+    private readonly palette: Palette,
+    private readonly windows: () => ListWindow,
   ) {}
 
   async show(model: PickerModel): Promise<void> {
     const { ui } = this.context();
+    const window = this.windows();
     let redraw = (): void => {};
     ui.setWidget(
       WIDGET_KEY,
       (host) => {
-        const look = () => pickerSheetOf(model.snapshot(), model.hints(), host.size(), this.cutter);
+        const look = () =>
+          pickerSheetOf(model.snapshot(), model.hints(), host.size(), this.cutter, this.glyphs, this.palette, window);
         const mounted = this.sheet(look);
         redraw = mounted.redraw;
         return mounted.render;

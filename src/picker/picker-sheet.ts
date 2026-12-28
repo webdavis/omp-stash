@@ -1,10 +1,10 @@
-import { draftRowsOf } from "./draft-rows.ts";
-import { keyTableOf } from "./key-table.ts";
+import type { Glyphs } from "./glyphs.ts";
+import type { ListWindow } from "./list-window.ts";
+import type { Palette } from "../theme/palette.ts";
 import type { PickerHint, PickerSnapshot } from "./picker.ts";
+import { pickerFrameOf, type PickerFrame } from "./picker-frame.ts";
 import { SEPARATOR, firstLineOf } from "../place/row-text.ts";
-import { FILTER_PLACEHOLDER, searchRowOf } from "./search-row.ts";
-import { sheetRoomIn } from "./sheet-room.ts";
-import type { Span } from "./span.ts";
+import { FILTER_PLACEHOLDER } from "./search-row.ts";
 import type { TextCutter } from "./text-cutter.ts";
 
 export type TerminalSize = { columns: number; rows: number };
@@ -16,33 +16,23 @@ export type PickerSheet = {
   query: string;
   cursor: number;
   placeholder: string;
-  term: {
-    head: Span[][];
-    search: false;
-    rows: Record<string, Span[]>;
-    maxRows: number;
-    hint: null;
-    notes: (string | Span[])[];
-  };
+  term: { look: "omp-stash"; stash: PickerFrame; palette: Palette };
 };
 
-const HEADING = "stash";
-const BLANK_ROW = "";
-const SCROLLBAR_CELLS = 1;
-const FRAME_CELLS = 4;
+const TITLE = "stash";
+const LOOK = "omp-stash";
 
 export function pickerSheetOf(
   snapshot: PickerSnapshot,
   hints: PickerHint[],
   size: TerminalSize,
   cutter: TextCutter,
+  glyphs: Glyphs,
+  palette: Palette,
+  window: ListWindow,
 ): PickerSheet {
-  const keys = [BLANK_ROW, ...keyTableOf(hints, cutter)];
-  const room = sheetRoomIn(size.rows, keys.length);
-  const scrollbar = snapshot.rows.length > room.drafts ? SCROLLBAR_CELLS : 0;
-  const drafts = draftRowsOf(snapshot.rows, size.columns - scrollbar, cutter);
   return {
-    title: `${HEADING}${SEPARATOR}${snapshot.scope}`,
+    title: TITLE,
     items: snapshot.rows.map((row, index) => ({
       id: String(index),
       label: firstLineOf(row.text),
@@ -53,13 +43,6 @@ export function pickerSheetOf(
     query: snapshot.query,
     cursor: snapshot.cursor,
     placeholder: FILTER_PLACEHOLDER,
-    term: {
-      head: [searchRowOf(snapshot.query, snapshot.cursor, size.columns - FRAME_CELLS, cutter)],
-      search: false,
-      rows: Object.fromEntries(drafts.map((row, index) => [String(index), row])),
-      maxRows: room.drafts,
-      hint: null,
-      notes: room.keys ? keys : [],
-    },
+    term: { look: LOOK, stash: pickerFrameOf(snapshot, hints, size, cutter, glyphs, window), palette },
   };
 }

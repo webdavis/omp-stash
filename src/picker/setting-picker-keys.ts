@@ -1,24 +1,25 @@
 import { keyNamesIn } from "../settings/key-name.ts";
+import { keyLabelOf, keyPairLabelOf } from "./key-label.ts";
 import type { PickerCommand, PickerHint, PickerKey } from "./picker.ts";
 import type { PickerKeys } from "./picker-keys.ts";
 import { readlineEditFor } from "./readline-keys.ts";
 import type { Settings } from "../settings/settings.ts";
 import type { PickerKeySetting } from "../settings/stash-settings.ts";
 
-type Action = { setting: PickerKeySetting; command: PickerCommand; hint?: string };
+type Action = { setting: PickerKeySetting; command: PickerCommand; hint?: string; compact?: true };
 
 const MOVE_HINT = "move";
-const SHOWN: Record<string, string> = { up: "↑", down: "↓", escape: "esc" };
 const ACTIONS: Action[] = [
   { setting: "pickerUpKeys", command: { do: "move", by: -1 } },
   { setting: "pickerDownKeys", command: { do: "move", by: 1 } },
-  { setting: "pickerInsertKeys", command: { do: "insert" }, hint: "insert" },
+  { setting: "pickerInsertKeys", command: { do: "insert" }, hint: "insert", compact: true },
   { setting: "pickerStartKeys", command: { do: "prepend" }, hint: "above" },
   { setting: "pickerEndKeys", command: { do: "append" }, hint: "below" },
   { setting: "pickerDeleteKeys", command: { do: "delete" }, hint: "delete" },
   { setting: "pickerUndoKeys", command: { do: "undo" }, hint: "undo" },
   { setting: "pickerScopeKeys", command: { do: "cycle-scope" }, hint: "scope" },
-  { setting: "pickerCloseKeys", command: { do: "close" }, hint: "close" },
+  { setting: "pickerCloseKeys", command: { do: "close" }, hint: "close", compact: true },
+  { setting: "pickerHelpKeys", command: { do: "help" }, hint: "all keys", compact: true },
 ];
 
 export class SettingPickerKeys implements PickerKeys {
@@ -26,7 +27,8 @@ export class SettingPickerKeys implements PickerKeys {
 
   commandFor(key: PickerKey): PickerCommand {
     const settings = this.settings.current();
-    const action = ACTIONS.findLast(({ setting }) => keyNamesIn(settings[setting]).includes(key.id));
+    const actions = ACTIONS.filter(({ setting }) => keyNamesIn(settings[setting]).includes(key.id));
+    const action = actions.find(({ command }) => command.do === "close") ?? actions.at(-1);
     if (action) return action.command;
     const edit = readlineEditFor(key.id);
     if (edit) return { do: "edit", edit };
@@ -35,13 +37,11 @@ export class SettingPickerKeys implements PickerKeys {
   }
 
   hints(): PickerHint[] {
-    const move = { key: `${this.shown("pickerUpKeys")}/${this.shown("pickerDownKeys")}`, does: MOVE_HINT };
-    const actions = ACTIONS.flatMap(({ setting, hint }) => (hint ? [{ key: this.shown(setting), does: hint }] : []));
+    const settings = this.settings.current();
+    const move = { key: keyPairLabelOf(settings.pickerUpKeys, settings.pickerDownKeys), does: MOVE_HINT };
+    const actions = ACTIONS.flatMap(({ setting, hint, compact }) =>
+      hint ? [{ key: keyLabelOf(settings[setting]), does: hint, ...(compact && { compact }) }] : [],
+    );
     return [move, ...actions];
-  }
-
-  private shown(setting: PickerKeySetting): string {
-    const [first] = keyNamesIn(this.settings.current()[setting]);
-    return SHOWN[first] ?? first;
   }
 }

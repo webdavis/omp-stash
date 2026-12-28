@@ -5,13 +5,22 @@ import { searchRowOf } from "../../../src/picker/search-row.ts";
 test("the search row shows the filter after a prompt mark, with a caret cell after it", () => {
   const row = rowOf("todo", 4);
 
-  expect(row).toEqual([{ t: "> ", s: "accent" }, { t: "todo" }, { t: " ", s: "inverse" }]);
+  expect(row).toEqual([
+    { t: "> ", s: "accent" },
+    { t: "todo", s: "text" },
+    { t: " ", s: "fill bg:caret" },
+  ]);
 });
 
 test("a cursor inside the filter puts the caret on the whole character at it", () => {
   const row = rowOf("a👍🏽b", 1);
 
-  expect(row).toEqual([{ t: "> ", s: "accent" }, { t: "a" }, { t: "👍🏽", s: "inverse" }, { t: "b" }]);
+  expect(row).toEqual([
+    { t: "> ", s: "accent" },
+    { t: "a", s: "text" },
+    { t: "👍🏽", s: "fill bg:caret" },
+    { t: "b", s: "text" },
+  ]);
 });
 
 test("an empty search row says to type after the caret", () => {
@@ -19,7 +28,7 @@ test("an empty search row says to type after the caret", () => {
 
   expect(row).toEqual([
     { t: "> ", s: "accent" },
-    { t: " ", s: "inverse" },
+    { t: " ", s: "fill bg:caret" },
     { t: " type to filter", s: "muted" },
   ]);
 });
@@ -27,19 +36,32 @@ test("an empty search row says to type after the caret", () => {
 test("a filter wider than its row shows its end before the caret", () => {
   const row = rowOf("abcdefghij", 10, 8);
 
-  expect(row).toEqual([{ t: "> ", s: "accent" }, { t: "…ghij" }, { t: " ", s: "inverse" }]);
+  expect(row).toEqual([
+    { t: "> ", s: "accent" },
+    { t: "…ghij", s: "text" },
+    { t: " ", s: "fill bg:caret" },
+  ]);
 });
 
 test("the text after the caret is cut to the room left in the row", () => {
   const row = rowOf("abcdefghij", 2, 8);
 
-  expect(row).toEqual([{ t: "> ", s: "accent" }, { t: "ab" }, { t: "c", s: "inverse" }, { t: "de…" }]);
+  expect(row).toEqual([
+    { t: "> ", s: "accent" },
+    { t: "ab", s: "text" },
+    { t: "c", s: "fill bg:caret" },
+    { t: "de…", s: "text" },
+  ]);
 });
 
 test("a row with no room after the caret shows nothing after it", () => {
   const row = rowOf("abcdefghij", 5, 8);
 
-  expect(row).toEqual([{ t: "> ", s: "accent" }, { t: "abcde" }, { t: "f", s: "inverse" }]);
+  expect(row).toEqual([
+    { t: "> ", s: "accent" },
+    { t: "abcde", s: "text" },
+    { t: "f", s: "fill bg:caret" },
+  ]);
 });
 
 function rowOf(query: string, cursor: number, width = 40) {

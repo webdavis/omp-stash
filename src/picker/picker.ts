@@ -2,17 +2,29 @@ import type { LineEdit } from "./line-edit.ts";
 import type { Scope } from "../draft/scope.ts";
 
 export type PickerKey = { id: string; printable?: string };
-export type PickerHint = { key: string; does: string };
+export type PickerHint = { key: string; does: string; compact?: true };
 export type PickerCommand =
   | { do: "move"; by: -1 | 1 }
   | { do: "cycle-scope" }
-  | { do: "insert" | "prepend" | "append" | "delete" | "undo" | "close" | "ignore" }
+  | { do: "insert" | "prepend" | "append" | "delete" | "undo" | "close" | "help" | "ignore" }
   | { do: "edit"; edit: LineEdit }
   | { do: "type"; text: string };
+export type PickerRow = {
+  text: string;
+  age: string;
+  place: string;
+  branch?: string;
+  selected: boolean;
+  deleted?: true;
+  hits: number[];
+};
 export type PickerSnapshot = {
   scope: Scope;
+  scopes: { scope: Scope; count: number }[];
   query: string;
   cursor: number;
-  rows: { text: string; age: string; place: string; branch?: string; selected: boolean }[];
+  rows: PickerRow[];
+  total: number;
+  help: boolean;
   empty?: "nothing stashed" | "no match";
 };

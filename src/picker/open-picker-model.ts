@@ -1,6 +1,6 @@
 import type { Clock } from "../clock/clock.ts";
 import type { Draft } from "../draft/draft.ts";
-import type { DraftRanker } from "./draft-ranker.ts";
+import type { DraftRanker, Ranked } from "./draft-ranker.ts";
 import type { DraftReader } from "../draft/draft-reader.ts";
 import type { DraftRestore, RestoreHow } from "../stash/draft-restore.ts";
 import type { DraftWriter } from "../draft/draft-writer.ts";
@@ -8,6 +8,7 @@ import type { PickerHint, PickerKey, PickerSnapshot } from "./picker.ts";
 import type { PickerModel } from "./picker-model.ts";
 import type { PickerKeys } from "./picker-keys.ts";
 import {
+  helpToggled,
   lastDeleteUndone,
   pickerSnapshotOf,
   pickerStateFor,
@@ -17,15 +18,15 @@ import {
   selectedDeleted,
   selectedDraft,
   selectionMoved,
-  visibleDrafts,
+  type PickerList,
   type PickerState,
 } from "./picker-state.ts";
-import { filterFor, type Place, type Scope } from "../draft/scope.ts";
+import { filterFor, SCOPES, type Place, type Scope } from "../draft/scope.ts";
 import type { StashNotices } from "../stash/stash-notices.ts";
 
 export class OpenPickerModel implements PickerModel {
   private state: PickerState;
-  private loaded: Draft[] | undefined;
+  private loaded: PickerList | undefined;
 
   constructor(
     private readonly reader: DraftReader,
@@ -43,9 +44,8 @@ export class OpenPickerModel implements PickerModel {
   }
 
   snapshot(): PickerSnapshot {
-    const visible = this.visible();
-    const rows = this.ranker.rank(visible, this.state.query);
-    return pickerSnapshotOf(this.state, visible, rows, this.clock.now(), this.home);
+    const list = this.list();
+    return pickerSnapshotOf(this.state, list, this.ranked(list), this.clock.now(), this.home);
   }
 
   hints(): PickerHint[] {
@@ -81,18 +81,28 @@ export class OpenPickerModel implements PickerModel {
         this.state = scopeCycled(this.state);
         this.loaded = undefined;
         return "open";
+      case "help":
+        this.state = helpToggled(this.state);
+        return "open";
       case "ignore":
         return "open";
     }
   }
 
-  private visible(): Draft[] {
-    this.loaded ??= this.reader.list(filterFor(this.state.scope, this.place));
-    return visibleDrafts(this.state, this.loaded);
+  private list(): PickerList {
+    this.loaded ??= {
+      drafts: this.reader.list(filterFor(this.state.scope, this.place)),
+      scopes: SCOPES.map((scope) => ({ scope, count: this.reader.count(filterFor(scope, this.place)) })),
+    };
+    return this.loaded;
   }
 
   private rows(): Draft[] {
-    return this.ranker.rank(this.visible(), this.state.query);
+    return this.ranked(this.list()).map(({ draft }) => draft);
+  }
+
+  private ranked(list: PickerList): Ranked[] {
+    return this.ranker.rank(list.drafts, this.state.query);
   }
 
   private restore(how: RestoreHow): "open" | "closed" {
