@@ -12,6 +12,8 @@ import {
   lastDeleteUndone,
   pickerSnapshotOf,
   pickerStateFor,
+  previewScrolled,
+  previewToggled,
   queryEdited,
   queryTyped,
   scopeCycled,
@@ -22,11 +24,13 @@ import {
   type PickerState,
 } from "./picker-state.ts";
 import { filterFor, SCOPES, type Place, type Scope } from "../draft/scope.ts";
+import type { PreviewMemory } from "./preview-memory.ts";
 import type { StashNotices } from "../stash/stash-notices.ts";
 
 export class OpenPickerModel implements PickerModel {
   private state: PickerState;
   private loaded: PickerList | undefined;
+  private previewMax = 0;
 
   constructor(
     private readonly reader: DraftReader,
@@ -35,12 +39,13 @@ export class OpenPickerModel implements PickerModel {
     private readonly drafts: DraftRestore,
     private readonly writer: DraftWriter,
     private readonly notices: Pick<StashNotices, "notDeleted" | "draftNotRemovedAsSeen">,
+    private readonly memory: PreviewMemory,
     private readonly clock: Clock,
     private readonly home: string | undefined,
     private readonly place: Place,
     scope: Scope,
   ) {
-    this.state = pickerStateFor(scope);
+    this.state = pickerStateFor(scope, memory.shown());
   }
 
   snapshot(): PickerSnapshot {
@@ -50,6 +55,10 @@ export class OpenPickerModel implements PickerModel {
 
   hints(): PickerHint[] {
     return this.keys.hints();
+  }
+
+  previewLimit(max: number): void {
+    this.previewMax = max;
   }
 
   press(key: PickerKey): "open" | "closed" {
@@ -71,6 +80,9 @@ export class OpenPickerModel implements PickerModel {
       case "move":
         this.state = selectionMoved(this.state, command.by, this.rows());
         return "open";
+      case "scroll-preview":
+        this.state = previewScrolled(this.state, command.by, this.rows(), this.previewMax);
+        return "open";
       case "type":
         this.state = queryTyped(this.state, command.text);
         return "open";
@@ -83,6 +95,10 @@ export class OpenPickerModel implements PickerModel {
         return "open";
       case "help":
         this.state = helpToggled(this.state);
+        return "open";
+      case "preview":
+        this.state = previewToggled(this.state);
+        this.memory.remember(this.state.preview);
         return "open";
       case "ignore":
         return "open";

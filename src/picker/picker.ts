@@ -5,8 +5,9 @@ export type PickerKey = { id: string; printable?: string };
 export type PickerHint = { key: string; does: string; compact?: true };
 export type PickerCommand =
   | { do: "move"; by: -1 | 1 }
+  | { do: "scroll-preview"; by: -1 | 1 }
   | { do: "cycle-scope" }
-  | { do: "insert" | "prepend" | "append" | "delete" | "undo" | "close" | "help" | "ignore" }
+  | { do: "insert" | "prepend" | "append" | "delete" | "undo" | "close" | "help" | "preview" | "ignore" }
   | { do: "edit"; edit: LineEdit }
   | { do: "type"; text: string };
 export type PickerRow = {
@@ -18,6 +19,16 @@ export type PickerRow = {
   deleted?: true;
   hits: number[];
 };
+export type PickerPreview = {
+  text: string;
+  hits: number[];
+  age: string;
+  place: string;
+  branch?: string;
+  path: string;
+  time: string;
+  scroll: number;
+};
 export type PickerSnapshot = {
   scope: Scope;
   scopes: { scope: Scope; count: number }[];
@@ -27,4 +38,5 @@ export type PickerSnapshot = {
   total: number;
   help: boolean;
   empty?: "nothing stashed" | "no match";
+  preview?: PickerPreview;
 };

@@ -21,6 +21,15 @@ test("a divider splits the box's sections", () => {
   expect(texts(rows)).toEqual(["╭ stash ─╮", "│ a      │", "├────────┤", "│ b      │", "│ c      │", "╰────────╯"]);
 });
 
+test("a section split in two columns joins its column line to the dividers around it", () => {
+  const rows = boxOf("stash", [[[{ t: "a" }]], [[{ t: "b  │ c" }]], [[{ t: "d" }]]], 6, "unicode", CUTTER, {
+    section: 1,
+    column: 3,
+  });
+
+  expect(texts(rows).slice(2, 5)).toEqual(["├────┬───┤", "│ b  │ c │", "├────┴───┤"]);
+});
+
 test("a row wider than the box is cut to fit", () => {
   const rows = boxOf("stash", [[[{ t: "abc" }, { t: "defgh" }]]], 6, "unicode", CUTTER);
 

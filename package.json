@@ -138,6 +138,21 @@
         "type": "string",
         "default": "ctrl+/",
         "description": "Sets the picker keys that show or hide all picker keys. Put a space between key names. Restart omp to apply the change."
+      },
+      "pickerPreviewKeys": {
+        "type": "string",
+        "default": "alt+p",
+        "description": "Sets the picker keys that show or hide the preview. Put a space between key names. Restart omp to apply the change."
+      },
+      "pickerPreviewDownKeys": {
+        "type": "string",
+        "default": "ctrl+shift+n shift+down",
+        "description": "Sets the picker keys that scroll the preview down. Put a space between key names. Restart omp to apply the change."
+      },
+      "pickerPreviewUpKeys": {
+        "type": "string",
+        "default": "ctrl+shift+p shift+up",
+        "description": "Sets the picker keys that scroll the preview up. Put a space between key names. Restart omp to apply the change."
       }
     }
   },

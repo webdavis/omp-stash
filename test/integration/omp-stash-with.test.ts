@@ -280,7 +280,7 @@ test("the picker shows its short key row under the drafts, and all keys after ct
 
   omp.picker?.onKey({ id: "ctrl+/" });
 
-  expect(short).toBe("enter insert     esc close     ctrl-/ all keys");
+  expect(short).toBe("enter insert     alt-p preview     esc close     ctrl-/ all keys");
   expect(omp.pickerShown().rows.at(-1)).toBe("ctrl-/ fewer keys");
 });
 

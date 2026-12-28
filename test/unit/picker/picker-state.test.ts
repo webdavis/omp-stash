@@ -16,7 +16,7 @@ import {
   type PickerState,
 } from "../../../src/picker/picker-state.ts";
 
-const NOW = new Date("2026-01-10T12:00:00.000Z");
+const NOW = new Date(2026, 0, 10, 12, 0);
 const NEWER: Draft = {
   id: 2,
   text: "fix the retry loop",
@@ -62,7 +62,58 @@ test("the snapshot shows the scope, the query, the rows and the selection", () =
     total: 1,
     help: false,
     rows: [{ text: "fix the retry loop", age: "4m", place: "~/a", selected: true, hits: [] }],
+    preview: {
+      text: "fix the retry loop",
+      hits: [],
+      age: "4m",
+      place: "~/a",
+      path: "~/a",
+      time: "today 11:56",
+      scroll: 0,
+    },
   });
+});
+
+test("the preview shows the chosen draft with its matches, age, project, branch and folder", () => {
+  const draft: Draft = {
+    ...OLDER,
+    stashedAt: new Date(NOW.getTime() - 2 * 60_000),
+    origin: { path: "/work/app/src", project: { root: "/work/app", name: "app", branch: "main" } },
+  };
+  const moved = selectionMoved(START, 1, [NEWER, draft]);
+
+  const snapshot = pickerSnapshotOf(
+    moved,
+    listOf([NEWER, draft]),
+    [...rankedOf([NEWER]), { draft, hits: [1] }],
+    NOW,
+    "/work",
+  );
+
+  expect(snapshot.preview).toEqual({
+    text: "write the readme",
+    hits: [1],
+    age: "2m",
+    place: "app",
+    branch: "main",
+    path: "~/app/src",
+    time: "today 11:58",
+    scroll: 0,
+  });
+});
+
+test("a draft without a folder shows no folder in the preview", () => {
+  const draft: Draft = { ...OLDER, origin: {} };
+
+  const snapshot = pickerSnapshotOf(START, listOf([draft]), rankedOf([draft]), NOW, "/work");
+
+  expect(snapshot.preview?.path).toBe("");
+});
+
+test("a hidden preview is not in the snapshot", () => {
+  const snapshot = pickerSnapshotOf(pickerStateFor("path", false), listOf(ROWS), rankedOf(ROWS), NOW, "/work");
+
+  expect(snapshot.preview).toBeUndefined();
 });
 
 test("the snapshot counts the scope's drafts before the filter", () => {

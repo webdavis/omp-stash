@@ -56,6 +56,7 @@ import { StashCommand } from "./command/stash-command.ts";
 import { StashKeyAction } from "./stash/stash-key-action.ts";
 import type { StashPath } from "./stash-file/stash-path.ts";
 import { SubsequenceDraftRanker } from "./picker/subsequence-draft-ranker.ts";
+import { RunPreviewMemory } from "./picker/run-preview-memory.ts";
 import { FollowingListWindow } from "./picker/following-list-window.ts";
 import type { Glyphs } from "./picker/glyphs.ts";
 import { PLUM } from "./theme/palette.ts";
@@ -137,6 +138,7 @@ export async function ompStashWith(outside: Outside): Promise<void> {
   const stash = guarded(new StashKeyAction(prompt, promptStash, restore, stashNotices));
   const stashCopy = guarded(new StashCopyKeyAction(prompt, promptStash, stashNotices));
   const swap = guarded(new SwapKeyAction(prompt, promptStash, restore, stashNotices));
+  const previewMemory = new RunPreviewMemory();
   const openPicker = (place: Place) =>
     new OpenPickerModel(
       reader,
@@ -145,6 +147,7 @@ export async function ompStashWith(outside: Outside): Promise<void> {
       restore,
       writer,
       stashNotices,
+      previewMemory,
       outside.clock,
       home,
       place,

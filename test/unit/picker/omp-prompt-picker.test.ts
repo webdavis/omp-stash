@@ -62,6 +62,21 @@ test("every drawing of one showing scrolls the list with the same window", () =>
   expect(windows.made).toBe(1);
 });
 
+test("each drawing tells the model how far the preview can scroll", () => {
+  const { sut, omp, model } = makeSUT();
+  const text = Array.from({ length: 30 }, (_, index) => `line ${index + 1}`).join("\n");
+  model.shown = {
+    ...EMPTY,
+    rows: [{ text, age: "2h", place: "proj", selected: true, hits: [] }],
+    preview: { text, hits: [], age: "2h", place: "proj", path: "~/proj", time: "today 09:00", scroll: 0 },
+  };
+  void sut.show(model);
+
+  omp.drawn()();
+
+  expect(model.messages).toEqual([`previewLimit ${30 - 8}`]);
+});
+
 test("each key omp hands the picker reaches the model", () => {
   const { sut, omp, model } = makeSUT();
   void sut.show(model);

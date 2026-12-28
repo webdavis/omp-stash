@@ -13,11 +13,12 @@ import { DraftRankerSpy } from "../../helpers/draft-ranker-spy.ts";
 import { DraftReaderSpy } from "../../helpers/draft-reader-spy.ts";
 import { DraftRestoreSpy } from "../../helpers/draft-restore-spy.ts";
 import { DraftWriterSpy } from "../../helpers/draft-writer-spy.ts";
+import { PreviewMemorySpy } from "../../helpers/preview-memory-spy.ts";
 import { PickerKeysStub } from "../../helpers/picker-keys-stub.ts";
 import { StashNoticesSpy } from "../../helpers/stash-notices-spy.ts";
 import { trackForMemoryLeaks } from "../../helpers/track-for-memory-leaks.ts";
 
-const NOW = new Date("2026-01-10T12:00:00.000Z");
+const NOW = new Date(2026, 0, 10, 12, 0);
 const HOME = "/work";
 const PLACE: Place = { path: "/work/a", projectKey: "/work" };
 const UNDER: Record<Scope, ScopeFilter> = {
@@ -48,6 +49,9 @@ const COMMANDS: Record<string, PickerCommand> = {
   backspace: { do: "edit", edit: { to: "left", cut: true } },
   "ctrl+space": { do: "cycle-scope" },
   "ctrl+/": { do: "help" },
+  "alt+p": { do: "preview" },
+  "ctrl+shift+n": { do: "scroll-preview", by: 1 },
+  "ctrl+shift+p": { do: "scroll-preview", by: -1 },
 };
 const HINTS = [
   { key: "enter", does: "insert" },
@@ -111,6 +115,15 @@ test("the snapshot shows the scope, the query, the rows and the selection", () =
     total: 1,
     help: false,
     rows: [{ text: "fix the retry loop", age: "4m", place: "~/a", selected: true, hits: [] }],
+    preview: {
+      text: "fix the retry loop",
+      hits: [],
+      age: "4m",
+      place: "~/a",
+      path: "~/a",
+      time: "today 11:56",
+      scroll: 0,
+    },
   });
 });
 
@@ -398,6 +411,66 @@ test("ctrl+/ shows the full key table and hides it again", () => {
   expect(state).toBe("open");
 });
 
+test("alt+p hides the preview and shows it again, and remembers each change", () => {
+  const { sut, memory } = makeSUT();
+
+  press(sut, "alt+p", "alt+p");
+
+  expect(memory.messages).toEqual(["remember false", "remember true"]);
+});
+
+test("alt+p takes the chosen draft out of the snapshot's preview", () => {
+  const { sut } = makeSUT();
+
+  press(sut, "alt+p");
+
+  expect(sut.snapshot().preview).toBeUndefined();
+});
+
+test("ctrl+shift+n scrolls the preview down as far as the view allows", () => {
+  const { sut } = makeSUT();
+  sut.previewLimit(2);
+
+  press(sut, "ctrl+shift+n", "ctrl+shift+n", "ctrl+shift+n");
+
+  expect(sut.snapshot().preview?.scroll).toBe(2);
+});
+
+test("ctrl+shift+p scrolls the preview up and stops at the top", () => {
+  const { sut } = makeSUT();
+  sut.previewLimit(5);
+
+  press(sut, "ctrl+shift+n", "ctrl+shift+n", "ctrl+shift+p", "ctrl+shift+p", "ctrl+shift+p");
+
+  expect(sut.snapshot().preview?.scroll).toBe(0);
+});
+
+test("the preview does not scroll before the view gives its limit", () => {
+  const { sut } = makeSUT();
+
+  press(sut, "ctrl+shift+n");
+
+  expect(sut.snapshot().preview?.scroll).toBe(0);
+});
+
+test("another chosen draft shows its preview from the top", () => {
+  const { sut } = makeSUT();
+  sut.previewLimit(5);
+  press(sut, "ctrl+shift+n", "ctrl+shift+n");
+
+  press(sut, "down");
+
+  expect(sut.snapshot().preview?.scroll).toBe(0);
+});
+
+test("a picker opened after the preview was hidden starts with it hidden", () => {
+  const { sut, memory } = makeSUT({ previewShown: false });
+
+  press(sut, "alt+p");
+
+  expect(memory.messages).toEqual(["remember true"]);
+});
+
 test("an ignored key leaves the picker open and unchanged", () => {
   const { sut, writer } = makeSUT();
   const before = sut.snapshot();
@@ -456,6 +529,7 @@ function makeSUT({
   removed = { removed: 1 } as RemoveResult,
   chosen = "removed" as ChosenOutcome,
   clock = new ClockStub(NOW) as Clock,
+  previewShown = true,
 } = {}) {
   const journal: string[] = [];
   const reader = new DraftReaderSpy((filter) => byScope[filter.kind] ?? []);
@@ -464,7 +538,8 @@ function makeSUT({
   const drafts = new DraftRestoreSpy("restored", journal, chosen);
   const writer = new DraftWriterSpy({ stashed: 1 }, removed, journal);
   const notices = new StashNoticesSpy();
-  const sut = new OpenPickerModel(reader, ranker, keys, drafts, writer, notices, clock, HOME, PLACE, scope);
+  const memory = new PreviewMemorySpy(previewShown);
+  const sut = new OpenPickerModel(reader, ranker, keys, drafts, writer, notices, memory, clock, HOME, PLACE, scope);
   trackForMemoryLeaks(sut, "OpenPickerModel");
   trackForMemoryLeaks(reader, "DraftReaderSpy");
   trackForMemoryLeaks(ranker, "DraftRankerSpy");
@@ -473,5 +548,6 @@ function makeSUT({
   trackForMemoryLeaks(drafts, "DraftRestoreSpy");
   trackForMemoryLeaks(writer, "DraftWriterSpy");
   trackForMemoryLeaks(notices, "StashNoticesSpy");
-  return { sut, journal, reader, ranker, drafts, writer, notices };
+  trackForMemoryLeaks(memory, "PreviewMemorySpy");
+  return { sut, journal, reader, ranker, drafts, writer, notices, memory };
 }
