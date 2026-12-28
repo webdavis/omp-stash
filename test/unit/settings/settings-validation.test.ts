@@ -6,10 +6,10 @@ const DEFAULTS: StashSettings = {
   placement: "above",
   view: "list",
   listSize: 2,
-  stashKey: "alt+s",
-  pickKey: "alt+shift+s",
-  stashCopyKey: "ctrl+alt+s",
-  swapKey: "alt+x",
+  stashKey: "ctrl+alt+s",
+  pickKey: "ctrl+alt+p",
+  stashCopyKey: "ctrl+alt+y",
+  swapKey: "ctrl+alt+x",
   autoRestore: false,
   scope: "path",
   theme: "plum",
@@ -216,19 +216,19 @@ test("a stash key and a pick key that name the same key by an alias both use the
 });
 
 test("a stash key that names the default pick key uses its default and is the only one rejected", () => {
-  const { settings, rejected } = validateSettings({ stashKey: "shift+alt+s" });
+  const { settings, rejected } = validateSettings({ stashKey: "alt+ctrl+p" });
 
   expect([settings.stashKey, settings.pickKey]).toEqual([DEFAULTS.stashKey, DEFAULTS.pickKey]);
-  expect(rejected).toEqual([{ name: "stashKey", value: "shift+alt+s", using: DEFAULTS.stashKey }]);
+  expect(rejected).toEqual([{ name: "stashKey", value: "alt+ctrl+p", using: DEFAULTS.stashKey }]);
 });
 
 test("a pick key that names the default of a rejected stash key uses its default, and each key is rejected once", () => {
-  const { settings, rejected } = validateSettings({ stashKey: "escap", pickKey: "alt+s" });
+  const { settings, rejected } = validateSettings({ stashKey: "escap", pickKey: "ctrl+alt+s" });
 
   expect([settings.stashKey, settings.pickKey]).toEqual([DEFAULTS.stashKey, DEFAULTS.pickKey]);
   expect(rejected).toEqual([
     { name: "stashKey", value: "escap", using: DEFAULTS.stashKey },
-    { name: "pickKey", value: "alt+s", using: DEFAULTS.pickKey },
+    { name: "pickKey", value: "ctrl+alt+s", using: DEFAULTS.pickKey },
   ]);
 });
 
@@ -243,10 +243,10 @@ test("a swap key and a stash-a-copy key that name the same key both use their de
 });
 
 test("a swap key that names the default stash key uses its default and is the only one rejected", () => {
-  const { settings, rejected } = validateSettings({ swapKey: "alt+s" });
+  const { settings, rejected } = validateSettings({ swapKey: "ctrl+alt+s" });
 
   expect([settings.stashKey, settings.swapKey]).toEqual([DEFAULTS.stashKey, DEFAULTS.swapKey]);
-  expect(rejected).toEqual([{ name: "swapKey", value: "alt+s", using: DEFAULTS.swapKey }]);
+  expect(rejected).toEqual([{ name: "swapKey", value: "ctrl+alt+s", using: DEFAULTS.swapKey }]);
 });
 
 test("a pick key that names the default stash-a-copy key uses its default and is the only one rejected", () => {

@@ -1,6 +1,6 @@
 # omp-stash
 
-Press `Alt+S` in [omp](https://github.com/can1357/oh-my-pi) to put an incomplete prompt in the stash. When the prompt is empty, press `Alt+S` again to restore the draft.
+Press `Ctrl+Alt+S` in [omp](https://github.com/can1357/oh-my-pi) to put an incomplete prompt in the stash. When the prompt is empty, press `Ctrl+Alt+S` again to restore the draft.
 
 A draft is a prompt in the stash. The stash is a SQLite database on disk. The drafts stay there after you restart omp. Other programs can read, add, change and delete the drafts with SQL.
 
@@ -19,12 +19,12 @@ Restart omp after the install.
 
 ## Usage
 
-| Key           | What it does                                                                                                                        |
-| ------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| `Alt+S`       | Puts the prompt in the stash and clears the prompt. If the prompt is empty, restores the newest draft and removes it from the stash |
-| `Alt+Shift+S` | Opens the picker                                                                                                                    |
-| `Ctrl+Alt+S`  | Puts the prompt in the stash and leaves the prompt as it is                                                                         |
-| `Alt+X`       | Puts the prompt in the stash and restores the newest draft of the current scope. If the prompt is empty, works as `Alt+S`           |
+| Key          | What it does                                                                                                                        |
+| ------------ | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `Ctrl+Alt+S` | Puts the prompt in the stash and clears the prompt. If the prompt is empty, restores the newest draft and removes it from the stash |
+| `Ctrl+Alt+P` | Opens the picker                                                                                                                    |
+| `Ctrl+Alt+Y` | Puts the prompt in the stash and leaves the prompt as it is                                                                         |
+| `Ctrl+Alt+X` | Puts the prompt in the stash and restores the newest draft of the current scope. If the prompt is empty, works as `Ctrl+Alt+S`      |
 
 An indicator above the prompt shows the drafts in the stash. The mark at its left edge is a part of the indicator.
 
@@ -96,18 +96,18 @@ Change a setting, then restart omp:
 omp plugin config set @webdavis/omp-stash view summary
 ```
 
-| Setting        | Values                       | Default       | What it does                                                                 |
-| -------------- | ---------------------------- | ------------- | ---------------------------------------------------------------------------- |
-| `placement`    | `above`, `below`             | `above`       | Puts the indicator above or below the prompt                                 |
-| `view`         | `list`, `summary`, `preview` | `list`        | Shows a list of drafts, one summary row, or the summary and the newest draft |
-| `listSize`     | `1`, `2`, `3`                | `2`           | Sets the number of drafts in the list                                        |
-| `stashKey`     | a key name                   | `alt+s`       | Sets the key that puts the prompt in the stash and restores a draft          |
-| `pickKey`      | a key name                   | `alt+shift+s` | Sets the key that opens the picker                                           |
-| `stashCopyKey` | a key name                   | `ctrl+alt+s`  | Sets the key that puts the prompt in the stash and leaves the prompt         |
-| `swapKey`      | a key name                   | `alt+x`       | Sets the key that swaps the prompt with the newest draft                     |
-| `autoRestore`  | `true`, `false`              | `false`       | Sets auto-restore to on at the start of each session                         |
-| `scope`        | `path`, `project`, `all`     | `path`        | Sets the scope that the indicator and the picker start with                  |
-| `theme`        | `plum`, `omp`, a theme name  | `plum`        | Sets the picker's colours                                                    |
+| Setting        | Values                       | Default      | What it does                                                                 |
+| -------------- | ---------------------------- | ------------ | ---------------------------------------------------------------------------- |
+| `placement`    | `above`, `below`             | `above`      | Puts the indicator above or below the prompt                                 |
+| `view`         | `list`, `summary`, `preview` | `list`       | Shows a list of drafts, one summary row, or the summary and the newest draft |
+| `listSize`     | `1`, `2`, `3`                | `2`          | Sets the number of drafts in the list                                        |
+| `stashKey`     | a key name                   | `ctrl+alt+s` | Sets the key that puts the prompt in the stash and restores a draft          |
+| `pickKey`      | a key name                   | `ctrl+alt+p` | Sets the key that opens the picker                                           |
+| `stashCopyKey` | a key name                   | `ctrl+alt+y` | Sets the key that puts the prompt in the stash and leaves the prompt         |
+| `swapKey`      | a key name                   | `ctrl+alt+x` | Sets the key that swaps the prompt with the newest draft                     |
+| `autoRestore`  | `true`, `false`              | `false`      | Sets auto-restore to on at the start of each session                         |
+| `scope`        | `path`, `project`, `all`     | `path`       | Sets the scope that the indicator and the picker start with                  |
+| `theme`        | `plum`, `omp`, a theme name  | `plum`       | Sets the picker's colours                                                    |
 
 `path` is the folder where omp runs. `project` is the git repository of that folder, with all of its worktrees. Outside a git repository, `project` is the same as `path`. `all` is all drafts.
 

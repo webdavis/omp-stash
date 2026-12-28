@@ -19,10 +19,10 @@ import { OmpAutocompleteSpy } from "../helpers/omp-autocomplete-spy.ts";
 import { ThemeFilesSpy, type ThemeFile } from "../helpers/theme-files-spy.ts";
 import { PLUM } from "../../src/theme/palette.ts";
 
-const STASH_KEY = "alt+s";
-const PICK_KEY = "alt+shift+s";
-const STASH_COPY_KEY = "ctrl+alt+s";
-const SWAP_KEY = "alt+x";
+const STASH_KEY = "ctrl+alt+s";
+const PICK_KEY = "ctrl+alt+p";
+const STASH_COPY_KEY = "ctrl+alt+y";
+const SWAP_KEY = "ctrl+alt+x";
 
 test("a draft stashed with the stash key comes back with the stash key", async () => {
   const { omp } = await makeSUT();
@@ -66,7 +66,11 @@ test("the indicator shows while a draft is stashed", async () => {
 
   await omp.press(STASH_KEY);
 
-  expect(omp.indicatorLines()).toEqual(["▌ stash 1 · alt+s stash · alt+shift+s pick", "▌ 1 now half a thought", ""]);
+  expect(omp.indicatorLines()).toEqual([
+    "▌ stash 1 · ctrl+alt+s stash · ctrl+alt+p pick",
+    "▌ 1 now half a thought",
+    "",
+  ]);
 });
 
 test("the indicator goes away when the stack is empty", async () => {
