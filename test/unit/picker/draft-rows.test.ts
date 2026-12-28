@@ -156,6 +156,16 @@ test("a matching line wider than the room shows the part around its first match,
   expect(texts(rows)[1]).toBe(`    ↳ 12 …${"a".repeat(3)}fix${"b".repeat(3)}…`);
 });
 
+test("a matching line of wide characters is cut to the room in cells, around its first match", () => {
+  const text = `${"漢".repeat(30)}fix${"漢".repeat(30)}`;
+  const line = { number: 12, text, hits: [30, 31, 32] };
+
+  const rows = listOf([{ ...ROW, line }], 20);
+
+  expect(texts(rows)[1]).toBe("    ↳ 12 …漢fix漢漢…");
+  expect(rows[1]).toContainEqual({ t: "fix", s: "match bold" });
+});
+
 const CUTTER = new MeasuredTextCutter(Bun.stringWidth);
 
 function listOf(rows: PickerRow[], width: number) {
