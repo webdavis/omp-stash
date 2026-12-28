@@ -1,4 +1,4 @@
-import type { ChangeMarker } from "./change-marker.ts";
+import type { ChangeMarker } from "../draft/change-marker.ts";
 
 export class LastKnownChangeMarker implements ChangeMarker {
   private lastMarker = 0;

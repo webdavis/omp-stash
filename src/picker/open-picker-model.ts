@@ -1,4 +1,5 @@
 import type { Clipboard } from "../clipboard/clipboard.ts";
+import type { ChangeMarker } from "../draft/change-marker.ts";
 import type { Clock } from "../clock/clock.ts";
 import { isBlank } from "../draft/blank-text.ts";
 import type { Draft } from "../draft/draft.ts";
@@ -20,6 +21,7 @@ import {
   pickerSnapshotOf,
   pickerStateFor,
   positionOf,
+  goneMarksForgotten,
   previewScrolled,
   previewOpened,
   previewToggled,
@@ -53,6 +55,7 @@ export class OpenPickerModel implements PickerModel {
   private previewMax = 0;
   private editing: Editing | undefined;
   private handedOff: readonly Draft[] = [];
+  private seen: number | undefined;
 
   constructor(
     private readonly reader: DraftReader,
@@ -68,6 +71,7 @@ export class OpenPickerModel implements PickerModel {
     private readonly editors: DraftEditors,
     private readonly admission: Admission,
     private readonly clipboard: Clipboard,
+    private readonly marker: ChangeMarker,
     private readonly clock: Clock,
     private readonly home: string | undefined,
     private readonly place: Place,
@@ -90,6 +94,14 @@ export class OpenPickerModel implements PickerModel {
     return this.keys
       .editHints()
       .map((hint) => (discard && hint.does === CANCEL_HINT ? { ...hint, does: DISCARD_HINT } : hint));
+  }
+
+  refresh(): boolean {
+    if (this.loaded === undefined || this.marker.changeMarker() === this.seen) return false;
+    const rows = this.rows();
+    this.reloaded(rows[positionOf(this.state, rows)]);
+    this.state = goneMarksForgotten(this.state, this.list().drafts);
+    return true;
   }
 
   previewLimit(max: number): void {
@@ -271,10 +283,13 @@ export class OpenPickerModel implements PickerModel {
   }
 
   private list(): PickerList {
-    this.loaded ??= {
-      drafts: this.reader.list(filterFor(this.state.scope, this.place)),
-      scopes: SCOPES.map((scope) => ({ scope, count: this.reader.count(filterFor(scope, this.place)) })),
-    };
+    if (this.loaded === undefined) {
+      this.seen = this.marker.changeMarker();
+      this.loaded = {
+        drafts: this.reader.list(filterFor(this.state.scope, this.place)),
+        scopes: SCOPES.map((scope) => ({ scope, count: this.reader.count(filterFor(scope, this.place)) })),
+      };
+    }
     return this.loaded;
   }
 

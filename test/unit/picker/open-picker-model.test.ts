@@ -12,6 +12,7 @@ import type { Verdict } from "../../../src/draft/verdict.ts";
 import { AdmissionStub } from "../../helpers/admission-stub.ts";
 import { AdvancingClockStub } from "../../helpers/advancing-clock-stub.ts";
 import { ClipboardSpy } from "../../helpers/clipboard-spy.ts";
+import { ChangeMarkerSpy } from "../../helpers/change-marker-spy.ts";
 import { ClockStub } from "../../helpers/clock-stub.ts";
 import { DraftRankerSpy } from "../../helpers/draft-ranker-spy.ts";
 import { DraftReaderSpy } from "../../helpers/draft-reader-spy.ts";
@@ -1032,6 +1033,46 @@ test("a restored draft and a pending delete that both changed in the stash are t
   expect(notices.messages).toEqual(["draftNotRemovedAsSeen"]);
 });
 
+test("the picker reads the stash again only after the stash changed", () => {
+  const byScope = { path: [NEWER] };
+  const { sut, marker } = makeSUT({ byScope });
+  texts(sut);
+  byScope.path = [ELSEWHERE, NEWER];
+
+  const unchanged = sut.refresh();
+  const before = texts(sut);
+  marker.value = 2;
+  const changed = sut.refresh();
+
+  expect([unchanged, before]).toEqual([false, ["fix the retry loop"]]);
+  expect([changed, texts(sut)]).toEqual([true, ["plan the release", "fix the retry loop"]]);
+});
+
+test("the chosen draft stays chosen when a new draft arrives above it", () => {
+  const byScope = { path: [NEWER, OLDER] };
+  const { sut, marker } = makeSUT({ byScope });
+  press(sut, "down");
+  byScope.path = [ELSEWHERE, NEWER, OLDER];
+  marker.value = 2;
+
+  sut.refresh();
+
+  expect(sut.snapshot().rows.find((row) => row.selected)?.text).toBe("write the readme");
+});
+
+test("once its only marked draft is gone from the stash, enter inserts the chosen draft", () => {
+  const byScope = { path: [NEWER, OLDER] };
+  const { sut, marker, drafts } = makeSUT({ byScope });
+  press(sut, "down", "tab");
+  byScope.path = [NEWER];
+  marker.value = 2;
+  sut.refresh();
+
+  press(sut, "enter");
+
+  expect(drafts.messages).toEqual(["insert 2"]);
+});
+
 test("the hints are the keys' hints", () => {
   const { sut } = makeSUT();
 
@@ -1060,6 +1101,7 @@ function makeSUT({
   const editors = new DraftEditorsSpy(editorMode);
   const admission = new AdmissionStub(verdict);
   const clipboard = new ClipboardSpy();
+  const marker = new ChangeMarkerSpy(1);
   const sut = new OpenPickerModel(
     reader,
     ranker,
@@ -1071,6 +1113,7 @@ function makeSUT({
     editors,
     admission,
     clipboard,
+    marker,
     clock,
     HOME,
     PLACE,
@@ -1088,5 +1131,6 @@ function makeSUT({
   trackForMemoryLeaks(editors, "DraftEditorsSpy");
   trackForMemoryLeaks(admission, "AdmissionStub");
   trackForMemoryLeaks(clipboard, "ClipboardSpy");
-  return { sut, journal, reader, ranker, drafts, writer, notices, memory, editors, clipboard };
+  trackForMemoryLeaks(marker, "ChangeMarkerSpy");
+  return { sut, journal, reader, ranker, drafts, writer, notices, memory, editors, clipboard, marker };
 }
