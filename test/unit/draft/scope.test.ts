@@ -15,6 +15,12 @@ test("project gives the place's project key", () => {
   expect(filterFor("project", PLACE)).toEqual({ kind: "project", key: "/work/app" });
 });
 
+test("project carries the place's repository", () => {
+  const place: Place = { ...PLACE, repo: "/work/app/.git" };
+
+  expect(filterFor("project", place)).toEqual({ kind: "project", key: "/work/app", repo: "/work/app/.git" });
+});
+
 test("path is followed by project", () => {
   expect(nextScope("path")).toBe("project");
 });
