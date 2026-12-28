@@ -34,6 +34,10 @@ export class EnglishStashNotices implements StashNotices {
     this.notifier.warning("no editor is set. Set $VISUAL or $EDITOR");
   }
 
+  copied(count: number): void {
+    this.notifier.info(`copied ${count} ${count === 1 ? "draft" : "drafts"}`);
+  }
+
   draftNotRemovedAsSeen(): void {
     this.notifier.info("the draft changed or was removed in the stash since you saw it");
   }

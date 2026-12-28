@@ -104,7 +104,7 @@ test("the picker holds the keyboard beside the prompt while it shows", () => {
 
   void sut.show(model);
 
-  expect(omp.messages).toContain("custom overlay true");
+  expect(omp.messages).toContain("custom overlay true mouse click");
 });
 
 test("a key shows the model's new state in the mounted picker", () => {
@@ -168,6 +168,45 @@ test("a key the model answers with external hands its texts to the user's editor
     "handoff",
     'returned ["edited"]',
   ]);
+});
+
+test("a press on the drawn picker tells the model what lies under the pointer", () => {
+  const { sut, omp, model } = makeSUT();
+  model.shown = { ...EMPTY, rows: [{ text: "a draft", age: "2h", place: "proj", selected: true, hits: [] }] };
+  void sut.show(model);
+  omp.mount();
+
+  const taken = omp.point({ row: 4, col: 3, button: "left", action: "press" });
+
+  expect(taken).toBe(true);
+  expect(model.messages).toContain('point {"on":"row","index":0} left');
+  expect(omp.messages.at(-1)).toBe("redraw");
+});
+
+test("a release, a move, or a press on no part of the picker reaches no model", () => {
+  const { sut, omp, model } = makeSUT();
+  model.shown = { ...EMPTY, rows: [{ text: "a draft", age: "2h", place: "proj", selected: true, hits: [] }] };
+  void sut.show(model);
+  omp.mount();
+
+  omp.point({ row: 4, col: 3, button: "left", action: "release" });
+  omp.point({ row: 4, col: 3, button: "none", action: "move" });
+  omp.point({ row: 0, col: 0, button: "left", action: "press" });
+
+  expect(model.messages.filter((message) => message.startsWith("point"))).toEqual([]);
+});
+
+test("a press the model answers with closed gives the keyboard back", async () => {
+  const { sut, omp, model } = makeSUT();
+  model.shown = { ...EMPTY, rows: [{ text: "a draft", age: "2h", place: "proj", selected: true, hits: [] }] };
+  model.answer = "closed";
+  const shown = sut.show(model);
+  omp.mount();
+
+  omp.point({ row: 4, col: 3, button: "left", action: "press" });
+  await shown;
+
+  expect(omp.messages).toContain("keyboard released");
 });
 
 function texts(rows: Span[][]): string[] {

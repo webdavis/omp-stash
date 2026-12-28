@@ -11,6 +11,9 @@ export type PickerCommand =
   | {
       do:
         | "insert"
+        | "insert-keep"
+        | "mark"
+        | "copy"
         | "prepend"
         | "append"
         | "delete"
@@ -20,6 +23,7 @@ export type PickerCommand =
         | "preview"
         | "raw"
         | "edit-draft"
+        | "external"
         | "ignore";
     }
   | { do: "edit"; edit: LineEdit }
@@ -32,6 +36,7 @@ export type PickerRow = {
   place: string;
   branch?: string;
   selected: boolean;
+  marked?: true;
   deleted?: true;
   hits: number[];
   line?: MatchingLine;

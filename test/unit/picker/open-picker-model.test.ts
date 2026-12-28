@@ -11,6 +11,7 @@ import type { EditorMode } from "../../../src/editor/draft-editor.ts";
 import type { Verdict } from "../../../src/draft/verdict.ts";
 import { AdmissionStub } from "../../helpers/admission-stub.ts";
 import { AdvancingClockStub } from "../../helpers/advancing-clock-stub.ts";
+import { ClipboardSpy } from "../../helpers/clipboard-spy.ts";
 import { ClockStub } from "../../helpers/clock-stub.ts";
 import { DraftRankerSpy } from "../../helpers/draft-ranker-spy.ts";
 import { DraftReaderSpy } from "../../helpers/draft-reader-spy.ts";
@@ -42,6 +43,9 @@ const EVERY_SCOPE = { path: [NEWER], project: [NEWER, OLDER], all: [NEWER, OLDER
 const COMMANDS: Record<string, PickerCommand> = {
   ...Object.fromEntries([..."abcdefghijklmnopqrstuvwxyz"].map((letter) => [letter, { do: "type", text: letter }])),
   enter: { do: "insert" },
+  "alt+i": { do: "insert-keep" },
+  tab: { do: "mark" },
+  "ctrl+y": { do: "copy" },
   "ctrl+a": { do: "prepend" },
   "ctrl+e": { do: "append" },
   "ctrl+x": { do: "delete" },
@@ -58,6 +62,7 @@ const COMMANDS: Record<string, PickerCommand> = {
   "ctrl+shift+p": { do: "scroll-preview", by: -1 },
   "alt+r": { do: "raw" },
   "alt+e": { do: "edit-draft" },
+  "ctrl+g": { do: "external" },
 };
 const EDIT_COMMANDS: Record<string, PickerEditCommand> = {
   "ctrl+s": "save",
@@ -173,6 +178,81 @@ test("ctrl+a restores the selected draft by prepending it", () => {
   expect(drafts.messages).toEqual(["prepend 2"]);
 });
 
+test("alt+i inserts the selected draft, keeps it in the stash and closes the picker", () => {
+  const { sut, drafts, writer } = makeSUT();
+
+  const state = press(sut, "alt+i");
+
+  expect(drafts.messages).toEqual(["copied insert 2"]);
+  expect(writer.messages).toEqual([]);
+  expect(state).toBe("closed");
+});
+
+test("alt+i also commits the pending deletes", () => {
+  const { sut, journal } = makeSUT();
+
+  press(sut, "ctrl+x", "down", "alt+i");
+
+  expect(journal).toEqual(["copied insert 1", "remove 2"]);
+});
+
+test("with marked drafts, enter inserts the marked drafts in list order instead of the chosen one", () => {
+  const { sut, drafts } = makeSUT({ byScope: EVERY_SCOPE, scope: "all" });
+
+  press(sut, "down", "down", "tab", "up", "up", "tab", "enter");
+
+  expect(drafts.messages).toEqual(["insert 2 3"]);
+});
+
+test("with marked drafts, alt+i inserts and keeps the marked drafts", () => {
+  const { sut, drafts } = makeSUT();
+
+  press(sut, "tab", "tab", "alt+i");
+
+  expect(drafts.messages).toEqual(["copied insert 2 1"]);
+});
+
+test("enter does nothing while the filter hides every marked draft", () => {
+  const { sut, drafts } = makeSUT();
+
+  press(sut, "tab");
+  type(sut, "readme");
+  const state = press(sut, "enter");
+
+  expect(drafts.messages).toEqual([]);
+  expect(state).toBe("open");
+});
+
+test("ctrl+y copies the chosen draft, says so and keeps the picker open", () => {
+  const { sut, clipboard, notices, drafts, writer } = makeSUT();
+
+  const state = press(sut, "down", "ctrl+y");
+
+  expect(clipboard.copies).toEqual(["write the readme"]);
+  expect(notices.messages).toEqual(["copied 1"]);
+  expect(drafts.messages).toEqual([]);
+  expect(writer.messages).toEqual([]);
+  expect(state).toBe("open");
+});
+
+test("with marked drafts, ctrl+y copies them in list order with a blank line between", () => {
+  const { sut, clipboard, notices } = makeSUT();
+
+  press(sut, "tab", "tab", "ctrl+y");
+
+  expect(clipboard.copies).toEqual(["fix the retry loop\n\nwrite the readme"]);
+  expect(notices.messages).toEqual(["copied 2"]);
+});
+
+test("ctrl+y on a deleted draft copies nothing", () => {
+  const { sut, clipboard, notices } = makeSUT();
+
+  press(sut, "ctrl+x", "ctrl+y");
+
+  expect(clipboard.copies).toEqual([]);
+  expect(notices.messages).toEqual([]);
+});
+
 test("a restore hands over the draft with the text the picker showed", () => {
   const { sut, drafts } = makeSUT();
 
@@ -278,6 +358,41 @@ test("the snapshot counts the drafts of each scope at the picker's place", () =>
   expect(reader.filters.slice(1)).toEqual([UNDER.path, UNDER.project, UNDER.all]);
 });
 
+test("tab marks the chosen draft and moves the choice down one", () => {
+  const { sut } = makeSUT();
+
+  press(sut, "tab");
+
+  const rows = sut.snapshot().rows;
+  expect(rows.map((row) => row.marked === true)).toEqual([true, false]);
+  expect(rows.map((row) => row.selected)).toEqual([false, true]);
+});
+
+test("tab on a marked draft takes its mark away", () => {
+  const { sut } = makeSUT();
+
+  press(sut, "tab", "up", "tab");
+
+  expect(sut.snapshot().rows.map((row) => row.marked === true)).toEqual([false, false]);
+});
+
+test("tab leaves a deleted draft unmarked", () => {
+  const { sut } = makeSUT();
+
+  press(sut, "ctrl+x", "tab");
+
+  expect(sut.snapshot().rows.map((row) => row.marked === true)).toEqual([false, false]);
+});
+
+test("a mark stays on its draft when the filter moves the rows", () => {
+  const { sut } = makeSUT();
+
+  press(sut, "down", "tab");
+  type(sut, "readme");
+
+  expect(sut.snapshot().rows).toMatchObject([{ text: "write the readme", marked: true }]);
+});
+
 test("delete keeps the row, marks it deleted and leaves the store alone", () => {
   const { sut, writer } = makeSUT();
 
@@ -301,6 +416,18 @@ test("a pending delete stays marked in each scope the picker changes to", () => 
   expect(project).toEqual([true, false]);
   expect(all).toEqual([true, false, false]);
   expect(writer.messages).toEqual([]);
+});
+
+test("with marked drafts, delete deletes each marked draft and takes the marks away", () => {
+  const { sut, writer } = makeSUT();
+
+  press(sut, "tab", "tab", "ctrl+x");
+  const rows = sut.snapshot().rows;
+  press(sut, "escape");
+
+  expect(rows.map((row) => row.deleted === true)).toEqual([true, true]);
+  expect(rows.map((row) => row.marked === true)).toEqual([false, false]);
+  expect(writer.removals).toEqual([[NEWER, OLDER]]);
 });
 
 test("undo brings the last delete back and leaves the store alone", () => {
@@ -390,13 +517,13 @@ test("restoring a draft also commits the pending deletes", () => {
   expect(state).toBe("closed");
 });
 
-test("insert, above and below leave a deleted draft alone", () => {
+test("insert, keep, above and below leave a deleted draft alone", () => {
   const { sut, drafts } = makeSUT();
   press(sut, "ctrl+x");
 
-  const states = ["enter", "ctrl+a", "ctrl+e"].map((key) => press(sut, key));
+  const states = ["enter", "alt+i", "ctrl+a", "ctrl+e"].map((key) => press(sut, key));
 
-  expect(states).toEqual(["open", "open", "open"]);
+  expect(states).toEqual(["open", "open", "open", "open"]);
   expect(drafts.messages).toEqual([]);
 });
 
@@ -588,6 +715,178 @@ test("a save that finds the draft changed in the stash leaves the editor and say
   expect(sut.snapshot().editing).toBeUndefined();
 });
 
+test("ctrl+g in the list hands the chosen draft's text to the user's editor", () => {
+  const { sut } = makeSUT();
+
+  const state = press(sut, "down", "ctrl+g");
+
+  expect(state).toBe("external");
+  expect(sut.handoff()).toEqual(["write the readme"]);
+});
+
+test("with marked drafts, ctrl+g hands the marked drafts' texts to the user's editor in list order", () => {
+  const { sut } = makeSUT();
+
+  press(sut, "down", "tab", "up", "tab");
+
+  expect(press(sut, "ctrl+g")).toBe("external");
+  expect(sut.handoff()).toEqual(["fix the retry loop", "write the readme"]);
+});
+
+test("ctrl+g on a deleted draft opens no editor", () => {
+  const { sut } = makeSUT();
+
+  const state = press(sut, "ctrl+x", "ctrl+g");
+
+  expect(state).toBe("open");
+});
+
+test("ctrl+g in the list with no editor set says so", () => {
+  const { sut, notices } = makeSUT();
+  press(sut, "ctrl+g");
+
+  sut.returned("no editor");
+
+  expect(notices.messages).toEqual(["noEditor"]);
+});
+
+test("a draft whose file the user's editor changed is written back, and the drafts are read again", () => {
+  const { sut, writer, reader } = makeSUT();
+  press(sut, "down", "ctrl+g");
+
+  sut.returned(["write the readme first"]);
+
+  expect(writer.messages).toEqual(["update 1 write the readme first"]);
+  expect(listed(reader)).toEqual([UNDER.path, UNDER.path]);
+  expect(sut.snapshot().rows.map((row) => row.selected)).toEqual([false, true]);
+});
+
+test("of several drafts in the user's editor, only those whose files changed are written back", () => {
+  const { sut, writer } = makeSUT();
+  press(sut, "tab", "tab", "ctrl+g");
+
+  sut.returned(["fix the retry loop", "write the readme first"]);
+
+  expect(writer.messages).toEqual(["update 1 write the readme first"]);
+});
+
+test("a file the user's editor emptied, or an editor that failed, leaves the draft alone", () => {
+  const { sut, writer } = makeSUT();
+  press(sut, "tab", "tab", "ctrl+g");
+
+  sut.returned([" \n", undefined]);
+
+  expect(writer.messages).toEqual([]);
+});
+
+test("a changed file the stash would not take is not written back, and says why", () => {
+  const { sut, writer, notices } = makeSUT({ verdict: { admitted: false, reason: "too long" } });
+  press(sut, "ctrl+g");
+
+  sut.returned(["fix the retry loop twice"]);
+
+  expect(writer.messages).toEqual([]);
+  expect(notices.messages).toEqual(["refused too long"]);
+});
+
+test("a changed file the stash fails to write, or finds changed, says so", () => {
+  const failed = makeSUT({ updated: { failed: "locked" } });
+  const changed = makeSUT({ updated: { updated: 0 } });
+  press(failed.sut, "ctrl+g");
+  press(changed.sut, "ctrl+g");
+
+  failed.sut.returned(["fix the retry loop twice"]);
+  changed.sut.returned(["fix the retry loop twice"]);
+
+  expect(failed.notices.messages).toEqual(["failed locked"]);
+  expect(changed.notices.messages).toEqual(["draftNotRemovedAsSeen"]);
+});
+
+test("a left click on a draft chooses it", () => {
+  const { sut, drafts } = makeSUT();
+
+  const state = sut.point({ on: "row", index: 1 }, "left");
+
+  expect(state).toBe("open");
+  expect(sut.snapshot().rows.map((row) => row.selected)).toEqual([false, true]);
+  expect(drafts.messages).toEqual([]);
+});
+
+test("a left click on the chosen draft inserts it", () => {
+  const { sut, drafts } = makeSUT();
+
+  const state = sut.point({ on: "row", index: 0 }, "left");
+
+  expect(state).toBe("closed");
+  expect(drafts.messages).toEqual(["insert 2"]);
+});
+
+test("another button's click on a draft does nothing", () => {
+  const { sut, drafts } = makeSUT();
+
+  const states = [sut.point({ on: "row", index: 0 }, "right"), sut.point({ on: "row", index: 1 }, "middle")];
+
+  expect(states).toEqual(["open", "open"]);
+  expect(sut.snapshot().rows.map((row) => row.selected)).toEqual([true, false]);
+  expect(drafts.messages).toEqual([]);
+});
+
+test("a left click on a tab switches to its scope and reads its drafts", () => {
+  const { sut, reader } = makeSUT({ byScope: EVERY_SCOPE });
+
+  sut.point({ on: "tab", scope: "all" }, "left");
+
+  expect(sut.snapshot().scope).toBe("all");
+  expect(texts(sut)).toEqual(["fix the retry loop", "write the readme", "plan the release"]);
+  expect(listed(reader)).toEqual([UNDER.all]);
+});
+
+test("a left click on the current tab keeps the chosen draft", () => {
+  const { sut } = makeSUT();
+  press(sut, "down");
+
+  sut.point({ on: "tab", scope: "path" }, "left");
+
+  expect(sut.snapshot().rows.map((row) => row.selected)).toEqual([false, true]);
+});
+
+test("the wheel over the list or a draft moves the choice one row, and stops at the ends", () => {
+  const { sut } = makeSUT();
+
+  const chosen = () => sut.snapshot().rows.findIndex((row) => row.selected);
+
+  sut.point({ on: "list" }, "wheel-down");
+  const once = chosen();
+  sut.point({ on: "row", index: 0 }, "wheel-down");
+  const past = chosen();
+  sut.point({ on: "list" }, "wheel-up");
+  sut.point({ on: "row", index: 1 }, "wheel-up");
+
+  expect([once, past, chosen()]).toEqual([1, 1, 0]);
+});
+
+test("the wheel over the preview scrolls it three rows", () => {
+  const { sut } = makeSUT();
+  sut.previewLimit(10);
+
+  sut.point({ on: "preview" }, "wheel-down");
+  sut.point({ on: "preview" }, "wheel-down");
+  const down = sut.snapshot().preview?.scroll;
+  sut.point({ on: "preview" }, "wheel-up");
+
+  expect(down).toBe(6);
+  expect(sut.snapshot().preview?.scroll).toBe(3);
+});
+
+test("a click while a draft is edited does nothing", () => {
+  const { sut } = makeSUT();
+  press(sut, "alt+e");
+
+  sut.point({ on: "row", index: 1 }, "left");
+
+  expect(sut.snapshot().rows.map((row) => row.selected)).toEqual([true, false]);
+});
+
 test("ctrl+c leaves an unchanged edit, writes nothing and keeps the picker open", () => {
   const { sut, writer } = makeSUT();
   press(sut, "alt+e");
@@ -760,6 +1059,7 @@ function makeSUT({
   const memory = new PreviewMemorySpy(previewShown);
   const editors = new DraftEditorsSpy(editorMode);
   const admission = new AdmissionStub(verdict);
+  const clipboard = new ClipboardSpy();
   const sut = new OpenPickerModel(
     reader,
     ranker,
@@ -770,6 +1070,7 @@ function makeSUT({
     memory,
     editors,
     admission,
+    clipboard,
     clock,
     HOME,
     PLACE,
@@ -786,5 +1087,6 @@ function makeSUT({
   trackForMemoryLeaks(memory, "PreviewMemorySpy");
   trackForMemoryLeaks(editors, "DraftEditorsSpy");
   trackForMemoryLeaks(admission, "AdmissionStub");
-  return { sut, journal, reader, ranker, drafts, writer, notices, memory, editors };
+  trackForMemoryLeaks(clipboard, "ClipboardSpy");
+  return { sut, journal, reader, ranker, drafts, writer, notices, memory, editors, clipboard };
 }

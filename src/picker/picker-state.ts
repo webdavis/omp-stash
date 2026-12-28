@@ -15,6 +15,7 @@ export type PickerState = {
   readonly cursor: number;
   readonly index: number;
   readonly deleted: readonly Draft[];
+  readonly marked: readonly number[];
   readonly help: boolean;
   readonly preview: boolean;
   readonly raw: boolean;
@@ -23,12 +24,20 @@ export type PickerState = {
 export type PickerList = { readonly drafts: Draft[]; readonly scopes: PickerSnapshot["scopes"] };
 
 export function pickerStateFor(scope: Scope, preview = true): PickerState {
-  return { scope, query: "", cursor: 0, index: 0, deleted: [], help: false, preview, raw: false };
+  return { scope, query: "", cursor: 0, index: 0, deleted: [], marked: [], help: false, preview, raw: false };
 }
 
 export function selectedDraft(state: PickerState, rows: readonly Draft[]): Draft | undefined {
   const draft = rows[positionOf(state, rows)];
   return draft === undefined || isDeleted(state, draft) ? undefined : draft;
+}
+
+export function actedOnDrafts(state: PickerState, rows: readonly Draft[]): Draft[] {
+  if (state.marked.length === 0) {
+    const draft = selectedDraft(state, rows);
+    return draft ? [draft] : [];
+  }
+  return rows.filter((draft) => state.marked.includes(draft.id) && !isDeleted(state, draft));
 }
 
 function isDeleted(state: PickerState, draft: Draft): boolean {
@@ -37,6 +46,21 @@ function isDeleted(state: PickerState, draft: Draft): boolean {
 
 export function selectionMoved(state: PickerState, by: number, rows: readonly Draft[]): PickerState {
   return { ...state, index: Math.max(0, Math.min(positionOf(state, rows) + by, rows.length - 1)) };
+}
+
+export function chosenMarked(state: PickerState, rows: readonly Draft[]): PickerState {
+  const draft = selectedDraft(state, rows);
+  const marked =
+    draft === undefined
+      ? state.marked
+      : state.marked.includes(draft.id)
+        ? state.marked.filter((id) => id !== draft.id)
+        : [...state.marked, draft.id];
+  return selectionMoved({ ...state, marked }, 1, rows);
+}
+
+export function rowChosen(state: PickerState, index: number): PickerState {
+  return { ...state, index };
 }
 
 export function draftChosen(state: PickerState, id: number, rows: readonly Draft[]): PickerState {
@@ -54,6 +78,10 @@ export function queryEdited(state: PickerState, edit: LineEdit): PickerState {
 
 export function scopeCycled(state: PickerState): PickerState {
   return { ...state, scope: nextScope(state.scope), index: 0 };
+}
+
+export function scopeChosen(state: PickerState, scope: Scope): PickerState {
+  return { ...state, scope, index: 0 };
 }
 
 export function helpToggled(state: PickerState): PickerState {
@@ -80,8 +108,8 @@ export function previewScrolled(state: PickerState, by: number, rows: readonly D
 }
 
 export function selectedDeleted(state: PickerState, rows: readonly Draft[]): PickerState {
-  const draft = selectedDraft(state, rows);
-  return draft === undefined ? state : { ...state, deleted: [...state.deleted, draft] };
+  const drafts = actedOnDrafts(state, rows);
+  return drafts.length === 0 ? state : { ...state, deleted: [...state.deleted, ...drafts], marked: [] };
 }
 
 export function lastDeleteUndone(state: PickerState): PickerState {
@@ -103,6 +131,7 @@ export function pickerSnapshotOf(
       age: relativeAgeOf(draft.stashedAt, now),
       ...projectContextOf(draft.origin, home),
       selected: index === position,
+      ...(state.marked.includes(draft.id) && { marked: true as const }),
       ...(isDeleted(state, draft) && { deleted: true as const }),
       hits,
       ...(line && { line }),
@@ -143,7 +172,7 @@ function pathOf(draft: Draft, home: string | undefined): string {
   return draft.origin.path === undefined ? "" : homePathLabelOf(draft.origin.path, home);
 }
 
-function positionOf(state: PickerState, rows: readonly unknown[]): number {
+export function positionOf(state: PickerState, rows: readonly unknown[]): number {
   return Math.min(state.index, rows.length - 1);
 }
 

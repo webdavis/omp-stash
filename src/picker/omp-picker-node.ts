@@ -1,11 +1,14 @@
 import type { ExtensionRender } from "@oh-my-pi/pi-coding-agent";
 import { computed, signal } from "@oh-my-pi/pi-tui";
 import { jsx } from "@oh-my-pi/pi-tui/jsx-runtime";
-import type { MountedSheet } from "./omp-prompt-picker.ts";
+import type { MountedSheet, SheetPointer } from "./omp-prompt-picker.ts";
 import "./omp-stash-look.ts";
 import type { PickerSheet } from "./picker-sheet.ts";
 
-export function ompPickerNode(look: () => PickerSheet): MountedSheet<ExtensionRender> {
+export function ompPickerNode(
+  look: () => PickerSheet,
+  pointed: (pointer: SheetPointer) => boolean,
+): MountedSheet<ExtensionRender> {
   const redraws = signal(0);
   const sheet = computed(() => {
     redraws();
@@ -25,6 +28,7 @@ export function ompPickerNode(look: () => PickerSheet): MountedSheet<ExtensionRe
       selected: () => sheet().selected,
       empty: () => sheet().empty,
       term: () => sheet().term,
+      children: [jsx("canvas", { paint: () => [], onMouse: pointed })],
     }),
     redraw: () => redraws.update((count) => count + 1),
   };

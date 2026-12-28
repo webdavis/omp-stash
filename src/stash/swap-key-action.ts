@@ -27,6 +27,6 @@ export class SwapKeyAction implements KeyAction {
     if ((await this.stash.put()) !== "stashed") return;
     this.prompt.replace("");
     if (previous === undefined) return;
-    if (this.drafts.chosen(previous, "append") === "changed in stash") this.notices.draftNotRemovedAsSeen();
+    if (this.drafts.chosen([previous], "append") === "changed in stash") this.notices.draftNotRemovedAsSeen();
   }
 }

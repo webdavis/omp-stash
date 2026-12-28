@@ -5,13 +5,21 @@ import type { ListWindow } from "./list-window.ts";
 import type { Markdown } from "./markdown.ts";
 import type { Palette } from "../theme/palette.ts";
 import type { PickerKey } from "./picker.ts";
-import type { PickerModel } from "./picker-model.ts";
+import type { PickerFrame } from "./picker-frame.ts";
+import type { PickerAnswer, PickerModel } from "./picker-model.ts";
 import { pickerSheetOf, type PickerSheet } from "./picker-sheet.ts";
 import type { PickerView } from "./picker-view.ts";
+import { targetAt, type PointerButton } from "./pointer.ts";
 import type { TextCutter } from "./text-cutter.ts";
 import type { TextWindow } from "./text-window.ts";
 
 export type MountedSheet<Render> = { render: Render; redraw(): void };
+export type SheetPointer = {
+  row: number;
+  col: number;
+  button: PointerButton;
+  action: "press" | "release" | "move" | "drag";
+};
 export type KeyboardView<Render> = (press: (key: PickerKey) => void) => Render;
 type PickerWidget<Render> = (host: Pick<ExtensionUiHost, "size">) => Render;
 type PromptContext<Render> = {
@@ -19,19 +27,22 @@ type PromptContext<Render> = {
     setWidget(key: string, content: PickerWidget<Render> | undefined, options?: { placement: "belowEditor" }): void;
     custom(
       view: (host: { suspend: Suspend }, theme: unknown, keybindings: unknown, done: () => void) => Render,
-      options: { overlay: true },
+      options: { overlay: true; mouse: "click" },
     ): Promise<void>;
   };
 };
 
 const WIDGET_KEY = "omp-stash-picker";
 const UNDER_THE_PROMPT = { placement: "belowEditor" } as const;
-const KEEPING_THE_PROMPT_IN_VIEW = { overlay: true } as const;
+const KEEPING_THE_PROMPT_IN_VIEW = { overlay: true, mouse: "click" } as const;
 
 export class OmpPromptPicker<Render = ExtensionRender> implements PickerView {
   constructor(
     private readonly context: () => PromptContext<Render>,
-    private readonly sheet: (look: () => PickerSheet) => MountedSheet<Render>,
+    private readonly sheet: (
+      look: () => PickerSheet,
+      pointed: (pointer: SheetPointer) => boolean,
+    ) => MountedSheet<Render>,
     private readonly keyboard: KeyboardView<Render>,
     private readonly cutter: TextCutter,
     private readonly glyphs: Glyphs,
@@ -47,6 +58,8 @@ export class OmpPromptPicker<Render = ExtensionRender> implements PickerView {
     const window = this.windows();
     const textWindow = this.textWindows();
     let redraw = (): void => {};
+    let answered = (_answer: PickerAnswer): void => {};
+    let frame: PickerFrame | undefined;
     ui.setWidget(
       WIDGET_KEY,
       (host) => {
@@ -62,26 +75,30 @@ export class OmpPromptPicker<Render = ExtensionRender> implements PickerView {
             this.markdown,
             textWindow,
           );
-          model.previewLimit(sheet.term.stash.previewMax);
+          frame = sheet.term.stash;
+          model.previewLimit(frame.previewMax);
           return sheet;
         };
-        const mounted = this.sheet(look);
+        const mounted = this.sheet(look, (pointer) => {
+          const target =
+            pointer.action === "press" && frame ? targetAt(frame.regions, pointer.row, pointer.col) : undefined;
+          if (target) answered(model.point(target, pointer.button));
+          return true;
+        });
         redraw = mounted.redraw;
         return mounted.render;
       },
       UNDER_THE_PROMPT,
     );
     try {
-      await ui.custom(
-        (host, _theme, _keybindings, done) =>
-          this.keyboard((key) => {
-            const answer = model.press(key);
-            if (answer === "closed") done();
-            else if (answer === "external") void this.edit(model, host.suspend, () => redraw());
-            else redraw();
-          }),
-        KEEPING_THE_PROMPT_IN_VIEW,
-      );
+      await ui.custom((host, _theme, _keybindings, done) => {
+        answered = (answer) => {
+          if (answer === "closed") done();
+          else if (answer === "external") void this.edit(model, host.suspend, () => redraw());
+          else redraw();
+        };
+        return this.keyboard((key) => answered(model.press(key)));
+      }, KEEPING_THE_PROMPT_IN_VIEW);
     } finally {
       ui.setWidget(WIDGET_KEY, undefined);
     }

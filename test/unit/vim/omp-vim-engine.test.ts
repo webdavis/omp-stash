@@ -1,6 +1,7 @@
 import { expect, test } from "bun:test";
 import type { VimBuffer } from "../../../src/editor/vim-engine.ts";
 import { OmpVimEngine } from "../../../src/vim/omp-vim-engine.ts";
+import { ClipboardSpy } from "../../helpers/clipboard-spy.ts";
 import { trackForMemoryLeaks } from "../../helpers/track-for-memory-leaks.ts";
 
 test("dw deletes the word under the cursor and u brings it back", () => {
@@ -211,6 +212,80 @@ test("u puts the cursor where the change began, and ctrl+r makes the change agai
   expect(buffer).toEqual({ text: "one ", cursor: 3 });
 });
 
+test('"+yy and "*yw copy what they yank to the system clipboard, a whole line with its line break', () => {
+  const { sut, clipboard } = makeSUT("retry the loop", 0);
+
+  keys(sut, '"+yy"*yw');
+
+  expect(clipboard.copies).toEqual(["retry the loop\n", "retry "]);
+});
+
+test('"+dw copies what it deletes to the system clipboard', () => {
+  const { sut, clipboard, buffer } = makeSUT("retry the loop", 0);
+
+  keys(sut, '"+dw');
+
+  expect(clipboard.copies).toEqual(["retry "]);
+  expect(buffer.text).toBe("the loop");
+});
+
+test("a yank or delete into another register leaves the system clipboard alone", () => {
+  const { sut, clipboard } = makeSUT("retry the loop", 0);
+
+  keys(sut, 'yy"ayw"_ywdw');
+
+  expect(clipboard.copies).toEqual([]);
+});
+
+test("with omp's vim yanks copying to the clipboard, every yank copies but a delete does not", () => {
+  const { sut, clipboard } = makeSUT("retry the loop", 0, "normal", { everyYank: true });
+
+  keys(sut, 'yy"aywdw');
+
+  expect(clipboard.copies).toEqual(["retry the loop\n", "retry "]);
+});
+
+test('"+p and "*p put the text the system clipboard held when editing began', async () => {
+  const { sut, buffer } = makeSUT("ab", 0, "normal", { clipboardText: "xy" });
+  await Bun.sleep(0);
+
+  keys(sut, '"+p"*P');
+
+  expect(buffer.text).toBe("axxyyb");
+});
+
+test('naming "+ reads the system clipboard again, so a later p puts what it holds now', async () => {
+  const { sut, buffer, clipboard } = makeSUT("ab", 0, "normal", { clipboardText: "xy" });
+  await Bun.sleep(0);
+  clipboard.text = "line\n";
+
+  keys(sut, '"+');
+  await Bun.sleep(0);
+  keys(sut, "p");
+
+  expect(buffer.text).toBe("ab\nline");
+});
+
+test('"+p puts the last "+y while the system clipboard has no text', async () => {
+  const { sut, buffer } = makeSUT("ab", 0, "normal");
+
+  keys(sut, '"+yl"+');
+  await Bun.sleep(0);
+  keys(sut, "p");
+
+  expect(buffer.text).toBe("aab");
+});
+
+test('a "+y made before the clipboard is read wins over the read', async () => {
+  const { sut, buffer } = makeSUT("ab", 0, "normal", { clipboardText: "xy" });
+
+  keys(sut, '"+yl');
+  await Bun.sleep(0);
+  keys(sut, '"+p');
+
+  expect(buffer.text).toBe("aab");
+});
+
 function keys(sut: OmpVimEngine, typed: string): void {
   for (const character of typed) sut.handle({ id: character, printable: character });
 }
@@ -224,9 +299,21 @@ function typeIn(sut: OmpVimEngine, buffer: VimBuffer, typed: string): void {
   }
 }
 
-function makeSUT(text: string, cursor: number, startMode: "insert" | "normal" = "normal") {
+function makeSUT(
+  text: string,
+  cursor: number,
+  startMode: "insert" | "normal" = "normal",
+  { everyYank = false, clipboardText = "" } = {},
+) {
   const buffer: VimBuffer = { text, cursor };
-  const sut = new OmpVimEngine(buffer, () => startMode);
+  const clipboard = new ClipboardSpy(clipboardText);
+  const sut = new OmpVimEngine(
+    buffer,
+    () => startMode,
+    clipboard,
+    () => everyYank,
+  );
   trackForMemoryLeaks(sut, "OmpVimEngine");
-  return { sut, buffer };
+  trackForMemoryLeaks(clipboard, "ClipboardSpy");
+  return { sut, buffer, clipboard };
 }

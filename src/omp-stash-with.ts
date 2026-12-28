@@ -34,7 +34,12 @@ import { OmpKeyConflicts } from "./keys/omp-key-conflicts.ts";
 import { OmpNotifier } from "./notices/omp-notifier.ts";
 import { OmpPluginSettingsStore } from "./settings/omp-plugin-settings-store.ts";
 import { OmpPromptInsertion } from "./restore/omp-prompt-insertion.ts";
-import { OmpPromptPicker, type KeyboardView, type MountedSheet } from "./picker/omp-prompt-picker.ts";
+import {
+  OmpPromptPicker,
+  type KeyboardView,
+  type MountedSheet,
+  type SheetPointer,
+} from "./picker/omp-prompt-picker.ts";
 import { OmpPrompt } from "./restore/omp-prompt.ts";
 import { OmpSessionKind } from "./session/omp-session-kind.ts";
 import { OmpTicker } from "./indicator/omp-ticker.ts";
@@ -62,6 +67,7 @@ import { FollowingTextWindow } from "./picker/following-text-window.ts";
 import type { Glyphs } from "./picker/glyphs.ts";
 import type { Markdown } from "./picker/markdown.ts";
 import type { ExternalEditor } from "./picker/external-editor.ts";
+import type { Clipboard } from "./clipboard/clipboard.ts";
 import { SettingDraftEditors } from "./editor/setting-draft-editors.ts";
 import type { VimEngines } from "./editor/vim-engine.ts";
 import type { VimSetting } from "./editor/vim-setting.ts";
@@ -84,7 +90,7 @@ export type Outside = {
   stashPath: StashPath;
   pluginSettings: (plugin: string, cwd: string) => Promise<Record<string, unknown>>;
   database: (notices: SetupNotices) => Database;
-  sheet: (look: () => PickerSheet) => MountedSheet<ExtensionRender>;
+  sheet: (look: () => PickerSheet, pointed: (pointer: SheetPointer) => boolean) => MountedSheet<ExtensionRender>;
   keyboard: KeyboardView<ExtensionRender>;
   textCutter: TextCutter;
   glyphs: Glyphs;
@@ -92,6 +98,7 @@ export type Outside = {
   vimSetting: VimSetting;
   vimEngines: VimEngines;
   externalEditor: ExternalEditor;
+  clipboard: Clipboard;
 };
 
 export async function ompStashWith(outside: Outside): Promise<void> {
@@ -160,6 +167,7 @@ export async function ompStashWith(outside: Outside): Promise<void> {
       previewMemory,
       new SettingDraftEditors(outside.vimSetting, outside.vimEngines),
       admission,
+      outside.clipboard,
       outside.clock,
       home,
       place,

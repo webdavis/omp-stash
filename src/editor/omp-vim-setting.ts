@@ -1,5 +1,5 @@
 import type { Settings } from "@oh-my-pi/pi-coding-agent/config/settings";
-import { cfgTuiVimMode, cfgTuiVimStartMode } from "@oh-my-pi/pi-coding-agent/modes/settings";
+import { cfgTuiVimMode, cfgTuiVimStartMode, cfgTuiVimYankToClipboard } from "@oh-my-pi/pi-coding-agent/modes/settings";
 import type { VimSetting } from "./vim-setting.ts";
 
 export class OmpVimSetting implements VimSetting {
@@ -11,5 +11,9 @@ export class OmpVimSetting implements VimSetting {
 
   startMode(): "insert" | "normal" {
     return cfgTuiVimStartMode.get(this.settings);
+  }
+
+  yanksToClipboard(): boolean {
+    return cfgTuiVimYankToClipboard.get(this.settings);
   }
 }

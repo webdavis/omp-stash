@@ -1,6 +1,8 @@
+import type { Clipboard } from "../clipboard/clipboard.ts";
 import type { Clock } from "../clock/clock.ts";
 import { isBlank } from "../draft/blank-text.ts";
 import type { Draft } from "../draft/draft.ts";
+import { joinedTextOf } from "../draft/joined-text.ts";
 import type { DraftRanker, Ranked } from "./draft-ranker.ts";
 import type { DraftReader } from "../draft/draft-reader.ts";
 import type { DraftRestore, RestoreHow } from "../stash/draft-restore.ts";
@@ -8,18 +10,24 @@ import type { DraftWriter } from "../draft/draft-writer.ts";
 import type { PickerHint, PickerKey, PickerSnapshot } from "./picker.ts";
 import type { PickerAnswer, PickerModel } from "./picker-model.ts";
 import type { PickerKeys } from "./picker-keys.ts";
+import type { PointerButton, PointerTarget } from "./pointer.ts";
 import {
+  actedOnDrafts,
+  chosenMarked,
   draftChosen,
   helpToggled,
   lastDeleteUndone,
   pickerSnapshotOf,
   pickerStateFor,
+  positionOf,
   previewScrolled,
   previewOpened,
   previewToggled,
   queryEdited,
   queryTyped,
   rawToggled,
+  rowChosen,
+  scopeChosen,
   scopeCycled,
   selectedDeleted,
   selectedDraft,
@@ -35,6 +43,7 @@ import type { StashNotices } from "../stash/stash-notices.ts";
 
 const CANCEL_HINT = "cancel";
 const DISCARD_HINT = "discard changes";
+const ROWS_PER_WHEEL_STEP = 3;
 
 type Editing = { draft: Draft; editor: DraftEditor; discard: boolean };
 
@@ -43,6 +52,7 @@ export class OpenPickerModel implements PickerModel {
   private loaded: PickerList | undefined;
   private previewMax = 0;
   private editing: Editing | undefined;
+  private handedOff: readonly Draft[] = [];
 
   constructor(
     private readonly reader: DraftReader,
@@ -52,11 +62,12 @@ export class OpenPickerModel implements PickerModel {
     private readonly writer: DraftWriter,
     private readonly notices: Pick<
       StashNotices,
-      "notDeleted" | "draftNotRemovedAsSeen" | "emptyDraft" | "refused" | "failed" | "noEditor"
+      "notDeleted" | "draftNotRemovedAsSeen" | "emptyDraft" | "refused" | "failed" | "noEditor" | "copied"
     >,
     private readonly memory: PreviewMemory,
     private readonly editors: DraftEditors,
     private readonly admission: Admission,
+    private readonly clipboard: Clipboard,
     private readonly clock: Clock,
     private readonly home: string | undefined,
     private readonly place: Place,
@@ -86,7 +97,7 @@ export class OpenPickerModel implements PickerModel {
   }
 
   handoff(): string[] {
-    return this.editing ? [this.editing.editor.view().text] : [];
+    return this.editing ? [this.editing.editor.view().text] : this.handedOff.map((draft) => draft.text);
   }
 
   returned(texts: (string | undefined)[] | "no editor"): void {
@@ -94,8 +105,18 @@ export class OpenPickerModel implements PickerModel {
       this.notices.noEditor();
       return;
     }
-    const [text] = texts;
-    if (this.editing && text !== undefined) this.editing.editor.replace(text);
+    if (this.editing) {
+      const [text] = texts;
+      if (text !== undefined) this.editing.editor.replace(text);
+      return;
+    }
+    const chosen = selectedDraft(this.state, this.rows());
+    this.handedOff.forEach((draft, index) => {
+      const text = texts[index];
+      if (text !== undefined && text !== draft.text && !isBlank(text)) this.written(draft, text);
+    });
+    this.handedOff = [];
+    this.reloaded(chosen);
   }
 
   press(key: PickerKey): PickerAnswer {
@@ -106,6 +127,14 @@ export class OpenPickerModel implements PickerModel {
       case "prepend":
       case "append":
         return this.restore(command.do);
+      case "insert-keep":
+        return this.keep();
+      case "copy":
+        this.copy();
+        return "open";
+      case "mark":
+        this.state = chosenMarked(this.state, this.rows());
+        return "open";
       case "delete":
         this.state = selectedDeleted(this.state, this.rows());
         return "open";
@@ -144,9 +173,40 @@ export class OpenPickerModel implements PickerModel {
       case "edit-draft":
         this.startEditing();
         return "open";
+      case "external":
+        this.handedOff = actedOnDrafts(this.state, this.rows());
+        return this.handedOff.length > 0 ? "external" : "open";
       case "ignore":
         return "open";
     }
+  }
+
+  point(target: PointerTarget, button: PointerButton): PickerAnswer {
+    if (this.editing) return "open";
+    if (button === "wheel-up" || button === "wheel-down") {
+      this.wheeled(target, button === "wheel-up" ? -1 : 1);
+      return "open";
+    }
+    if (button !== "left") return "open";
+    if (target.on === "row") return this.clicked(target.index);
+    if (target.on === "tab" && target.scope !== this.state.scope) {
+      this.state = scopeChosen(this.state, target.scope);
+      this.loaded = undefined;
+    }
+    return "open";
+  }
+
+  private wheeled(target: PointerTarget, by: -1 | 1): void {
+    const rows = this.rows();
+    if (target.on === "preview")
+      this.state = previewScrolled(this.state, by * ROWS_PER_WHEEL_STEP, rows, this.previewMax);
+    else if (target.on !== "tab") this.state = selectionMoved(this.state, by, rows);
+  }
+
+  private clicked(index: number): PickerAnswer {
+    if (positionOf(this.state, this.rows()) === index) return this.restore("insert");
+    this.state = rowChosen(this.state, index);
+    return "open";
   }
 
   private pressEditing(editing: Editing, key: PickerKey): PickerAnswer {
@@ -178,20 +238,29 @@ export class OpenPickerModel implements PickerModel {
       this.notices.emptyDraft();
       return;
     }
+    if (!this.written(draft, text)) return;
+    this.editing = undefined;
+    this.reloaded(draft);
+  }
+
+  private written(draft: Draft, text: string): boolean {
     const verdict = this.admission.check(text);
     if (!verdict.admitted) {
       this.notices.refused(verdict.reason);
-      return;
+      return false;
     }
     const result = this.writer.update(draft, text);
     if ("failed" in result) {
       this.notices.failed(result.failed);
-      return;
+      return false;
     }
     if (result.updated === 0) this.notices.draftNotRemovedAsSeen();
-    this.editing = undefined;
+    return true;
+  }
+
+  private reloaded(chosen: Draft | undefined): void {
     this.loaded = undefined;
-    this.state = draftChosen(this.state, draft.id, this.rows());
+    if (chosen) this.state = draftChosen(this.state, chosen.id, this.rows());
   }
 
   private startEditing(): void {
@@ -218,11 +287,26 @@ export class OpenPickerModel implements PickerModel {
   }
 
   private restore(how: RestoreHow): "open" | "closed" {
-    const draft = selectedDraft(this.state, this.rows());
-    if (draft === undefined) return "open";
-    const outcome = this.drafts.chosen(draft, how);
+    const drafts = actedOnDrafts(this.state, this.rows());
+    if (drafts.length === 0) return "open";
+    const outcome = this.drafts.chosen(drafts, how);
     this.commitDeletes(outcome === "changed in stash");
     return "closed";
+  }
+
+  private keep(): "open" | "closed" {
+    const drafts = actedOnDrafts(this.state, this.rows());
+    if (drafts.length === 0) return "open";
+    this.drafts.copied(drafts, "insert");
+    this.commitDeletes();
+    return "closed";
+  }
+
+  private copy(): void {
+    const drafts = actedOnDrafts(this.state, this.rows());
+    if (drafts.length === 0) return;
+    this.clipboard.copy(joinedTextOf(drafts));
+    this.notices.copied(drafts.length);
   }
 
   private commitDeletes(changed = false): void {

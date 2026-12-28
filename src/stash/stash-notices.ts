@@ -6,6 +6,7 @@ export interface StashNotices {
   nothingToStash(): void;
   emptyDraft(): void;
   noEditor(): void;
+  copied(count: number): void;
   refused(reason: Refusal): void;
   failed(reason: StoreFailure): void;
   notRemoved(reason: StoreFailure): void;
