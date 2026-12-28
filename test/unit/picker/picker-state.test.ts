@@ -70,6 +70,7 @@ test("the snapshot shows the scope, the query, the rows and the selection", () =
       path: "~/a",
       time: "today 11:56",
       scroll: 0,
+      raw: false,
     },
   });
 });
@@ -99,6 +100,7 @@ test("the preview shows the chosen draft with its matches, age, project, branch 
     path: "~/app/src",
     time: "today 11:58",
     scroll: 0,
+    raw: false,
   });
 });
 

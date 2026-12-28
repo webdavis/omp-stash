@@ -24,6 +24,7 @@ const ACTIONS: Action[] = [
   { setting: "pickerUndoKeys", command: { do: "undo" }, hint: "undo" },
   { setting: "pickerScopeKeys", command: { do: "cycle-scope" }, hint: "scope" },
   { setting: "pickerPreviewKeys", command: { do: "preview" }, hint: "preview", compact: true },
+  { setting: "pickerRawKeys", command: { do: "raw" }, hint: "raw" },
   {
     setting: "pickerPreviewUpKeys",
     command: { do: "scroll-preview", by: -1 },

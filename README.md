@@ -40,7 +40,7 @@ Type text to filter the drafts. The first row of the box shows the text that you
 
 The picker draws one box, as wide as its drafts need, or as wide as the terminal while the preview shows. A purple bar marks the chosen draft. Each draft shows its age, its project and its branch; when the box is narrow, the branch and then the project drop out. The last row of the list shows the three scopes as tabs, with the number of drafts in each. A deleted draft stays in the list as a faded row, with the key that brings it back, until the picker closes.
 
-The preview shows the chosen draft in full: its age, project, branch and number of lines, its folder and the exact time it was stashed, then its text, wrapped, with the letters that match the filter in pink. In a terminal of 80 columns or more the preview stands beside the list; in a narrower one it goes below the list, and a terminal too short for it leaves it out. When the text is longer than the preview, a count such as `9/12` says which row shows last, and `ctrl+shift+n` and `ctrl+shift+p` scroll it. `alt+p` hides the preview and shows it again; the picker remembers that choice until omp quits.
+The preview shows the chosen draft in full: its age, project, branch and number of lines, its folder and the exact time it was stashed, then its text, drawn as omp draws a reply: headings, lists, bold and code show as formatting, not as `#` and `**`, and each word of the filter is marked where the text holds it. `alt+r` shows the raw text instead, wrapped, with the letters that match the filter in pink, and shows the drawn text again; each opening of the picker starts with the drawn text. Inserting a draft always puts its raw text in the prompt. In a terminal of 80 columns or more the preview stands beside the list; in a narrower one it goes below the list, and a terminal too short for it leaves it out. When the text is longer than the preview, a count such as `9/12` says which row shows last, and `ctrl+shift+n` and `ctrl+shift+p` scroll it. `alt+p` hides the preview and shows it again; the picker remembers that choice until omp quits.
 
 The row at the bottom shows the most used keys. `ctrl+/` shows all the keys, and shows fewer again.
 
@@ -55,6 +55,7 @@ The row at the bottom shows the most used keys. `ctrl+/` shows all the keys, and
 | `ctrl+-`, `ctrl+_`, `ctrl+shift+-` | `pickerUndoKeys`        | Undoes the last deletion. This key works until the picker closes |
 | `ctrl+space`                       | `pickerScopeKeys`       | Changes the scope: this folder, this project, or all drafts      |
 | `alt+p`                            | `pickerPreviewKeys`     | Shows or hides the preview                                       |
+| `alt+r`                            | `pickerRawKeys`         | Switches the preview between drawn and raw text                  |
 | `ctrl+shift+p`, `shift+up`         | `pickerPreviewUpKeys`   | Scrolls the preview up                                           |
 | `ctrl+shift+n`, `shift+down`       | `pickerPreviewDownKeys` | Scrolls the preview down                                         |
 | `escape`, `ctrl+c`                 | `pickerCloseKeys`       | Closes the picker                                                |

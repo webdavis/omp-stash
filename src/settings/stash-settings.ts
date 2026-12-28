@@ -16,6 +16,7 @@ export const DEFAULT_PICKER_KEYS = {
   pickerCloseKeys: "escape ctrl+c",
   pickerHelpKeys: "ctrl+/",
   pickerPreviewKeys: "alt+p",
+  pickerRawKeys: "alt+r",
   pickerPreviewDownKeys: "ctrl+shift+n shift+down",
   pickerPreviewUpKeys: "ctrl+shift+p shift+up",
 };

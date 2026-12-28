@@ -165,6 +165,15 @@ test("alt+p shows or hides the preview", () => {
   expect(command).toEqual({ do: "preview" });
 });
 
+test("alt+r switches the preview between drawn and raw text", () => {
+  const { sut } = makeSUT();
+  const key: PickerKey = { id: "alt+r" };
+
+  const command = sut.commandFor(key);
+
+  expect(command).toEqual({ do: "raw" });
+});
+
 test("ctrl+shift+n and shift+down scroll the preview down", () => {
   const { sut } = makeSUT();
 
@@ -264,6 +273,7 @@ test("the hints name each action after the first key that does it and mark those
     { key: "ctrl-minus", does: "undo" },
     { key: "ctrl-space", does: "scope" },
     { key: "alt-p", does: "preview", compact: true },
+    { key: "alt-r", does: "raw" },
     { key: "ctrl-shift-p/n", does: "scroll" },
     { key: "esc", does: "close", compact: true },
     { key: "ctrl-/", does: "all keys", compact: true },
@@ -289,6 +299,7 @@ test("the hints show the first key of each setting", () => {
     { key: "ctrl-minus", does: "undo" },
     { key: "ctrl-space", does: "scope" },
     { key: "alt-p", does: "preview", compact: true },
+    { key: "alt-r", does: "raw" },
     { key: "ctrl-shift-p/n", does: "scroll" },
     { key: "q", does: "close", compact: true },
     { key: "ctrl-/", does: "all keys", compact: true },

@@ -5,6 +5,7 @@ import { pickerSheetOf } from "../../../src/picker/picker-sheet.ts";
 import type { PickerHint, PickerSnapshot } from "../../../src/picker/picker.ts";
 import { PLUM } from "../../../src/theme/palette.ts";
 import { GlyphsStub } from "../../helpers/glyphs-stub.ts";
+import { MarkdownSpy } from "../../helpers/markdown-spy.ts";
 
 test("the title names the stash", () => {
   const sheet = sheetOf({ scope: "project" });
@@ -67,5 +68,6 @@ function sheetOf(snapshot: Partial<PickerSnapshot> = {}, hints: PickerHint[] = [
     new GlyphsStub(),
     PLUM,
     new FollowingListWindow(),
+    new MarkdownSpy(),
   );
 }
