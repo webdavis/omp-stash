@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { readlineEditFor } from "../../../src/picker/readline-keys.ts";
+import { readlineEditFor } from "../../../src/editor/readline-keys.ts";
 
 test("backspace cuts the character before the cursor", () => {
   const edits = ["backspace"].map((key) => readlineEditFor(key));

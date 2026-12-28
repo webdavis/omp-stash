@@ -2,16 +2,20 @@ import { expect, test } from "bun:test";
 import type { Clock } from "../../../src/clock/clock.ts";
 import type { ChosenOutcome } from "../../../src/stash/draft-restore.ts";
 import type { Draft } from "../../../src/draft/draft.ts";
-import type { PickerCommand } from "../../../src/picker/picker.ts";
-import type { PickerModel } from "../../../src/picker/picker-model.ts";
+import type { PickerCommand, PickerEditCommand } from "../../../src/picker/picker.ts";
+import type { PickerAnswer, PickerModel } from "../../../src/picker/picker-model.ts";
 import { OpenPickerModel } from "../../../src/picker/open-picker-model.ts";
 import type { Place, Scope, ScopeFilter } from "../../../src/draft/scope.ts";
-import type { RemoveResult } from "../../../src/draft/store-result.ts";
+import type { RemoveResult, UpdateResult } from "../../../src/draft/store-result.ts";
+import type { EditorMode } from "../../../src/editor/draft-editor.ts";
+import type { Verdict } from "../../../src/draft/verdict.ts";
+import { AdmissionStub } from "../../helpers/admission-stub.ts";
 import { AdvancingClockStub } from "../../helpers/advancing-clock-stub.ts";
 import { ClockStub } from "../../helpers/clock-stub.ts";
 import { DraftRankerSpy } from "../../helpers/draft-ranker-spy.ts";
 import { DraftReaderSpy } from "../../helpers/draft-reader-spy.ts";
 import { DraftRestoreSpy } from "../../helpers/draft-restore-spy.ts";
+import { DraftEditorsSpy } from "../../helpers/draft-editors-spy.ts";
 import { DraftWriterSpy } from "../../helpers/draft-writer-spy.ts";
 import { PreviewMemorySpy } from "../../helpers/preview-memory-spy.ts";
 import { PickerKeysStub } from "../../helpers/picker-keys-stub.ts";
@@ -53,14 +57,25 @@ const COMMANDS: Record<string, PickerCommand> = {
   "ctrl+shift+n": { do: "scroll-preview", by: 1 },
   "ctrl+shift+p": { do: "scroll-preview", by: -1 },
   "alt+r": { do: "raw" },
+  "alt+e": { do: "edit-draft" },
 };
+const EDIT_COMMANDS: Record<string, PickerEditCommand> = {
+  "ctrl+s": "save",
+  "ctrl+c": "cancel",
+  "ctrl+g": "external",
+};
+const EDIT_HINTS = [
+  { key: "ctrl-s", does: "save", compact: true as const },
+  { key: "ctrl-c", does: "cancel", compact: true as const },
+  { key: "ctrl-g", does: "editor", compact: true as const },
+];
 const HINTS = [
   { key: "enter", does: "insert" },
   { key: "esc", does: "close" },
 ];
 
-function press(sut: PickerModel, ...ids: string[]): "open" | "closed" {
-  let state: "open" | "closed" = "open";
+function press(sut: PickerModel, ...ids: string[]): PickerAnswer {
+  let state: PickerAnswer = "open";
   for (const id of ids) state = sut.press({ id });
   return state;
 }
@@ -484,6 +499,194 @@ test("a picker opened after the preview was hidden starts with it hidden", () =>
   expect(memory.messages).toEqual(["remember true"]);
 });
 
+test("alt+e opens the chosen draft in the editor with the preview shown, and keys then go to the editor", () => {
+  const { sut, editors } = makeSUT({ previewShown: false });
+  press(sut, "down");
+
+  const state = press(sut, "alt+e");
+  sut.press({ id: "x", printable: "!" });
+  const snapshot = sut.snapshot();
+
+  expect(state).toBe("open");
+  expect(editors.messages).toEqual(["open write the readme"]);
+  expect(snapshot.editing).toEqual({
+    text: "write the readme!",
+    cursor: 17,
+    mode: "plain",
+    pending: "",
+    discard: false,
+  });
+  expect(snapshot.preview?.text).toBe("write the readme");
+  expect(texts(sut)).toEqual(["fix the retry loop", "write the readme"]);
+});
+
+test("ctrl+s writes the edited text, leaves the editor and reads the drafts again", () => {
+  const { sut, writer, reader } = makeSUT();
+  press(sut, "alt+e");
+  sut.press({ id: "x", printable: "!" });
+
+  const state = press(sut, "ctrl+s");
+  const snapshot = sut.snapshot();
+
+  expect(state).toBe("open");
+  expect(writer.messages).toEqual(["update 2 fix the retry loop!"]);
+  expect(snapshot.editing).toBeUndefined();
+  expect(listed(reader)).toEqual([UNDER.path, UNDER.path]);
+});
+
+test("the saved draft stays chosen when the drafts read again come in another order", () => {
+  const stored = { path: [NEWER, OLDER] };
+  const { sut } = makeSUT({ byScope: stored });
+  press(sut, "down", "alt+e");
+  stored.path = [ELSEWHERE, NEWER, OLDER];
+
+  press(sut, "ctrl+s");
+
+  expect(sut.snapshot().rows.find((row) => row.selected)?.text).toBe("write the readme");
+});
+
+test("ctrl+s on blank text keeps editing, writes nothing and says an empty draft is not saved", () => {
+  const { sut, writer, notices, editors } = makeSUT();
+  press(sut, "alt+e");
+  editors.opened[0].replace(" \n ");
+
+  press(sut, "ctrl+s");
+
+  expect(writer.messages).toEqual([]);
+  expect(notices.messages).toEqual(["emptyDraft"]);
+  expect(sut.snapshot().editing?.text).toBe(" \n ");
+});
+
+test("ctrl+s on a draft the stash would not take keeps editing, writes nothing and says why", () => {
+  const { sut, writer, notices } = makeSUT({ verdict: { admitted: false, reason: "chip" } });
+  press(sut, "alt+e");
+
+  press(sut, "ctrl+s");
+
+  expect(writer.messages).toEqual([]);
+  expect(notices.messages).toEqual(["refused chip"]);
+  expect(sut.snapshot().editing).toBeDefined();
+});
+
+test("a save the stash fails keeps editing and says why", () => {
+  const { sut, notices } = makeSUT({ updated: { failed: "locked" } });
+  press(sut, "alt+e");
+
+  press(sut, "ctrl+s");
+
+  expect(notices.messages).toEqual(["failed locked"]);
+  expect(sut.snapshot().editing).toBeDefined();
+});
+
+test("a save that finds the draft changed in the stash leaves the editor and says so", () => {
+  const { sut, notices } = makeSUT({ updated: { updated: 0 } });
+  press(sut, "alt+e");
+
+  press(sut, "ctrl+s");
+
+  expect(notices.messages).toEqual(["draftNotRemovedAsSeen"]);
+  expect(sut.snapshot().editing).toBeUndefined();
+});
+
+test("ctrl+c leaves an unchanged edit, writes nothing and keeps the picker open", () => {
+  const { sut, writer } = makeSUT();
+  press(sut, "alt+e");
+
+  const state = press(sut, "ctrl+c");
+
+  expect(state).toBe("open");
+  expect(writer.messages).toEqual([]);
+  expect(sut.snapshot().editing).toBeUndefined();
+});
+
+test("ctrl+c on changed text first asks, and a second ctrl+c drops the changes", () => {
+  const { sut, writer } = makeSUT();
+  press(sut, "alt+e");
+  sut.press({ id: "x", printable: "!" });
+
+  press(sut, "ctrl+c");
+  const asking = sut.snapshot().editing;
+  press(sut, "ctrl+c");
+
+  expect(asking).toMatchObject({ text: "fix the retry loop!", discard: true });
+  expect(sut.snapshot().editing).toBeUndefined();
+  expect(writer.messages).toEqual([]);
+});
+
+test("any other key after the question goes on editing, and the next ctrl+c asks again", () => {
+  const { sut } = makeSUT();
+  press(sut, "alt+e");
+  sut.press({ id: "x", printable: "!" });
+
+  press(sut, "ctrl+c");
+  sut.press({ id: "x", printable: "?" });
+  const editing = sut.snapshot().editing;
+  press(sut, "ctrl+c");
+
+  expect(editing).toMatchObject({ text: "fix the retry loop!?", discard: false });
+  expect(sut.snapshot().editing).toMatchObject({ discard: true });
+});
+
+test("a key that closes the picker cancels an edit in the plain editor and goes to the vim editor", () => {
+  const plain = makeSUT();
+  const vim = makeSUT({ editorMode: "insert" });
+  press(plain.sut, "alt+e");
+  press(vim.sut, "alt+e");
+
+  press(plain.sut, "escape");
+  press(vim.sut, "escape");
+
+  expect(plain.sut.snapshot().editing).toBeUndefined();
+  expect(vim.editors.opened[0].messages).toEqual(["press escape"]);
+});
+
+test("ctrl+g hands the edit buffer to the user's editor and puts back what it returns, still unsaved", () => {
+  const { sut, writer } = makeSUT();
+  press(sut, "alt+e");
+  sut.press({ id: "x", printable: "!" });
+
+  const state = press(sut, "ctrl+g");
+  const handed = sut.handoff();
+  sut.returned(["fix the retry loop, from the editor"]);
+
+  expect(state).toBe("external");
+  expect(handed).toEqual(["fix the retry loop!"]);
+  expect(sut.snapshot().editing?.text).toBe("fix the retry loop, from the editor");
+  expect(writer.messages).toEqual([]);
+});
+
+test("an editor that could not run leaves the buffer, and no editor at all is told", () => {
+  const { sut, notices } = makeSUT();
+  press(sut, "alt+e", "ctrl+g");
+
+  sut.returned([undefined]);
+  sut.returned("no editor");
+
+  expect(sut.snapshot().editing?.text).toBe("fix the retry loop");
+  expect(notices.messages).toEqual(["noEditor"]);
+});
+
+test("while editing the hints are the edit keys, and cancel reads discard changes once it asks", () => {
+  const { sut } = makeSUT();
+  press(sut, "alt+e");
+  const editing = sut.hints();
+  sut.press({ id: "x", printable: "!" });
+
+  press(sut, "ctrl+c");
+
+  expect(editing).toEqual(EDIT_HINTS);
+  expect(sut.hints()).toEqual([EDIT_HINTS[0], { ...EDIT_HINTS[1], does: "discard changes" }, EDIT_HINTS[2]]);
+});
+
+test("alt+e leaves a deleted draft alone", () => {
+  const { sut, editors } = makeSUT();
+
+  press(sut, "ctrl+x", "alt+e");
+
+  expect(editors.messages).toEqual([]);
+  expect(sut.snapshot().editing).toBeUndefined();
+});
+
 test("an ignored key leaves the picker open and unchanged", () => {
   const { sut, writer } = makeSUT();
   const before = sut.snapshot();
@@ -543,16 +746,35 @@ function makeSUT({
   chosen = "removed" as ChosenOutcome,
   clock = new ClockStub(NOW) as Clock,
   previewShown = true,
+  verdict = { admitted: true } as Verdict,
+  updated = { updated: 1 } as UpdateResult,
+  editorMode = "plain" as EditorMode,
 } = {}) {
   const journal: string[] = [];
   const reader = new DraftReaderSpy((filter) => byScope[filter.kind] ?? []);
   const ranker = new DraftRankerSpy();
-  const keys = new PickerKeysStub(COMMANDS, HINTS);
+  const keys = new PickerKeysStub(COMMANDS, HINTS, EDIT_COMMANDS, EDIT_HINTS);
   const drafts = new DraftRestoreSpy("restored", journal, chosen);
-  const writer = new DraftWriterSpy({ stashed: 1 }, removed, journal);
+  const writer = new DraftWriterSpy({ stashed: 1 }, removed, journal, updated);
   const notices = new StashNoticesSpy();
   const memory = new PreviewMemorySpy(previewShown);
-  const sut = new OpenPickerModel(reader, ranker, keys, drafts, writer, notices, memory, clock, HOME, PLACE, scope);
+  const editors = new DraftEditorsSpy(editorMode);
+  const admission = new AdmissionStub(verdict);
+  const sut = new OpenPickerModel(
+    reader,
+    ranker,
+    keys,
+    drafts,
+    writer,
+    notices,
+    memory,
+    editors,
+    admission,
+    clock,
+    HOME,
+    PLACE,
+    scope,
+  );
   trackForMemoryLeaks(sut, "OpenPickerModel");
   trackForMemoryLeaks(reader, "DraftReaderSpy");
   trackForMemoryLeaks(ranker, "DraftRankerSpy");
@@ -562,5 +784,7 @@ function makeSUT({
   trackForMemoryLeaks(writer, "DraftWriterSpy");
   trackForMemoryLeaks(notices, "StashNoticesSpy");
   trackForMemoryLeaks(memory, "PreviewMemorySpy");
-  return { sut, journal, reader, ranker, drafts, writer, notices, memory };
+  trackForMemoryLeaks(editors, "DraftEditorsSpy");
+  trackForMemoryLeaks(admission, "AdmissionStub");
+  return { sut, journal, reader, ranker, drafts, writer, notices, memory, editors };
 }

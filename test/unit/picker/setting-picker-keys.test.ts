@@ -174,6 +174,47 @@ test("alt+r switches the preview between drawn and raw text", () => {
   expect(command).toEqual({ do: "raw" });
 });
 
+test("alt+e edits the chosen draft", () => {
+  const { sut } = makeSUT();
+  const key: PickerKey = { id: "alt+e" };
+
+  const command = sut.commandFor(key);
+
+  expect(command).toEqual({ do: "edit-draft" });
+});
+
+test("ctrl+s saves an edited draft", () => {
+  const { sut } = makeSUT();
+
+  const command = sut.editCommandFor({ id: "ctrl+s" });
+
+  expect(command).toBe("save");
+});
+
+test("ctrl+c cancels an edit", () => {
+  const { sut } = makeSUT();
+
+  const command = sut.editCommandFor({ id: "ctrl+c" });
+
+  expect(command).toBe("cancel");
+});
+
+test("ctrl+g opens an edit in the user's editor", () => {
+  const { sut } = makeSUT();
+
+  const command = sut.editCommandFor({ id: "ctrl+g" });
+
+  expect(command).toBe("external");
+});
+
+test("a key that is no edit key gives no edit command", () => {
+  const { sut } = makeSUT();
+
+  const command = sut.editCommandFor({ id: "s", printable: "s" });
+
+  expect(command).toBeUndefined();
+});
+
 test("ctrl+shift+n and shift+down scroll the preview down", () => {
   const { sut } = makeSUT();
 
@@ -269,6 +310,7 @@ test("the hints name each action after the first key that does it and mark those
     { key: "enter", does: "insert", compact: true },
     { key: "alt-↑", does: "above" },
     { key: "alt-↓", does: "below" },
+    { key: "alt-e", does: "edit" },
     { key: "ctrl-x", does: "delete" },
     { key: "ctrl-minus", does: "undo" },
     { key: "ctrl-space", does: "scope" },
@@ -295,6 +337,7 @@ test("the hints show the first key of each setting", () => {
     { key: "ctrl-m", does: "insert", compact: true },
     { key: "alt-↑", does: "above" },
     { key: "alt-↓", does: "below" },
+    { key: "alt-e", does: "edit" },
     { key: "ctrl-x", does: "delete" },
     { key: "ctrl-minus", does: "undo" },
     { key: "ctrl-space", does: "scope" },
@@ -303,6 +346,18 @@ test("the hints show the first key of each setting", () => {
     { key: "ctrl-shift-p/n", does: "scroll" },
     { key: "q", does: "close", compact: true },
     { key: "ctrl-/", does: "all keys", compact: true },
+  ]);
+});
+
+test("the edit hints name the first key that saves, cancels and opens the user's editor", () => {
+  const { sut } = makeSUT({ pickerSaveKeys: "ctrl+o ctrl+s" });
+
+  const hints = sut.editHints();
+
+  expect(hints).toEqual([
+    { key: "ctrl-o", does: "save", compact: true },
+    { key: "ctrl-c", does: "cancel", compact: true },
+    { key: "ctrl-g", does: "editor", compact: true },
   ]);
 });
 

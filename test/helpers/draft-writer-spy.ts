@@ -1,6 +1,6 @@
 import type { Draft, NewDraft } from "../../src/draft/draft.ts";
 import type { DraftWriter } from "../../src/draft/draft-writer.ts";
-import type { AddResult, RemoveResult } from "../../src/draft/store-result.ts";
+import type { AddResult, RemoveResult, UpdateResult } from "../../src/draft/store-result.ts";
 
 export class DraftWriterSpy implements DraftWriter {
   readonly messages: string[] = [];
@@ -11,6 +11,7 @@ export class DraftWriterSpy implements DraftWriter {
     private readonly added: AddResult,
     private readonly removed: RemoveResult,
     private readonly journal: string[] = [],
+    private readonly updated: UpdateResult = { updated: 1 },
   ) {}
 
   add(draft: NewDraft): AddResult {
@@ -26,5 +27,11 @@ export class DraftWriterSpy implements DraftWriter {
     this.messages.push(`remove ${ids}`);
     this.journal.push(`remove ${ids}`);
     return this.removed;
+  }
+
+  update(draft: Draft, text: string): UpdateResult {
+    this.messages.push(`update ${draft.id} ${text}`);
+    this.journal.push(`update ${draft.id} ${text}`);
+    return this.updated;
   }
 }

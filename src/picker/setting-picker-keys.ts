@@ -1,8 +1,8 @@
 import { keyNamesIn } from "../settings/key-name.ts";
 import { keyLabelOf, keyPairLabelOf } from "./key-label.ts";
-import type { PickerCommand, PickerHint, PickerKey } from "./picker.ts";
+import type { PickerCommand, PickerEditCommand, PickerHint, PickerKey } from "./picker.ts";
 import type { PickerKeys } from "./picker-keys.ts";
-import { readlineEditFor } from "./readline-keys.ts";
+import { readlineEditFor } from "../editor/readline-keys.ts";
 import type { Settings } from "../settings/settings.ts";
 import type { PickerKeySetting } from "../settings/stash-settings.ts";
 
@@ -20,6 +20,7 @@ const ACTIONS: Action[] = [
   { setting: "pickerInsertKeys", command: { do: "insert" }, hint: "insert", compact: true },
   { setting: "pickerStartKeys", command: { do: "prepend" }, hint: "above" },
   { setting: "pickerEndKeys", command: { do: "append" }, hint: "below" },
+  { setting: "pickerEditKeys", command: { do: "edit-draft" }, hint: "edit" },
   { setting: "pickerDeleteKeys", command: { do: "delete" }, hint: "delete" },
   { setting: "pickerUndoKeys", command: { do: "undo" }, hint: "undo" },
   { setting: "pickerScopeKeys", command: { do: "cycle-scope" }, hint: "scope" },
@@ -36,6 +37,12 @@ const ACTIONS: Action[] = [
   { setting: "pickerHelpKeys", command: { do: "help" }, hint: "all keys", compact: true },
 ];
 
+const EDIT_ACTIONS: { setting: PickerKeySetting; command: PickerEditCommand; hint: string }[] = [
+  { setting: "pickerSaveKeys", command: "save", hint: "save" },
+  { setting: "pickerCancelKeys", command: "cancel", hint: "cancel" },
+  { setting: "pickerEditorKeys", command: "external", hint: "editor" },
+];
+
 export class SettingPickerKeys implements PickerKeys {
   constructor(private readonly settings: Settings) {}
 
@@ -48,6 +55,16 @@ export class SettingPickerKeys implements PickerKeys {
     if (edit) return { do: "edit", edit };
     if (key.printable) return { do: "type", text: key.printable };
     return { do: "ignore" };
+  }
+
+  editCommandFor(key: PickerKey): PickerEditCommand | undefined {
+    const settings = this.settings.current();
+    return EDIT_ACTIONS.find(({ setting }) => keyNamesIn(settings[setting]).includes(key.id))?.command;
+  }
+
+  editHints(): PickerHint[] {
+    const settings = this.settings.current();
+    return EDIT_ACTIONS.map(({ setting, hint }) => ({ key: keyLabelOf(settings[setting]), does: hint, compact: true }));
   }
 
   hints(): PickerHint[] {

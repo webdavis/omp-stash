@@ -16,11 +16,23 @@ test("a key release is no key", () => {
 test("a paste is one key that prints the pasted text on one line", () => {
   const key = pickerKeyOfPaste("retry\n  loop");
 
-  expect(key).toEqual({ id: "paste", printable: "retry loop" });
+  expect(key).toMatchObject({ id: "paste", printable: "retry loop" });
 });
 
 test("a paste that breaks its lines with carriage returns is on one line", () => {
   const key = pickerKeyOfPaste("one\rtwo\r\nthree");
 
-  expect(key).toEqual({ id: "paste", printable: "one two three" });
+  expect(key).toMatchObject({ id: "paste", printable: "one two three" });
+});
+
+test("a paste keeps its line breaks for the editor", () => {
+  const key = pickerKeyOfPaste("retry\n  loop");
+
+  expect(key.pasted).toBe("retry\n  loop");
+});
+
+test("a paste gives the editor carriage returns as line breaks", () => {
+  const key = pickerKeyOfPaste("one\rtwo\r\nthree");
+
+  expect(key.pasted).toBe("one\ntwo\nthree");
 });

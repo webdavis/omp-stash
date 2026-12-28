@@ -1,9 +1,10 @@
 import type { PickerHint, PickerKey, PickerSnapshot } from "../../src/picker/picker.ts";
-import type { PickerModel } from "../../src/picker/picker-model.ts";
+import type { PickerAnswer, PickerModel } from "../../src/picker/picker-model.ts";
 
 export class PickerModelSpy implements PickerModel {
   readonly messages: string[] = [];
-  answer: "open" | "closed" = "open";
+  answer: PickerAnswer = "open";
+  handed: string[] = [];
   shownHints: PickerHint[] = [];
 
   constructor(
@@ -22,7 +23,16 @@ export class PickerModelSpy implements PickerModel {
     this.messages.push(`previewLimit ${max}`);
   }
 
-  press(key: PickerKey): "open" | "closed" {
+  handoff(): string[] {
+    this.messages.push("handoff");
+    return this.handed;
+  }
+
+  returned(texts: (string | undefined)[] | "no editor"): void {
+    this.messages.push(`returned ${JSON.stringify(texts)}`);
+  }
+
+  press(key: PickerKey): PickerAnswer {
     this.messages.push(`press ${key.id} ${key.printable}`);
     return this.answer;
   }

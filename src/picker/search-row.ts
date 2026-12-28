@@ -1,4 +1,4 @@
-import { lineEdited } from "./line-edit.ts";
+import { lineEdited } from "../editor/line-edit.ts";
 import type { Span } from "./span.ts";
 import type { TextCutter } from "./text-cutter.ts";
 
